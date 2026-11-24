@@ -1,7 +1,6 @@
 /**
- * A unit of data classification defined by an organization. A classification
- * level may be associated with specific storage and handling requirements or
- * expectations.
+ * A unit of data classification that an organization defines. A classification
+ * level can have its own storage and handling requirements or expectations.
  */
 export interface ClassificationLevel {
   readonly id?: string;
@@ -25,7 +24,7 @@ export interface ClassificationLevel {
 }
 
 /**
- * Response shape for `GET /classification-levels`. The endpoint returns a bare
- * JSON array of {@link ClassificationLevel}.
+ * The response shape for `GET /classification-levels`. The endpoint returns a
+ * JSON array of {@link ClassificationLevel}, with no wrapper object.
  */
 export type ListClassificationLevelsResponse = readonly ClassificationLevel[];

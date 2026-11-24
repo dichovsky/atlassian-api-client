@@ -8,8 +8,8 @@ import type {
 } from './common.js';
 
 /**
- * Status values accepted/returned by Confluence comment endpoints.
- * Mirrors the OpenAPI `ContentStatus` enum.
+ * The status values that the Confluence comment endpoints accept and return.
+ * The type has the same values as the OpenAPI `ContentStatus` enum.
  */
 export type ContentStatus =
   | 'current'
@@ -21,9 +21,9 @@ export type ContentStatus =
   | 'any';
 
 /**
- * The representation formats accepted by single-comment retrieval endpoints
+ * The representation formats that the endpoints for one comment accept
  * (`GET /footer-comments/{id}`, `GET /inline-comments/{id}`).
- * Mirrors the OpenAPI `PrimaryBodyRepresentationSingle` enum (7 values).
+ * The type has the same values as the OpenAPI `PrimaryBodyRepresentationSingle` enum (7 values).
  */
 export type PrimaryBodyRepresentationSingle =
   | 'storage'
@@ -35,24 +35,24 @@ export type PrimaryBodyRepresentationSingle =
   | 'editor';
 
 /**
- * The representation formats accepted by comment list endpoints.
- * Mirrors the OpenAPI `PrimaryBodyRepresentation` enum — only `storage`
- * and `atlas_doc_format` are valid (no `view`, no `raw`).
+ * The representation formats that the comment list endpoints accept.
+ * The type has the same values as the OpenAPI `PrimaryBodyRepresentation` enum.
+ * Only `storage` and `atlas_doc_format` are accepted. `view` and `raw` are not accepted.
  */
 export type PrimaryBodyRepresentation = 'storage' | 'atlas_doc_format';
 
 /**
- * The `properties` sub-object returned inside `InlineCommentModel`.
- * Mirrors the OpenAPI `InlineCommentProperties` schema.
+ * The `properties` sub-object that the server returns in `InlineCommentModel`.
+ * The type has the same shape as the OpenAPI `InlineCommentProperties` schema.
  */
 export interface InlineCommentProperties {
-  /** Property value used to reference the highlighted element in DOM. */
+  /** The property value that refers to the highlighted element in the DOM. */
   readonly inlineMarkerRef?: string;
-  /** Text that is highlighted. */
+  /** The text that the user highlighted. */
   readonly inlineOriginalSelection?: string;
 }
 
-/** Confluence Footer Comment (mirrors `FooterCommentModel`). */
+/** A Confluence footer comment. It has the same shape as `FooterCommentModel`. */
 export interface FooterComment {
   readonly id: string;
   readonly status?: ContentStatus;
@@ -67,7 +67,7 @@ export interface FooterComment {
   readonly _links?: Record<string, string>;
 }
 
-/** Confluence Inline Comment (mirrors `InlineCommentModel`). */
+/** A Confluence inline comment. It has the same shape as `InlineCommentModel`. */
 export interface InlineComment {
   readonly id: string;
   readonly status?: ContentStatus;
@@ -85,9 +85,9 @@ export interface InlineComment {
 }
 
 /**
- * Child inline-comment returned by `GET /inline-comments/{id}/children`.
- * Mirrors the OpenAPI `InlineCommentChildrenModel` schema — note the `body`
- * here uses `BodyBulk` (`storage` + `atlas_doc_format` only, no `view`).
+ * A child inline comment that `GET /inline-comments/{id}/children` returns.
+ * The type has the same shape as the OpenAPI `InlineCommentChildrenModel` schema.
+ * The `body` property uses `BodyBulk` (only `storage` and `atlas_doc_format`, no `view`).
  */
 export interface InlineCommentChild {
   readonly id?: string;
@@ -108,9 +108,9 @@ export interface InlineCommentChild {
 }
 
 /**
- * Version entry returned by `GET /inline-comments/{id}/versions`.
- * Mirrors the OpenAPI `CommentVersion` schema — includes a `comment` field
- * (absent from the generic `ContentVersion`).
+ * A version entry that `GET /inline-comments/{id}/versions` returns.
+ * The type has the same shape as the OpenAPI `CommentVersion` schema.
+ * It has a `comment` property, which the generic `ContentVersion` does not have.
  */
 export interface CommentVersion {
   readonly number?: number;
@@ -118,7 +118,7 @@ export interface CommentVersion {
   readonly message?: string;
   readonly createdAt?: string;
   readonly minorEdit?: boolean;
-  /** The versioned comment entity referenced by this version entry. */
+  /** The versioned comment entity that this version entry refers to. */
   readonly comment?: {
     readonly id?: string;
     readonly title?: string;
@@ -133,9 +133,9 @@ export interface CommentVersion {
 }
 
 /**
- * Detailed version response for `GET /inline-comments/{id}/versions/{version-number}`
+ * The detailed version response of `GET /inline-comments/{id}/versions/{version-number}`
  * and `GET /footer-comments/{id}/versions/{version-number}`.
- * Mirrors the OpenAPI `DetailedVersion` schema.
+ * The type has the same shape as the OpenAPI `DetailedVersion` schema.
  */
 export interface DetailedVersion {
   readonly number?: number;
@@ -149,7 +149,10 @@ export interface DetailedVersion {
   readonly nextVersion?: number;
 }
 
-/** Parameters for listing footer comments on a page or blog post. */
+/**
+ * The parameters of the request that gets one page of the footer comments on a Confluence page
+ * or a blog post.
+ */
 export interface ListFooterCommentsParams {
   readonly 'body-format'?: PrimaryBodyRepresentation;
   readonly status?: readonly ContentStatus[];
@@ -158,7 +161,10 @@ export interface ListFooterCommentsParams {
   readonly cursor?: string;
 }
 
-/** Request body for creating a footer comment (mirrors `CreateFooterCommentModel`). */
+/**
+ * The request body of a request that creates a footer comment. The type has the same shape as
+ * `CreateFooterCommentModel`.
+ */
 export interface CreateFooterCommentData {
   readonly pageId?: string;
   readonly blogPostId?: string;
@@ -171,7 +177,10 @@ export interface CreateFooterCommentData {
   };
 }
 
-/** Parameters for listing inline comments on a page or blog post. */
+/**
+ * The parameters of the request that gets one page of the inline comments on a Confluence page
+ * or a blog post.
+ */
 export interface ListInlineCommentsParams {
   readonly 'body-format'?: PrimaryBodyRepresentation;
   readonly status?: readonly ContentStatus[];
@@ -181,7 +190,10 @@ export interface ListInlineCommentsParams {
   readonly cursor?: string;
 }
 
-/** Request body for creating an inline comment (mirrors `CreateInlineCommentModel`). */
+/**
+ * The request body of a request that creates an inline comment. The type has the same shape as
+ * `CreateInlineCommentModel`.
+ */
 export interface CreateInlineCommentData {
   readonly pageId?: string;
   readonly blogPostId?: string;
@@ -197,7 +209,7 @@ export interface CreateInlineCommentData {
   };
 }
 
-/** Query parameters for `GET /footer-comments` (tenant-wide list). */
+/** The query parameters for `GET /footer-comments` (the tenant-wide list). */
 export interface ListFooterCommentsTenantParams {
   readonly 'body-format'?: PrimaryBodyRepresentation;
   readonly sort?: CommentSortOrder;
@@ -206,9 +218,9 @@ export interface ListFooterCommentsTenantParams {
 }
 
 /**
- * Query parameters for `GET /footer-comments/{comment-id}`. Each `include-*`
- * flag asks the server to inline the corresponding sub-resource so callers
- * can fetch the comment plus context in a single round-trip.
+ * The query parameters for `GET /footer-comments/{comment-id}`. Each `include-*` parameter tells
+ * the server to put the sub-resource that the parameter names in the response. Thus the caller
+ * gets the comment and its sub-resources with one request.
  */
 export interface GetFooterCommentParams {
   readonly 'body-format'?: PrimaryBodyRepresentationSingle;
@@ -221,9 +233,9 @@ export interface GetFooterCommentParams {
 }
 
 /**
- * Query parameters for `GET /inline-comments/{comment-id}`. Each `include-*`
- * flag asks the server to inline the corresponding sub-resource so callers
- * can fetch the comment plus context in a single round-trip.
+ * The query parameters for `GET /inline-comments/{comment-id}`. Each `include-*` parameter tells
+ * the server to put the sub-resource that the parameter names in the response. Thus the caller
+ * gets the comment and its sub-resources with one request.
  */
 export interface GetInlineCommentParams {
   readonly 'body-format'?: PrimaryBodyRepresentationSingle;
@@ -235,7 +247,7 @@ export interface GetInlineCommentParams {
   readonly 'include-version'?: boolean;
 }
 
-/** Query parameters for `GET /footer-comments/{id}/children`. */
+/** The query parameters for `GET /footer-comments/{id}/children`. */
 export interface ListFooterCommentChildrenParams {
   readonly 'body-format'?: PrimaryBodyRepresentation;
   readonly sort?: CommentSortOrder;
@@ -243,7 +255,7 @@ export interface ListFooterCommentChildrenParams {
   readonly limit?: number;
 }
 
-/** Child (reply) entry returned by `GET /footer-comments/{id}/children`. */
+/** A child (reply) entry that `GET /footer-comments/{id}/children` returns. */
 export interface FooterCommentChild {
   readonly id: string;
   readonly status?: string;
@@ -254,34 +266,34 @@ export interface FooterCommentChild {
   readonly _links?: Record<string, string>;
 }
 
-/** Response shape for `GET /footer-comments/{id}/likes/count`. */
+/** The response shape for `GET /footer-comments/{id}/likes/count`. */
 export interface FooterCommentLikeCount {
   readonly count: number;
 }
 
-/** Like entry returned by `GET /footer-comments/{id}/likes/users`. */
+/** A like entry that `GET /footer-comments/{id}/likes/users` returns. */
 export interface FooterCommentLike {
   readonly accountId?: string;
 }
 
-/** Query parameters for `GET /footer-comments/{id}/likes/users`. */
+/** The query parameters for `GET /footer-comments/{id}/likes/users`. */
 export interface ListFooterCommentLikeUsersParams {
   readonly cursor?: string;
   readonly limit?: number;
 }
 
-/** Permitted operation entry returned by `GET /footer-comments/{id}/operations`. */
+/** An entry for a permitted operation. `GET /footer-comments/{id}/operations` returns it. */
 export interface FooterCommentOperation {
   readonly operation?: string;
   readonly targetType?: string;
 }
 
-/** Response shape for `GET /footer-comments/{id}/operations`. */
+/** The response shape for `GET /footer-comments/{id}/operations`. */
 export interface FooterCommentOperationsResponse {
   readonly operations?: readonly FooterCommentOperation[];
 }
 
-/** Query parameters for `GET /footer-comments/{id}/versions`. */
+/** The query parameters for `GET /footer-comments/{id}/versions`. */
 export interface ListFooterCommentVersionsParams {
   readonly 'body-format'?: PrimaryBodyRepresentation;
   readonly sort?: VersionSortOrder;
@@ -289,7 +301,7 @@ export interface ListFooterCommentVersionsParams {
   readonly limit?: number;
 }
 
-/** Version summary returned by `GET /footer-comments/{id}/versions`. */
+/** A version summary that `GET /footer-comments/{id}/versions` returns. */
 export interface FooterCommentVersionSummary {
   readonly number?: number;
   readonly message?: string;
@@ -299,19 +311,19 @@ export interface FooterCommentVersionSummary {
 }
 
 /**
- * Detailed version response shape for
+ * The detailed version response shape of
  * `GET /footer-comments/{id}/versions/{version-number}`.
  *
- * The OpenAPI spec returns `DetailedVersion` — re-exported here for
- * the footer-comment version-detail surface. See {@link DetailedVersion}.
+ * The response in the OpenAPI spec is `DetailedVersion`. This module exports it again as this
+ * type, for the detailed version of a footer comment. See {@link DetailedVersion}.
  */
 export type FooterCommentVersionDetail = DetailedVersion;
 
 /**
- * Sort tokens accepted by the inline-comment list endpoints (tenant-wide list
- * and the per-comment `/children` collection). Mirrors the `CommentSortOrder`
- * enum in the OpenAPI spec — the default direction is ascending; prefix with
- * `-` for descending.
+ * The sort values that the inline comment list endpoints accept (the tenant-wide list and the
+ * `/children` collection of each comment). The type has the same values as the `CommentSortOrder`
+ * enum in the OpenAPI spec. The default direction is ascending. For a descending sort, put `-`
+ * before the value.
  */
 export type InlineCommentSortOrder =
   | 'created-date'
@@ -319,7 +331,7 @@ export type InlineCommentSortOrder =
   | 'modified-date'
   | '-modified-date';
 
-/** Parameters for tenant-wide `GET /inline-comments`. */
+/** The parameters for tenant-wide `GET /inline-comments`. */
 export interface ListInlineCommentsAllParams {
   readonly 'body-format'?: PrimaryBodyRepresentation;
   readonly sort?: InlineCommentSortOrder;
@@ -327,7 +339,7 @@ export interface ListInlineCommentsAllParams {
   readonly cursor?: string;
 }
 
-/** Parameters for `GET /inline-comments/{id}/children`. */
+/** The parameters for `GET /inline-comments/{id}/children`. */
 export interface ListInlineCommentChildrenParams {
   readonly 'body-format'?: PrimaryBodyRepresentation;
   readonly sort?: InlineCommentSortOrder;
@@ -335,13 +347,13 @@ export interface ListInlineCommentChildrenParams {
   readonly cursor?: string;
 }
 
-/** Parameters for `GET /inline-comments/{id}/likes/users`. */
+/** The parameters for `GET /inline-comments/{id}/likes/users`. */
 export interface ListInlineCommentLikeUsersParams {
   readonly limit?: number;
   readonly cursor?: string;
 }
 
-/** Parameters for `GET /inline-comments/{id}/versions`. */
+/** The parameters for `GET /inline-comments/{id}/versions`. */
 export interface ListInlineCommentVersionsParams {
   readonly 'body-format'?: PrimaryBodyRepresentation;
   readonly sort?: VersionSortOrder;
@@ -350,40 +362,39 @@ export interface ListInlineCommentVersionsParams {
 }
 
 /**
- * Request body for `PUT /inline-comments/{id}`. Extends the shared
- * {@link UpdateCommentData} shape with an optional `resolved` flag — the
- * inline-comment endpoint is the resolve / unresolve verb for an inline
- * thread (spec: `UpdateInlineCommentModel`). Footer comments do not expose
- * this field and continue to use {@link UpdateCommentData}.
+ * The request body of `PUT /inline-comments/{id}`. It extends the shared
+ * {@link UpdateCommentData} shape with an optional `resolved` property. The inline comment
+ * endpoint resolves or unresolves an inline thread (spec: `UpdateInlineCommentModel`).
+ * Footer comments do not have this property and continue to use {@link UpdateCommentData}.
  */
 export interface UpdateInlineCommentData extends UpdateCommentData {
   readonly resolved?: boolean;
 }
 
 /**
- * Response shape for `GET /inline-comments/{id}/likes/count`. The endpoint
- * returns a bare `{ count }` object; this SDK preserves the shape verbatim.
+ * The response shape for `GET /inline-comments/{id}/likes/count`. The endpoint returns a
+ * `{ count }` object with no wrapper. The SDK does not change this shape.
  */
 export interface InlineCommentLikesCount {
   readonly count?: number;
 }
 
 /**
- * Entry returned by `GET /inline-comments/{id}/likes/users`. The endpoint
- * returns Atlassian account identifiers; the OpenAPI spec exposes only the
- * `accountId` field and callers should treat the shape as forward-compatible.
+ * An entry that `GET /inline-comments/{id}/likes/users` returns. The endpoint returns Atlassian
+ * account IDs. The OpenAPI spec shows only the `accountId` property. Callers should think of the
+ * shape as forward-compatible.
  */
 export interface InlineCommentLikeUser {
   readonly accountId?: string;
 }
 
-/** Permitted operation entry returned by `GET /inline-comments/{id}/operations`. */
+/** An entry for a permitted operation. `GET /inline-comments/{id}/operations` returns it. */
 export interface InlineCommentOperation {
   readonly operation?: string;
   readonly targetType?: string;
 }
 
-/** Response shape for `GET /inline-comments/{id}/operations`. */
+/** The response shape for `GET /inline-comments/{id}/operations`. */
 export interface InlineCommentOperationsResponse {
   readonly operations?: readonly InlineCommentOperation[];
 }

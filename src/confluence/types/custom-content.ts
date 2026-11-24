@@ -13,16 +13,15 @@ import type {
 } from './common.js';
 
 /**
- * Body format vocabulary for `GET /custom-content` and
- * `GET /custom-content/{id}/versions` — the spec's
- * `CustomContentBodyRepresentation` enum.
+ * The body formats for `GET /custom-content` and `GET /custom-content/{id}/versions`. The type is
+ * the `CustomContentBodyRepresentation` enum of the spec.
  */
 export type CustomContentBodyRepresentation = 'raw' | 'storage' | 'atlas_doc_format';
 
 /**
- * Extended body format vocabulary accepted only by `GET /custom-content/{id}`
- * — the spec's `CustomContentBodyRepresentationSingle` enum (adds the
- * read-only `view`, `export_view`, and `anonymous_export_view` projections).
+ * The extended set of body formats. Only `GET /custom-content/{id}` accepts this full set. The type
+ * is the `CustomContentBodyRepresentationSingle` enum of the spec. It adds the read-only `view`,
+ * `export_view`, and `anonymous_export_view` projections.
  */
 export type CustomContentBodyRepresentationSingle =
   | CustomContentBodyRepresentation
@@ -31,10 +30,10 @@ export type CustomContentBodyRepresentationSingle =
   | 'anonymous_export_view';
 
 /**
- * Envelope used for the inlined sub-resources on `CustomContent` (`labels`,
- * `properties`, `operations`, `versions`) populated when the matching
- * `include-*` query flag is set on `GET /custom-content/{id}`. Mirrors the
- * OpenAPI `OptionalFieldMeta` + `OptionalFieldLinks` pairing.
+ * The envelope for the sub-resources of `CustomContent` (`labels`, `properties`, `operations`,
+ * `versions`). The server includes a sub-resource in the item if its `include-*` query flag is set
+ * on `GET /custom-content/{id}`. The interface has the same shape as the OpenAPI
+ * `OptionalFieldMeta` + `OptionalFieldLinks` pair.
  */
 export interface CustomContentNestedEnvelope<T> {
   readonly results?: readonly T[];
@@ -42,7 +41,10 @@ export interface CustomContentNestedEnvelope<T> {
   readonly _links?: { readonly self?: string };
 }
 
-/** Confluence Custom Content item (mirrors `CustomContentSingle` from the v2 spec). */
+/**
+ * A Confluence Custom Content item. The interface has the same shape as `CustomContentSingle` in
+ * the v2 spec.
+ */
 export interface CustomContent {
   readonly id: string;
   readonly type: string;
@@ -51,37 +53,46 @@ export interface CustomContent {
   readonly spaceId?: string;
   readonly pageId?: string;
   readonly blogPostId?: string;
-  /** Set when the containing entity is another custom content item. */
+  /** The server sets this property if the containing entity is a different custom content item. */
   readonly customContentId?: string;
   readonly authorId?: string;
   readonly createdAt?: string;
   readonly version?: ConfluenceVersion;
   readonly body?: ContentBody;
-  /** Inlined when `include-labels=true`. */
+  /** The server includes this property if `include-labels=true`. */
   readonly labels?: CustomContentNestedEnvelope<Label>;
-  /** Inlined when `include-properties=true`. */
+  /** The server includes this property if `include-properties=true`. */
   readonly properties?: CustomContentNestedEnvelope<ContentProperty>;
-  /** Inlined when `include-operations=true`. */
+  /** The server includes this property if `include-operations=true`. */
   readonly operations?: CustomContentNestedEnvelope<CustomContentOperation>;
-  /** Inlined when `include-versions=true`. */
+  /** The server includes this property if `include-versions=true`. */
   readonly versions?: CustomContentNestedEnvelope<ConfluenceVersion>;
   readonly _links?: Record<string, string>;
 }
 
 /**
- * Parameters for `GET /custom-content`.
+ * The parameters for `GET /custom-content`.
  *
- * Wire keys are kebab-case where the spec uses kebab-case (`space-id`); the
- * SDK keeps the on-the-wire key verbatim rather than transliterating to camel
- * case. The Confluence server silently ignores unknown keys, so any drift
- * from the spec produces empty results instead of an error.
+ * The keys in the request are in kebab-case where the spec uses kebab-case (`space-id`). The SDK
+ * sends each key as the spec gives it and does not change it to camel case. The Confluence server
+ * ignores unknown keys and gives no error. Because of this, a key that is different from the spec
+ * gives empty results and no error.
  */
 export interface ListCustomContentParams {
-  /** Custom-content type key. Required by the spec; `list`/`listAll` throw without it. */
+  /**
+   * The custom-content type key. The spec makes this property necessary. If it is missing,
+   * `list`/`listAll` throw an error.
+   */
   readonly type?: string;
-  /** Filter by id(s). Spec `type: array` — sent as repeated `id` params. */
+  /**
+   * A filter for one or more IDs. The spec has `type: array`. The SDK sends one `id` parameter for
+   * each value.
+   */
   readonly id?: string | readonly (string | number)[];
-  /** Filter by space id(s). Spec `type: array` — sent as repeated `space-id` params. */
+  /**
+   * A filter for one or more space IDs. The spec has `type: array`. The SDK sends one `space-id`
+   * parameter for each value.
+   */
   readonly 'space-id'?: string | readonly (string | number)[];
   readonly sort?: CustomContentSortOrder;
   readonly 'body-format'?: CustomContentBodyRepresentation;
@@ -90,10 +101,10 @@ export interface ListCustomContentParams {
 }
 
 /**
- * Parameters for `GET /custom-content/{id}`. The `include-*` flags expand the
- * response envelope with the matching sub-resource (defaulting to omitted on
- * the wire). `include-version` (singular) inlines a single version object —
- * separate from `include-versions` which inlines the full version list.
+ * The parameters for `GET /custom-content/{id}`. Each `include-*` flag adds its sub-resource to the
+ * response envelope. By default, the request does not contain these flags. The `include-version`
+ * flag (singular) includes one version object. It is different from `include-versions`, which
+ * includes the full list of versions.
  */
 export interface GetCustomContentParams {
   readonly 'body-format'?: CustomContentBodyRepresentationSingle;
@@ -107,19 +118,17 @@ export interface GetCustomContentParams {
 }
 
 /**
- * Parameters for `DELETE /custom-content/{id}`. `purge=true` permanently
- * removes a previously-trashed item (the server returns 400 if the item is
- * not in `trashed` status).
+ * The parameters for `DELETE /custom-content/{id}`. `purge=true` permanently deletes an item that
+ * is in the trash. The server returns 400 if the item is not in `trashed` status.
  */
 export interface DeleteCustomContentParams {
   readonly purge?: boolean;
 }
 
 /**
- * Request body for `POST /custom-content`. Per the v2 spec, `body`, `title`,
- * and `type` are required. Containers (`spaceId`, `pageId`, `blogPostId`,
- * `customContentId`) are mutually exclusive on the server — pass the one that
- * matches the parent entity.
+ * The request body for `POST /custom-content`. The v2 spec makes `body`, `title`, and `type`
+ * necessary. The server does not accept more than one of the containers (`spaceId`, `pageId`,
+ * `blogPostId`, `customContentId`) in a request. Give the container that is for the parent entity.
  */
 export interface CreateCustomContentData {
   readonly type: string;
@@ -133,10 +142,9 @@ export interface CreateCustomContentData {
 }
 
 /**
- * Request body for `PUT /custom-content/{id}`. Per the v2 spec, `id`, `body`,
- * `status`, `title`, `type`, and `version` are required, and `status` is
- * restricted to the literal `'current'` (drafts cannot be updated through
- * this endpoint).
+ * The request body for `PUT /custom-content/{id}`. The v2 spec makes `id`, `body`, `status`,
+ * `title`, `type`, and `version` necessary. The `status` property can be only the literal
+ * `'current'`. This endpoint cannot update drafts.
  */
 export interface UpdateCustomContentData {
   readonly id: string;
@@ -152,8 +160,8 @@ export interface UpdateCustomContentData {
 }
 
 /**
- * Flat body envelope accepted by create/update — the spec's
- * `CustomContentBodyWrite` schema.
+ * The flat body envelope for create/update. The interface is the `CustomContentBodyWrite` schema
+ * of the spec.
  */
 export interface CustomContentBodyWrite {
   readonly representation: CustomContentBodyRepresentation;
@@ -161,9 +169,8 @@ export interface CustomContentBodyWrite {
 }
 
 /**
- * Nested body envelope accepted by create/update — the spec's
- * `CustomContentNestedBodyWrite` schema. Exactly one of `storage`,
- * `atlas_doc_format`, or `raw` should be set.
+ * The nested body envelope for create/update. The interface is the `CustomContentNestedBodyWrite`
+ * schema of the spec. You should set one of `storage`, `atlas_doc_format`, or `raw`, and no other.
  */
 export interface CustomContentNestedBodyWrite {
   readonly storage?: CustomContentBodyWrite;
@@ -171,7 +178,7 @@ export interface CustomContentNestedBodyWrite {
   readonly raw?: CustomContentBodyWrite;
 }
 
-/** Parameters for `GET /custom-content/{id}/attachments`. */
+/** The parameters for `GET /custom-content/{id}/attachments`. */
 export interface ListCustomContentAttachmentsParams {
   readonly sort?: AttachmentSortOrder;
   readonly cursor?: string;
@@ -181,7 +188,7 @@ export interface ListCustomContentAttachmentsParams {
   readonly limit?: number;
 }
 
-/** Parameters for `GET /custom-content/{id}/footer-comments`. */
+/** The parameters for `GET /custom-content/{id}/footer-comments`. */
 export interface ListCustomContentFooterCommentsParams {
   readonly 'body-format'?: 'storage' | 'atlas_doc_format';
   readonly cursor?: string;
@@ -189,7 +196,7 @@ export interface ListCustomContentFooterCommentsParams {
   readonly sort?: CommentSortOrder;
 }
 
-/** Parameters for `GET /custom-content/{id}/labels`. */
+/** The parameters for `GET /custom-content/{id}/labels`. */
 export interface ListCustomContentLabelsParams {
   readonly prefix?: LabelPrefix;
   readonly sort?: LabelSortOrder;
@@ -197,7 +204,7 @@ export interface ListCustomContentLabelsParams {
   readonly limit?: number;
 }
 
-/** Parameters for `GET /custom-content/{custom-content-id}/versions`. */
+/** The parameters for `GET /custom-content/{custom-content-id}/versions`. */
 export interface ListCustomContentVersionsParams {
   readonly 'body-format'?: CustomContentBodyRepresentation;
   readonly cursor?: string;
@@ -206,8 +213,8 @@ export interface ListCustomContentVersionsParams {
 }
 
 /**
- * Sort tokens accepted by `GET /custom-content/{id}/children` — mirrors the
- * spec's closed `ChildCustomContentSortOrder` enum.
+ * The sort values that `GET /custom-content/{id}/children` accepts. The type has the same values
+ * as the closed `ChildCustomContentSortOrder` enum of the spec.
  */
 export type ChildCustomContentSortOrder =
   | 'id'
@@ -217,7 +224,7 @@ export type ChildCustomContentSortOrder =
   | 'modified-date'
   | '-modified-date';
 
-/** Parameters for `GET /custom-content/{id}/children`. */
+/** The parameters for `GET /custom-content/{id}/children`. */
 export interface ListCustomContentChildrenParams {
   readonly cursor?: string;
   readonly limit?: number;
@@ -225,27 +232,30 @@ export interface ListCustomContentChildrenParams {
 }
 
 /**
- * Child custom content entry returned by `GET /custom-content/{id}/children`.
- * Mirrors the `ChildCustomContent` schema in the v2 OpenAPI spec — the server
- * trims the response to the subset listed here (no body / version / authoring
- * metadata).
+ * A child custom content entry that `GET /custom-content/{id}/children` returns. The interface has
+ * the same shape as the `ChildCustomContent` schema in the v2 OpenAPI spec. The server returns only
+ * the subset of properties that this interface lists. The response has no body, version, or
+ * authoring metadata.
  */
 export interface CustomContentChild {
   readonly id?: string;
-  /** Restricted to `current` / `archived` per `OnlyArchivedAndCurrentContentStatus`. */
+  /**
+   * The value can be only `current` / `archived`. The spec schema
+   * `OnlyArchivedAndCurrentContentStatus` gives this limit.
+   */
   readonly status?: 'current' | 'archived';
   readonly title?: string;
   readonly type?: string;
   readonly spaceId?: string;
 }
 
-/** Permitted operation entry returned by `GET /custom-content/{id}/operations`. */
+/** A permitted operation entry that `GET /custom-content/{id}/operations` returns. */
 export interface CustomContentOperation {
   readonly operation?: string;
   readonly targetType?: string;
 }
 
-/** Response shape for `GET /custom-content/{id}/operations`. */
+/** The shape of the response for `GET /custom-content/{id}/operations`. */
 export interface CustomContentOperationsResponse {
   readonly operations?: readonly CustomContentOperation[];
 }

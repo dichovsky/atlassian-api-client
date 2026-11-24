@@ -1,13 +1,12 @@
 import type { ContentSortOrder, ConfluenceVersion } from './common.js';
 
 /**
- * Confluence v2 embed (Smart Link in the content tree) — matches the
+ * A Confluence v2 embed (a Smart Link in the content tree). The interface has the same shape as the
  * `SmartLinkSingle` schema in the Confluence v2 OpenAPI spec.
  *
- * Embeds are first-class hierarchy nodes that wrap an external URL inside the
- * Confluence content tree, sharing the same identity / status / position /
- * author / owner / parent vocabulary as `Page`, `Whiteboard`, `Database`, and
- * `Folder`.
+ * An embed is a hierarchy node that puts an external URL in the Confluence content tree. It has
+ * the same identity, status, position, author, owner, and parent properties as `Page`,
+ * `Whiteboard`, `Database`, and `Folder`.
  */
 export interface Embed {
   readonly id: string;
@@ -20,7 +19,10 @@ export interface Embed {
   readonly authorId?: string;
   readonly ownerId?: string;
   readonly createdAt?: string;
-  /** Embedded URL of the Smart Link. Absent when the embed has no URL set. */
+  /**
+   * The embedded URL of the Smart Link. The property is not in the response if the embed has no
+   * URL.
+   */
   readonly embedUrl?: string;
   readonly spaceId?: string;
   readonly version?: ConfluenceVersion;
@@ -28,12 +30,12 @@ export interface Embed {
 }
 
 /**
- * Request body for `POST /embeds`.
+ * The request body of `POST /embeds`, which creates an embed.
  *
- * The OpenAPI spec marks only `spaceId` as required; `title`, `parentId`, and
- * `embedUrl` are optional (the server picks a default title and parents to
- * the space root when not supplied, and the embed starts with no URL when
- * `embedUrl` is omitted).
+ * The OpenAPI spec makes only `spaceId` necessary. The properties `title`, `parentId`, and
+ * `embedUrl` are optional. If the caller does not give a title, the server selects a default
+ * title. If the caller does not give a parent, the server puts the embed below the root of the
+ * space. If the caller does not give `embedUrl`, the embed has no URL at first.
  */
 export interface CreateEmbedData {
   readonly spaceId: string;
@@ -43,8 +45,9 @@ export interface CreateEmbedData {
 }
 
 /**
- * Parameters for `GET /embeds/{id}`. Each flag asks the server to inline an
- * extra block on the response — leaving them unset keeps the payload minimal.
+ * The parameters for `GET /embeds/{id}`. Each Boolean property tells the server to put one more
+ * group of data in the response. If the caller does not set the properties, the response body is
+ * the smallest possible.
  */
 export interface GetEmbedParams {
   readonly 'include-collaborators'?: boolean;
@@ -53,30 +56,30 @@ export interface GetEmbedParams {
   readonly 'include-properties'?: boolean;
 }
 
-/** Single ancestor entry returned by `GET /embeds/{id}/ancestors`. */
+/** One ancestor entry that `GET /embeds/{id}/ancestors` returns. */
 export interface EmbedAncestor {
   readonly id: string;
   readonly type?: 'page' | 'whiteboard' | 'database' | 'embed' | 'folder';
 }
 
-/** Parameters for listing embed ancestors. */
+/** The parameters of the request that gets the ancestors of an embed. */
 export interface ListEmbedAncestorsParams {
   readonly limit?: number;
 }
 
 /**
- * Response shape for `GET /embeds/{id}/ancestors`.
+ * The response shape for `GET /embeds/{id}/ancestors`.
  *
- * The endpoint returns a wrapped `{ results }` object **without** the
- * `_links.next` cursor — ancestor pagination is driven by re-calling the
- * endpoint with the highest ancestor's ID rather than a cursor token (same
- * convention as `/databases/{id}/ancestors` and `/folders/{id}/ancestors`).
+ * The endpoint returns a `{ results }` object that contains the ancestors, **without** the
+ * `_links.next` cursor. To get more ancestors, the caller sends a request to the endpoint again
+ * with the ID of the highest ancestor. The caller does not use a cursor. The endpoints
+ * `/databases/{id}/ancestors` and `/folders/{id}/ancestors` have the same behavior.
  */
 export interface EmbedAncestorsResponse {
   readonly results: readonly EmbedAncestor[];
 }
 
-/** Descendant entry returned by `GET /embeds/{id}/descendants`. */
+/** A descendant entry that `GET /embeds/{id}/descendants` returns. */
 export interface EmbedDescendant {
   readonly id: string;
   readonly status?: 'current' | 'archived';
@@ -87,14 +90,17 @@ export interface EmbedDescendant {
   readonly childPosition?: number;
 }
 
-/** Parameters for listing embed descendants (cursor-paginated). */
+/**
+ * The parameters of the request that gets the descendants of an embed. The request uses cursor
+ * pagination.
+ */
 export interface ListEmbedDescendantsParams {
   readonly limit?: number;
   readonly depth?: number;
   readonly cursor?: string;
 }
 
-/** Direct child entry returned by `GET /embeds/{id}/direct-children`. */
+/** A direct child entry that `GET /embeds/{id}/direct-children` returns. */
 export interface EmbedChild {
   readonly id: string;
   readonly status?: 'current' | 'archived';
@@ -105,12 +111,12 @@ export interface EmbedChild {
 }
 
 /**
- * Parameters for listing direct children of an embed.
+ * The parameters of the request that gets the direct children of an embed.
  *
- * Sort vocabulary reuses the shared `ContentSortOrder` enum already shipped
+ * The sort values come from the shared `ContentSortOrder` enum. The package also uses this enum
  * for `/databases/{id}/direct-children`, `/folders/{id}/direct-children`, and
- * `/whiteboards/{id}/direct-children` — the OpenAPI spec references the same
- * `ContentSortOrder` schema for all four endpoints.
+ * `/whiteboards/{id}/direct-children`. The OpenAPI spec refers to the same `ContentSortOrder`
+ * schema for all four endpoints.
  */
 export interface ListEmbedChildrenParams {
   readonly limit?: number;
@@ -118,13 +124,13 @@ export interface ListEmbedChildrenParams {
   readonly sort?: ContentSortOrder;
 }
 
-/** Permitted operation entry returned by `GET /embeds/{id}/operations`. */
+/** An entry for a permitted operation. `GET /embeds/{id}/operations` returns it. */
 export interface EmbedOperation {
   readonly operation?: string;
   readonly targetType?: string;
 }
 
-/** Response shape for `GET /embeds/{id}/operations`. */
+/** The response shape for `GET /embeds/{id}/operations`. */
 export interface EmbedOperationsResponse {
   readonly operations?: readonly EmbedOperation[];
 }

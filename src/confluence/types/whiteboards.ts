@@ -1,8 +1,8 @@
 import type { ContentSortOrder } from './common.js';
 
 /**
- * Allowed values for `WhiteboardCreateRequest.templateKey`.
- * Mirrors the closed enum (53 values) in the Confluence v2 OpenAPI spec.
+ * The values that `WhiteboardCreateRequest.templateKey` accepts.
+ * The type has the same values as the closed enum (53 values) in the Confluence v2 OpenAPI spec.
  */
 export type WhiteboardTemplateKey =
   | '2x2-prioritization'
@@ -60,8 +60,8 @@ export type WhiteboardTemplateKey =
   | 'swimlane-vertical';
 
 /**
- * Allowed values for `WhiteboardCreateRequest.locale`.
- * Mirrors the closed enum (21 values) in the Confluence v2 OpenAPI spec.
+ * The values that `WhiteboardCreateRequest.locale` accepts.
+ * The type has the same values as the closed enum (21 values) in the Confluence v2 OpenAPI spec.
  */
 export type WhiteboardLocale =
   | 'de-DE'
@@ -87,8 +87,8 @@ export type WhiteboardLocale =
   | 'es-ES';
 
 /**
- * Version metadata returned on a `WhiteboardSingle` response.
- * Matches the `Version` schema in the Confluence v2 OpenAPI spec.
+ * The version metadata in a `WhiteboardSingle` response.
+ * The type has the same shape as the `Version` schema in the Confluence v2 OpenAPI spec.
  */
 export interface WhiteboardVersion {
   readonly createdAt?: string;
@@ -99,8 +99,8 @@ export interface WhiteboardVersion {
 }
 
 /**
- * Confluence Whiteboard — matches the `WhiteboardSingle` schema in
- * the Confluence v2 OpenAPI spec.
+ * A Confluence whiteboard. The type has the same shape as the `WhiteboardSingle` schema in the
+ * Confluence v2 OpenAPI spec.
  */
 export interface Whiteboard {
   readonly id: string;
@@ -118,7 +118,7 @@ export interface Whiteboard {
   readonly _links?: Record<string, string>;
 }
 
-/** Request body for creating a whiteboard. */
+/** The request body of the request that creates a whiteboard. */
 export interface CreateWhiteboardData {
   readonly spaceId: string;
   readonly title?: string;
@@ -127,13 +127,15 @@ export interface CreateWhiteboardData {
   readonly locale?: WhiteboardLocale;
 }
 
-/** Query parameters for `POST /whiteboards`. */
+/** The query parameters of `POST /whiteboards`. */
 export interface CreateWhiteboardParams {
-  /** Create a private whiteboard visible only to the creator. */
+  /**
+   * If true, the server creates a private whiteboard. Only the user who creates it can see it.
+   */
   readonly private?: boolean;
 }
 
-/** Query parameters for `GET /whiteboards/{id}`. */
+/** The query parameters of `GET /whiteboards/{id}`. */
 export interface GetWhiteboardParams {
   readonly 'include-collaborators'?: boolean;
   readonly 'include-direct-children'?: boolean;
@@ -141,29 +143,29 @@ export interface GetWhiteboardParams {
   readonly 'include-properties'?: boolean;
 }
 
-/** Single ancestor entry returned by `GET /whiteboards/{id}/ancestors`. */
+/** One ancestor entry that `GET /whiteboards/{id}/ancestors` returns. */
 export interface WhiteboardAncestor {
   readonly id: string;
   readonly type?: 'page' | 'whiteboard' | 'database' | 'embed' | 'folder';
 }
 
-/** Parameters for listing whiteboard ancestors. */
+/** The parameters of the request that gets the ancestors of a whiteboard. */
 export interface ListWhiteboardAncestorsParams {
   readonly limit?: number;
 }
 
 /**
- * Response shape for `GET /whiteboards/{id}/ancestors`.
+ * The response of `GET /whiteboards/{id}/ancestors`.
  *
- * Like databases, the endpoint returns a wrapped `{ results }` object
- * **without** the `_links.next` cursor — additional pages are fetched by
- * re-calling with the highest ancestor's ID rather than a cursor token.
+ * As for databases, the endpoint returns a `{ results }` wrapper object **without** the
+ * `_links.next` cursor. A caller gets more pages when it sends the request again with the ID of
+ * the highest ancestor. The endpoint does not use a cursor for this.
  */
 export interface WhiteboardAncestorsResponse {
   readonly results: readonly WhiteboardAncestor[];
 }
 
-/** Descendant entry returned by `GET /whiteboards/{id}/descendants`. */
+/** A descendant entry that `GET /whiteboards/{id}/descendants` returns. */
 export interface WhiteboardDescendant {
   readonly id: string;
   readonly status?: 'current' | 'archived';
@@ -174,14 +176,14 @@ export interface WhiteboardDescendant {
   readonly childPosition?: number;
 }
 
-/** Parameters for listing whiteboard descendants. */
+/** The parameters of the request that gets the descendants of a whiteboard. */
 export interface ListWhiteboardDescendantsParams {
   readonly limit?: number;
   readonly depth?: number;
   readonly cursor?: string;
 }
 
-/** Direct child entry returned by `GET /whiteboards/{id}/direct-children`. */
+/** A direct child entry that `GET /whiteboards/{id}/direct-children` returns. */
 export interface WhiteboardChild {
   readonly id: string;
   readonly status?: 'current' | 'archived';
@@ -191,33 +193,33 @@ export interface WhiteboardChild {
   readonly childPosition?: number;
 }
 
-/** Parameters for listing direct children of a whiteboard. */
+/** The parameters of the request that gets the direct children of a whiteboard. */
 export interface ListWhiteboardChildrenParams {
   readonly limit?: number;
   readonly cursor?: string;
   /**
-   * Sort order. Whiteboards reuse the same `ContentSortOrder` vocabulary as
+   * The sort order. Whiteboards use the same `ContentSortOrder` values as
    * `/databases/{id}/direct-children`.
    */
   readonly sort?: ContentSortOrder;
 }
 
-/** Permitted operation entry returned by `GET /whiteboards/{id}/operations`. */
+/** A permitted operation entry that `GET /whiteboards/{id}/operations` returns. */
 export interface WhiteboardOperation {
   readonly operation?: string;
   readonly targetType?: string;
 }
 
-/** Response shape for `GET /whiteboards/{id}/operations`. */
+/** The response of `GET /whiteboards/{id}/operations`. */
 export interface WhiteboardOperationsResponse {
   readonly operations?: readonly WhiteboardOperation[];
 }
 
 /**
- * Request body for `PUT /whiteboards/{id}/classification-level`.
+ * The request body of `PUT /whiteboards/{id}/classification-level`.
  *
- * `id` is the classification level being applied and `status` must always
- * be `"current"` (the only value the server accepts).
+ * `id` identifies the classification level that the request applies. `status` must always be
+ * `"current"`. This is the only value that the server accepts.
  */
 export interface UpdateWhiteboardClassificationLevelData {
   readonly id: string;
@@ -225,11 +227,10 @@ export interface UpdateWhiteboardClassificationLevelData {
 }
 
 /**
- * Request body for `POST /whiteboards/{id}/classification-level/reset`.
+ * The request body of `POST /whiteboards/{id}/classification-level/reset`.
  *
- * Only `status: "current"` is required by the server; the request signals
- * that the whiteboard should fall back to the space-level default
- * classification.
+ * The server requires only `status: "current"`. The request tells the server to use the default
+ * classification of the space for the whiteboard.
  */
 export interface ResetWhiteboardClassificationLevelData {
   readonly status: 'current';

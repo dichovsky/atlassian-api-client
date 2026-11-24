@@ -11,8 +11,9 @@ import type {
 } from './common.js';
 
 /**
- * Content status enum for Confluence pages. Mirrors the OpenAPI `ContentStatus` schema.
- * Used for both the `status` field on `Page` and the `status` filter on list/get endpoints.
+ * The content status enum of a Confluence page. The type has the same values as the OpenAPI
+ * `ContentStatus` schema. The `status` property of `Page` uses this type. The `status` filter of
+ * the endpoints that get a list of pages or one page also uses it.
  */
 export type PageContentStatus =
   | 'current'
@@ -23,7 +24,7 @@ export type PageContentStatus =
   | 'deleted'
   | 'any';
 
-/** Status filters accepted specifically by `GET /pages/{id}`. */
+/** The status filters that `GET /pages/{id}` accepts. They are for this endpoint only. */
 export type PageLookupStatus =
   | 'current'
   | 'archived'
@@ -33,8 +34,9 @@ export type PageLookupStatus =
   | 'draft';
 
 /**
- * Sort tokens accepted by `GET /pages`. Mirrors the OpenAPI `PageSortOrder` enum.
- * Default direction is ascending; prefix with `-` for descending.
+ * The sort values that `GET /pages` accepts. The type has the same values as the OpenAPI
+ * `PageSortOrder` enum. The default direction is ascending. For descending, put `-` before the
+ * value.
  */
 export type ListPagesSortOrder =
   | 'id'
@@ -47,12 +49,12 @@ export type ListPagesSortOrder =
   | '-title';
 
 /**
- * Body-write representation accepted by `POST /pages` and `PUT /pages/{id}`.
- * Mirrors the OpenAPI `PageBodyWrite.representation` enum.
+ * The representation of the request body that `POST /pages` and `PUT /pages/{id}` accept. The
+ * type has the same values as the OpenAPI `PageBodyWrite.representation` enum.
  */
 export type PageBodyWriteRepresentation = 'storage' | 'atlas_doc_format' | 'wiki';
 
-/** Flat body shape accepted by the current `PageCreateRequest` contract. */
+/** The flat body shape that the current `PageCreateRequest` contract accepts. */
 export interface PageBodyWrite {
   readonly representation: PageBodyWriteRepresentation;
   readonly value: string;
@@ -62,8 +64,9 @@ export interface PageBodyWrite {
 }
 
 /**
- * Nested page-create body shape. Exactly one representation key is accepted,
- * matching the OpenAPI `PageNestedBodyWrite` description.
+ * The nested body shape of the request that creates a Confluence page. The shape accepts one
+ * representation key, and only one. This rule agrees with the OpenAPI `PageNestedBodyWrite`
+ * description.
  */
 export type PageNestedBodyWrite =
   | {
@@ -88,7 +91,10 @@ export type PageNestedBodyWrite =
       readonly value?: never;
     };
 
-/** Confluence Page. Covers fields from both `PageBulk` and `PageSingle` schemas. */
+/**
+ * A Confluence page. The interface has the properties of the `PageBulk` schema and of the
+ * `PageSingle` schema.
+ */
 export interface Page {
   readonly id: string;
   readonly status: PageContentStatus;
@@ -99,44 +105,51 @@ export interface Page {
   readonly position?: number | null;
   readonly authorId?: string;
   readonly ownerId?: string | null;
-  /** Account ID of the previous owner, or null if there is no previous owner. */
+  /** The account ID of the previous owner. The value is null if there is no previous owner. */
   readonly lastOwnerId?: string | null;
-  /** The subtype of the page (e.g. `'live'` for live docs). */
+  /** The subtype of the page, for example `'live'` for live docs. */
   readonly subtype?: string | null;
   readonly createdAt?: string;
   readonly version?: ConfluenceVersion;
   readonly body?: ContentBody;
-  /** Whether this page has been favorited by the current user (`PageSingle` only). */
+  /**
+   * If true, the current user has favorited this page.
+   * Only `PageSingle` has this property.
+   */
   readonly isFavoritedByCurrentUser?: boolean;
   readonly _links?: Record<string, string>;
 }
 
-/** Parameters for listing Confluence pages (`GET /pages`). */
+/** The parameters of `GET /pages`, which gets one page of Confluence pages. */
 export interface ListPagesParams {
-  /** Filter by one or more page IDs (type:array — sent as repeated `id` params). */
+  /**
+   * A filter by one or more Confluence page IDs. The type of this parameter in the spec is
+   * type:array. The request sends one `id` parameter for each value.
+   */
   readonly id?: readonly string[];
   readonly spaceId?: string;
   readonly title?: string;
   /**
-   * Status filter; `type:array` in the spec — sent as repeated path params.
-   * Accepts a single value or an array.
+   * A status filter. The type of this parameter in the spec is `type:array`. The client puts the
+   * values in the URL path, with one query parameter for each value. The property accepts one value
+   * or an array.
    */
   readonly status?: PageContentStatus | readonly PageContentStatus[];
   /**
-   * Subtype filter. Pass `'live'` to list only live docs, `'page'` for
-   * standard pages, or omit to return all subtypes.
+   * A subtype filter. The value `'live'` gets only live docs. The value `'page'` gets standard
+   * pages. If the caller gives no value, the request gets all subtypes.
    */
   readonly subtype?: 'live' | 'page';
   readonly sort?: ListPagesSortOrder;
-  /** Primary body representation to include in the response. */
+  /** The primary body representation that the response contains. */
   readonly 'body-format'?: 'storage' | 'atlas_doc_format';
   readonly limit?: number;
   readonly cursor?: string;
 }
 
-/** Parameters for retrieving a single Confluence page (`GET /pages/{id}`). */
+/** The parameters of `GET /pages/{id}`, which gets one Confluence page. */
 export interface GetPageParams {
-  /** Primary body representation to return. */
+  /** The primary body representation that the server returns. */
   readonly 'body-format'?:
     | 'storage'
     | 'atlas_doc_format'
@@ -145,49 +158,57 @@ export interface GetPageParams {
     | 'anonymous_export_view'
     | 'styled_view'
     | 'editor';
-  /** Return the draft version of the page instead of the current. */
+  /** If true, the server returns the draft version of the page and not the current version. */
   readonly 'get-draft'?: boolean;
   /**
-   * Status filter for the page; `type:array` in the spec — sent as repeated path params.
-   * Accepts a single value or an array.
+   * A status filter for the page. The type of this parameter in the spec is `type:array`. The
+   * client puts the values in the URL path, with one query parameter for each value. The property
+   * accepts one value or an array.
    */
   readonly status?: PageLookupStatus | readonly PageLookupStatus[];
   readonly version?: number;
-  /** Inline up to 50 labels in the response. */
+  /** If true, the server puts at most 50 labels in the response. */
   readonly 'include-labels'?: boolean;
-  /** Inline up to 50 content properties in the response. */
+  /** If true, the server puts at most 50 content properties in the response. */
   readonly 'include-properties'?: boolean;
-  /** Inline permitted operations in the response. */
+  /** If true, the server puts the permitted operations in the response. */
   readonly 'include-operations'?: boolean;
-  /** Inline up to 50 likes in the response. */
+  /** If true, the server puts at most 50 likes in the response. */
   readonly 'include-likes'?: boolean;
-  /** Inline up to 50 versions in the response. */
+  /** If true, the server puts at most 50 versions in the response. */
   readonly 'include-versions'?: boolean;
-  /** Inline the current version object in the response (default true server-side). */
+  /**
+   * If true, the server puts the current version object in the response. The server default is
+   * true.
+   */
   readonly 'include-version'?: boolean;
-  /** Inline whether the current user has favorited the page. */
+  /** If true, the response shows if the current user has favorited the page. */
   readonly 'include-favorited-by-current-user-status'?: boolean;
-  /** Inline web resources (CSS/JS). */
+  /** If true, the server puts the web resources (CSS/JS) in the response. */
   readonly 'include-webresources'?: boolean;
-  /** Inline collaborators. */
+  /** If true, the server puts the collaborators in the response. */
   readonly 'include-collaborators'?: boolean;
-  /** Inline up to 50 direct children. */
+  /** If true, the server puts at most 50 direct children in the response. */
   readonly 'include-direct-children'?: boolean;
 }
 
-/** Query parameters for creating a Confluence page (`POST /pages`). */
+/** The query parameters of `POST /pages`, which creates a Confluence page. */
 export interface CreatePageParams {
-  /** Tag the page as embedded and create it in NCS. */
+  /** If true, the server tags the page as embedded and creates it in NCS. */
   readonly embedded?: boolean;
-  /** Restrict the new page to its creator. */
+  /** If true, only the creator can access the new page. */
   readonly private?: boolean;
-  /** Create outside the space homepage tree; cannot be combined with `parentId`. */
+  /**
+   * If true, the server creates the page outside the homepage tree of the space. This property
+   * and `parentId` cannot be in the same request.
+   */
   readonly 'root-level'?: boolean;
 }
 
 /**
- * Backward-compatible title-required page-create shape. Kept as an interface
- * so downstream extension and declaration merging remain valid.
+ * A backward-compatible shape of the request that creates a page. The shape makes the title
+ * necessary. The type stays an interface, so that extension and declaration merging in the code
+ * of a caller continue to work.
  */
 export interface CreatePageData {
   readonly spaceId: string;
@@ -195,8 +216,8 @@ export interface CreatePageData {
   readonly parentId?: string;
   readonly status?: 'current' | 'draft';
   /**
-   * Pass `'live'` to create a live doc. Omit for a standard page.
-   * Only `'live'` is a valid value per spec.
+   * The value `'live'` creates a live doc. If the caller gives no value, the server creates a
+   * standard page. The spec allows only `'live'` as a value.
    */
   readonly subtype?: 'live';
   readonly body?: {
@@ -213,18 +234,18 @@ interface CreatePageRequestBase {
 }
 
 /**
- * Exact current request union for `POST /pages`. A title is required for the
- * default/current status but optional for draft creation. Existing
- * `CreatePageData` values remain assignable to this widened method input.
+ * The accurate current request union for `POST /pages`. A title is necessary for the default
+ * status or the current status. A title is optional if the request creates a draft. Values of
+ * `CreatePageData` continue to be assignable to this wider input of the resource method.
  */
 export type CreatePageRequest =
   | (CreatePageRequestBase & { readonly status: 'draft'; readonly title?: string })
   | (CreatePageRequestBase & { readonly status?: 'current'; readonly title: string });
 
 /**
- * Request body for updating a Confluence page (`PUT /pages/{id}`).
- * `body` is required by the spec (`PageUpdateRequest` schema `required` array
- * lists `id`, `status`, `title`, `body`, `version`).
+ * The request body of `PUT /pages/{id}`, which updates a Confluence page.
+ * The spec makes the `body` property necessary. The `required` array of the
+ * `PageUpdateRequest` schema lists `id`, `status`, `title`, `body`, `version`.
  */
 export interface UpdatePageData {
   readonly id: string;
@@ -236,48 +257,51 @@ export interface UpdatePageData {
     readonly value: string;
   };
   /**
-   * ID of the containing space.
-   * Note: moving a page to a different space is not currently supported.
+   * The ID of the space that contains the page.
+   * At this time, you cannot move a page to a different space.
    */
   readonly spaceId?: string;
   /**
-   * ID of the parent content.
-   * Allows the page to be moved under a different parent within the same space.
+   * The ID of the parent content.
+   * A caller can use this property to move the page to a different parent in the same space.
    */
   readonly parentId?: string;
-  /** Account ID of the page owner. Allows transferring ownership to another user. */
+  /**
+   * The account ID of the page owner.
+   * A caller can use this property to change the owner of the page to a different user.
+   */
   readonly ownerId?: string;
 }
 
-/** Parameters for deleting a Confluence page. */
+/** The parameters of the request that deletes a Confluence page. */
 export interface DeletePageParams {
   readonly purge?: boolean;
   readonly draft?: boolean;
 }
 
-/** Ancestor entry returned by `GET /pages/{id}/ancestors`. */
+/** An ancestor entry that `GET /pages/{id}/ancestors` returns. */
 export interface PageAncestor {
   readonly id: string;
   readonly type?: 'page' | 'whiteboard' | 'database' | 'embed' | 'folder';
 }
 
 /**
- * Response shape for `GET /pages/{id}/ancestors`.
+ * The response shape for `GET /pages/{id}/ancestors`.
  *
- * The spec wraps the result in `MultiEntityResult<Ancestor>` which includes a
- * `_links` object. Ancestor pagination is cursor-driven via `_links.next`.
+ * The spec puts the result in `MultiEntityResult<Ancestor>`, which includes a `_links` object.
+ * Ancestor pagination uses a cursor. The cursor is in `_links.next`.
  */
 export interface PageAncestorsResponse {
   readonly results: readonly PageAncestor[];
   readonly _links?: Record<string, string>;
 }
 
-/** Parameters for listing page ancestors. */
+/** The parameters of the request that gets the ancestors of a Confluence page. */
 export interface ListPageAncestorsParams {
   readonly limit?: number;
 }
 
-/** Descendant entry returned by `GET /pages/{id}/descendants`. */
+/** A descendant entry that `GET /pages/{id}/descendants` returns. */
 export interface PageDescendant {
   readonly id: string;
   readonly status?: 'current' | 'archived';
@@ -288,14 +312,17 @@ export interface PageDescendant {
   readonly childPosition?: number;
 }
 
-/** Parameters for listing page descendants (cursor-paginated). */
+/**
+ * The parameters of the request that gets the descendants of a Confluence page. The request uses
+ * cursor pagination.
+ */
 export interface ListPageDescendantsParams {
   readonly limit?: number;
   readonly depth?: number;
   readonly cursor?: string;
 }
 
-/** Direct child entry returned by `GET /pages/{id}/direct-children`. */
+/** A direct child entry that `GET /pages/{id}/direct-children` returns. */
 export interface PageChild {
   readonly id: string;
   readonly status?: 'current' | 'archived';
@@ -306,9 +333,9 @@ export interface PageChild {
 }
 
 /**
- * Parameters for listing direct children of a page.
+ * The parameters of the request that gets the direct children of a Confluence page.
  *
- * Sort vocabulary reuses the shared `ContentSortOrder` enum already shipped
+ * The sort values come from the shared `ContentSortOrder` enum. The package also uses this enum
  * for `/databases/{id}/direct-children` and `/folders/{id}/direct-children`.
  */
 export interface ListPageDirectChildrenParams {
@@ -318,8 +345,9 @@ export interface ListPageDirectChildrenParams {
 }
 
 /**
- * Sort tokens accepted by `GET /pages/{id}/children`. Mirrors the OpenAPI
- * `ChildPageSortOrder` enum — narrower than `ContentSortOrder` (no `title`).
+ * The sort values that `GET /pages/{id}/children` accepts. The type has the same values as the
+ * OpenAPI `ChildPageSortOrder` enum. The type has fewer values than `ContentSortOrder`. It has no
+ * `title` value.
  */
 export type ChildPageSortOrder =
   | 'created-date'
@@ -331,7 +359,7 @@ export type ChildPageSortOrder =
   | 'modified-date'
   | '-modified-date';
 
-/** Child-page entry returned by `GET /pages/{id}/children`. */
+/** A child-page entry that `GET /pages/{id}/children` returns. */
 export interface ChildPage {
   readonly id: string;
   readonly status?: 'current' | 'archived';
@@ -340,14 +368,20 @@ export interface ChildPage {
   readonly childPosition?: number | null;
 }
 
-/** Parameters for listing child pages (cursor-paginated). */
+/**
+ * The parameters of the request that gets the child pages of a Confluence page. The request uses
+ * cursor pagination.
+ */
 export interface ListChildPagesParams {
   readonly cursor?: string;
   readonly limit?: number;
   readonly sort?: ChildPageSortOrder;
 }
 
-/** Parameters for `GET /pages/{id}/custom-content`. The `type` filter is required by the server. */
+/**
+ * The parameters for `GET /pages/{id}/custom-content`. The server makes the `type` filter
+ * necessary.
+ */
 export interface ListPageCustomContentParams {
   readonly type: string;
   readonly sort?: CustomContentSortOrder;
@@ -356,17 +390,17 @@ export interface ListPageCustomContentParams {
   readonly 'body-format'?: 'raw' | 'storage' | 'atlas_doc_format';
 }
 
-/** Parameters for `GET /pages/{id}/classification-level`. */
+/** The parameters for `GET /pages/{id}/classification-level`. */
 export interface GetPageClassificationLevelParams {
   readonly status?: 'current' | 'draft' | 'archived';
 }
 
 /**
- * Request body for `PUT /pages/{id}/classification-level`.
+ * The request body of `PUT /pages/{id}/classification-level`.
  *
- * Same shape as the database / blog-post variants but `status` accepts both
- * `current` and `draft` (the page endpoint allows updating draft
- * classification independently from the published page).
+ * The shape is the same as the shape of the blog post variant. Unlike the database variant,
+ * `status` accepts `current` and `draft`. The endpoint for a page can update the classification
+ * of the draft independently of the published page.
  */
 export interface UpdatePageClassificationLevelData {
   readonly id: string;
@@ -374,61 +408,67 @@ export interface UpdatePageClassificationLevelData {
 }
 
 /**
- * Request body for `POST /pages/{id}/classification-level/reset`.
- * `status` accepts `current` or `draft` — the reset falls back to the
- * space-level default for the chosen revision stream.
+ * The request body of `POST /pages/{id}/classification-level/reset`.
+ * The `status` property accepts `current` or `draft`. The request sets the classification to the
+ * space-level default for the revision that the caller selects.
  */
 export interface ResetPageClassificationLevelData {
   readonly status: 'current' | 'draft';
 }
 
-/** Response shape for `GET /pages/{id}/likes/count`. */
+/** The response shape for `GET /pages/{id}/likes/count`. */
 export interface PageLikesCount {
   readonly count?: number;
 }
 
-/** Entry returned by `GET /pages/{id}/likes/users` (Atlassian `Like` schema). */
+/** An entry that `GET /pages/{id}/likes/users` returns (Atlassian `Like` schema). */
 export interface PageLikeUser {
   readonly accountId?: string;
 }
 
-/** Parameters for `GET /pages/{id}/likes/users`. */
+/** The parameters for `GET /pages/{id}/likes/users`. */
 export interface ListPageLikeUsersParams {
   readonly cursor?: string;
   readonly limit?: number;
 }
 
-/** Permitted operation entry returned by `GET /pages/{id}/operations`. */
+/** An entry for a permitted operation. `GET /pages/{id}/operations` returns it. */
 export interface PageOperation {
   readonly operation?: string;
   readonly targetType?: string;
 }
 
-/** Response shape for `GET /pages/{id}/operations`. */
+/** The response shape for `GET /pages/{id}/operations`. */
 export interface PageOperationsResponse {
   readonly operations?: readonly PageOperation[];
 }
 
-/** Request body for `POST /pages/{id}/redact`. Type-aliased to the shared redaction type. */
+/**
+ * The request body of `POST /pages/{id}/redact`. The type is an alias for the shared redaction
+ * type.
+ */
 export type RedactPageData = RedactBlogPostData;
 
-/** Response from `POST /pages/{id}/redact`. Type-aliased to the shared redaction response type. */
+/**
+ * The response of `POST /pages/{id}/redact`. The type is an alias for the shared redaction
+ * response type.
+ */
 export type RedactPageResponse = RedactBlogPostResponse;
 
 /**
- * Request body for `PUT /pages/{id}/title`.
+ * The request body of `PUT /pages/{id}/title`.
  *
- * Both fields are required by the server. `status` selects whether the title
- * update applies to the `current` (published) revision or the `draft`
- * revision — the title PUT does **not** require optimistic concurrency
- * (no `version.number` field), unlike the full page `update`.
+ * The server makes the two properties necessary. The `status` property selects the revision that
+ * the title update applies to: the `current` (published) revision or the `draft` revision.
+ * Optimistic concurrency is **not** necessary for the title PUT request. The request has no
+ * `version.number` property, unlike the full page `update`.
  */
 export interface UpdatePageTitleData {
   readonly status: 'current' | 'draft';
   readonly title: string;
 }
 
-/** Parameters for `GET /pages/{id}/footer-comments`. */
+/** The parameters for `GET /pages/{id}/footer-comments`. */
 export interface ListPageFooterCommentsParams {
   readonly 'body-format'?: 'storage' | 'atlas_doc_format';
   readonly status?: CommentStatus | readonly CommentStatus[];
@@ -437,7 +477,7 @@ export interface ListPageFooterCommentsParams {
   readonly limit?: number;
 }
 
-/** Parameters for `GET /pages/{id}/inline-comments`. */
+/** The parameters for `GET /pages/{id}/inline-comments`. */
 export interface ListPageInlineCommentsParams {
   readonly 'body-format'?: 'storage' | 'atlas_doc_format';
   readonly status?: CommentStatus | readonly CommentStatus[];
