@@ -168,7 +168,7 @@ export type {
   DownloadAttachmentThumbnailParams,
 } from './resources/issue-attachments.js';
 export type {
-  /** Paginated response for GET /rest/api/3/label. */
+  /** The paginated response for GET /rest/api/3/label. */
   LabelsResponse,
 } from './resources/labels.js';
 export { LabelsResource } from './resources/labels.js';
@@ -1150,13 +1150,14 @@ export { IssueLinkTypeResource } from './resources/issuelinktype.js';
 
 export type {
   /**
-   * Key fields from a linked issue returned in `LinkedIssue.fields` (response-only).
-   * Spec: `Fields` schema.
+   * The key fields of a linked issue that the server returns in `LinkedIssue.fields`. This type is
+   * for responses only. Spec: `Fields` schema.
    */
   LinkedIssueFields,
   /**
-   * Comment optionally attached to the outward issue when creating an issue link.
-   * Spec: `Comment` schema (only writable fields listed; additionalProperties allowed).
+   * An optional comment. The server attaches it to the outward issue when the caller creates an
+   * issue link. Spec: `Comment` schema. The type lists only the fields that the caller can write.
+   * The schema allows additionalProperties.
    */
   IssueLinkComment,
 } from './resources/issuelink.js';
@@ -1257,35 +1258,41 @@ export type {
 } from './resources/addons.js';
 export { AddonsResource } from './resources/addons.js';
 export type {
-  /** Avatar URL set for a Jira user on a worklog. */
+  /** The set of avatar URLs for a Jira user on a worklog. */
   WorklogAvatarUrls,
-  /** Full user details on a worklog. Spec: `UserDetails`. */
+  /** All the information about a user on a worklog. Spec: `UserDetails`. */
   WorklogUserDetails,
-  /** Visibility restriction on a worklog. Spec: `Visibility`. */
+  /** The limit on who can see a worklog. Spec: `Visibility`. */
   WorklogVisibility,
-  /** A full Jira worklog record as returned by POST /worklog/list. */
+  /** A full Jira worklog record that the server returns for POST /worklog/list. */
   Worklog,
-  /** A single changed worklog entry in a ChangedWorklogs page. */
+  /** One changed worklog entry in a page of ChangedWorklogs. */
   ChangedWorklog,
-  /** Response for GET /worklog/deleted and GET /worklog/updated. */
+  /** The response for GET /worklog/deleted and GET /worklog/updated. */
   ChangedWorklogs,
 } from './resources/worklog.js';
 export { WorklogResource } from './resources/worklog.js';
 export type {
-  /** Context in which a UI modification is applied (response shape; readOnly fields present). */
+  /**
+   * The context in which a UI modification applies. This type is for responses. It has the
+   * readOnly fields.
+   */
   UiModificationContextDetails,
   UiModificationViewType,
-  /** Context input for create/update requests (readOnly fields omitted). */
+  /**
+   * The context input for create requests and update requests. It does not have the readOnly
+   * fields.
+   */
   UiModificationContextInput,
-  /** A Jira UI modification as returned by GET /rest/api/3/uiModifications. */
+  /** A Jira UI modification that the server returns for GET /rest/api/3/uiModifications. */
   UiModificationDetails,
-  /** Response from POST /rest/api/3/uiModifications — only {id, self}. */
+  /** The response from POST /rest/api/3/uiModifications. It has only {id, self}. */
   UiModificationIdentifiers,
-  /** Body for POST /rest/api/3/uiModifications. */
+  /** The request body for POST /rest/api/3/uiModifications. */
   CreateUiModificationDetails,
-  /** Body for PUT /rest/api/3/uiModifications/{uiModificationId}. */
+  /** The request body for PUT /rest/api/3/uiModifications/{uiModificationId}. */
   UpdateUiModificationDetails,
-  /** Query parameters for GET /rest/api/3/uiModifications. */
+  /** The query parameters for GET /rest/api/3/uiModifications. */
   ListUiModificationsParams,
 } from './resources/uimodifications.js';
 export { UiModificationsResource } from './resources/uimodifications.js';

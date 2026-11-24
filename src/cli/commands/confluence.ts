@@ -43,7 +43,7 @@ import type {
   WhiteboardTemplateKey,
 } from '../../confluence/index.js';
 
-/** Execute a Confluence CLI command. Returns the data to be printed. */
+/** Runs a Confluence CLI command. Returns the data that the CLI prints. */
 export async function executeConfluenceCommand(
   cmd: ParsedCommand,
   globals: GlobalOptions,
@@ -1416,11 +1416,10 @@ async function executeAttachments(client: ConfluenceClient, cmd: ParsedCommand):
 }
 
 /**
- * Parse the `--status` CLI flag into a non-empty list of
- * {@link AttachmentStatus} values. Accepts a single value (`current`) or
- * comma-separated (`current,archived`); rejects unknown tokens with the
- * standard `must be one of` error to match other enum flags. Duplicate
- * tokens are collapsed so the wire format never carries `status=a,a`.
+ * Parses the `--status` flag into a non-empty list of {@link AttachmentStatus} values. The flag
+ * accepts a single value (`current`) or a comma-separated list (`current,archived`). The function
+ * rejects unknown values with the standard `must be one of` error, so it agrees with the other
+ * enum flags. It removes duplicate values, so the request never has `status=a,a`.
  */
 function parseAttachmentStatuses(raw: string | undefined): readonly AttachmentStatus[] | undefined {
   if (raw === undefined) return undefined;
@@ -1572,10 +1571,10 @@ async function executeApp(client: ConfluenceClient, cmd: ParsedCommand): Promise
 }
 
 /**
- * Parse `--value` from the CLI as JSON when possible, falling back to the raw
- * string. Confluence app properties accept arbitrary JSON values, so callers
- * should typically pass JSON (e.g. `--value '{"enabled":true}'`); a bare
- * unquoted string like `--value hello` is preserved as the string `"hello"`.
+ * Parses `--value` from the CLI as JSON if it is valid JSON. If not, the function returns the raw
+ * string. Confluence app properties accept all JSON values, so the recommended input is JSON (for
+ * example `--value '{"enabled":true}'`). A bare unquoted string such as `--value hello` stays the
+ * string `"hello"`.
  */
 function parseJsonValue(raw: string): unknown {
   try {
@@ -1610,11 +1609,12 @@ async function executeContent(client: ConfluenceClient, cmd: ParsedCommand): Pro
 }
 
 /**
- * Parse the `--ids` flag into a non-empty array of content ids. Accepts either
- * a JSON array (`'["1","2",3]'`) or a comma-separated string (`"1,2,3"`).
- * JSON wins when the raw value parses successfully; otherwise we fall back to
- * splitting on commas. Numeric strings stay strings — the server accepts both
- * forms and we don't want to silently coerce ids that happen to be all-digit.
+ * Parses the `--ids` flag into a non-empty array of content IDs. The flag accepts a JSON array
+ * (`'["1","2",3]'`) or a comma-separated string (`"1,2,3"`). The function parses a value that
+ * starts with a left bracket as a JSON array. It throws an error if this JSON is not valid. It
+ * splits all other values on commas. Numeric strings stay strings. The server accepts an ID as a
+ * string or as a number. So the function does not change an ID that has only digits into a
+ * number.
  */
 function parseContentIds(raw: string): readonly (string | number)[] {
   const trimmed = raw.trim();
@@ -1897,9 +1897,9 @@ async function executeDataPolicies(client: ConfluenceClient, cmd: ParsedCommand)
 }
 
 /**
- * Split a comma-separated CLI flag into a trimmed, non-empty array. Returns
- * `undefined` when the input is unset so optional query params drop out
- * cleanly via spread-omit on the call site.
+ * Splits a comma-separated CLI flag into a trimmed, non-empty array. Returns `undefined` if the
+ * input is not set or if all the entries are empty. Then a spread-omit at the call site does not
+ * include the optional query parameters.
  */
 function parseCsvList(raw: string | undefined): readonly string[] | undefined {
   if (raw === undefined) return undefined;
@@ -1911,10 +1911,10 @@ function parseCsvList(raw: string | undefined): readonly string[] | undefined {
 }
 
 /**
- * Split a comma-separated flag of spec `int64` IDs into decimal strings, for
- * SDK params typed as strings. Kept as strings so IDs above
- * `Number.MAX_SAFE_INTEGER` stay exact; a malformed token (`abc`, `12abc`,
- * `0x10`) throws rather than widening or changing the filter.
+ * Splits a comma-separated flag of spec `int64` IDs into decimal strings, for SDK parameters that
+ * have the type string. The IDs stay strings. Then an ID above `Number.MAX_SAFE_INTEGER` keeps
+ * its correct value. The function throws an error for a malformed value (`abc`, `12abc`,
+ * `0x10`). It does not widen or change the filter.
  */
 function parseCsvIdList(raw: string | undefined, flag: string): readonly string[] | undefined {
   const ids = parseCsvList(raw);
@@ -1923,9 +1923,10 @@ function parseCsvIdList(raw: string | undefined, flag: string): readonly string[
 }
 
 /**
- * `pages list` / `blog-posts list --space-id`: one decimal space ID, trimmed.
- * The SDK sends it as one `space-id` value, so `1,2` would match no space
- * (multi-space listing is not supported yet); a blank value is refused.
+ * Returns the space ID for `pages list` / `blog-posts list --space-id`. The result is one decimal
+ * space ID, trimmed. The SDK sends it as one `space-id` value. A value such as `1,2` matches no
+ * space, so the function rejects it. Multi-space listing is not available at this time. The
+ * function rejects a blank value.
  */
 function singleSpaceId(opts: ParsedCommand['options']): string | undefined {
   const spaceId = trimmedFilter(opts, 'space-id');
@@ -1939,8 +1940,9 @@ function singleSpaceId(opts: ParsedCommand['options']): string | undefined {
 }
 
 /**
- * A single-value filter flag (`--role-type`, `--space-id`), sent trimmed. A present but
- * blank value is refused: it would go out blank and widen the listing.
+ * Returns the trimmed value of a single-value filter flag (`--role-type`, `--space-id`). The
+ * function rejects a flag that has a blank value. Without this check, the request sends the blank
+ * value and the listing widens.
  */
 function trimmedFilter(opts: ParsedCommand['options'], flag: string): string | undefined {
   const value = asString(opts[flag])?.trim();
@@ -1949,9 +1951,10 @@ function trimmedFilter(opts: ParsedCommand['options'], flag: string): string | u
 }
 
 /**
- * The raw value of a list filter flag, refusing one that is present but holds
- * no entries after trimming (`--page-id ,`, an empty shell variable): it would
- * drop out, or go out blank, and widen the listing instead of narrowing it.
+ * Returns the raw value of a list filter flag. The function rejects a flag that is given but has
+ * no entries after trimming (`--page-id ,`, an empty shell variable). Without this check, the
+ * request does not include the flag, or the request sends it blank. In each case the listing
+ * widens and does not narrow.
  */
 function nonEmptyFilter(opts: ParsedCommand['options'], flag: string): string | undefined {
   const raw = asString(opts[flag]);
@@ -2124,11 +2127,11 @@ const SPACE_SORT_ORDERS: readonly SpaceSortOrder[] = ['id', '-id', 'key', '-key'
 const SPACE_DESCRIPTION_FORMATS: readonly SpaceDescriptionFormat[] = ['plain', 'view'];
 
 /**
- * Split `--space-permissions` from the CLI into a non-empty array. Accepts a
- * comma-separated list of permission ids (e.g. `read/space,write/space`);
- * surrounding whitespace per entry is trimmed and empty entries are dropped.
- * Rejects an all-empty payload with a clear error so callers fail fast before
- * the HTTP round trip.
+ * Splits `--space-permissions` from the CLI into a non-empty array. The flag accepts a
+ * comma-separated list of permission IDs (for example `read/space,write/space`). The function
+ * trims the white space around each entry and removes the empty entries. It rejects a value in
+ * which all the entries are empty, with a clear error. Then callers fail fast, before the HTTP
+ * request.
  */
 function parseSpacePermissions(raw: string): readonly string[] {
   const items = raw
@@ -2208,11 +2211,11 @@ async function executeUsers(client: ConfluenceClient, cmd: ParsedCommand): Promi
 }
 
 /**
- * Split a required comma-separated CLI flag into a non-empty, trimmed list.
- * Surrounding whitespace per entry is trimmed and empty entries are dropped;
- * an all-empty payload throws `emptyError` so callers fail fast before the
- * HTTP round trip. Shared by `--emails` (users) and `--account-ids`
- * (users-bulk) so both get identical comma-separated batch semantics.
+ * Splits a required comma-separated CLI flag into a non-empty, trimmed list. The function trims
+ * the white space around each entry and removes the empty entries. If all the entries are empty,
+ * it throws `emptyError`, so callers fail fast before the HTTP request. `--emails` (users) and
+ * `--account-ids` (users-bulk) share this function. Then the two flags have the same
+ * comma-separated batch behavior.
  */
 function parseRequiredCsvList(raw: string, emptyError: string): readonly string[] {
   const items = raw
@@ -2226,10 +2229,10 @@ function parseRequiredCsvList(raw: string, emptyError: string): readonly string[
 }
 
 /**
- * Parse `--emails` from the CLI into a non-empty list. Mirrors the
- * `--account-ids` parsing used by `users-bulk` so callers get consistent
- * comma-separated batch semantics across both user resources: surrounding
- * whitespace per entry is trimmed and empty entries are dropped.
+ * Parses `--emails` from the CLI into a non-empty list. It matches the `--account-ids` parsing
+ * that `users-bulk` uses. Then callers get the same handling of a comma-separated batch in the two
+ * user resources. The function trims the white space around each entry and removes the empty
+ * entries.
  */
 function parseEmailList(raw: string): readonly string[] {
   return parseRequiredCsvList(raw, '--emails must contain at least one non-empty email address');
@@ -2251,11 +2254,11 @@ async function executeUsersBulk(client: ConfluenceClient, cmd: ParsedCommand): P
 }
 
 /**
- * The `version` of an update body: required `--version-number`, plus
- * `--message` as `version.message` when given (one flag name for the version
- * message across Confluence update actions, not a separate one). Shared by the
- * databases / embeds / folders / whiteboards `update-property` and
- * `footer-comments update` actions.
+ * Returns the `version` of an update body. The `--version-number` flag is required. If the user
+ * gives the `--message` flag, the result also has `version.message`. All the Confluence update
+ * actions use this one flag name for the version message and not a different flag. The
+ * `update-property` actions of databases, embeds, folders, and whiteboards, and the
+ * `footer-comments update` action, share this function.
  */
 function newVersion(opts: ParsedCommand['options']): { number: number; message?: string } {
   const number = requirePositiveInt(opts['version-number'], '--version-number');
@@ -2264,8 +2267,9 @@ function newVersion(opts: ParsedCommand['options']): { number: number; message?:
 }
 
 /**
- * `POST /folders` and `POST /embeds` take no `private` parameter, so a
- * `--private` there would be silently dropped and create visible content.
+ * Throws an error if the user gives `--private` to `POST /folders` or `POST /embeds`. These
+ * requests have no `private` parameter. Without this check, the request ignores the flag silently
+ * and creates content that is not private.
  */
 function rejectPrivate(opts: ParsedCommand['options'], resource: string): void {
   if (opts['private'] === true) {
@@ -2969,9 +2973,9 @@ function asPositiveInt(value: string | boolean | undefined, name: string): numbe
 }
 
 /**
- * Parse an optional non-negative integer flag (`--limit`, an epoch-millisecond
- * bound, a match index; zero included). A blank value is refused, not read as
- * 0 (`Number('')` is 0).
+ * Parses an optional non-negative integer flag (`--limit`, an epoch-millisecond bound, or a match
+ * index). The value 0 is valid. The function rejects a blank value and does not read it as 0
+ * (`Number('')` is 0).
  */
 function asNonNegativeInt(value: string | boolean | undefined, name: string): number | undefined {
   if (typeof value !== 'string') return undefined;
@@ -2983,9 +2987,9 @@ function asNonNegativeInt(value: string | boolean | undefined, name: string): nu
 }
 
 /**
- * Like {@link asPositiveInt} but rejects missing values: requires the flag,
- * then validates it is a positive integer. Returns the parsed number. The
- * thrown message matches the hand-rolled sites it replaces
+ * Works like {@link asPositiveInt}, but it rejects a missing value. It requires the flag, then
+ * validates that the value is a positive integer. Returns the parsed number. The error message
+ * matches the message of the hand-written checks that this function replaces
  * (`<name> must be a positive integer, got: <value>`).
  */
 function requirePositiveInt(value: string | boolean | undefined, name: string): number {
@@ -2998,8 +3002,9 @@ function requirePositiveInt(value: string | boolean | undefined, name: string): 
 }
 
 /**
- * Validate depth parameter for descendant/child queries (must be 1–10 per spec).
- * Returns `undefined` when unset, otherwise validates and returns the integer.
+ * Validates the depth parameter for the descendant and child queries. The spec says that the value
+ * must be 1–10. Returns `undefined` if the value is not set. If the value is set, the function
+ * validates it and returns the integer.
  */
 function asDepth(value: string | boolean | undefined): number | undefined {
   if (typeof value !== 'string') return undefined;
@@ -3011,9 +3016,9 @@ function asDepth(value: string | boolean | undefined): number | undefined {
 }
 
 /**
- * Narrow a free-form CLI string to a typed enum, rejecting anything outside the
- * allowlist with a user-facing error. Returns `undefined` when the flag is unset
- * so callers can use spread-omit on optional query keys.
+ * Narrows a free-form CLI string to a typed enum. The function rejects each value that is not in
+ * the allowlist, with an error message for the user. Returns `undefined` if the flag is not set,
+ * so callers can use a spread-omit on optional query keys.
  */
 function asEnum<T extends string>(
   value: string | boolean | undefined,
@@ -3028,10 +3033,10 @@ function asEnum<T extends string>(
 }
 
 /**
- * Parse a comma-separated CLI value into a typed enum array. Each comma-split
- * token is validated against the allowlist; an empty or missing input returns
- * `undefined` so callers can spread-omit the key. Use for query params that
- * the spec models as `array<enum>` (e.g. attachment `status`).
+ * Parses a comma-separated CLI value into a typed enum array. The function validates each value
+ * in the input against the allowlist. An empty or missing input returns `undefined`, so callers
+ * can use a spread-omit for the key. Use it for query parameters that the spec models as
+ * `array<enum>` (for example the attachment `status`).
  */
 function asEnumArray<T extends string>(
   value: string | boolean | undefined,
@@ -3054,8 +3059,8 @@ function asEnumArray<T extends string>(
 }
 
 /**
- * Like `asEnum` but rejects missing values. Use when the flag is required and
- * must come from a fixed allowlist (e.g. `tasks update --status`).
+ * Works like `asEnum`, but it rejects a missing value. Use it when the flag is required and the
+ * value must come from a fixed allowlist (for example `tasks update --status`).
  */
 function requireEnum<T extends string>(
   value: string | boolean | undefined,
@@ -3082,9 +3087,9 @@ const PERMISSION_OPERATIONS: readonly ContentPermissionOperation[] = ['read', 'u
 const PERMISSION_PRINCIPAL_TYPES: readonly ContentPermissionPrincipalType[] = ['user', 'group'];
 
 /**
- * `--allow-self-lockout` is only forwarded when the flag is present: the API
- * default (`false`) protects the caller from removing their own access, so it
- * must never be opted into implicitly.
+ * The CLI sends `--allow-self-lockout` only if the user gives the flag. The API default (`false`)
+ * prevents a caller from removing its own access, so the CLI must never enable the option
+ * implicitly.
  */
 function selfLockoutParams(
   opts: ParsedCommand['options'],
@@ -3092,7 +3097,10 @@ function selfLockoutParams(
   return opts['allow-self-lockout'] === true ? { 'allow-self-lockout': true } : undefined;
 }
 
-/** `--operation` / `--principal-type` / `--principal-id` filters for list/delete permissions. */
+/**
+ * Returns the `--operation` / `--principal-type` / `--principal-id` filters for the list
+ * permissions and delete permissions CLI actions.
+ */
 function permissionFilterParams(opts: ParsedCommand['options']) {
   const operation = asEnum(opts['operation'], PERMISSION_OPERATIONS, 'operation');
   const principalType = asEnum(
@@ -3108,7 +3116,10 @@ function permissionFilterParams(opts: ParsedCommand['options']) {
   };
 }
 
-/** Parse `--body` as the `{ "permissions": [...] }` request for add/set permissions. */
+/**
+ * Parses `--body` as the `{ "permissions": [...] }` request for the add permissions and set
+ * permissions CLI actions.
+ */
 function permissionsRequestBody(opts: ParsedCommand['options']): ContentPermissionsRequest {
   const parsed = parseJsonValue(requireOpt(opts['body'], '--body'));
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
@@ -3119,7 +3130,9 @@ function permissionsRequestBody(opts: ParsedCommand['options']): ContentPermissi
   return parsed as ContentPermissionsRequest;
 }
 
-/** Parse `--filter` as a JSON object mapping database field IDs to filter conditions. */
+/**
+ * Parses `--filter` as a JSON object that maps database field IDs to filter conditions.
+ */
 function parseEntryFilter(raw: string | undefined): DatabaseEntryFilter | undefined {
   if (raw === undefined) return undefined;
   const parsed = parseJsonValue(raw);
@@ -3308,9 +3321,9 @@ const WHITEBOARD_LOCALES: readonly WhiteboardLocale[] = [
 const CUSTOM_CONTENT_BODY_FORMATS = ['raw', 'storage', 'atlas_doc_format'] as const;
 
 /**
- * Extended body-format vocabulary accepted only by `GET /custom-content/{id}`
- * — adds the read-only `view`, `export_view`, and `anonymous_export_view`
- * projections from the spec's `CustomContentBodyRepresentationSingle` enum.
+ * The extended body-format values that only `GET /custom-content/{id}` accepts. They add the
+ * read-only `view`, `export_view`, and `anonymous_export_view` projections from the
+ * `CustomContentBodyRepresentationSingle` enum of the spec.
  */
 const CUSTOM_CONTENT_BODY_FORMATS_SINGLE = [
   'raw',
@@ -3341,7 +3354,7 @@ const CHILD_CUSTOM_CONTENT_SORT_ORDERS: readonly ChildCustomContentSortOrder[] =
   '-modified-date',
 ];
 
-/** Status filter for blog-post comment listings (spec: no `archived`). */
+/** The status filter for lists of blog post comments (the spec has no `archived` value). */
 const COMMENT_STATUSES: readonly CommentStatus[] = [
   'current',
   'deleted',
@@ -3350,7 +3363,7 @@ const COMMENT_STATUSES: readonly CommentStatus[] = [
   'draft',
 ];
 
-/** Status filter for page comment listings (`GET /pages/{id}/*-comments`). */
+/** The status filter for lists of page comments (`GET /pages/{id}/*-comments`). */
 const PAGE_COMMENT_STATUSES: readonly CommentStatus[] = [
   'current',
   'archived',
@@ -3372,20 +3385,20 @@ const INLINE_COMMENT_RESOLUTION_STATUSES: readonly InlineCommentResolutionStatus
 const CLASSIFICATION_STATUS = ['current', 'draft', 'archived'] as const;
 
 /**
- * Status enum accepted by `PUT /pages/{id}/classification-level` and the
- * matching reset endpoint — page allows both `current` and `draft` (unlike
- * the blog-post variant which is locked to `current`).
+ * The status enum that `PUT /pages/{id}/classification-level` and the matching reset endpoint
+ * accept. For a page, these endpoints accept `current` and `draft`. The blog post variant accepts
+ * only `current`.
  */
 const PAGE_CLASSIFICATION_STATUSES = ['current', 'draft'] as const;
 
 /**
- * Status enum accepted by `PUT /pages/{id}/title`. The endpoint targets
- * either the published (`current`) revision or the in-flight `draft`.
+ * The status enum that `PUT /pages/{id}/title` accepts. The endpoint targets the published
+ * (`current`) revision or the `draft` revision that is in progress.
  */
 const PAGE_TITLE_STATUSES = ['current', 'draft'] as const;
 const PAGE_CREATE_STATUSES = ['current', 'draft'] as const;
 const PAGE_CREATE_SUBTYPES = ['live'] as const;
-/** `subtype` filter accepted by `GET /pages`. */
+/** The `subtype` filter that `GET /pages` accepts. */
 const PAGE_LIST_SUBTYPES = ['live', 'page'] as const;
 /** `PUT /custom-content/{id}` accepts only `current`. */
 const CUSTOM_CONTENT_UPDATE_STATUSES = ['current'] as const;
@@ -3396,9 +3409,9 @@ const PAGE_BODY_WRITE_REPRESENTATIONS: readonly PageBodyWriteRepresentation[] = 
 ];
 
 /**
- * Sort tokens accepted by `GET /pages/{id}/children`. Mirrors the OpenAPI
- * `ChildPageSortOrder` enum — narrower than `ContentSortOrder` (no `title`
- * sort because child-page rows don't reliably carry a title field).
+ * The sort values that `GET /pages/{id}/children` accepts. They are the values of the OpenAPI
+ * `ChildPageSortOrder` enum. This enum is narrower than `ContentSortOrder`: it has no `title`
+ * sort, because the child page rows do not always have a title field.
  */
 const CHILD_PAGE_SORT_ORDERS: readonly ChildPageSortOrder[] = [
   'created-date',
@@ -3445,11 +3458,10 @@ interface FlatWriteBody<R extends string> {
 }
 
 /**
- * Build a content write body from `--body` (may be empty) plus
- * `--body-representation` (one of `representations`, default `storage`).
- * With `nested`, `--body-json` supplies an exact flat or nested body object
- * instead; without it `--body-json` is rejected rather than silently ignored.
- * Returns `undefined` when no body flag is given.
+ * Makes a content write body from `--body` (it can be empty) and `--body-representation` (one of
+ * `representations`). The default is `storage`. If `nested` is true, `--body-json` gives a flat or
+ * nested body object, and the function uses it without a change. If not, the function rejects
+ * `--body-json` and does not ignore it silently. Returns `undefined` if no body flag is given.
  */
 function makeWriteBody<R extends string>(
   opts: Record<string, string | boolean | undefined>,
@@ -3505,13 +3517,13 @@ function makeWriteBody<R extends string>(
   return { representation: representation ?? ('storage' as R), value };
 }
 
-/** Require a body built by {@link makeWriteBody}. */
+/** Requires a body that {@link makeWriteBody} makes. */
 function requireBody<B>(body: B | undefined): B {
   if (body === undefined) throw new Error('Missing required option: --body');
   return body;
 }
 
-/** `version` write object: `--version-number` plus the optional `--message`. */
+/** Makes the `version` write object from `--version-number` and the optional `--message`. */
 function versionData(
   number: number,
   opts: Record<string, string | boolean | undefined>,
@@ -3520,7 +3532,7 @@ function versionData(
   return message === undefined ? { number } : { number, message };
 }
 
-/** Parse `--value` as a JSON array of `{ principal, roleId }` role assignments. */
+/** Parses `--value` as a JSON array of `{ principal, roleId }` role assignments. */
 function parseRoleAssignments(raw: string): readonly unknown[] {
   const parsed = parseJsonValue(raw);
   if (!Array.isArray(parsed)) {
@@ -3532,9 +3544,9 @@ function parseRoleAssignments(raw: string): readonly unknown[] {
 }
 
 /**
- * `include-version` defaults to true on the wire. The router reports an
- * explicit false (`--no-include-version`, `--include-version false`) as
- * `no-include-version`, which must reach the wire as false.
+ * The API default of `include-version` is true. The router reports an explicit false
+ * (`--no-include-version`, `--include-version false`) as `no-include-version`. The function
+ * returns false for this value, because the request must send the explicit false.
  */
 function includeVersionFlag(
   opts: Record<string, string | boolean | undefined>,
@@ -3544,17 +3556,15 @@ function includeVersionFlag(
 }
 
 /**
- * Project the CLI flag bag onto a `GetBlogPostParams` query bag. Returns
- * `undefined` when no spec-mapped flag is set so the caller can short-circuit
- * to the no-arg `blogPosts.get(id)` overload (avoids sending an empty `query={}`
- * object to the transport).
+ * Maps the CLI flags to a `GetBlogPostParams` query object. Returns `undefined` if no flag that
+ * the spec maps is set. Then the caller can use the overload `blogPosts.get(id)`, which has no
+ * query argument. Then the transport does not get an empty `query={}` object.
  *
- * `--historical-version` maps to the `version` query param. `--get-draft` and
- * every `--include-*` flag except `--include-version` default to false on the
- * server, so they are sent only when true; an explicit false is left off.
- * `include-version` defaults to true, so an explicit false
- * (`--no-include-version` or `--include-version false`) is sent as `false`
- * (see {@link includeVersionFlag}).
+ * `--historical-version` maps to the `version` query parameter. The server default is false for
+ * `--get-draft` and for each `--include-*` flag, but not for `--include-version`. So the function
+ * sends these flags only if they are true. It does not send an explicit false. The default of
+ * `include-version` is true. So the function sends an explicit false (`--no-include-version` or
+ * `--include-version false`) as `false` (see {@link includeVersionFlag}).
  */
 function buildGetBlogPostParams(
   opts: Record<string, string | boolean | undefined>,
@@ -3582,7 +3592,7 @@ function buildGetBlogPostParams(
   return Object.keys(params).length === 0 ? undefined : (params as GetBlogPostParams);
 }
 
-/** Project the current `GET /pages/{id}` flags onto its query contract. */
+/** Maps the current `GET /pages/{id}` flags to its query contract. */
 function buildGetPageParams(
   opts: Record<string, string | boolean | undefined>,
 ): GetPageParams | undefined {
@@ -3616,7 +3626,10 @@ function buildGetPageParams(
   return Object.keys(params).length === 0 ? undefined : (params as GetPageParams);
 }
 
-/** Project `GET /spaces/{id}` flags while preserving the no-params overload. */
+/**
+ * Maps the `GET /spaces/{id}` flags to its query parameters. The function keeps the overload that
+ * has no parameters.
+ */
 function buildGetSpaceParams(
   opts: Record<string, string | boolean | undefined>,
 ): GetSpaceParams | undefined {

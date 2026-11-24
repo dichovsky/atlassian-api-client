@@ -1,18 +1,17 @@
 import type { OutputFormat } from './types.js';
 
 /**
- * Replace terminal-hijacking control bytes with their `\xNN` literal so
- * server-controlled content (issue summaries, comment bodies, error
- * messages, etc.) cannot inject escape sequences that re-paint the
- * operator's terminal (B027, B032).
+ * Replaces the terminal-hijacking control bytes with their `\xNN` literal. Then server-controlled
+ * content (for example issue summaries, comment bodies, and error messages) cannot put escape
+ * sequences in the output that change the display of the terminal of the operator (B027, B032).
  *
- * Control bytes replaced: C0 (0x00–0x1F) except `\t` and `\n`, DEL (0x7F),
- * and C1 (0x80–0x9F). These ranges carry every terminal-hijacking escape
- * (ANSI / OSC / DCS / CSI).
+ * The function replaces these control bytes: C0 (0x00–0x1F) but not `\t` and `\n`, DEL (0x7F),
+ * and C1 (0x80–0x9F). These ranges contain all the terminal-hijacking escapes (ANSI / OSC / DCS /
+ * CSI).
  *
- * Only sanitises when the target stream is a TTY; when stdout/stderr is
- * piped to a file or another process, the raw bytes are preserved so logs
- * stay faithful to wire content.
+ * The function replaces the bytes only if the target stream is a TTY. If stdout or stderr goes to a
+ * file or to a different process, the function keeps the raw bytes. Then the logs show the content
+ * as the server sent it.
  */
 function isTerminalControl(code: number): boolean {
   return (
@@ -60,7 +59,7 @@ function stderrIsTty(): boolean {
   return process.stderr.isTTY === true;
 }
 
-/** Format and print data to stdout based on the selected format. */
+/** Prints the data to stdout in the selected format. */
 export function printOutput(data: unknown, format: OutputFormat): void {
   switch (format) {
     case 'json':
@@ -100,15 +99,14 @@ function printJson(data: unknown): void {
 }
 
 /**
- * TTY-safe sanitiser that preserves JSON validity. Escapes the same
- * terminal-control byte ranges as `sanitizeForTerminal` (DEL, C1) but
- * emits them as the JSON-valid `\u00NN` form instead of the human-
- * friendly `\xNN` form. The standard C0 range below 0x20 is already
- * `\uNNNN`-escaped by `JSON.stringify` itself, so it never reaches
- * this function in a non-string position — but we still escape it
- * defensively in case the input is a non-JSON string (e.g. the
- * "undefined" fallback). When stdout is NOT a TTY, the input is
- * returned unchanged for log fidelity.
+ * Makes a string safe for a TTY and keeps the JSON valid. The function escapes the same
+ * terminal-control byte ranges as `sanitizeForTerminal` (DEL, C1). It writes them as the JSON
+ * escape sequence `\u00NN`, not as the `\xNN` sequence that a person reads easily.
+ * `JSON.stringify` escapes the standard C0 range below 0x20 as `\uNNNN`. So the input of this
+ * function never has this range in a non-string position. The function also escapes this range as
+ * a precaution, because the input can be a string that is not JSON (for example the "undefined"
+ * fallback). If stdout is NOT a TTY, the function returns the input without a change. Then the
+ * logs keep the content.
  */
 export function sanitizeForJson(value: string, isTty: boolean): string {
   if (!isTty) return value;
@@ -135,10 +133,10 @@ export function sanitizeForJson(value: string, isTty: boolean): string {
 }
 
 /**
- * Read a column cell from a table row. Returns `undefined` when the row is not
- * a keyed object (a `null` or primitive element inside an otherwise-object
- * array) so reading `null[key]` cannot throw and a stray primitive renders as
- * an empty cell instead of crashing the whole table.
+ * Reads a column cell from a table row. Returns `undefined` if the row is not a keyed object (a
+ * `null` or primitive element in an array in which the other elements are objects). Then the code
+ * does not throw an error when it reads `null[key]`. A stray primitive shows as an empty cell. It
+ * does not crash the table.
  */
 function cellValue(row: unknown, key: string): unknown {
   return row !== null && typeof row === 'object'
@@ -221,9 +219,9 @@ function printTable(data: unknown): void {
 const LIST_ENVELOPE_KEYS = ['results', 'values', 'issues'] as const;
 
 /**
- * The records of a list/search envelope (`{ results }`, `{ values }`,
- * `{ issues }`, or an id-less object with exactly one array property), or
- * `undefined` when `data` is a single record or a primitive.
+ * Returns the records of a list or search envelope (`{ results }`, `{ values }`, `{ issues }`, or
+ * an object that has no ID and has only one array property). Returns `undefined` if `data` is a
+ * single record or a primitive.
  */
 function listEnvelopeItems(data: unknown): unknown[] | undefined {
   if (data === null || typeof data !== 'object' || extractId(data) !== '') return undefined;
@@ -255,7 +253,10 @@ function extractId(obj: unknown): string {
   return '';
 }
 
-/** Print an error message to stderr (sanitised for TTY safety — B032). */
+/**
+ * Prints an error message to stderr. The function escapes the control bytes in it for TTY safety
+ * (B032).
+ */
 export function printError(message: string): void {
   const safe = sanitizeForTerminal(message, stderrIsTty());
   process.stderr.write(`Error: ${safe}\n`);

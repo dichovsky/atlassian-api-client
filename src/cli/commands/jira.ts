@@ -83,7 +83,7 @@ import type {
 } from '../../jira/resources/migration.js';
 import { buildJiraClientConfig } from '../config.js';
 
-/** Execute a Jira CLI command. Returns the data to be printed. */
+/** Runs a Jira CLI command. Returns the data that the CLI prints. */
 export async function executeJiraCommand(
   cmd: ParsedCommand,
   globals: GlobalOptions,
@@ -795,19 +795,25 @@ async function executeIssues(client: JiraClient, cmd: ParsedCommand): Promise<un
   }
 }
 
-/** `adjustEstimate` values of add-, update- and delete-worklog (spec enum). */
+/** The `adjustEstimate` values of the add, update, and delete worklog actions (spec enum). */
 const WORKLOG_ADJUST_ESTIMATE = ['auto', 'leave', 'new', 'manual'] as const;
-/** `adjustEstimate` values of bulkDeleteWorklogs / bulkMoveWorklogs (spec enum). */
+/** The `adjustEstimate` values of bulkDeleteWorklogs / bulkMoveWorklogs (spec enum). */
 const BULK_WORKLOG_ADJUST_ESTIMATE = ['auto', 'leave'] as const;
 
-/** A string flag that may be omitted but not given empty (`--summary ''` is a mistake). */
+/**
+ * Returns the value of an optional string flag. The function rejects an empty value
+ * (`--summary ''` is a mistake).
+ */
 function asNonEmptyString(value: string | boolean | undefined, name: string): string | undefined {
   const s = asString(value);
   if (s === '') throw new Error(`Missing value for ${name}`);
   return s;
 }
 
-/** `{ deleted|moved: true }`, plus `partial` and Jira's body when only some worklogs were. */
+/**
+ * Returns `{ deleted|moved: true }`. If only some of the worklogs were deleted or moved, the result
+ * also has `partial` and the response body from Jira.
+ */
 function worklogBulkResult(verb: 'deleted' | 'moved', outcome: WorklogBulkOutcome): object {
   if (!outcome.partial) return { [verb]: true };
   return outcome.details === undefined
@@ -1226,9 +1232,9 @@ async function executeProjects(client: JiraClient, cmd: ParsedCommand): Promise<
 }
 
 /**
- * `CreateProjectDetails` keys `projects create --body` may set (all forwarded by
- * the SDK). `satisfies Record<…>` fails the build when a `CreateProjectData` key
- * is added without being listed here, or a listed key is not one.
+ * The `CreateProjectDetails` keys that `projects create --body` can set. The SDK sends all of
+ * them. `satisfies Record<…>` fails the build if a `CreateProjectData` key is added but not
+ * listed here. It also fails the build if a listed key is not a key of that type.
  */
 const CREATE_PROJECT_BODY_KEYS = Object.keys({
   key: true,
@@ -1251,7 +1257,10 @@ const CREATE_PROJECT_BODY_KEYS = Object.keys({
   projectTemplateKey: true,
 } satisfies Record<keyof CreateProjectData, true>);
 
-/** Required `projects create` values (from a flag or `--body`) and the flag named when missing. */
+/**
+ * The required values of `projects create` (from a flag or `--body`) and the flag that the CLI
+ * names if a value is missing.
+ */
 const CREATE_PROJECT_REQUIRED = [
   ['key', '--key'],
   ['name', '--name'],
@@ -1259,7 +1268,10 @@ const CREATE_PROJECT_REQUIRED = [
   ['leadAccountId', '--lead-account-id'],
 ] as const;
 
-/** `UpdateProjectDetails` keys `projects update --body` may set; exhaustive like the create list. */
+/**
+ * The `UpdateProjectDetails` keys that `projects update --body` can set. The list is complete, as
+ * the create list is.
+ */
 const UPDATE_PROJECT_BODY_KEYS = Object.keys({
   key: true,
   name: true,
@@ -1276,9 +1288,9 @@ const UPDATE_PROJECT_BODY_KEYS = Object.keys({
 } satisfies Record<keyof UpdateProjectData, true>);
 
 /**
- * Build a `projects create|update` body from the optional `--body` JSON
- * object, limited to `allowed` keys, with the discrete-flag values that are
- * set taking precedence over the same `--body` keys.
+ * Makes a `projects create|update` body from the optional `--body` JSON object. The function
+ * rejects a key that is not in `allowed`. If the user sets a discrete flag, its value replaces the
+ * value of the same key in `--body`.
  */
 function projectWriteBody(
   raw: string | boolean | undefined,
@@ -1298,8 +1310,8 @@ function projectWriteBody(
 }
 
 /**
- * Required comma-separated int64 IDs, kept as decimal strings so IDs above
- * 2^53 are sent exactly (Number() would round them).
+ * Returns required comma-separated int64 IDs as decimal strings. Then the request keeps the value
+ * of an ID above 2^53. Number() rounds such an ID.
  */
 function requireInt64Ids(value: string | boolean | undefined, name: string): string[] {
   const ids = parseCsv(value)?.map((id) => parsePositiveDecimalIntegerArg(id, name));
@@ -1307,21 +1319,21 @@ function requireInt64Ids(value: string | boolean | undefined, name: string): str
   return ids;
 }
 
-/** Spec `componentSource` enum on the project component list endpoints. */
+/** The `componentSource` enum of the spec, for the endpoints that list project components. */
 const COMPONENT_SOURCES = ['jira', 'compass', 'auto'] as const;
 
-/** Spec `orderBy` enum on `GET /project/{projectIdOrKey}/component`. */
+/** The `orderBy` enum of the spec for `GET /project/{projectIdOrKey}/component`. */
 const PROJECT_COMPONENT_ORDER_BY_VALUES = ['description', 'issueCount', 'lead', 'name'].flatMap(
   (field) => [field, `-${field}`, `+${field}`],
 );
 
-/** Spec `projectTypeKey` enum on `CreateProjectDetails`. */
+/** The `projectTypeKey` enum of the spec for `CreateProjectDetails`. */
 const PROJECT_TYPE_KEYS = ['software', 'service_desk', 'business', 'customer_service'] as const;
 
-/** Spec `assigneeType` enum on `CreateProjectDetails`/`UpdateProjectDetails`. */
+/** The `assigneeType` enum of the spec for `CreateProjectDetails`/`UpdateProjectDetails`. */
 const PROJECT_ASSIGNEE_TYPES = ['PROJECT_LEAD', 'UNASSIGNED'] as const;
 
-/** Validate `projects add-role-actors --body` as an `ActorsMap` with at least one actor. */
+/** Validates `projects add-role-actors --body` as an `ActorsMap` that has one or more actors. */
 function roleActorsBody(body: Record<string, unknown>): ActorsMap {
   const unsupported = Object.keys(body).filter(
     (key) => !['user', 'group', 'groupId'].includes(key),
@@ -1475,7 +1487,9 @@ async function executeSearch(client: JiraClient, cmd: ParsedCommand): Promise<un
   }
 }
 
-/** A required CSV flag with at least one non-empty entry. */
+/**
+ * Returns the values of a required CSV flag. The flag must have one or more non-empty entries.
+ */
 function requireCsv(value: string | boolean | undefined, name: string): string[] {
   const values = csvFlag(value);
   if (values === undefined) throw new Error(`Missing required option: ${name}`);
@@ -1771,7 +1785,7 @@ async function executeIssueTypes(client: JiraClient, cmd: ParsedCommand): Promis
   }
 }
 
-/** Optional priority body fields shared by `priorities create` and `update`. */
+/** The optional priority body fields that `priorities create` and `update` share. */
 function priorityFields(opts: ParsedCommand['options']): {
   name?: string;
   description?: string;
@@ -2239,10 +2253,10 @@ async function executeBoards(client: JiraClient, cmd: ParsedCommand): Promise<un
 }
 
 /**
- * Build the shared param object for the enhanced (JSIS) board issue actions
- * (`backlog-enhanced`, `get-issues-enhanced`, etc.). These use token
- * pagination (`--next-page-token`), so there is no `--start-at`.
- * `--reconcile-issues` is a CSV of positive integer issue IDs.
+ * Makes the shared parameter object for the enhanced (JSIS) board issue actions
+ * (`backlog-enhanced`, `get-issues-enhanced`, for example). These actions use cursor pagination
+ * (`--next-page-token`), so they have no `--start-at`. `--reconcile-issues` is a CSV of positive
+ * integer issue IDs.
  */
 function enhancedBoardParams(opts: ParsedCommand['options']): ListSoftwareIssuesParams {
   const reconcileRaw = asString(opts['reconcile-issues']);
@@ -2413,7 +2427,7 @@ async function executeSprints(client: JiraClient, cmd: ParsedCommand): Promise<u
   }
 }
 
-/** Spec `ColorKey` enum for `epic update --color`. */
+/** The `ColorKey` enum of the spec for `epic update --color`. */
 const EPIC_COLOR_KEYS = Array.from({ length: 14 }, (_, i) => `color_${i + 1}`);
 
 async function executeEpic(client: JiraClient, cmd: ParsedCommand): Promise<unknown> {
@@ -2597,7 +2611,10 @@ async function executeDataPolicy(client: JiraClient, cmd: ParsedCommand): Promis
   }
 }
 
-/** Spec `WebhookDetails.events` enum; the `Record` keeps it in step with `WebhookEvent`. */
+/**
+ * The `WebhookDetails.events` enum of the spec. The `Record` makes this list agree with
+ * `WebhookEvent`.
+ */
 const WEBHOOK_EVENTS = Object.keys({
   'jira:issue_created': true,
   'jira:issue_updated': true,
@@ -2622,8 +2639,8 @@ const WEBHOOK_EVENTS = Object.keys({
 } satisfies Record<WebhookEvent, true>);
 
 /**
- * `--webhooks` for `register`: each entry an object with the spec-required
- * `jqlFilter` string and a non-empty `events` array of spec values.
+ * The `--webhooks` flag of `register`. Each entry is an object. The object has the `jqlFilter`
+ * string that the spec makes necessary and a non-empty `events` array of spec values.
  */
 function webhookRegistrationsFlag(raw: string): WebhookRegistration[] {
   const entries = parseJsonArrayFlag(raw, '--webhooks');
@@ -2646,7 +2663,7 @@ function webhookRegistrationsFlag(raw: string): WebhookRegistration[] {
   return entries as WebhookRegistration[];
 }
 
-/** `--webhook-ids` for `refresh`/`delete`: a JSON array of positive integer IDs. */
+/** The `--webhook-ids` flag of `refresh`/`delete`: a JSON array of positive integer IDs. */
 function webhookIdsFlag(value: string | boolean | undefined): number[] {
   const raw = asString(value);
   if (raw === undefined) throw new Error('--webhook-ids is required');
@@ -2704,7 +2721,10 @@ function asFeatureState(raw: string): 'ENABLED' | 'DISABLED' | 'COMING_SOON' {
   return raw;
 }
 
-/** `--visibility`: case-insensitive input; the spec's values are lowercase `public` / `private`. */
+/**
+ * Parses `--visibility`. The input is case-insensitive. The values of the spec are the lowercase
+ * `public` / `private`.
+ */
 function asAnnouncementBannerVisibility(
   value: string | boolean | undefined,
 ): 'public' | 'private' | undefined {
@@ -2734,7 +2754,7 @@ function requireOpt(value: string | boolean | undefined, name: string): string {
   return value;
 }
 
-/** Fail fast when a migrated action receives a formerly accepted no-op flag. */
+/** Fails fast if a migrated action gets a no-op flag that the action accepted in the past. */
 function rejectRemovedOptions(
   opts: Readonly<Record<string, string | boolean | undefined>>,
   action: string,
@@ -2834,8 +2854,9 @@ function asPositiveInt(value: string | boolean | undefined, name: string): numbe
 }
 
 /**
- * A positive int64 the SDK sends as a number: decimal digits only (no `0x10`
- * or `1e3`) and within `Number.MAX_SAFE_INTEGER`, so it reaches the wire exactly.
+ * Parses a positive int64 that the SDK sends as a number. The value must have decimal digits only
+ * (no `0x10` or `1e3`) and must not be above `Number.MAX_SAFE_INTEGER`. Then the number in the
+ * request is the same as the flag value.
  */
 function asExactPositiveInt(value: string | boolean | undefined, name: string): number | undefined {
   if (typeof value !== 'string') return undefined;
@@ -2848,7 +2869,10 @@ function asExactPositiveInt(value: string | boolean | undefined, name: string): 
   return n;
 }
 
-/** Preserve an optional positive decimal integer exactly (notably OpenAPI int64 IDs). */
+/**
+ * Keeps an optional positive decimal integer as a string, without a loss of precision (notably
+ * OpenAPI int64 IDs).
+ */
 function asPositiveDecimalInteger(
   value: string | boolean | undefined,
   name: string,
@@ -2857,7 +2881,10 @@ function asPositiveDecimalInteger(
   return parsePositiveDecimalIntegerArg(value.trim(), name);
 }
 
-/** Validate a positive base-10 integer without lossy Number coercion. */
+/**
+ * Validates a positive base-10 integer. The function does not use Number coercion, because it
+ * rounds a large value.
+ */
 function parsePositiveDecimalIntegerArg(value: string, name: string): string {
   if (!/^\d+$/.test(value) || !/[1-9]/.test(value) || BigInt(value) > 9_223_372_036_854_775_807n) {
     throw new Error(`${name} must be a positive int64 decimal integer, got: ${value}`);
@@ -2865,7 +2892,10 @@ function parsePositiveDecimalIntegerArg(value: string, name: string): string {
   return value;
 }
 
-/** `Number()` of a flag value, but NaN for an empty or blank one (`Number('')` is 0). */
+/**
+ * Converts a flag value with `Number()`. The result is NaN for an empty or blank value, although
+ * `Number('')` is 0.
+ */
 function numberArg(value: string): number {
   return value.trim() === '' ? NaN : Number(value);
 }
@@ -2937,8 +2967,8 @@ function asBoolFlag(value: string | boolean | undefined): boolean | undefined {
 }
 
 /**
- * `notifyUsers` defaults to true on the wire, so `--no-notify-users` sends
- * false; `--notify-users` sends true; omit both for the server default.
+ * The server default of `notifyUsers` is true. So `--no-notify-users` sends false and
+ * `--notify-users` sends true. If the user gives none of these flags, the server default applies.
  */
 function notifyUsersFlag(opts: ParsedCommand['options']): boolean | undefined {
   if (opts['no-notify-users'] !== true) return asBoolFlag(opts['notify-users']);
@@ -2948,7 +2978,10 @@ function notifyUsersFlag(opts: ParsedCommand['options']): boolean | undefined {
   return false;
 }
 
-/** `--generate-changelog` / `--generate-app-events` (tri-state; both default to true). */
+/**
+ * Returns the values of the `--generate-changelog` / `--generate-app-events` flags. They are
+ * tri-state, and the default of each flag is true.
+ */
 function fieldValueEventParams(opts: ParsedCommand['options']): {
   generateChangelog?: boolean;
   generateAppEvents?: boolean;
@@ -2961,7 +2994,7 @@ function fieldValueEventParams(opts: ParsedCommand['options']): {
   };
 }
 
-/** Validate the legacy Jira search endpoint's string-valued validation mode. */
+/** Validates the string value of the validation mode of the legacy Jira search endpoint. */
 function asLegacySearchValidation(
   value: string | boolean | undefined,
 ): SearchParams['validateQuery'] {
@@ -2982,8 +3015,8 @@ function asLegacySearchValidation(
 }
 
 /**
- * Validates that a flag value is 'true' or 'false' and returns it as a string.
- * Use for query params that are `type:string` in the spec but accept only boolean-like values.
+ * Validates that a flag value is 'true' or 'false' and returns it as a string. Use it for query
+ * parameters that are `type:string` in the spec but accept only Boolean-like values.
  */
 function asStringBoolFlag(value: string | boolean | undefined): string | undefined {
   if (value === undefined) return undefined;
@@ -2993,8 +3026,9 @@ function asStringBoolFlag(value: string | boolean | undefined): string | undefin
 }
 
 /**
- * Parse a CSV string of positive integers; throws a clear Error on any non-integer entry.
- * Returns undefined when value is not a string (e.g. undefined/boolean flag).
+ * Parses a CSV string of positive integers. The function throws a clear Error if an entry is not
+ * a positive integer. Returns undefined if the value is not a string (for example an undefined flag
+ * or a Boolean flag).
  */
 function asIntArray(value: string | boolean | undefined, name: string): number[] | undefined {
   if (typeof value !== 'string') return undefined;
@@ -3009,7 +3043,9 @@ function asIntArray(value: string | boolean | undefined, name: string): number[]
   });
 }
 
-/** Like {@link asIntArray}, but the flag is required and must name at least one integer. */
+/**
+ * Works like {@link asIntArray}, but the flag is required and must have one or more integers.
+ */
 function requireIntArray(value: string | boolean | undefined, name: string): number[] {
   const ids = asIntArray(value, name);
   if (ids === undefined) throw new Error(`Missing required option: ${name}`);
@@ -3222,10 +3258,10 @@ async function executeForge(client: JiraClient, cmd: ParsedCommand): Promise<unk
 }
 
 /**
- * `--body` for `policies set-project-policies` / `validate-project`. The SDK
- * forwards only `policyIds`, so a body without a `policyIds` string array (a
- * typo such as `policyId`) would otherwise become `{}` — an empty full
- * replacement of the project's policy set.
+ * Validates `--body` for `policies set-project-policies` / `validate-project`. The SDK sends only
+ * `policyIds`. So a body that has no `policyIds` string array (a typo such as `policyId`) becomes
+ * `{}` unless this function rejects it. This is an empty full replacement of the policy set of
+ * the project.
  */
 function policyIdsBody(opts: ParsedCommand['options']): Record<string, unknown> {
   const body = parseJsonObjectFlag(requireOpt(opts['body'], '--body'), '--body');
@@ -3588,7 +3624,10 @@ async function executeRedact(client: JiraClient, cmd: ParsedCommand): Promise<un
   }
 }
 
-/** Guidance for DevOps deletes whose `_updateSequenceId`/`_updateSequenceNumber` guard Jira dropped. */
+/**
+ * The guidance for the DevOps delete actions in which Jira removed the
+ * `_updateSequenceId`/`_updateSequenceNumber` guard.
+ */
 const NO_SEQUENCE_GUARD_GUIDANCE =
   'Jira no longer supports the update-sequence guard on this delete, so it would be ignored; omit it';
 
@@ -3757,10 +3796,10 @@ async function executeAddons(client: JiraClient, cmd: ParsedCommand): Promise<un
 }
 
 /**
- * Parse a DevOps `--properties` filter (`exists-by-properties`,
- * `bulk-by-properties`): `key=value[,key=value]` pairs, or a JSON object of
- * string/number values when a value contains a comma. The server ANDs the
- * keys, so a repeated key is rejected rather than replacing the earlier one.
+ * Parses a DevOps `--properties` filter (`exists-by-properties`, `bulk-by-properties`). The filter
+ * is `key=value[,key=value]` pairs, or a JSON object of string and number values if a value
+ * contains a comma. The server combines the keys with AND. So the function rejects a duplicate key
+ * and does not replace the earlier key.
  */
 function devopsPropertiesFlag(raw: string, command: string): Record<string, string> {
   const pairs: [string, string][] = [];
@@ -3956,8 +3995,9 @@ const AVATAR_IMAGE_EXTENSIONS: Readonly<Record<string, (typeof AVATAR_IMAGE_TYPE
 };
 
 /**
- * Avatar uploads must carry `Content-Type: image/<type>` (JPEG, GIF or PNG):
- * `--media-type`, else the file extension.
+ * An avatar upload must have the request header `Content-Type: image/<type>` (JPEG, GIF, or PNG).
+ * The function takes the type from `--media-type`. If the flag is not set, it takes the type from
+ * the file extension.
  */
 function avatarImageType(
   filePath: string,
@@ -3983,8 +4023,9 @@ function asIssueTypeKind(value: string | boolean | undefined): 'subtask' | 'stan
 }
 
 /**
- * A CSV filter flag that, when given, names at least one value (`''` or `' , '`
- * is rejected): dropping it would send the request unfiltered.
+ * Returns the values of a CSV filter flag. If the user gives the flag, it must have one or more
+ * values, so the function rejects `''` and `' , '`. Without this check, the CLI ignores such
+ * a value and the request has no filter.
  */
 function filterCsv(
   value: string | boolean | undefined,
@@ -3997,7 +4038,10 @@ function filterCsv(
   return items;
 }
 
-/** A string flag that may be omitted but not given blank (it would be sent as-is). */
+/**
+ * Returns the value of an optional string flag. The function rejects a blank value. Without this
+ * check, the request sends the blank value without a change.
+ */
 function nonBlankOpt(value: string | boolean | undefined, name: string): string | undefined {
   const s = asString(value);
   if (s?.trim() === '') throw new Error(`Missing value for ${name}`);
@@ -4005,9 +4049,9 @@ function nonBlankOpt(value: string | boolean | undefined, name: string): string 
 }
 
 /**
- * A CSV of int64 ids, each exact like `--issue-id`, sent once each (spec
- * `uniqueItems`). A value naming no id is rejected: dropping it would send the
- * request unfiltered.
+ * Parses a CSV of int64 IDs. The function parses each ID with the same check as `--issue-id` (an
+ * exact integer). The request sends each ID one time (spec `uniqueItems`). The function rejects a
+ * value that has no ID, because the request has no filter without an ID.
  */
 function exactUniqueIds(value: string | boolean | undefined, name: string): number[] | undefined {
   const ids = filterCsv(value, name, 'id')?.map((s) => asExactPositiveInt(s, name) as number);
@@ -4015,10 +4059,10 @@ function exactUniqueIds(value: string | boolean | undefined, name: string): numb
 }
 
 /**
- * Filters and pagination shared by `app get-field-context-configuration` and
- * `list-field-context-configurations`. `id` and `fieldContextId` are spec
- * `type:array` (repeated params); Jira accepts one filter group per request,
- * and `projectKeyOrId` only together with `issueTypeId`.
+ * The filters and the pagination parameters that `app get-field-context-configuration` and
+ * `list-field-context-configurations` share. `id` and `fieldContextId` are spec `type:array`
+ * (parameters that the request repeats). Jira accepts one filter group for each request. It
+ * accepts `projectKeyOrId` only together with `issueTypeId`.
  */
 function appFieldContextConfigurationParams(opts: ParsedCommand['options']): {
   id?: number[];
@@ -4254,13 +4298,13 @@ function splitCsvIds(raw: string): string[] {
 }
 
 /**
- * Split a `--fields`/`--expand`-style CSV flag into trimmed, non-empty tokens.
- * Returns `undefined` when the flag was not supplied, or when it contains no
- * non-empty tokens (e.g. `--fields ,`), so callers can omit it rather than
- * sending an empty `fields=` query param (which Jira reads as a filter, not as
- * "all fields"). Trimming matters: an untrimmed ` status` token is sent
- * verbatim as a leading-space field name (`fields=summary,%20status`) that
- * Jira does not recognise and silently drops from the response.
+ * Splits a CSV flag in the style of `--fields`/`--expand` into trimmed, non-empty values. Returns
+ * `undefined` if the user did not give the flag, or if the flag has no non-empty values (for
+ * example `--fields ,`). Then callers can send the request without the parameter, and they do not
+ * send an empty `fields=` query parameter. Jira reads such a parameter as a filter and not as
+ * "all fields". The trimming is necessary. Without it, the request sends an untrimmed ` status`
+ * value as a field name with a leading space (`fields=summary,%20status`). Jira does not
+ * recognize this name and silently removes it from the response.
  */
 function csvFlag(value: string | boolean | undefined): string[] | undefined {
   const raw = asString(value);
@@ -4290,10 +4334,10 @@ function isJsonObject(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * `issues create` `fields.project` / `fields.issuetype` must be an object
- * naming the item by `id` (string or number) or by `alt` (`key` / `name`);
- * Jira answers 400 to `{}`, a number or a string. Absent, `null` or `""`
- * counts as missing.
+ * `issues create` `fields.project` / `fields.issuetype` must be an object that names the item by
+ * `id` (string or number) or by `alt` (`key` / `name`). Jira returns a 400 response for `{}`, a
+ * number, or a string. The function reports a missing value if the field is not set, or if it is
+ * `null` or `""`.
  */
 function requireIssueRef(
   fields: Record<string, unknown>,
@@ -4317,13 +4361,13 @@ function requireIssueRef(
 }
 
 /**
- * Build the `IssueUpdateDetails` body for `issues create|update|transition`
- * from the optional `--body` JSON object and the discrete-flag fields
- * (`--summary`, `--resolution`, ...), which override the same keys in
- * `--body` `fields`. Jira rejects a field set in both `fields` and `update`,
- * so `update` operations on a flag-set field are dropped; others are kept.
- * Omits `fields`/`update` when they end up empty. `fields`, `update` and
- * `transition` must be JSON objects when present.
+ * Makes the `IssueUpdateDetails` body for `issues create|update|transition` from the optional
+ * `--body` JSON object and the discrete-flag fields (`--summary`, `--resolution`, ...). These
+ * fields replace the same keys in `--body` `fields`. Jira rejects a field that is set in `fields`
+ * and in `update` at the same time. So the function removes the `update` operations on a field
+ * that a flag sets, and it keeps the other operations. It omits `fields` and `update` if they are
+ * empty at the end. `fields`, `update`, and `transition` must be JSON objects if they are in the
+ * body.
  */
 function issueWriteBody(
   raw: string | boolean | undefined,
@@ -4360,14 +4404,20 @@ function parseJsonArrayFlag(raw: string, flag: string): unknown[] {
   return parsed;
 }
 
-/** `--issues` for `bulk get-fields` / `get-transitions`: a type:string CSV, trimmed like the other bulk actions. */
+/**
+ * The `--issues` flag of `bulk get-fields` / `get-transitions`. It is a type:string CSV, trimmed
+ * as in the other bulk actions.
+ */
 function bulkIssuesCsv(opts: ParsedCommand['options']): string {
   const ids = csvFlag(opts['issues']);
   if (ids === undefined) throw new Error('Missing required option: --issues');
   return ids.join(',');
 }
 
-/** A `bulk get-*` page cursor; an empty one is a caller mistake, not the first page. */
+/**
+ * A `bulk get-*` page cursor. An empty cursor is a mistake by the caller. It does not mean the
+ * first page.
+ */
 function bulkCursor(
   opts: ParsedCommand['options'],
   flag: 'ending-before' | 'starting-after',
@@ -4378,13 +4428,13 @@ function bulkCursor(
 }
 
 /**
- * `bulk set-property|delete-property --filter`: a JSON object holding only the
- * spec filter keys (IssueFilterForBulkPropertySet / ...Delete, both
- * `additionalProperties: false`). Jira changes every editable issue the filter
- * does not exclude, so a filter that cannot narrow the change — an unknown
- * (misspelt) key, `{}` or a lone null `currentValue`, an `entityIds` that is
- * not a non-empty array, or a non-boolean `hasProperty` — is refused before
- * the request. `undefined` when `--filter` is absent.
+ * Parses `bulk set-property|delete-property --filter`: a JSON object that has only the spec filter
+ * keys (IssueFilterForBulkPropertySet / ...Delete, each with `additionalProperties: false`). Jira
+ * changes each editable issue that the filter does not exclude. So the function rejects a filter
+ * that cannot narrow the change, before the CLI sends the request. Such a filter has one of these
+ * problems. It has an unknown (misspelled) key, or it is `{}` or a lone null `currentValue`. It
+ * has an `entityIds` that is not a non-empty array, or a `hasProperty` that is not Boolean.
+ * Returns `undefined` if `--filter` is not given.
  */
 function bulkPropertyFilter(
   raw: string | boolean | undefined,
@@ -4653,10 +4703,9 @@ async function executeIssueAttachments(client: JiraClient, cmd: ParsedCommand): 
 }
 
 /**
- * Print the downloaded size, or write the bytes (an avatar image, an
- * attachment or its thumbnail) to `--output`. A blank path, an existing file
- * or a missing directory is refused before the download; nothing is
- * overwritten.
+ * Returns the downloaded size, or writes the bytes (an avatar image, an attachment, or its
+ * thumbnail) to `--output`. Before the download, the function rejects a blank path, an existing
+ * file, or a missing directory. It does not overwrite anything.
  */
 async function avatarImageResult(
   outputFlag: string | boolean | undefined,
@@ -5161,7 +5210,7 @@ function asFilterShareType(
   );
 }
 
-/** `orderBy` values of `GET /filter/search` (spec enum). */
+/** The `orderBy` values of `GET /filter/search` (spec enum). */
 const FILTER_SEARCH_ORDER_BY = [
   'description',
   'favourite_count',
@@ -5172,7 +5221,7 @@ const FILTER_SEARCH_ORDER_BY = [
   'is_shared',
 ].flatMap((key) => [key, `-${key}`, `+${key}`]);
 
-/** `sharePermissions` / `editPermissions` element type of a filter write body. */
+/** The element type of `sharePermissions` / `editPermissions` in a filter write body. */
 type FilterPermissionList = NonNullable<
   Parameters<JiraClient['filters']['create']>[0]['sharePermissions']
 >;
@@ -5185,7 +5234,10 @@ function filterPermissionsFlag(
   return raw === undefined ? undefined : (parseJsonArrayFlag(raw, flag) as FilterPermissionList);
 }
 
-/** `--expand` / `--override-share-permissions` for filters get/create/update. */
+/**
+ * The `--expand` / `--override-share-permissions` flags for the filters get, create, and update
+ * actions.
+ */
 function filterQueryParams(opts: ParsedCommand['options']): {
   expand?: string;
   overrideSharePermissions?: boolean;
@@ -5977,7 +6029,10 @@ async function executeRoles(client: JiraClient, cmd: ParsedCommand): Promise<unk
   }
 }
 
-/** Jira rejects users and groups in one actor request, and a group by both name and ID. */
+/**
+ * Jira rejects users and groups in one actor request. Jira also rejects a group that the request
+ * identifies by name and by ID together.
+ */
 function rejectRoleActorMix(
   user: string | undefined,
   groupName: string | undefined,
@@ -7513,7 +7568,10 @@ function requireIntOpt(value: string | boolean | undefined, name: string): numbe
   return n;
 }
 
-/** A screen ID flag: decimal digits only, so `''` is rejected instead of becoming 0. */
+/**
+ * A screen ID flag. The value must have decimal digits only. So the function rejects `''` and
+ * does not read it as 0.
+ */
 function screenIdOpt(value: string | boolean | undefined, name: string): number | undefined {
   const s = asString(value);
   if (s === undefined) return undefined;
@@ -7526,7 +7584,10 @@ function screenIdOpt(value: string | boolean | undefined, name: string): number 
   return n;
 }
 
-/** Like {@link screenIdOpt} for `screenscheme update`, where `null` removes the screen. */
+/**
+ * Works like {@link screenIdOpt} for `screenscheme update`. There the value `null` removes the
+ * screen.
+ */
 function nullableScreenIdOpt(
   value: string | boolean | undefined,
   name: string,
@@ -7569,8 +7630,8 @@ function asFiniteNumber(value: string | boolean | undefined, name: string): numb
 type PlanJsonPatch = Extract<Parameters<JiraClient['plans']['update']>[1], unknown[]>;
 
 /**
- * `--body` of the plans patch actions: an RFC 6902 JSON Patch array, or one
- * operation object, which is wrapped into an array.
+ * Parses the `--body` of the plans patch actions: an RFC 6902 JSON Patch array, or one operation
+ * object. The function puts a single operation object in an array.
  */
 function parseJsonPatchFlag(raw: string): PlanJsonPatch {
   const parsed = parseJsonValueFlag(raw, '--body');
@@ -8405,7 +8466,10 @@ const FIELDS_ACTIONS = [
   'field-trash-list',
 ] as const;
 
-/** Split a CSV flag of IDs, dropping blanks; a given flag must name at least one `noun`. */
+/**
+ * Splits a CSV flag of IDs and removes the blank entries. If the user gives the flag, it must name
+ * one or more `noun` items.
+ */
 function idsCsvFlag(
   value: string | boolean | undefined,
   name: string,
@@ -8422,7 +8486,10 @@ function requireIdsCsvFlag(value: string | boolean | undefined, name: string): s
   return idsCsvFlag(requireOpt(value, name), name) as string[];
 }
 
-/** {@link idsCsvFlag} for integer IDs; `parse` keeps the flag's own integer check. */
+/**
+ * Works like {@link idsCsvFlag} for integer IDs. `parse` keeps the integer check of the flag
+ * itself.
+ */
 function intIdsCsvFlag(
   value: string | boolean | undefined,
   name: string,
@@ -9561,7 +9628,10 @@ async function executePermissions(client: JiraClient, cmd: ParsedCommand): Promi
 
 // ── repository (B964-B966) ───────────────────────────────────────────────────
 
-/** DELETE /rest/devinfo/0.10/repository/{repositoryId}/{entityType}/{entityId} path enum. */
+/**
+ * The enum values for the entityType path parameter of
+ * DELETE /rest/devinfo/0.10/repository/{repositoryId}/{entityType}/{entityId}.
+ */
 const REPOSITORY_ENTITY_TYPES = ['commit', 'branch', 'pull_request'] as const;
 
 async function executeRepository(client: JiraClient, cmd: ParsedCommand): Promise<unknown> {
@@ -9614,7 +9684,7 @@ async function executeRepository(client: JiraClient, cmd: ParsedCommand): Promis
 
 const ISSUE_LINK_ACTIONS = ['create', 'get', 'delete'] as const;
 
-/** An issue key always has a project prefix, so an all-digit value is an issue ID. */
+/** An issue key always has a project prefix. So a value that has only digits is an issue ID. */
 function linkedIssueRef(value: string): { id: string } | { key: string } {
   return /^\d+$/.test(value) ? { id: value } : { key: value };
 }
@@ -9792,9 +9862,9 @@ async function executeBulkByProperties(client: JiraClient, cmd: ParsedCommand): 
   const opts = cmd.options;
 
   /**
-   * Build the properties Record<string,string|number> from --properties flag.
-   * The CLI accepts `--properties key=value[,key2=value2]`; they are
-   * collected into the record. At least one property must be provided.
+   * Makes the properties Record<string,string|number> from the --properties flag. The CLI accepts
+   * `--properties key=value[,key2=value2]` and collects the pairs in the record. The user must
+   * give one or more properties.
    */
   function buildParams(): Parameters<typeof client.bulkByProperties.deleteBuildsByProperties>[0] {
     // Only devinfo keeps a supported `_updateSequenceId` guard (spec: feature
@@ -9915,7 +9985,10 @@ const BULK_EDIT_DASHBOARD_ACTIONS = [
   'removePermission',
 ] as const satisfies readonly BulkEditDashboardsData['action'][];
 
-/** `--extend-admin-permissions` query for dashboards create/update/copy. */
+/**
+ * The `--extend-admin-permissions` query parameter for the dashboards create, update, and copy
+ * actions.
+ */
 function dashboardWriteParams(opts: ParsedCommand['options']): {
   extendAdminPermissions?: boolean;
 } {

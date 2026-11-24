@@ -2,7 +2,7 @@ import type { AuthType, GlobalOptions, OutputFormat } from './types.js';
 import type { ClientConfig } from '../core/types.js';
 import type { JiraClientConfig } from '../jira/client.js';
 
-/** Resolve global CLI options from parsed flags and environment variables. */
+/** Resolves the global CLI options from the parsed flags and the environment variables. */
 export function resolveGlobalOptions(
   options: Record<string, string | boolean | undefined>,
 ): GlobalOptions {
@@ -31,7 +31,7 @@ export function resolveGlobalOptions(
   return { baseUrl, authType, email, token, format, allowedHosts, softwareCloudId };
 }
 
-/** Build a ClientConfig from resolved global options. */
+/** Makes a ClientConfig from the resolved global options. */
 export function buildClientConfig(globals: GlobalOptions): ClientConfig {
   const auth =
     globals.authType === 'bearer'
@@ -43,7 +43,10 @@ export function buildClientConfig(globals: GlobalOptions): ClientConfig {
     : { baseUrl: globals.baseUrl, auth };
 }
 
-/** Build a JiraClientConfig, including the opt-in Software integration proxy. */
+/**
+ * Makes a JiraClientConfig. It includes the opt-in Software integration proxy only if the global
+ * options give a Software cloud ID.
+ */
 export function buildJiraClientConfig(globals: GlobalOptions): JiraClientConfig {
   const config = buildClientConfig(globals);
   return globals.softwareCloudId === undefined
@@ -55,11 +58,11 @@ export function buildJiraClientConfig(globals: GlobalOptions): JiraClientConfig 
 }
 
 /**
- * Parse `--allowed-hosts host1,host2[,...]` (or `ATLASSIAN_ALLOWED_HOSTS`)
- * into an array. Returns `undefined` when neither is set so the default
- * Atlassian suffix allowlist applies. Empty / whitespace-only entries are
- * dropped; further validation (bare hostname, no port, etc.) is the job
- * of `resolveConfig`. PR review (round 3).
+ * Parses `--allowed-hosts host1,host2[,...]` (or `ATLASSIAN_ALLOWED_HOSTS`) into an array. Returns
+ * `undefined` if the flag and the environment variable are not set. Then the default Atlassian
+ * suffix allowlist applies. The function drops the entries that are empty or that have only white
+ * space. `resolveConfig` does more validation (for example, that each entry is a bare hostname
+ * with no port). PR review (round 3).
  */
 function resolveAllowedHosts(flag: string | boolean | undefined): readonly string[] | undefined {
   const raw =

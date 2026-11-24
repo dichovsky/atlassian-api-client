@@ -624,7 +624,7 @@ const GLOBAL_OPTIONS = {
   'default-value-json': { type: 'string' as const },
 };
 
-/** Every flag registered as `type: 'boolean'`. */
+/** The names of all the flags that the CLI registers as `type: 'boolean'`. */
 export const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(
   Object.entries(GLOBAL_OPTIONS).flatMap(([name, opt]) => (opt.type === 'boolean' ? [name] : [])),
 );
@@ -640,8 +640,8 @@ function negatedValueError(rawName: string, flag: string): Error {
 }
 
 /**
- * Rewrite `--flag=value` for a boolean flag into `--flag value` (parseArgs
- * rejects inline values on booleans). Stops at the `--` terminator.
+ * Rewrites `--flag=value` for a boolean flag as `--flag value`, because parseArgs rejects inline
+ * values on boolean flags. The function stops at the `--` terminator.
  */
 function splitBooleanInlineValues(args: readonly string[]): string[] {
   const out: string[] = [];
@@ -669,18 +669,16 @@ function splitBooleanInlineValues(args: readonly string[]): string[] {
 }
 
 /**
- * Parse argv into api/resource/action, positionals and options.
+ * Parses argv into the API, the resource, the action, the positionals, and the options.
  *
- * Boolean flags are tri-state: `--flag`, `--flag true` and `--flag=true` give
- * `true`; `--flag false`, `--flag=false` and `--no-flag` give `false`; an
- * omitted flag stays `undefined`. A `true`/`false` token right after a positive
- * boolean flag supplies its value. Put a positional `true` or `false` after `--`.
- * A bare positive flag rejects `0` and `1`. After `--no-flag`, either digit
- * is a positional ID.
- * Conflicting values for one flag are rejected. When a legacy `--no-<flag>`
- * option is registered (`no-include-version`, `no-resolved`,
- * `no-notify-users`), an explicit false is reported as `'no-<flag>': true`
- * instead, which is what those handlers read.
+ * Boolean flags are tri-state. `--flag`, `--flag true`, and `--flag=true` give `true`.
+ * `--flag false`, `--flag=false`, and `--no-flag` give `false`. An omitted flag stays `undefined`.
+ * A `true` or `false` token right after a positive boolean flag supplies its value. Put a
+ * positional `true` or `false` after `--`. A bare positive flag rejects `0` and `1`. After
+ * `--no-flag`, each of these digits is a positional ID. The function rejects conflicting values
+ * for one flag. If the CLI registers a legacy `--no-<flag>` option (`no-include-version`,
+ * `no-resolved`, `no-notify-users`), the function reports an explicit false as
+ * `'no-<flag>': true`, because those handlers read that option.
  */
 export function parseCommand(argv: string[]): ParsedCommand & {
   options: Record<string, string | boolean | undefined>;

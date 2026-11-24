@@ -2,17 +2,16 @@ import type { ParsedCommand } from '../types.js';
 import { validateScopes, listKnownScopes } from '../../core/scopes.js';
 
 /**
- * CLI entrypoint for `atlas scopes <action>`.
+ * Runs the `atlas scopes <action>` command.
  *
  * Actions:
- *   validate <scope...>  Check whether each scope string is a recognised
- *                        Atlassian Cloud OAuth 2.0 scope. Exits 0 when all
- *                        scopes are valid; exits 1 when any are unknown.
+ *   validate <scope...>  Checks if each scope string is a known Atlassian Cloud OAuth 2.0 scope.
+ *                        The exit code is 0 if all scopes are valid and 1 if one or more scopes
+ *                        are unknown.
  *
- * This command is auth-free (read-only lookup against the local catalog).
+ * This command needs no authentication. It only reads the local catalog.
  *
- * @returns The exit code: 0 for full success, 1 for validation failure or
- *          usage error.
+ * @returns The exit code: 0 for full success, 1 for a validation failure or a usage error.
  */
 export function executeScopesCommand(
   cmd: ParsedCommand,

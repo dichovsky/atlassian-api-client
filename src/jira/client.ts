@@ -97,35 +97,37 @@ import { AddonsResource } from './resources/addons.js';
 const SOFTWARE_INTEGRATION_PROXY_HOST = 'api.atlassian.com';
 
 /**
- * Atlassian API proxy configuration for Jira Software on-premises integrations.
+ * The configuration of the Atlassian API proxy for the on-premises integrations of Jira Software.
  *
- * Atlassian exposes Development Information, Builds, Deployments, and Feature
- * Flag ingestion through this system-to-system OAuth route. The tenant
- * `cloudId` is available from
+ * The proxy is a system-to-system OAuth route to the ingestion APIs of Atlassian for Development
+ * Information, Builds, Deployments, and Feature Flags. You can get the tenant `cloudId` from
  * `https://your-domain.atlassian.net/_edge/tenant_info`.
  *
  * @see https://developer.atlassian.com/cloud/jira/software/integrate-jsw-cloud-with-onpremises-tools/
  */
 export interface JiraSoftwareIntegrationProxyConfig {
-  /** Non-empty Jira Cloud tenant identifier used in the proxy URL path. */
+  /**
+   * The ID of the Jira Cloud tenant. The client puts this ID in the proxy URL path. The ID cannot
+   * be empty.
+   */
   readonly cloudId: string;
 }
 
-/** Configuration accepted by {@link JiraClient}. */
+/** The configuration that {@link JiraClient} accepts. */
 export interface JiraClientConfig extends ClientConfig {
   /**
-   * Opt in to Atlassian's Jira Software OAuth integration proxy.
+   * The option to use the Jira Software OAuth integration proxy of Atlassian.
    *
-   * When present, Development Information, Builds, Deployments, and bulk
-   * Feature Flag ingestion requests use
-   * `https://api.atlassian.com/jira/{type}/{version}/cloud/{cloudId}`.
-   * Development Information uses proxy version `0.1` (the site route remains
-   * `0.10`). Deployment gating-status and non-ingest Feature Flag requests are
-   * not exposed through the proxy and continue to use
-   * {@link ClientConfig.baseUrl}, as do all other Jira resources.
+   * If you set this property, the requests for Development Information, Builds, Deployments, and
+   * bulk Feature Flag ingestion use
+   * `https://api.atlassian.com/jira/{type}/{version}/cloud/{cloudId}`. For Development Information,
+   * the proxy uses version `0.1`. The site route stays at version `0.10`. Deployment gating-status
+   * requests and non-ingest Feature Flag requests do not go through the proxy. They use
+   * {@link ClientConfig.baseUrl}, and so do the requests of all the other Jira resources.
    *
-   * Requires `auth.type: 'bearer'` with an OAuth 2.0 system-to-system access
-   * token. Bearer auth alone never enables proxy routing.
+   * If you set this property, you must use `auth.type: 'bearer'` with an OAuth 2.0
+   * system-to-system access token. If you do not set this property, bearer authentication does not
+   * enable proxy routing.
    */
   readonly softwareIntegrationProxy?: JiraSoftwareIntegrationProxyConfig;
 }
@@ -154,8 +156,8 @@ function resolveSoftwareIntegrationProxy(
 }
 
 /**
- * Client for Atlassian Jira Cloud Platform REST API v3, Jira Software/Agile,
- * and bundled DevOps integration APIs.
+ * The client for the Atlassian Jira Cloud Platform REST API v3, the Jira Software/Agile API, and
+ * the DevOps integration APIs that the client includes.
  *
  * @example
  * ```ts
@@ -179,195 +181,279 @@ function resolveSoftwareIntegrationProxy(
  * ```
  */
 export class JiraClient {
-  /** Issues resource — get, create, update, delete, and transition Jira issues. */
+  /**
+   * The resource for Jira issues. Its methods get, create, update, delete, and transition an issue.
+   */
   readonly issues: IssuesResource;
-  /** Projects resource — list and retrieve Jira projects. */
+  /** The resource for Jira projects. Its methods get lists of projects and get one project. */
   readonly projects: ProjectsResource;
-  /** Search resource — JQL search for issues (POST and GET). */
+  /** The resource for JQL searches of issues. Its methods send POST requests and GET requests. */
   readonly search: SearchResource;
-  /** Users resource — get user info, current user, and search for users. */
+  /**
+   * The resource for Jira users. Its methods get information about a user, get the current user,
+   * and find users.
+   */
   readonly users: UsersResource;
-  /** Issue types resource — list all issue types for a project or globally. */
+  /**
+   * The resource for issue types. Its methods get all the issue types and get one issue type.
+   */
   readonly issueTypes: IssueTypesResource;
-  /** Issue type singular resource — create/update/delete + alternatives, avatar2, properties, project mapping. */
+  /**
+   * The singular resource for issue types. Its methods create, update, and delete an issue type.
+   * Other methods work with alternatives, avatar2, properties, and the project mapping.
+   */
   readonly issueType: IssueTypeResource;
-  /** Priorities resource — list all issue priority levels. */
+  /** The resource for priorities. Its methods get a list of all the issue priority levels. */
   readonly priorities: PrioritiesResource;
-  /** Statuses resource — list and manage workflow statuses. */
+  /**
+   * The resource for statuses. Its methods get lists of workflow statuses. Other methods create,
+   * update, and delete workflow statuses.
+   */
   readonly statuses: StatusesResource;
-  /** Issue comments resource. */
+  /** The resource for issue comments. */
   readonly issueComments: IssueCommentsResource;
-  /** Issue attachments resource. */
+  /** The resource for issue attachments. */
   readonly issueAttachments: IssueAttachmentsResource;
-  /** Labels resource. */
+  /** The resource for labels. */
   readonly labels: LabelsResource;
-  /** Agile boards resource. */
+  /** The resource for Agile boards. */
   readonly boards: BoardsResource;
-  /** Agile sprints resource. */
+  /** The resource for Agile sprints. */
   readonly sprints: SprintsResource;
-  /** Workflows resource. */
+  /** The resource for workflows. */
   readonly workflows: WorkflowsResource;
-  /** Dashboards resource. */
+  /** The resource for dashboards. */
   readonly dashboards: DashboardsResource;
-  /** Filters resource. */
+  /** The resource for filters. */
   readonly filters: FiltersResource;
-  /** Fields resource. */
+  /** The resource for fields. */
   readonly fields: FieldsResource;
-  /** Webhooks resource. */
+  /** The resource for webhooks. */
   readonly webhooks: WebhooksResource;
-  /** JQL utilities resource. */
+  /** The resource for the methods that work with JQL. */
   readonly jql: JqlResource;
-  /** Bulk issue operations resource. */
+  /** The resource for the bulk methods on issues. */
   readonly bulk: BulkResource;
-  /** Agile epic resource. */
+  /** The resource for Agile epics. */
   readonly epic: EpicResource;
-  /** Agile backlog resource. */
+  /** The resource for the Agile backlog. */
   readonly backlog: BacklogResource;
-  /** Announcement banner resource. */
+  /** The resource for the announcement banner. */
   readonly announcementBanner: AnnouncementBannerResource;
-  /** Application role resource. */
+  /** The resource for application roles. */
   readonly applicationRole: ApplicationRoleResource;
-  /** App data policies resource. */
+  /** The resource for app data policies. */
   readonly dataPolicy: DataPolicyResource;
-  /** Workflow status resource (GET /rest/api/3/status). */
+  /** The resource for workflow statuses (GET /rest/api/3/status). */
   readonly status: StatusResource;
-  /** Workflow status category resource (GET /rest/api/3/statuscategory). */
+  /** The resource for workflow status categories (GET /rest/api/3/statuscategory). */
   readonly statusCategory: StatusCategoryResource;
-  /** Server info resource. */
+  /** The resource for the server information. */
   readonly serverInfo: ServerInfoResource;
-  /** Instance information resource. */
+  /** The resource for the instance information. */
   readonly instance: InstanceResource;
-  /** My permissions resource. */
+  /** The resource for the permissions of the current user. */
   readonly myPermissions: MyPermissionsResource;
-  /** My preferences resource (B601-B604, B925). */
+  /** The resource for the preferences of the current user (B601-B604, B925). */
   readonly myPreferences: MyPreferencesResource;
-  /** Audit log records resource. */
+  /** The resource for audit log records. */
   readonly auditing: AuditingResource;
-  /** Jira events (issue events) resource. */
+  /** The resource for Jira events (issue events). */
   readonly events: EventsResource;
-  /** Issue changelog bulk-fetch resource. */
+  /** The resource that gets the changelogs of many issues in one request. */
   readonly changelog: ChangelogResource;
-  /** Forge panel actions resource. */
+  /** The resource for Forge panel actions. */
   readonly forge: ForgeResource;
-  /** Jira policies resource (experimental; base: /rest/api/3/policies). */
+  /**
+   * The resource for Jira policies. It is experimental. Its URL paths start with
+   * /rest/api/3/policies.
+   */
   readonly policies: PoliciesResource;
-  /** Bulk-start Rovo agent sessions on issues (experimental; base: /rest/api/3/agents). */
+  /**
+   * The resource that starts Rovo agent sessions on issues in bulk. It is experimental. Its URL
+   * paths start with /rest/api/3/agents.
+   */
   readonly agents: AgentsResource;
-  /** Jira Operations incidents resource (base: /rest/operations/1.0). */
+  /** The resource for Jira Operations incidents. Its URL paths start with /rest/operations/1.0. */
   readonly incidents: IncidentsResource;
-  /** Jira Operations post-incident reviews resource (base: /rest/operations/1.0). */
+  /**
+   * The resource for Jira Operations post-incident reviews. Its URL paths start with
+   * /rest/operations/1.0.
+   */
   readonly postIncidentReviews: PostIncidentReviewsResource;
-  /** Jira Security vulnerability resource (base: /rest/security/1.0). */
+  /**
+   * The resource for Jira Security vulnerabilities. Its URL paths start with /rest/security/1.0.
+   */
   readonly vulnerability: VulnerabilityResource;
-  /** Jira DevOps components resource (base: /rest/devopscomponents/1.0). */
+  /**
+   * The resource for Jira DevOps components. Its URL paths start with /rest/devopscomponents/1.0.
+   */
   readonly devopscomponents: DevopscomponentsResource;
-  /** Group picker autocomplete resource. */
+  /** The resource for the group picker autocomplete. */
   readonly groups: GroupsResource;
-  /** Combined group+user picker autocomplete resource. */
+  /** The resource for the autocomplete of the picker for groups and users together. */
   readonly groupUserPicker: GroupUserPickerResource;
-  /** Issue security level resource. */
+  /** The resource for issue security levels. */
   readonly securityLevel: SecurityLevelResource;
-  /** Jira license approximate count resource. */
+  /**
+   * The resource for the approximate license count of Jira. Its methods get the approximate number
+   * of users for the licensed Jira products.
+   */
   readonly license: LicenseResource;
-  /** Jira issue navigator settings (columns) resource. */
+  /** The resource for the Jira issue navigator settings (columns). */
   readonly settings: SettingsResource;
-  /** Jira issue redaction resource (admin-only). */
+  /** The resource for Jira issue redaction. Only an administrator can use this resource. */
   readonly redact: RedactResource;
-  /** Jira feature flags resource (base: /rest/featureflags/0.1). */
+  /** The resource for Jira Feature Flags. Its URL paths start with /rest/featureflags/0.1. */
   readonly flag: FlagResource;
-  /** Jira long-running task resource. */
+  /** The resource for Jira long-running tasks. */
   readonly task: TaskResource;
-  /** Jira avatar resource — system avatars. */
+  /** The resource for the Jira system avatars. */
   readonly avatar: AvatarResource;
-  /** Jira custom field option resource. */
+  /** The resource for Jira custom field options. */
   readonly customFieldOption: CustomFieldOptionResource;
-  /** Jira data classification levels resource. */
+  /** The resource for Jira data classification levels. */
   readonly classificationLevels: ClassificationLevelsResource;
-  /** Jira internal worklog bulk resource (base: /rest/internal/api/latest). */
+  /**
+   * The resource for the Jira internal worklog bulk endpoint. Its URL paths start with
+   * /rest/internal/api/latest.
+   */
   readonly latest: LatestResource;
-  /** Jira remote link resource (base: /rest/remotelinks/1.0). */
+  /** The resource for Jira remote links. Its URL paths start with /rest/remotelinks/1.0. */
   readonly remoteLink: RemoteLinkResource;
-  /** Atlassian Connect service registry resource (base: /rest/atlassian-connect/1). */
+  /**
+   * The resource for the Atlassian Connect service registry. Its URL paths start with
+   * /rest/atlassian-connect/1.
+   */
   readonly serviceRegistry: ServiceRegistryResource;
-  /** Jira DevInfo exists-by-properties resource (site `0.10`; OAuth proxy `0.1`). */
+  /**
+   * The resource for the Jira DevInfo exists-by-properties endpoint. It uses version `0.10` on the
+   * site route and version `0.1` on the OAuth proxy route.
+   */
   readonly existsByProperties: ExistsByPropertiesResource;
   /**
-   * App-scoped resource — Forge custom field context/value, Connect dynamic
-   * modules, and Forge app properties. Mixes three API bases:
-   * `/rest/api/3`, `/rest/atlassian-connect/1`, `/rest/forge/1`.
+   * The app-scoped resource. Its methods work with Forge custom field context/value, Connect
+   * dynamic modules, and Forge app properties. Its URL paths start with one of these 3 values:
+   * `/rest/api/3`, `/rest/atlassian-connect/1`, or `/rest/forge/1`.
    */
   readonly app: AppResource;
-  /** Jira project components resource (flat `/component` surface). */
+  /** The resource for Jira project components. It uses the flat `/component` endpoints. */
   readonly component: ComponentResource;
-  /** Jira application properties resource (B331-B333). */
+  /** The resource for Jira application properties (B331-B333). */
   readonly applicationProperties: ApplicationPropertiesResource;
-  /** Jira global + time-tracking configuration resource (B382-B387). */
+  /**
+   * The resource for the global configuration and the time-tracking configuration of Jira
+   * (B382-B387).
+   */
   readonly configuration: ConfigurationResource;
-  /** Jira issue type screen schemes resource (B576-B586). */
+  /** The resource for Jira issue type screen schemes (B576-B586). */
   readonly issueTypeScreenSchemes: IssueTypeScreenSchemeResource;
-  /** Jira permission schemes resource (B616-B624). */
+  /** The resource for Jira permission schemes (B616-B624). */
   readonly permissionSchemes: PermissionSchemeResource;
-  /** Jira issue type schemes resource (B566-B575). */
+  /** The resource for Jira issue type schemes (B566-B575). */
   readonly issueTypeSchemes: IssueTypeSchemeResource;
-  /** Jira global project-role definitions resource (B737-B745). */
+  /** The resource for the global project role definitions of Jira (B737-B745). */
   readonly roles: RoleResource;
-  /** Jira issue resolutions resource (B931, B712-B718). */
+  /** The resource for Jira issue resolutions (B931, B712-B718). */
   readonly resolutions: ResolutionResource;
-  /** Jira expressions resource (B409, B410, B904). */
+  /** The resource for Jira expressions (B409, B410, B904). */
   readonly expression: ExpressionResource;
-  /** Jira issue field configurations resource (B908-B913). */
+  /** The resource for Jira issue field configurations (B908-B913). */
   readonly fieldConfigurations: FieldConfigurationResource;
-  /** Jira notification schemes resource (B605-B612). */
+  /** The resource for Jira notification schemes (B605-B612). */
   readonly notificationSchemes: NotificationSchemeResource;
-  /** Jira priority schemes resource (B644-B651). */
+  /** The resource for Jira priority schemes (B644-B651). */
   readonly prioritySchemes: PrioritySchemeResource;
-  /** Jira project version resource (B820-B831, B933). */
+  /** The resource for Jira project versions (B820-B831, B933). */
   readonly version: VersionResource;
-  /** Jira config field association schemes resource (B367-B381). */
+  /** The resource for Jira config field association schemes (B367-B381). */
   readonly config: ConfigResource;
-  /** Jira issue security schemes resource (B539-B555). */
+  /** The resource for Jira issue security schemes (B539-B555). */
   readonly issueSecuritySchemes: IssueSecuritySchemesResource;
-  /** Jira screens resource (B746-B761). */
+  /** The resource for Jira screens (B746-B761). */
   readonly screens: ScreensResource;
-  /** Jira screen schemes resource (B762-B765). */
+  /** The resource for Jira screen schemes (B762-B765). */
   readonly screenScheme: ScreenSchemeResource;
-  /** Jira Advanced Roadmaps plans resource (B625-B640). */
+  /** The resource for the plans of Jira Advanced Roadmaps (B625-B640). */
   readonly plans: PlansResource;
-  /** Jira workflow scheme resource — live endpoints (B855-B886, draft+bulk in sibling PR). */
+  /**
+   * The resource for Jira workflow schemes (B855-B886). Its methods work with the live workflow
+   * schemes and with the draft workflow schemes. It also has the bulk methods.
+   */
   readonly workflowScheme: WorkflowSchemeResource;
-  /** Jira issue link type resource — list/get/create/update/delete (B533-B537). */
+  /**
+   * The resource for Jira issue link types (B533-B537). Its methods get a list of issue link types,
+   * get one issue link type, and create, update, and delete an issue link type.
+   */
   readonly issueLinkType: IssueLinkTypeResource;
-  /** Jira issue link resource — create/get/delete link instances (B530-B532). */
+  /**
+   * The resource for Jira issue links (B530-B532). Its methods create, get, and delete an issue
+   * link.
+   */
   readonly issueLink: IssueLinkResource;
-  /** Jira project template resource (B653-B657). */
+  /** The resource for Jira project templates (B653-B657). */
   readonly projectTemplate: ProjectTemplateResource;
-  /** Jira universal avatar resource — list/store/delete/view avatars (B791-B796). */
+  /**
+   * The resource for Jira universal avatars (B791-B796). Its methods get a list of avatars, upload
+   * an avatar, delete an avatar, and get the image of an avatar.
+   */
   readonly universalAvatar: UniversalAvatarResource;
-  /** Jira global worklog resource — deleted/list/updated (B890-B892). */
+  /**
+   * The resource for the global Jira worklogs (B890-B892). Its methods get the deleted worklogs,
+   * get the worklogs that have the specified IDs, and get the updated worklogs.
+   */
   readonly worklog: WorklogResource;
-  /** Jira UI modifications resource — list/create/update/delete (B787-B790). */
+  /**
+   * The resource for Jira UI modifications (B787-B790). Its methods get a list of UI modifications
+   * and create, update, and delete a UI modification.
+   */
   readonly uiModifications: UiModificationsResource;
-  /** Jira global permissions resource — get-all/check/permitted-projects (B613-B615). */
+  /**
+   * The resource for the global permissions of Jira (B613-B615). Its methods get all the
+   * permissions, check permissions, and get the permitted projects.
+   */
   readonly permissions: PermissionsResource;
-  /** Jira DevInfo repository resource — site `0.10` or OAuth proxy `0.1`. */
+  /**
+   * The resource for Jira DevInfo repositories. It uses version `0.10` on the site route or version
+   * `0.1` on the OAuth proxy route.
+   */
   readonly repository: RepositoryResource;
-  /** Jira pipelines resource — Builds/Deployments site routes or OAuth proxy routes. */
+  /**
+   * The resource for Jira pipelines. It uses the site routes or the OAuth proxy routes for Builds
+   * and Deployments.
+   */
   readonly pipelines: PipelinesResource;
-  /** Jira linked workspaces resource — operations + security API (B984-B986, B995-B998). */
+  /**
+   * The resource for Jira linked workspaces (B984-B986, B995-B998). Its methods work with the
+   * Operations API and the Security API.
+   */
   readonly linkedWorkspaces: LinkedWorkspacesResource;
-  /** Jira bulk-by-properties resource — DELETE by properties across 8 DevOps APIs (B953,B957,B962,B968,B972,B981,B990,B994). */
+  /**
+   * The resource for the Jira bulk-by-properties API (B953,B957,B962,B968,B972,B981,B990,B994). Its
+   * methods send DELETE requests by properties to 8 DevOps APIs.
+   */
   readonly bulkByProperties: BulkByPropertiesResource;
-  /** Jira Connect migration resource — field/property/workflow migration + Connect-to-Forge task (B946-B950, base: /rest/atlassian-connect/1). */
+  /**
+   * The resource for Jira Connect migration (B946-B950). Its methods work with the migration of
+   * fields, properties, and workflows, and with the Connect-to-Forge task. Its URL paths start with
+   * /rest/atlassian-connect/1.
+   */
   readonly migration: MigrationResource;
-  /** Jira Connect addons properties resource — list/get/set/delete app properties (B939-B942, base: /rest/atlassian-connect/1). */
+  /**
+   * The resource for Jira Connect addons properties (B939-B942). Its methods get a list of app
+   * properties, get one app property, set an app property, and delete an app property. Its URL
+   * paths start with /rest/atlassian-connect/1.
+   */
   readonly addons: AddonsResource;
 
   /**
-   * Create a Jira Cloud Platform v3, Software/Agile, and DevOps client.
+   * Constructs a client for the Jira Cloud Platform v3 API, the Jira Software/Agile API, and the
+   * DevOps APIs.
    *
-   * @param config - Client configuration including `baseUrl`, `auth`, optional
-   * transport/middleware, and optional Jira Software integration proxy routing.
-   * @throws {ValidationError} if the configuration is invalid.
+   * @param config - The client configuration. It includes `baseUrl`, `auth`, the optional
+   *   transport, the optional middleware, and the optional routing through the Jira Software
+   *   integration proxy.
+   * @throws {ValidationError} if the configuration is not correct.
    */
   constructor(config: JiraClientConfig) {
     const resolved = resolveConfig(config);
