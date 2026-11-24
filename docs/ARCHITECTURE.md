@@ -587,7 +587,7 @@ export type {
   RequestIdOptions,
 } from './core/index.js';
 
-export { resolveConfig, HttpTransport, executeWithRetry, createMiddlewareChain } from './core/index.js';
+export { resolveConfig, HttpTransport, executeWithRetry, createMiddlewareChain, resolveAuthorizationOverride } from './core/index.js';
 export type { RetryConfig } from './core/index.js';
 
 export { extractCursor, paginateCursor, paginateOffset, paginateSearch } from './core/index.js';
@@ -684,6 +684,7 @@ The package uses only the Node.js built-ins of Node 24+:
 | `oxlint`                                     | Linting for TypeScript and JavaScript.                                                                                                                                          |
 | `oxfmt`                                      | Formatting for the source code, Markdown, and configuration files.                                                                                                              |
 | `fast-check`                                 | Property-based testing.                                                                                                                                                         |
+| `mdast-util-from-markdown`                   | It identifies top-level Markdown headings for the changelog check.                                                                                                              |
 | `conventional-changelog`                     | It generates the changelog entries (`npm run changelog`).                                                                                                                       |
 | `conventional-changelog-conventionalcommits` | It parses Conventional Commits messages and formats their changelog entries.                                                                                                    |
 | `undici`                                     | It supplies the HTTP dispatcher for the integration tests of the transport timeout.                                                                                             |

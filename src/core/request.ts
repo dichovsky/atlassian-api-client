@@ -338,35 +338,36 @@ const FORBIDDEN_CALLER_HEADERS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Merges the request headers of the caller with the headers of the authentication provider.
+ * Merge caller-supplied headers with the auth provider's headers.
  *
- * The function removes the caller headers that carry authentication
- * ({@link FORBIDDEN_CALLER_HEADERS}, all case-insensitive). Thus a caller with a configuration that
- * is not correct cannot override the configured authentication or add a different credential. The
- * function keeps other custom headers (for example `X-Atlassian-Token`). The headers of the
- * authentication provider replace the headers of the caller, so they always have priority.
+ * Caller-supplied auth-bearing headers ({@link FORBIDDEN_CALLER_HEADERS}, all
+ * case-insensitive) are stripped so a misconfigured caller cannot override
+ * or smuggle around the configured auth. Other custom headers (for example
+ * `X-Atlassian-Token`) pass through. The auth provider's headers are applied
+ * over the caller's so they always win.
  *
- * If the authentication middleware of the SDK (OAuth refresh or Connect JWT) sets
- * `authorizationOverride` (with {@link RequestOptions.authorizationOverride}), the function applies
- * it AFTER the header of the authentication provider. Thus the transport sends the refreshed or
- * signed credential (#243). The value comes from a middleware in the chain, so the transport
- * trusts it. It is different from the caller `Authorization` header, which the function removes.
- * Thus the protection of B029 stays, and the middleware of the SDK continues to operate.
+ * `authorizationOverride`, when set by an auth middleware in the chain (via
+ * {@link RequestOptions.authorizationOverride}, already resolved by the
+ * transport with {@link resolveAuthorizationOverride}), is applied AFTER the auth
+ * provider's header so a refreshed/signed credential is what reaches the wire
+ * (#243). It is a trusted in-chain channel distinct
+ * from the stripped caller `Authorization` header, so B029's protection is
+ * preserved while the library's middleware stays functional.
  *
- * The function sets `Accept: application/json` as a default. A caller `Accept` header (matched
- * case-insensitively) can replace it. The function applies `Content-Type:
- * application/json` (when `withJsonBody` is `true`) after the merge, and a caller cannot replace
- * it. If `binaryContentType` is set (raw `Blob` upload), the function applies it as
- * `Content-Type`, and not the JSON type. HTTP header names are case-insensitive. Thus the function
- * drops the caller variants that collide with these headers that the SDK controls. Then `fetch`
- * does not merge two keys that have different uppercase or lowercase letters into one value that
- * has commas.
+ * `Accept: application/json` is set as a default and may be overridden by a
+ * caller-supplied `Accept` header (matched case-insensitively). `Content-Type:
+ * application/json` (when `withJsonBody` is `true`) is applied after the merge
+ * and cannot be overridden by callers. When `binaryContentType` is set (raw
+ * `Blob` upload), it is applied as `Content-Type` instead. Because HTTP header
+ * names are case-insensitive, caller variants that collide with these
+ * library-controlled headers are dropped so `fetch` does not merge two
+ * differently-cased keys into one comma-joined value.
  *
- * @param callerHeaders - The headers from the {@link RequestOptions.headers} property.
- * @param authHeaders - The headers that the configured `AuthProvider` returns.
- * @param withJsonBody - If `true`, the function sets `Content-Type: application/json`.
- *   If the request body is FormData, use false, so that the runtime sets the multipart boundary.
- * @param binaryContentType - If set, the function applies it as the `Content-Type` for a
+ * @param callerHeaders - Headers from the {@link RequestOptions.headers} field.
+ * @param authHeaders - Headers returned by the configured `AuthProvider`.
+ * @param withJsonBody - When `true`, sets `Content-Type: application/json`.
+ *   Skip when sending FormData so the runtime sets the multipart boundary.
+ * @param binaryContentType - When set, applied as the `Content-Type` for a
  *   raw binary (`Blob`) upload body.
  */
 export function buildHeaders(
