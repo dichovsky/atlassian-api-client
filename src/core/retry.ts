@@ -8,12 +8,12 @@ import {
 
 const RETRYABLE_STATUS_CODES = new Set([429, 500, 502, 503, 504]);
 
-/** Check whether an HTTP status code is retryable. */
+/** Returns true if the HTTP status code is retryable. */
 export function isRetryableStatus(status: number): boolean {
   return RETRYABLE_STATUS_CODES.has(status);
 }
 
-/** Calculate retry delay with exponential backoff and jitter. */
+/** Calculates the retry delay with exponential backoff and jitter. */
 export function calculateDelay(attempt: number, baseDelay: number, maxDelay: number): number {
   const ceiling = effectiveMaxDelay(maxDelay);
   const delay = effectiveBaseDelay(baseDelay, ceiling);
@@ -23,11 +23,11 @@ export function calculateDelay(attempt: number, baseDelay: number, maxDelay: num
 }
 
 /**
- * System-level error codes that represent transient network failures eligible
- * for retry. Covers both libuv (`ECONN*`, `EHOST*`, `ENET*`, `ENOTFOUND`,
- * `EAI_AGAIN`) and undici-specific (`UND_ERR_*`) causes. Deliberately absent:
- * TLS rejections (`CERT_*`, `ERR_TLS_*`) and `UND_ERR_CLOSED` / `UND_ERR_DESTROYED`
- * ("trying to use a closed client"), which fail the same way on every attempt.
+ * The system error codes of the temporary network failures that the transport can retry. The set
+ * has the libuv causes (`ECONN*`, `EHOST*`, `ENET*`, `ENOTFOUND`, `EAI_AGAIN`) and the undici
+ * causes (`UND_ERR_*`). The set does not include these codes: the TLS rejections (`CERT_*`,
+ * `ERR_TLS_*`), and `UND_ERR_CLOSED` and `UND_ERR_DESTROYED` ("trying to use a closed client").
+ * These codes give the same failure on each attempt.
  */
 const RETRYABLE_CAUSE_CODES = new Set([
   'ECONNRESET',
@@ -48,10 +48,11 @@ const RETRYABLE_CAUSE_CODES = new Set([
 ]);
 
 /**
- * Undici codes for a request it refused to build: a header it does not support
- * (`Expect`), one it reserves (`Upgrade`, `Transfer-Encoding`, `Keep-Alive`),
- * or a body whose length disagrees with `Content-Length`. They arrive as a
- * coded `cause` like a network failure, but nothing reached the network.
+ * The undici codes for a request that undici rejects when it makes the request. The causes are a
+ * header that undici does not accept (`Expect`) and a header that undici reserves (`Upgrade`,
+ * `Transfer-Encoding`, `Keep-Alive`). A third cause is a body with a length that is different from
+ * `Content-Length`. These codes are in a coded `cause`, as for a network failure, but the request
+ * did not get to the network.
  */
 const ARGUMENT_CAUSE_CODES: ReadonlySet<string> = new Set([
   'UND_ERR_INVALID_ARG',
@@ -59,7 +60,7 @@ const ARGUMENT_CAUSE_CODES: ReadonlySet<string> = new Set([
   'UND_ERR_REQ_CONTENT_LENGTH_MISMATCH',
 ]);
 
-/** Check whether a caught error represents a retryable network failure. */
+/** Returns true if a caught error is a network failure that the transport can retry. */
 export function isNetworkError(error: unknown): boolean {
   if (error instanceof Error && error.name === 'AbortError') {
     // Abort errors are NOT retryable (user-initiated cancellation or timeout),
@@ -73,13 +74,13 @@ export function isNetworkError(error: unknown): boolean {
 }
 
 /**
- * Check whether a value `fetch` rejected with is a failure of the network or
- * the transport, which the transport reports as a {@link NetworkError}.
+ * Returns true if a value that `fetch` rejected with is a failure of the network or of the
+ * transport. The transport reports this failure as a {@link NetworkError}.
  *
- * Broader than {@link isNetworkError}, which decides only whether a retry can
- * help. Being a TypeError does NOT identify a network failure: `fetch` throws
- * TypeError for client-side ARGUMENT errors too. What identifies one is the
- * system code `fetch` wraps in `cause`. Verified on Node 24:
+ * This function is broader than {@link isNetworkError}. That function decides only if a retry can
+ * help. A TypeError does NOT show a network failure, because `fetch` also throws a TypeError for
+ * client-side ARGUMENT errors. The system code that `fetch` puts in `cause` shows a network
+ * failure. Verified on Node 24:
  *
  *   connection refused  TypeError: fetch failed  cause.code ECONNREFUSED
  *   no route to host    TypeError: fetch failed  cause.code EHOSTUNREACH
@@ -91,11 +92,11 @@ export function isNetworkError(error: unknown): boolean {
  *   Upgrade header      TypeError: fetch failed  cause.code UND_ERR_INVALID_ARG
  *   bad Content-Length  TypeError: fetch failed  cause.code UND_ERR_REQ_CONTENT_LENGTH_MISMATCH
  *
- * So a coded cause is a transport failure (an expired certificate included,
- * though retrying it is pointless). An argument error, which never reached the
- * network, stays a raw TypeError, including the three undici codes in
- * {@link ARGUMENT_CAUSE_CODES}: counted as a NetworkError, a caller's bad header
- * would open the circuit breaker for every healthy request after it.
+ * Thus a coded cause is a transport failure. This includes an expired certificate, but a retry
+ * cannot help. An argument error never gets to the network. It stays a raw TypeError. This
+ * includes the three undici codes in {@link ARGUMENT_CAUSE_CODES}. If the transport reports an
+ * argument error as a NetworkError, a caller's bad header opens the circuit breaker for each
+ * healthy request after it.
  */
 export function isTransportFailure(error: unknown): boolean {
   if (isNetworkError(error)) return true;
@@ -104,30 +105,33 @@ export function isTransportFailure(error: unknown): boolean {
 }
 
 /**
- * Whether `error` is undici's headers timeout: the whole request was sent and
- * the server has not started its answer. The server may still be applying it,
- * so the transport retries it only for a GET.
+ * Returns true if `error` is the headers timeout of undici. This timeout occurs when the client
+ * sent the full request and the server has not started its response. The server possibly
+ * continues to apply the request, so the transport retries it only for a GET.
  */
 export function isHeadersTimeout(error: unknown): boolean {
   return hasCode(error, (code) => code === 'UND_ERR_HEADERS_TIMEOUT');
 }
 
-/** Errors whose request must not be sent again, whatever their type or status. */
+/**
+ * The errors for which the request must not be sent again. The error type and the status do not
+ * change this.
+ */
 const NOT_RETRYABLE = new WeakSet<object>();
 
 /**
- * Mark `error` so {@link executeWithRetry} throws it instead of running the
- * operation again: the transport uses this for an error status on the GET a
- * write was redirected to, because a retry would send the write again.
+ * Puts a mark on `error`. Then {@link executeWithRetry} throws the error and does not run the
+ * operation again. The transport uses this for an error status on the GET that follows the
+ * redirect of a write request. A retry sends the write request again.
  *
- * The mark is on the object and lasts as long as it does. The transport's own
- * errors are new objects on every throw, but a custom `config.fetch` that
- * rejects that GET with one shared instance (a cached `HttpError`, say) leaves
- * that instance unretried for every later request that rejects with it. This
- * is deliberate: a per-attempt flag would need async-context tracking, and a
- * middleware that calls `next()` from another request's context would then
- * lose the flag and send the write again. A stale mark only skips a retry or
- * a token refresh.
+ * The mark stays on the object as long as the object is in memory. The errors of the transport are
+ * new objects for each throw. But a `config.fetch` that the caller supplies can reject that GET
+ * with one shared instance (for example, a cached `HttpError`). Then the transport does not retry
+ * any subsequent request that rejects with that instance. The code uses a mark on the object, and
+ * not a flag for each attempt, because such a flag is possible only with async-context tracking.
+ * With such a flag, a middleware that calls `next()` from the context of a different request does
+ * not have the flag. Then the transport sends the write request again. A mark that is no longer
+ * correct only prevents a retry or a token refresh.
  */
 export function notRetryable<T extends object>(error: T): T {
   NOT_RETRYABLE.add(error);
@@ -135,15 +139,17 @@ export function notRetryable<T extends object>(error: T): T {
 }
 
 /**
- * Whether `error` was marked by {@link notRetryable}. Anything that sends a
- * request again after an error (the retry loop, the OAuth refresh middleware)
- * must check this first.
+ * Returns true if {@link notRetryable} put a mark on `error`. Code that sends a request again
+ * after an error (the retry loop, the OAuth refresh middleware) must call this function first.
  */
 export function isNotRetryable(error: unknown): boolean {
   return typeof error === 'object' && error !== null && NOT_RETRYABLE.has(error);
 }
 
-/** Walk the error + `cause` chain for a string system `code` that `accept` matches. */
+/**
+ * Returns true if the error, or an error in its `cause` chain, has a string system `code` that
+ * `accept` matches.
+ */
 function hasCode(error: unknown, accept: (code: string) => boolean): boolean {
   let curr = error;
   for (let i = 0; i <= 5; i++) {
@@ -160,7 +166,7 @@ function hasCode(error: unknown, accept: (code: string) => boolean): boolean {
   return false;
 }
 
-/** Sleep for the given number of milliseconds. */
+/** Returns a promise that resolves after the given number of milliseconds. */
 export function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
@@ -168,9 +174,9 @@ export function sleep(ms: number): Promise<void> {
 }
 
 /**
- * Configuration consumed by {@link executeWithRetry}.
- * A {@link ResolvedConfig} satisfies this shape structurally, so the transport
- * can pass its own config object without adapting.
+ * The configuration that {@link executeWithRetry} uses.
+ * A {@link ResolvedConfig} has all the properties of this type, so the transport can pass its own
+ * config object directly.
  */
 export interface RetryConfig {
   readonly retries: number;
@@ -179,29 +185,33 @@ export interface RetryConfig {
 }
 
 /**
- * Run an async operation with retry, exponential backoff, and abort-aware sleep.
+ * Runs an async operation. The function retries the operation with exponential backoff if the
+ * operation throws a retryable error. An abort signal can stop the delay between attempts.
  *
- * Retry policy:
- * - {@link RateLimitError} (429) is always retried up to `retries` attempts;
- *   delay honours the server-advertised `retry-after` value with bounded jitter.
- * - {@link NetworkError} is retried when its `retryable` flag is set (transient
- *   socket / DNS failures; not a TLS rejection, not a write the server had
- *   already answered with a success status, and not a write whose response
- *   timed out after it was sent in full).
- * - {@link HttpError} is retried only when {@link isRetryableStatus} matches.
- * - {@link TimeoutError} and all other errors are not retried.
- * - None of these is retried when the transport answers a write that was
- *   redirected to a GET (a 303, or a 301/302 on POST) and that GET fails: the
- *   server may already have applied the write, and a retry would send it again.
+ * The retry policy:
+ * - The function always retries a {@link RateLimitError} (429), but not more than `retries`
+ *   times. The delay uses the `retry-after` value that the server sends, with a jitter that has a
+ *   maximum.
+ * - The function retries a {@link NetworkError} if its `retryable` flag is set. This is true for
+ *   temporary socket and DNS failures. This is not true for these errors:
+ *   - A TLS error.
+ *   - A write request that got a success status from the server before the failure.
+ *   - A write request with a response timeout after the transport sent the full request.
+ * - The function retries an {@link HttpError} only if {@link isRetryableStatus} returns true.
+ * - The function does not retry a {@link TimeoutError}. It does not retry any other error.
+ * - A write request can get a redirect (a 303, or a 301/302 on POST). If the transport follows it
+ *   and the GET to the new URL fails, the function does not retry any of these errors. The server
+ *   possibly applied the write request, and a retry sends it again.
  *
- * The retry loop sits OUTSIDE the middleware chain in {@link HttpTransport}, so
- * retryable errors thrown by middleware (e.g. OAuth refresh failures returning
- * a 5xx) are retried by the same logic as transport errors.
+ * In {@link HttpTransport}, the retry loop is OUTSIDE the middleware chain. Thus the same logic
+ * retries the retryable errors that a middleware throws (for example, an OAuth refresh failure
+ * with a 5xx status) and the errors that the transport throws.
  *
- * @param operation - Async work to execute; called once per attempt.
- * @param config - Retry configuration (max attempts, base delay, ceiling).
- * @param signal - Optional caller-supplied abort signal. When fired during a
- *   between-attempts sleep, the call rejects with the signal's reason.
+ * @param operation - The async work to run. The function calls it one time for each attempt.
+ * @param config - The retry configuration (the maximum number of retry attempts, the base delay,
+ *   and the ceiling).
+ * @param signal - An optional abort signal from the caller. If the signal aborts during the delay
+ *   between attempts, the function rejects with the reason of the signal.
  */
 export async function executeWithRetry<T>(
   operation: () => Promise<T>,
@@ -249,11 +259,11 @@ function shouldRetry(error: unknown, attempt: number, retries: number): boolean 
 }
 
 /**
- * Hard ceiling applied when a retry delay is unschedulable. `resolveConfig`
- * rejects invalid values up front — this constant is defence-in-depth for
- * callers that bypass `resolveConfig` (e.g. custom transports building a
- * structural `RetryConfig`). Without it, Node coerces `NaN`, `Infinity`, and
- * values above its timer ceiling to near-immediate timers.
+ * The hard ceiling that the code uses if a retry delay cannot be scheduled. `resolveConfig`
+ * rejects invalid values at the start. This constant is a second protection for callers that do
+ * not go through `resolveConfig` (for example, a transport that you write and that builds a
+ * structural `RetryConfig`). Without this constant, Node changes `NaN`, `Infinity`, and values
+ * above its timer ceiling into timers that run almost immediately.
  */
 const RETRY_DELAY_HARD_CEILING = 60_000;
 const MAX_TIMER_DELAY = 2_147_483_647;
@@ -295,12 +305,12 @@ function getRetryDelay(
 }
 
 /**
- * Sleep for `delayMs` milliseconds, rejecting with the signal's normalised
- * abort reason if `signal` fires before the timer. Exported so other
- * middleware (e.g. OAuth refresh jitter) can share a single abort-aware
- * sleep implementation rather than duplicating timer + listener cleanup.
- * Listener is registered with `{ once: true }` AND explicitly removed on
- * the resolve path so it never outlives the sleep.
+ * Returns a promise that resolves after `delayMs` milliseconds. If `signal` aborts before the
+ * timer ends, the promise rejects with the normalized abort reason of the signal. Other
+ * middleware (for example, OAuth refresh jitter) can use this exported function. It gives one
+ * shared delay that an abort signal can stop. Thus the middleware do not copy the timer and the
+ * listener cleanup code. The function registers the listener with `{ once: true }` AND removes
+ * the listener when the timer ends, so the listener never stays longer than the delay.
  */
 export async function sleepWithAbort(delayMs: number, signal?: AbortSignal): Promise<void> {
   if (signal === undefined) {

@@ -51,64 +51,60 @@ export interface FilesystemDeps {
   readonly readDir: (path: string) => readonly string[];
   readonly isDirectory: (path: string) => boolean;
   /**
-   * Return `true` when the path exists AND is a symbolic link. Used by
-   * {@link runInstall} to refuse to follow attacker-planted symlinks during
-   * file writes (B030).
+   * Returns `true` if the path exists AND is a symbolic link. During file writes,
+   * {@link runInstall} uses it to refuse to follow symlinks that an attacker planted (B030).
    *
-   * Optional for backwards compatibility with custom fs adapters; when
-   * absent, the symlink guard is treated as a no-op and the install behaves
-   * as it did before B030.
+   * This property is optional, for backward compatibility with custom fs adapters. If it is
+   * absent, the symlink guard does nothing, and the install behaves as it did before B030.
    */
   readonly isSymlink?: (path: string) => boolean;
-  /** Remove a path; used to unlink a refused symlink before the destination write. */
+  /**
+   * Removes a path. The installer uses it to unlink a refused symlink before the write to the
+   * destination.
+   */
   readonly unlink?: (path: string) => void;
   /**
-   * Resolve a path to its canonical absolute form (following symlinks in the
-   * parent chain). Used to verify that each destination resolves inside the
-   * install target, defending against symlinked-parent-directory escape
-   * (raised in PR review of B030). Optional for backwards compatibility.
+   * Resolves a path to its canonical absolute form (it follows the symlinks in the parent chain).
+   * The installer uses it to make sure that each destination resolves to a path inside the
+   * install target. This protects against an escape through a symlinked parent directory (the PR
+   * review of B030 found this problem). This property is optional, for backward compatibility.
    */
   readonly realpath?: (path: string) => string;
 }
 
 /**
- * Open `path` for writing in a way that REFUSES to follow a final-component
- * symlink, closing the TOCTOU window between the pre-write
- * `assertDestUnderTarget` check and the actual write (PR review of round 3).
+ * Opens `path` for writing in a way that REFUSES to follow a final-component symlink. This closes
+ * the TOCTOU window between the `assertDestUnderTarget` check before the write and the actual
+ * write (PR review of round 3).
  *
  * **Platform guarantee (PR review of round 4 → round 5):**
  *
- * - **POSIX (Linux/macOS/etc.):** `O_NOFOLLOW` is honoured by the kernel
- *   `open(2)` call. A symlink swapped in at the final-component position
- *   between the pre-check and this open turns into `ELOOP`, which is
- *   mapped to `InstallSkillError` below. The final-component TOCTOU window
- *   is effectively closed.
+ * - **POSIX (Linux/macOS/etc.):** The kernel `open(2)` call obeys `O_NOFOLLOW`. If a symlink
+ *   replaces the final component between the pre-check and this open, the open fails with `ELOOP`.
+ *   The code maps this error to `InstallSkillError` below. In practice, the final-component
+ *   TOCTOU window is closed.
  *
- * - **Windows:** `O_NOFOLLOW` is NOT a Win32 concept and is silently
- *   ignored by libuv's mapping of `openSync` flags. The kernel's
- *   `CreateFileW` call has no out-of-the-box equivalent that refuses to
- *   traverse a reparse point at the leaf. The defence-in-depth chain on
- *   Windows therefore relies on:
- *     1. `assertDestUnderTarget` confirming the canonical parent stays
- *        inside the install root (catches symlinked PARENT directories);
- *     2. the `fs.isSymlink?.(dest)` pre-check in `runInstall`
- *        (catches a leaf symlink pre-planted before the install starts);
- *     3. opening with `O_TRUNC` so a regular file is overwritten in
- *        place rather than redirected via a symlink follow.
+ * - **Windows:** `O_NOFOLLOW` is NOT a Win32 concept. The libuv mapping of the `openSync` flags
+ *   ignores it without an error. The kernel `CreateFileW` call has no built-in equivalent that
+ *   refuses to follow a reparse point at the leaf. Because of this, the defense-in-depth chain on
+ *   Windows has these parts:
+ *     1. `assertDestUnderTarget` confirms that the canonical parent stays inside the install
+ *        root. This catches symlinked PARENT directories.
+ *     2. The `fs.isSymlink?.(dest)` pre-check in `runInstall` catches a leaf symlink that
+ *        someone planted before the install starts.
+ *     3. The code opens the file with `O_TRUNC`, so that it overwrites a regular file in place
+ *        and does not write through a symlink.
  *
- *   A local attacker who can win a sub-millisecond race between the
- *   `isSymlink` pre-check and this open call could still cause the write
- *   to follow a leaf reparse point on Windows. Closing that window
- *   completely would require a `CreateFileW` wrapper with
- *   `FILE_FLAG_OPEN_REPARSE_POINT` via a native add-on, which is out of
- *   scope for the install-skill threat model (the user's own
- *   `~/.claude/skills/` directory). Documenting the limitation here so
- *   the comment does not overstate the guarantee.
+ *   On Windows, a local attacker can still cause the write to follow a leaf reparse point. For
+ *   this, the attacker must win a race of less than one millisecond between the `isSymlink`
+ *   pre-check and this open call. To close this window completely, the code needs a
+ *   `CreateFileW` wrapper with `FILE_FLAG_OPEN_REPARSE_POINT` in a native add-on. This is out of
+ *   scope for the install-skill threat model (the user's own `~/.claude/skills/` directory). This
+ *   comment documents the limitation, so that it does not overstate the guarantee.
  *
- * The residual POSIX TOCTOU window is restricted to PARENT directory swaps
- * (an attacker would need to swap an entire ancestor directory between
- * the containment check and this open). That class is much harder to
- * exploit and is documented on `runInstall`.
+ * The POSIX TOCTOU window that remains is only for swaps of a PARENT directory. For this, an
+ * attacker must swap an entire ancestor directory between the containment check and this open.
+ * This class is much harder to exploit. It is documented on `runInstall`.
  */
 function writeFileNoFollow(path: string, content: string): void {
   // O_NOFOLLOW = refuse if the LAST component is a symlink (POSIX-only;
@@ -195,15 +191,13 @@ const realFs: FilesystemDeps = {
 };
 
 /**
- * Resolve the bundled skill source directory relative to the given module URL.
+ * Gets the directory of the bundled skill source, relative to the specified module URL.
  *
- * **Anchor:** the caller MUST pass the URL of the CLI shim module
- * (`dist/cli/commands/install-skill.js`). From that location the `skill/`
- * directory sits exactly 3 levels up (commands → cli → dist → <packageRoot>).
- * Passing a different module URL (e.g. this file's own URL at
- * `dist/skill-installer/install-skill.js`) would require only 2 levels up and
- * would produce an incorrect path — do not change the anchor without updating
- * the depth accordingly.
+ * **Anchor:** The caller MUST pass the URL of the CLI shim module
+ * (`dist/cli/commands/install-skill.js`). From that location, the `skill/` directory is exactly 3
+ * levels up (commands → cli → dist → <packageRoot>). A different module URL (for example the URL
+ * of this file, `dist/skill-installer/install-skill.js`) needs only 2 levels up, so it gives an
+ * incorrect path. Do not change the anchor unless you also change the depth to agree with it.
  */
 export function resolveSkillSource(moduleUrl: string): string {
   // From dist/cli/commands/install-skill.js the skill/ dir sits 3 levels up.
@@ -212,13 +206,11 @@ export function resolveSkillSource(moduleUrl: string): string {
 }
 
 /**
- * Resolve the package version by delegating to the shared CLI helper and
- * mapping any failure to an {@link InstallSkillError} so the installer's
- * exit-code contract (1 = setup error) is preserved.
+ * Gets the package version. The function calls the shared CLI helper and maps each failure to an
+ * {@link InstallSkillError}. This keeps the exit-code contract of the installer (1 = setup error).
  *
- * The shared resolver (and its tests) live in `src/cli/version.ts`; this
- * function is a thin adapter retained so the installer keeps a single
- * file-local error type for its callers.
+ * The shared resolver (and its tests) are in `src/cli/version.ts`. This function is a thin
+ * adapter. It stays so that the installer keeps one file-local error type for its callers.
  */
 export function resolvePackageVersion(moduleUrl: string, fs: FilesystemDeps = realFs): string {
   try {
@@ -238,7 +230,7 @@ export function resolvePackageVersion(moduleUrl: string, fs: FilesystemDeps = re
   }
 }
 
-/** Resolve the install target based on flag combination. */
+/** Gets the install target. The result depends on the combination of flags. */
 export function resolveInstallTarget(
   options: Record<string, string | boolean | undefined>,
   env: NodeJS.ProcessEnv,
@@ -257,14 +249,14 @@ export function resolveInstallTarget(
   return resolve(home, '.claude', 'skills', SKILL_NAME);
 }
 
-/** Expand a leading `~` or `~/` in a path to the resolved home directory. */
+/** Replaces a leading `~` or `~/` in a path with the home directory. */
 function expandTilde(input: string, home: string): string {
   if (input === '~') return home;
   if (input.startsWith('~/')) return join(home, input.slice(2));
   return input;
 }
 
-/** List every file path under a directory, recursively, relative to the root. */
+/** Lists each file path under a directory and its subdirectories, relative to the root. */
 function listFilesRecursive(root: string, fs: FilesystemDeps): string[] {
   const out: string[] = [];
   const walk = (dir: string, prefix: string): void => {
@@ -282,7 +274,9 @@ function listFilesRecursive(root: string, fs: FilesystemDeps): string[] {
   return out.sort();
 }
 
-/** Stamp the destination SKILL.md frontmatter `version:` with the given value. */
+/**
+ * Sets the `version:` value in the frontmatter of the destination SKILL.md to the specified version.
+ */
 export function stampVersion(content: string, version: string): string {
   const match = /^---\n([\s\S]*?)\n---\n/.exec(content);
   if (!match) {
@@ -296,7 +290,7 @@ export function stampVersion(content: string, version: string): string {
   return `---\n${updatedFrontmatter}\n---\n${content.slice(match[0].length)}`;
 }
 
-/** Read the version field from a SKILL.md frontmatter string. */
+/** Reads the version field from a SKILL.md frontmatter string. */
 export function readSkillVersion(content: string): string | null {
   const match = /^---\n([\s\S]*?)\n---\n/.exec(content);
   if (!match) return null;
@@ -305,25 +299,25 @@ export function readSkillVersion(content: string): string | null {
 }
 
 /**
- * Perform the install. Pure with respect to the injected filesystem.
+ * Does the install. The function does all its filesystem operations through the filesystem
+ * parameter. It has no other side effects.
  *
  * Security model (B030 + PR review of round 3):
- * - The install target itself MUST NOT be a symlink (refused up front by
- *   `resolveTargetRealpath`).
- * - Every destination file path is canonicalised and compared against
- *   `targetRealpath` (`assertDestUnderTarget`) so a symlinked parent
- *   component cannot redirect the write outside the install root.
- * - The actual write uses `O_NOFOLLOW` (`writeFileNoFollow`) so a TOCTOU
- *   swap of the FINAL path to a symlink between the check and the write
- *   is rejected with ELOOP rather than followed.
+ * - The install target itself MUST NOT be a symlink. `resolveTargetRealpath` refuses it at the
+ *   start.
+ * - The function makes the path of each destination file canonical and compares it with
+ *   `targetRealpath` (`assertDestUnderTarget`). Because of this, a symlinked parent component
+ *   cannot redirect the write outside the install root.
+ * - The actual write uses `O_NOFOLLOW` (`writeFileNoFollow`). If a TOCTOU swap changes the FINAL
+ *   path to a symlink between the check and the write, the write fails with ELOOP. It does not
+ *   follow the symlink.
  *
- * Residual risk: a local attacker with write access to a PARENT directory
- * can theoretically swap an entire ancestor in the install path between
- * `assertDestUnderTarget` and the open call. Closing this would require
- * `openat()` with `O_DIRECTORY | O_NOFOLLOW` on each path component, which
- * Node's high-level `fs` does not currently expose. For the install-skill
- * threat model (the user's own `~/.claude/skills/` directory), this is
- * considered out of scope.
+ * Remaining risk: A local attacker can, in theory, swap an entire ancestor in the install path
+ * between `assertDestUnderTarget` and the open call. The attacker must have write access to a
+ * PARENT directory. To close this, the code must use `openat()` with `O_DIRECTORY | O_NOFOLLOW`
+ * on each path component. The high-level `fs` of Node does not give access to this function at
+ * this time. The project considers this risk out of scope for the install-skill threat model
+ * (the user's own `~/.claude/skills/` directory).
  */
 export function runInstall(
   source: string,
@@ -488,12 +482,12 @@ export function runInstall(
 }
 
 /**
- * Resolve the install target's canonical path. The target itself may not
- * exist yet (we're about to `mkdir -p` it), so we walk up to the deepest
- * existing ancestor, `realpath` THAT, then append the still-non-existent
- * tail. The result is the canonical form `assertDestUnderTarget` compares
- * against — without this normalisation, hosts like macOS (where `/var` is a
- * symlink to `/private/var`) produce a spurious mismatch.
+ * Resolves the canonical path of the install target. The target can be missing at this time,
+ * because the installer is about to `mkdir -p` it. Because of this, the function goes up to the
+ * deepest ancestor that exists, and calls `realpath` on THAT ancestor. Then it adds the tail that
+ * does not exist yet. The result is the canonical form that `assertDestUnderTarget` compares
+ * with. Without this normalization, systems such as macOS (where `/var` is a symlink to
+ * `/private/var`) cause a false result in the comparison.
  */
 function resolveTargetRealpath(target: string, fs: FilesystemDeps): string {
   if (fs.realpath === undefined) return target;
@@ -518,9 +512,9 @@ function resolveTargetRealpath(target: string, fs: FilesystemDeps): string {
 }
 
 /**
- * Canonical form of `path`, which may not exist yet: `realpath` of its
- * deepest existing ancestor plus the still-missing tail. `undefined` when no
- * ancestor exists within 32 levels.
+ * Returns the canonical form of `path`, which can be missing at this time. It is `realpath` of the
+ * deepest ancestor that exists, plus the tail that is still missing. The result is `undefined` if
+ * no ancestor exists within 32 levels.
  */
 function realpathViaExistingAncestor(
   path: string,
@@ -543,20 +537,20 @@ function realpathViaExistingAncestor(
 }
 
 /**
- * Verify that `dest` resolves inside `targetRealpath` after symlinks in its
- * parent chain are followed. We resolve the deepest existing ancestor (the
- * file itself usually does not exist yet at write time) and require that
- * canonical ancestor to be `targetRealpath` itself or a descendant.
+ * Makes sure that `dest` resolves to a path inside `targetRealpath`, after the function follows
+ * the symlinks in its parent chain. The function resolves the deepest ancestor that exists (the
+ * file itself usually does not exist yet when the code writes it). It requires that this
+ * canonical ancestor is `targetRealpath` itself or a descendant of it.
  *
- * Defends against the "symlinked parent directory" escape raised in PR
- * review of B030: even if `dest` is not a symlink, a parent component being
- * a symlink would land the write outside `options.target`.
+ * This protects against the "symlinked parent directory" escape that the PR review of B030 found.
+ * Even if `dest` is not a symlink, a parent component that is a symlink would put the write
+ * outside `options.target`.
  *
- * The comparison is done on the realpath of an existing ancestor (which may
- * differ from the raw `dest` path on platforms like macOS where `/var` is a
- * symlink to `/private/var`), so we deliberately do NOT do a separate
- * string-level `..` check against the raw path — that would produce false
- * positives when the host OS rewrites the prefix.
+ * The function compares the realpath of an existing ancestor. This can be different from the
+ * original `dest` path on platforms such as macOS, where `/var` is a symlink to `/private/var`.
+ * For this reason, the function deliberately does NOT do a separate string-level `..` check
+ * against the original path. That check would give false positives when the host OS rewrites the
+ * prefix.
  */
 function assertDestUnderTarget(dest: string, targetRealpath: string, fs: FilesystemDeps): void {
   if (fs.realpath === undefined) return;
@@ -585,7 +579,9 @@ function isPermissionError(err: unknown): boolean {
   return code === 'EACCES' || code === 'EPERM';
 }
 
-/** Run a filesystem write op, mapping EACCES/EPERM to InstallSkillError exit code 3. */
+/**
+ * Runs a filesystem write operation and maps EACCES/EPERM to InstallSkillError with exit code 3.
+ */
 function writeWithPermissionGuard(dest: string, op: () => void): void {
   try {
     op();
@@ -606,14 +602,13 @@ export interface InstallSkillRequest {
 }
 
 /**
- * Orchestrate a full skill install: resolve source, target, and version, then
- * delegate to {@link runInstall}. Returns {@link InstallSkillResult}; exit
- * codes and stdout/stderr are the caller's responsibility.
+ * Does a full skill install. The function resolves the source, the target, and the version. Then
+ * it calls {@link runInstall}. It returns {@link InstallSkillResult}. The exit codes and the
+ * stdout/stderr are the responsibility of the caller.
  *
- * `moduleUrl` MUST be the CLI shim's `import.meta.url`
- * (`dist/cli/commands/install-skill.js`) so that {@link resolveSkillSource}
- * walks exactly 3 levels up to the package root. See {@link resolveSkillSource}
- * for the depth rationale.
+ * `moduleUrl` MUST be the `import.meta.url` of the CLI shim
+ * (`dist/cli/commands/install-skill.js`), so that {@link resolveSkillSource} goes exactly 3 levels
+ * up to the package root. For the reason for this depth, see {@link resolveSkillSource}.
  */
 export function installSkill(req: InstallSkillRequest): InstallSkillResult {
   const fs = req.fs ?? realFs;

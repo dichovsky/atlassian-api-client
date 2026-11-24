@@ -4,7 +4,8 @@ const DOT_SEGMENT_VALUES = new Set(['.', '..']);
 const MAX_DECODE_ROUNDS = 3;
 
 /**
- * Encodes a caller-controlled URL path segment and rejects dot-segment traversal values.
+ * Encodes a URL path segment that the caller controls. The function also rejects a dot-segment
+ * value that causes path traversal.
  */
 export function encodePathSegment(value: string, paramName = 'path parameter'): string {
   if (isDotSegment(value)) {
@@ -14,9 +15,11 @@ export function encodePathSegment(value: string, paramName = 'path parameter'): 
 }
 
 /**
- * Strip every trailing `/` in linear time. Replaces `value.replace(/\/+$/, '')`,
- * which backtracks quadratically on a long run of `/` followed by any other
- * character (CodeQL js/polynomial-redos): 80,000 slashes took 12 s.
+ * Removes each trailing `/` from a string in linear time.
+ *
+ * This function replaces `value.replace(/\/+$/, '')`. That code backtracks quadratically on a long
+ * run of `/` followed by a different character (CodeQL js/polynomial-redos). A run of 80,000
+ * slashes made the code run for 12 s.
  */
 export function trimTrailingSlashes(value: string): string {
   let end = value.length;

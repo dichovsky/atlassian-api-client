@@ -36,17 +36,17 @@ import {
 const sendRequest = Symbol('HttpTransport.sendRequest');
 
 /**
- * Drop a caller-supplied `authorizationOverride` at the request boundary.
+ * Removes an `authorizationOverride` that the caller supplied, at the request boundary.
  *
- * `authorizationOverride` is a trusted, middleware-only channel: the
- * OAuth-refresh and Connect-JWT middleware set it IN the chain so a rotated
- * token reaches the wire (#243). It is part of the public `RequestOptions`
- * shape only because middleware passes options through `next()`. A direct
- * `transport.request()` caller must never set it — doing so would bypass the
- * B029 guard that strips caller `Authorization` and let user code override the
- * configured auth. Returns `options` unchanged (same reference) when the field
- * is absent, otherwise a new object without it. Middleware adds its own
- * override after this point, so the credential path on the wire is unchanged.
+ * `authorizationOverride` is a trusted property that only a middleware sets. The OAuth refresh
+ * middleware and the Connect JWT middleware set it IN the chain, so the transport sends a refreshed
+ * or signed credential (#243). It is in the public `RequestOptions` type only because a middleware
+ * passes options to `next()`. A caller that calls `transport.request()` directly must never set it.
+ * If a caller sets it, the B029 protection that removes the caller `Authorization` header does not
+ * apply, and caller code can override the configured authentication. The function returns `options`
+ * without a change (the same object) if the property is not there. If the property is there, the
+ * function returns a new object without it. A middleware adds its own override after this point.
+ * Thus the path of the credential on the network does not change.
  */
 function stripCallerAuthorizationOverride(options: RequestOptions): RequestOptions {
   if (options.authorizationOverride === undefined) return options;
@@ -55,11 +55,12 @@ function stripCallerAuthorizationOverride(options: RequestOptions): RequestOptio
 }
 
 /**
- * HTTP transport using native `fetch` with auth, retry, rate-limit, and timeout support.
+ * The HTTP transport. It uses native `fetch` with authentication, retry logic, rate limit
+ * handling, and a timeout.
  *
- * Wraps the configured `fetch` with automatic Authorization header injection
- * (via {@link AuthProvider}), exponential backoff retry, rate-limit header
- * parsing, and middleware composition.
+ * The transport wraps the configured `fetch`. It adds the Authorization header automatically (with
+ * {@link AuthProvider}). It retries failed attempts with exponential backoff. It parses the rate
+ * limit headers. It composes the middleware.
  *
  * @example
  * ```ts
@@ -82,37 +83,35 @@ export class HttpTransport implements Transport {
   readonly #config: ResolvedConfig;
   private readonly authProvider: AuthProvider;
   /**
-   * Auth headers captured ONCE from `authProvider.getHeaders()` at construction
-   * (B1041(1)). Reused for both the {@link authIdentity} hash and every
-   * per-request header build so the hashed identity can never diverge from the
-   * `Authorization` value actually sent on the wire — and so a custom provider's
-   * `getHeaders()` is not invoked twice per request. The built-in providers
-   * return a stable value, so a single capture is equivalent to the prior
-   * per-request call.
+   * The constructor gets these authentication headers ONCE from `authProvider.getHeaders()`
+   * (B1041(1)). The transport uses them for the {@link authIdentity} hash and for the headers of
+   * each request. Thus the hashed identity can never be different from the `Authorization` value
+   * that the transport sends on the network. Also, the transport does not call the `getHeaders()`
+   * of a custom provider two times for each request. The built-in providers return a stable value,
+   * so one capture gives the same result as a call for each request in the earlier code.
    */
   readonly #authHeaders: Record<string, string>;
   /**
-   * Hashed identity for the configured auth provider, computed once at
-   * construction. Injected into `RequestOptions.authIdentity` before the
-   * middleware chain runs so cache/batch middleware can partition by tenant
-   * without ever observing the raw credential. Empty when the auth provider
-   * yields no `Authorization` header (defensive; built-in providers always do).
+   * The hashed identity for the configured authentication provider. The constructor computes it ONE
+   * time. The transport puts it in `RequestOptions.authIdentity` before the middleware chain runs.
+   * Thus the cache and batch middleware can make different keys for different authentication
+   * identities, and they never see the raw credential. It is empty if the authentication provider
+   * gives no `Authorization` header (a defensive protection, because the built-in providers always
+   * give one).
    */
   private readonly authIdentity: string;
   private readonly requestHandler: (options: RequestOptions) => Promise<ApiResponse<unknown>>;
 
   /**
-   * @param config - Resolved client configuration. `config.baseUrl` must be the
-   *   API-specific endpoint URL (e.g. `https://host/wiki/api/v2`), not the raw
-   *   instance URL. Both `ConfluenceClient` and `JiraClient` set this correctly
-   *   when constructing the transport internally.
+   * @param config - The resolved client configuration. `config.baseUrl` must be the API URL (for
+   *   example `https://host/wiki/api/v2`), and not the base URL of the site. `ConfluenceClient`
+   *   and `JiraClient` set this correctly when they construct the transport.
    */
   constructor(config: ResolvedConfig);
   /**
-   * @deprecated Since 0.6.0. Pass the
-   *   API-specific URL in `config.baseUrl` instead and omit the second
-   *   argument. When provided, `baseUrl` takes precedence over `config.baseUrl`
-   *   for URL construction (preserves v0.x behavior).
+   * @deprecated Since 0.6.0. Pass the API URL in `config.baseUrl` and do not give the second
+   *   argument. If you give it, `baseUrl` replaces `config.baseUrl` for the URL that the transport
+   *   makes (this keeps the behavior of v0.x).
    */
   // oxlint-disable-next-line typescript/unified-signatures -- only this overload is deprecated.
   constructor(config: ResolvedConfig, baseUrl: string);
@@ -148,17 +147,21 @@ export class HttpTransport implements Transport {
   }
 
   /**
-   * Execute an HTTP request through the middleware chain with retry, auth injection, and timeout.
+   * Sends a request through the middleware chain. The transport retries failed attempts, adds the
+   * authentication header, and applies the timeout.
    *
-   * Injects `authIdentity` before the chain runs so cache/batch middleware can
-   * partition by tenant without observing the raw credential. Generates an
-   * outbound request-id when `config.requestId.generate` is true (B011).
+   * The transport puts `authIdentity` in the options before the chain runs. Thus the cache and
+   * batch middleware can make different keys for different authentication identities, and they do
+   * not see the raw credential. The transport generates an outbound request ID if
+   * `config.requestId.generate` is true (B011).
    *
-   * @param options - Request options including method, path, query, body, and optional signal.
-   * @returns Parsed API response with data, status, headers, and optional rate-limit metadata.
-   * @throws {ValidationError} if the transport or middleware returns a malformed response shape.
-   * @throws {TimeoutError} if the request exceeds the configured timeout.
-   * @throws {NetworkError} if a transient network failure occurs.
+   * @param options - The request options, with method, path, query, body, and an optional signal.
+   * @returns The parsed API response with the data, the status, the headers, and the optional rate
+   *   limit data.
+   * @throws {ValidationError} If the transport or a middleware returns a response with a malformed
+   *   shape.
+   * @throws {TimeoutError} If the request is longer than the configured timeout.
+   * @throws {NetworkError} If a temporary network failure occurs.
    * @throws {HttpError} (or a subclass) for non-2xx HTTP responses.
    */
   request<T>(options: RequestOptions): Promise<ApiResponse<T>> {
@@ -245,16 +248,16 @@ export class HttpTransport implements Transport {
   };
 
   /**
-   * Attach the precomputed `authIdentity` hash to `options` so downstream
-   * middleware (notably cache / batch) can derive a stable per-tenant scope
-   * WITHOUT ever observing the raw `Authorization` value (PR review of
-   * round 4 → round 5). Always overwrites any caller-supplied value to
-   * enforce the "callers MUST NOT set this manually" contract documented
-   * on {@link RequestOptions.authIdentity}.
+   * Puts the precomputed `authIdentity` hash in `options`. Thus the middleware in the chain (for
+   * example, the cache and batch middleware) can make a stable scope for each authentication
+   * identity. They NEVER see the raw `Authorization` value (PR review of round 4 → round 5). The
+   * function always overwrites a value that the caller supplied. This enforces the "callers MUST
+   * NOT set this manually" contract that {@link RequestOptions.authIdentity} documents.
    *
-   * Returns `options` unchanged when the auth provider yielded no
-   * `Authorization` header at construction time (currently impossible for
-   * the built-in providers, but defensive against future provider shapes).
+   * If the authentication provider gave no `Authorization` header to the constructor, the function
+   * does not add a hash. It removes a value that the caller supplied, or it returns `options`
+   * without a change if there is no such value. This cannot occur for the built-in providers, but
+   * it protects against future provider shapes.
    */
   private injectAuthIdentity(options: RequestOptions): RequestOptions {
     /* c8 ignore start — defensive guard against a future auth provider
@@ -416,38 +419,37 @@ export class HttpTransport implements Transport {
 }
 
 /**
- * Duck-type check for a WHATWG `Headers`-shaped value.
+ * A duck-type check for a value that has the shape of a WHATWG `Headers`.
  *
- * `instanceof Headers` is realm-bound. The npm `undici` package — which the
- * README's proxy recipe and {@link ClientConfig.fetch} both recommend injecting
- * for `ProxyAgent` support — builds responses with ITS OWN `Headers` class, so
- * an `instanceof` gate rejected every successful response from a documented
- * configuration with `Invalid ApiResponse structure`. Error responses were
- * unaffected (they throw before this gate), making the failure look like a
- * client-side bug rather than a shape mismatch.
+ * `instanceof Headers` is realm-bound. The npm `undici` package builds responses with ITS OWN
+ * `Headers` class. The README proxy recipe and {@link ClientConfig.fetch} recommend that you inject
+ * this package for the use of `ProxyAgent`. Thus an `instanceof` gate rejected each response that
+ * has a 2xx status from a documented configuration with `Invalid ApiResponse structure`. Error
+ * responses were not affected (they throw before this gate). Thus the failure looked like a bug in
+ * the client and not a mismatch in shape.
  *
- * The library itself reads headers only via `get()` (request-id capture,
- * rate-limit parsing) and `entries()` ({@link toJSON}) — but `ApiResponse.headers`
- * is DECLARED as `Headers`, and callers may reasonably use the rest of that
- * interface. Checking a representative spread of the WHATWG surface keeps this
- * gate close to the declared contract, so a partial stand-in from a custom
- * middleware still fails fast here rather than as an opaque `TypeError` deep in
- * caller code. Every real implementation (`undici`, `node-fetch`) provides all
- * of these, so no genuine foreign-realm `Headers` is rejected.
+ * The SDK itself reads headers only with `get()` (request-id capture, rate-limit parsing) and
+ * `entries()` ({@link toJSON}). But `ApiResponse.headers` is DECLARED as `Headers`, and callers can
+ * use the remaining parts of that interface. The check examines a representative selection of the
+ * WHATWG surface. Thus the gate stays close to the declared contract. A replacement object from a
+ * custom middleware can have only some of these methods. Then the failure occurs here, fast, and
+ * not as a `TypeError` with an unclear cause deep in caller code. Each library that makes the
+ * Headers class (`undici`, `node-fetch`) provides all of these. Thus the gate does not reject a
+ * `Headers` object from a different realm that is correct.
  *
- * The check covers the whole `Headers` method surface rather than just the two
- * methods this library happens to call. `ApiResponse.headers` is DECLARED as
- * `Headers`, so a caller may legitimately use any of it — iterate the instance,
- * call `append`/`set`/`delete`. Accepting a partial stand-in here would move
- * that failure to an opaque `TypeError` in caller code far from the cause.
- * Every real implementation (`undici`, `node-fetch`) is fully WHATWG-compliant,
- * so nothing genuine is rejected.
+ * The check covers the full `Headers` method surface and not only the two methods that this SDK
+ * calls. `ApiResponse.headers` is DECLARED as `Headers`. Thus a caller can use any of its methods:
+ * iterate the instance, or call `append`, `set`, or `delete`. If this gate accepts a replacement
+ * object that has only some of the methods, the failure moves to caller code. It is then a
+ * `TypeError` with an unclear cause, far from the source of the error. Each library that makes the
+ * Headers class (`undici`, `node-fetch`) is fully WHATWG-compliant, so the gate rejects none of
+ * them.
  *
- * It verifies SURFACE, not behaviour: it cannot check that `get()` is
- * case-insensitive as the spec requires. A case-SENSITIVE stand-in would pass
- * and then silently miss `X-AREQUESTID` / rate-limit lookups. That failure is
- * degraded metadata rather than a wrong response, so the check stops at surface
- * level rather than probing behaviour on every request.
+ * It examines the SURFACE, NOT the behavior. It cannot check that `get()` is case-insensitive, as
+ * the WHATWG specification requires. A case-SENSITIVE replacement object passes the gate. Then it
+ * does not find `X-AREQUESTID` or the rate-limit headers, and there is no warning. This failure
+ * gives degraded metadata and not an incorrect response. Thus the check stops at the surface level
+ * and does not test the behavior on each request.
  */
 function isHeadersLike(value: unknown): value is Headers {
   if (typeof value !== 'object' || value === null) return false;
@@ -467,16 +469,17 @@ function isHeadersLike(value: unknown): value is Headers {
 }
 
 /**
- * Default inbound response headers to check for a server-assigned request id
- * (B011). `X-AREQUESTID` is Atlassian's actual header; `X-Request-Id` is the
- * conventional RFC draft / de-facto standard fallback.
+ * The default inbound response headers that the transport examines for a request ID that the
+ * server assigned (B011). `X-AREQUESTID` is the header that Atlassian uses. `X-Request-Id` is the
+ * header from an RFC draft, and it is a de-facto standard. The transport uses it if the first
+ * header is not there.
  */
 const DEFAULT_INBOUND_HEADERS: readonly string[] = ['X-AREQUESTID', 'X-Request-Id'];
 
 /**
- * Read the first matching request-id header from the response. Returns the
- * header value, or `undefined` when none of the candidates are present.
- * `Headers.get()` is case-insensitive per the WHATWG Fetch spec.
+ * Reads the first matching request ID header from the response. Returns the header value, or
+ * `undefined` if none of the candidate headers is there. `Headers.get()` is case-insensitive, as
+ * the WHATWG Fetch specification requires.
  */
 function captureRequestId(headers: Headers, candidates: readonly string[]): string | undefined {
   for (const name of candidates) {
@@ -513,20 +516,20 @@ async function parseBodyWithTimeoutHandling<T>(
 }
 
 /**
- * Wrap a transport failure in the taxonomy. {@link isTransportFailure} also
- * matches non-Error shapes (a thrown `{ code }` object), whose `.message` is
- * `undefined`, so fall back to the class default and keep the original value
- * as `cause` without claiming it is an Error.
+ * Wraps a transport failure in an error from the taxonomy. {@link isTransportFailure} also matches
+ * values that are not an Error (a thrown `{ code }` object). The `.message` of such a value is
+ * `undefined`. Thus the function uses the default message of the class. It keeps the same value as
+ * `cause`. It does not claim that the value is an Error.
  */
 function toNetworkError(error: unknown, retryable: boolean): NetworkError {
   const message = error instanceof Error ? error.message : 'Network request failed';
   return new NetworkError(message, { cause: error, retryable });
 }
 
-/** Statuses `fetch` treats as redirects (WHATWG Fetch "redirect status"). */
+/** The statuses that `fetch` treats as redirects (WHATWG Fetch "redirect status"). */
 const REDIRECT_STATUSES: ReadonlySet<number> = new Set([301, 302, 303, 307, 308]);
 
-/** The hop limit `fetch` applies when it follows redirects itself. */
+/** The hop limit that `fetch` applies when it follows redirects itself. */
 const MAX_REDIRECTS = 20;
 
 interface OutgoingRequest {
@@ -537,36 +540,36 @@ interface OutgoingRequest {
 }
 
 /**
- * Send a request, following a redirect only to a target the request could
- * have been sent to directly.
+ * Sends a request. The function follows a redirect only if the transport can send the request
+ * directly to the target.
  *
- * `fetch` follows redirects without consulting `allowedHosts`: a 307/308 (or a
- * 301/302 on a write other than POST) replays the method AND body to whatever
- * host `Location` names, on any port, even over plain http. Node's `fetch`
- * drops `Authorization` on a cross-origin hop, but the payload still leaves,
- * and a custom `config.fetch` may forward the credential too.
+ * `fetch` follows redirects without consulting `allowedHosts`. A 307/308 (or a 301/302 on a write
+ * request other than POST) sends the method AND the request body again to the host that `Location`
+ * names. This applies to any port, and also to plain http. Node's `fetch` drops `Authorization`
+ * on a cross-origin hop, but the request body goes to the target, and a custom `config.fetch` can
+ * also forward the credential.
  *
- * A GET carries no body, so `fetch` keeps following it: Atlassian answers an
- * attachment download with a 303 to its media host, which is not on
- * `allowedHosts`. Any other method is sent with `redirect: 'manual'`, and each
- * hop is followed here only after {@link resolveRedirectTarget} accepts it,
- * applying the Fetch rule that a 303, or a 301/302 on POST, continues as a
- * body-less GET. That GET is then left to `fetch`. A redirect that keeps going
- * past the hop limit, or that has no `Location`, is returned as the response,
- * so the caller sees it as an `HttpError`.
+ * A GET has no body, so `fetch` continues to follow it. Atlassian returns a 303 to its media host
+ * for an attachment download, and this host is not on `allowedHosts`. The function sends any other
+ * method with `redirect: 'manual'`. It follows each hop here only after
+ * {@link resolveRedirectTarget} accepts it. It applies the Fetch rule that a 303, or a 301/302 on
+ * POST, continues as a GET with no body. Then `fetch` handles that GET. If a redirect chain is
+ * longer than the hop limit, or if a redirect has no `Location`, the function returns it as the
+ * response. Thus the caller sees it as an `HttpError`.
  *
- * A refused redirect that would have replayed the body (a 307/308, or a
- * 301/302 on a method other than POST) throws the {@link ValidationError} from
- * {@link resolveRedirectTarget}: the server asked for the request again, so
- * nothing was applied. A refused redirect that drops the body throws an
- * `HttpError` with the 3xx status and its request id instead, because the
- * server may already have applied the write and a resend could apply it twice.
- * Nothing is sent to the refused target in either case. For the same reason a
- * transport failure (or any `NetworkError`) on the GET that follows an accepted
- * body-dropping redirect is a {@link NetworkError} that is not retried, any
- * other error thrown there is not retried, and `redirectedWrite` tells the
- * caller that the response answers that GET, so its error status is not
- * retried either.
+ * If the function rejects a redirect that sends the request body again (a 307/308, or a 301/302 on
+ * a method other than POST), it throws the {@link ValidationError} from
+ * {@link resolveRedirectTarget}. The server asks the client to send the request again, so the
+ * server does not apply the first request. If the function rejects a redirect that drops the
+ * request body, it throws an `HttpError` with the 3xx status and its request ID. The server
+ * possibly applied the write request, and a new send can apply it two times. The function sends
+ * nothing to the rejected target in each of these cases.
+ *
+ * The same risk applies to the GET that follows an accepted redirect that drops the request body.
+ * A transport failure (or any `NetworkError`) on this GET is a {@link NetworkError} that is not
+ * retried. The transport also does not retry any other error that this GET throws.
+ * `redirectedWrite` tells the caller that the response is for this GET, so the transport also does
+ * not retry its error status.
  */
 async function fetchWithCheckedRedirects(
   doFetch: typeof fetch,
@@ -635,20 +638,19 @@ async function fetchWithCheckedRedirects(
 }
 
 /**
- * Hash the auth provider's `Authorization` header value into the short stable
- * identifier exposed as {@link RequestOptions.authIdentity}. Uses the first
- * 16 hex chars (64 bits) of SHA-256 — wide enough for accidental collisions
- * to vanish in practice, narrow enough to keep cache/batch keys compact, and
- * one-way so a logging/metrics middleware that persists `RequestOptions`
- * never accidentally writes the credential to a log sink.
+ * Hashes the `Authorization` header value of the authentication provider into the short stable
+ * identifier that {@link RequestOptions.authIdentity} exposes. The function uses the first 16 hex
+ * characters (64 bits) of SHA-256. This length makes an accidental collision very unlikely, and it
+ * keeps the cache keys and batch keys compact. The hash is one-way, so a logging or metrics
+ * middleware that persists `RequestOptions` never writes the credential to a log by mistake.
  *
- * B1041(1): takes the construction-time auth-header snapshot (NOT the provider)
- * so the hashed identity is derived from the exact same `Authorization` value
- * that {@link HttpTransport.executeFetch} sends on the wire — the two can never
- * diverge, and `getHeaders()` is invoked only once.
+ * B1041(1): The function takes the snapshot of the authentication headers that the constructor
+ * made (NOT the provider). Thus the hashed identity comes from the same `Authorization` value that
+ * {@link HttpTransport.executeFetch} sends on the network. The two can never be different, and the
+ * code calls `getHeaders()` only one time.
  *
- * Returns the empty string when the snapshot has no `Authorization`
- * header — caller checks for this to skip injection entirely.
+ * The function returns the empty string if the snapshot has no `Authorization` header. The code
+ * that calls this function checks for this value, and then it does not inject an identity.
  */
 function computeAuthIdentity(authHeaders: Record<string, string>): string {
   const providerAuth = authHeaders['Authorization'];
@@ -663,11 +665,11 @@ function computeAuthIdentity(authHeaders: Record<string, string>): string {
 }
 
 /**
- * Validate a baseUrl override (deprecated constructor overload) against
- * the same `allowedHosts` policy `resolveConfig` already applied to
- * `config.baseUrl`. Without this, an override could silently relocate
- * every relative-path request to a foreign host with the configured
- * `Authorization` header attached. PR review of round 3.
+ * Validates a baseUrl override (the deprecated constructor overload) against the same
+ * `allowedHosts` policy that `resolveConfig` applied to `config.baseUrl`. Without this check, an
+ * override can move each request with a relative path to a host that is not allowed. This happens
+ * without an indication, and the request has the configured `Authorization` header. PR review of
+ * round 3.
  */
 function assertOverrideBaseUrl(baseUrl: string, allowedHosts: readonly string[]): void {
   // PR review (round 4): never echo the raw `baseUrl` into a thrown

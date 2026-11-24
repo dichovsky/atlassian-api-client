@@ -4,7 +4,10 @@ import { ValidationError } from './errors.js';
 import { RateLimiterExhaustedError } from './errors.js';
 import { sleepWithAbort } from './retry.js';
 
-/** Parse the Retry-After header value into milliseconds. Returns undefined if absent or invalid. */
+/**
+ * Parses the Retry-After response header value into milliseconds.
+ * Returns undefined if the header is missing or the value is invalid.
+ */
 export function getRetryAfterMs(headers: Headers): number | undefined {
   const raw = headers.get('retry-after');
   if (raw === null) return undefined;
@@ -23,7 +26,7 @@ export function getRetryAfterMs(headers: Headers): number | undefined {
   return ms;
 }
 
-/** Extract rate-limit metadata from response headers. */
+/** Reads the rate limit data from the response headers. */
 export function parseRateLimitHeaders(headers: Headers): RateLimitInfo {
   return {
     limit: parseIntHeader(headers, 'x-ratelimit-limit'),
@@ -44,13 +47,13 @@ function parseIntHeader(headers: Headers, name: string): number | undefined {
 }
 
 /**
- * Options for the proactive token-bucket rate limiter middleware (B017).
+ * The options for the proactive token-bucket rate limiter middleware (B017).
  *
- * The bucket refills continuously at `tokensPerInterval` tokens per
- * `intervalMs` milliseconds and starts full (capacity = `tokensPerInterval`).
- * Each request consumes one token; when the bucket is empty the middleware
- * **waits** until the next whole token is available before proceeding.
- * This smooths outbound traffic rather than rejecting excess requests.
+ * The bucket refills continuously at `tokensPerInterval` tokens for each `intervalMs`
+ * milliseconds. The bucket starts full (capacity = `tokensPerInterval`). Each request uses one
+ * token. When the bucket is empty, the middleware **waits** until the next full token is
+ * available. Then the request continues. This smooths the outbound traffic. It does not reject the
+ * requests that are more than the limit.
  *
  * @example
  * ```ts
@@ -65,56 +68,56 @@ function parseIntHeader(headers: Headers, name: string): number | undefined {
  */
 export interface RateLimiterOptions {
   /**
-   * Maximum number of tokens (= requests) allowed per `intervalMs`.
-   * Must be a positive integer. Also determines the bucket capacity.
+   * The maximum number of tokens (= requests) that the rate limiter allows in each `intervalMs`.
+   * The value must be a positive integer. It also sets the bucket capacity.
    */
   readonly tokensPerInterval: number;
   /**
-   * Duration of the refill window in milliseconds.
-   * Must be a finite positive number.
+   * The time of the refill window, in milliseconds.
+   * The value must be a finite positive number.
    */
   readonly intervalMs: number;
   /**
-   * Maximum time in milliseconds the middleware will wait for a token before
-   * throwing {@link RateLimiterExhaustedError}. When omitted the middleware
-   * waits indefinitely (bounded only by `RequestOptions.signal`).
-   * Must be a finite positive number when supplied.
+   * The maximum time, in milliseconds, that the middleware waits for a token before it throws
+   * {@link RateLimiterExhaustedError}. If omitted, the middleware waits with no limit. Only
+   * `RequestOptions.signal` limits the wait.
+   * If supplied, the value must be a finite positive number.
    */
   readonly maxWaitMs?: number;
 }
 
 /**
- * Creates a proactive token-bucket rate limiter middleware (B017).
+ * Constructs a proactive token-bucket rate limiter middleware (B017).
  *
- * The middleware intercepts every request before it reaches the transport.
- * It maintains a shared bucket that refills continuously at `tokensPerInterval`
- * tokens per `intervalMs` milliseconds (capacity = `tokensPerInterval`).
+ * The middleware handles each request before it goes to the transport. It keeps one bucket for all
+ * the requests. The bucket refills continuously at `tokensPerInterval` tokens for each
+ * `intervalMs` milliseconds (capacity = `tokensPerInterval`).
  *
- * Behaviour:
- * - If the bucket has ≥ 1 token the request proceeds immediately.
- * - If the bucket is empty the middleware **waits** (sleeping with
- *   `sleepWithAbort`) until the next whole token is available, then proceeds.
- *   Waiting honours `RequestOptions.signal` so caller-initiated aborts and
- *   transport timeouts still cancel in-flight waits.
- * - If `maxWaitMs` is set and the required wait would exceed it, a
- *   {@link RateLimiterExhaustedError} is thrown instead of waiting.
+ * Behavior:
+ * - If the bucket has ≥ 1 token, the request continues immediately.
+ * - If the bucket is empty, the middleware **waits** with `sleepWithAbort` until the next full
+ *   token is available. Then the request continues. The wait obeys `RequestOptions.signal`. Thus an
+ *   abort from the caller can cancel a wait that is in progress. The timeout of the transport
+ *   does not cancel the wait, because the transport starts its timeout only after the request goes
+ *   through the middleware chain.
+ * - If `maxWaitMs` is set and the necessary wait is longer than this limit, the middleware throws
+ *   {@link RateLimiterExhaustedError} and does not wait.
  *
- * Serialisation: concurrent callers queue on a single promise chain so two
- * simultaneous requests never both consume the last token.
+ * Serialization: Concurrent callers wait in a queue on one promise chain. Thus the last token
+ * never goes to more than one request.
  *
- * Retry interaction: place this middleware **inside** the retry loop (i.e. in
- * `ClientConfig.middleware`, not wrapping the whole `HttpTransport`). Each
- * retry attempt re-enters the middleware and consumes a token — this is
- * intentional: retries represent real outbound traffic and should be
- * rate-limited too.
+ * Retry interaction: Put this middleware **in** the retry loop. This means that you put it in
+ * `ClientConfig.middleware`. Do not put it around `HttpTransport` itself. Each retry attempt goes
+ * to the middleware again and uses a token. This behavior is correct, because retry attempts send
+ * traffic on the network. Thus the rate limiter also limits them.
  *
- * Recommended ordering: place AFTER the circuit breaker (B010) so a tripped
- * circuit can short-circuit without burning tokens, and AFTER (outside) cache/batch
- * so cached/deduped hits don't burn a token.
+ * Recommended sequence: Put this middleware AFTER the circuit breaker (B010). Then an open circuit
+ * can stop requests without the use of tokens. Also put it AFTER (inside) the cache and batch
+ * middleware. Then cache hits and deduplicated hits do not use a token.
  *
- * @param options - Token-bucket configuration.
- * @returns A {@link Middleware} factory to pass to `ClientConfig.middleware`.
- * @throws {ValidationError} When any option value is invalid.
+ * @param options - The token-bucket configuration.
+ * @returns A {@link Middleware} function that you can pass to `ClientConfig.middleware`.
+ * @throws {ValidationError} If any option value is invalid.
  *
  * @example
  * ```ts
@@ -155,7 +158,7 @@ export function createRateLimiterMiddleware(options: RateLimiterOptions): Middle
   // caller can start its own acquisition while this request is in-flight.
   let gate: Promise<void> = Promise.resolve();
 
-  /** Refill the bucket based on elapsed time and consume one token. */
+  /** Refills the bucket for the time that passed, and uses one token. */
   async function acquireToken(signal: AbortSignal | undefined): Promise<void> {
     // Initial refill on entry.
     const now = Date.now();

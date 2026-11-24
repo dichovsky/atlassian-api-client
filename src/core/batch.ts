@@ -3,51 +3,54 @@ import { resolveAuthIdentity, appendQueryKey } from './auth-identity.js';
 import { copyResponseBuffer } from './response.js';
 
 /**
- * Safe-idempotent methods eligible for request coalescing (B1039).
+ * The safe and idempotent HTTP methods. The middleware can deduplicate requests that use these
+ * methods (B1039).
  *
- * Only GET and HEAD are repeatable with no observable side-effects — all other
- * methods (POST, PUT, PATCH, DELETE) are mutations that MUST NOT be collapsed
- * into a single underlying call. HEAD is safe because RFC 9110 §9.3.2 defines
- * it as identical to GET except the response body is omitted.
+ * Only GET and HEAD have no side effects that you can see when a caller sends the request again.
+ * All other methods (POST, PUT, PATCH, DELETE) are write requests. The middleware MUST NOT put
+ * write requests together into one HTTP request. HEAD is safe because RFC 9110 §9.3.2 defines it
+ * as the same as GET, but the response has no body.
  */
 const IDEMPOTENT_METHODS = new Set<string>(['GET', 'HEAD']);
 
 /**
- * Creates a middleware that deduplicates concurrent identical in-flight requests.
+ * Constructs a middleware that deduplicates requests that are the same and are in progress at the
+ * same time.
  *
- * When multiple callers issue the same idempotent request (GET/HEAD) simultaneously,
- * only one underlying HTTP call is made. Each caller owns its ArrayBuffer bytes.
- * JSON responses are shared and should be treated as read-only. Once the shared
- * promise settles, subsequent identical requests start a new call.
+ * If many callers send the same idempotent request (GET/HEAD) at the same time, only one HTTP
+ * request goes to the server. Each caller has its own ArrayBuffer bytes. Each caller gets the same
+ * JSON response. It is recommended that a caller does not change a JSON response. After the shared
+ * promise settles, the same requests that follow start a new HTTP request.
  *
- * Non-idempotent methods (POST/PUT/PATCH/DELETE) always bypass dedup — each call
- * reaches the transport independently so no mutation is silently dropped.
+ * The middleware never deduplicates a request that has a non-idempotent method
+ * (POST/PUT/PATCH/DELETE). Each such request goes to the transport independently. Thus the
+ * middleware never drops a write request without an indication to the caller.
  *
- * Stream requests run independently so each caller can read or cancel its own response body.
- * Requests with an AbortSignal also run independently so each caller controls its own fetch.
- * Requests carrying `formData` or `binaryBody` also bypass dedup unconditionally
- * because those values are not safely serialisable into a stable string key.
+ * Stream requests run independently. Thus each caller can read or cancel its own response body.
+ * Requests that have an AbortSignal also run independently. Thus each caller controls its own
+ * request. The middleware never deduplicates a request that has `formData` or `binaryBody`, because
+ * it cannot serialize these values safely into a stable string key.
  *
- * Identity composition (B024 + PR review of round 3, round 4 → round 5, B1039):
- * - an auth-identity scope. Prefers the precomputed
- *   `RequestOptions.authIdentity` hash injected by `HttpTransport` so the
- *   raw credential never appears in the dedupe key; falls back to hashing
- *   `headers.Authorization` for manually constructed `RequestOptions`. The
- *   sentinel `'no-auth'` is used when neither is present. Either way,
- *   requests carrying different tokens never coalesce — the loser would
- *   otherwise receive the winner's authenticated response;
- * - the request method;
- * - the request path;
- * - the query parameters (sorted, `undefined` values dropped);
- * - the JSON-serialised body;
- * - the `responseType` discriminator (so `'json'` and `'arrayBuffer'` requests
- *   for the same URL are never collapsed — the response shape differs);
- * - all non-`Authorization` headers (lower-cased and sorted, so callers
- *   adding `X-Atlassian-Token` or `Accept-Language` stay partitioned).
+ * The key has these parts (B024 + PR review of round 3, round 4 → round 5, B1039):
+ * - The authentication identity. The middleware uses the `RequestOptions.authIdentity` hash that
+ *   `HttpTransport` puts in the options. Thus the key does not contain the raw credential.
+ *   If a caller builds `RequestOptions` by hand, the middleware hashes `headers.Authorization`.
+ *   If there is no hash and no header, the middleware uses the sentinel `'no-auth'`.
+ *   Requests that carry different tokens never share one HTTP request. Thus a request never
+ *   gets the authenticated response of a request that has a different token.
+ * - The request method.
+ * - The request path.
+ * - The query parameters. The middleware sorts them and drops the `undefined` values.
+ * - The request body, serialized as JSON.
+ * - The `responseType` discriminator. Thus requests for the same URL with `'json'` and with
+ *   `'arrayBuffer'` never share one HTTP request. The response shape is different.
+ * - All the request headers other than `Authorization`. The middleware changes the names to
+ *   lowercase and sorts them. Thus a request that adds a header (for example `X-Atlassian-Token`
+ *   or `Accept-Language`) has a different key from a request that does not.
  *
- * The raw `Authorization` value is intentionally NOT included in the
- * non-auth headers slice — the hashed scope above already captures it
- * without storing the credential in the dedupe key.
+ * The key does NOT include the raw `Authorization` value in the part for the other headers, and
+ * this is not an error. The hashed authentication identity above captures the value, and the key
+ * does not contain the credential.
  */
 export function createBatchMiddleware(): Middleware {
   const inflight = new Map<string, Promise<ApiResponse<unknown>>>();
@@ -98,12 +101,12 @@ function buildRequestKey(opts: RequestOptions): string {
 }
 
 /**
- * Build a deterministic string representation of request headers for use in
- * the dedupe key. `Authorization` is excluded from this section because the
- * auth identity is already captured by {@link authIdentity} and prefixed
- * onto the key; including the raw value here would leak the credential into
- * any place the key is logged or dumped. Any other custom header (e.g.
- * `X-Atlassian-Token`, `Accept-Language`) MUST keep them separate.
+ * Makes a string from the request headers, for use in the key. The same headers always give the
+ * same string. The string does not include `Authorization`, because the key has the authentication
+ * identity ({@link authIdentity}) as a prefix. A raw value in this string can leak the credential
+ * to each log or dump that contains the key. Each other custom header (for example
+ * `X-Atlassian-Token` or `Accept-Language`) MUST make the key different for requests that have
+ * different values.
  */
 function serializeHeaders(headers: RequestOptions['headers']): string {
   if (headers === undefined) return '';

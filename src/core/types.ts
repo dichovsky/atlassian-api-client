@@ -1,66 +1,72 @@
-/** HTTP methods supported by the transport layer. */
+/** The HTTP methods that the transport can send. */
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 
-/** Options for a single HTTP request. */
+/** The options for one request. */
 export interface RequestOptions {
   readonly method: HttpMethod;
   readonly path: string;
   readonly query?: Readonly<Record<string, string | number | boolean | undefined>>;
   readonly body?: unknown;
-  /** FormData body for multipart/form-data uploads. Mutually exclusive with body. */
+  /**
+   * The FormData request body for multipart/form-data uploads. A request cannot have this property
+   * and body at the same time.
+   */
   readonly formData?: FormData;
   /**
-   * Raw binary body for endpoints that accept `*\/*` or `image\/*` content.
-   * The `Blob.type` is used as `Content-Type` when present. Mutually exclusive
-   * with `body` and `formData`. Used by B792 (`storeAvatar`) which requires raw
-   * image bytes rather than a multipart upload.
+   * The raw binary request body for endpoints that accept `*\/*` or `image\/*` content. If the
+   * `Blob.type` is set, the transport uses it as the `Content-Type`. A request cannot have this
+   * property and `body` or `formData` at the same time. B792 (`storeAvatar`) uses this property.
+   * B792 needs raw image bytes and not a multipart upload.
    */
   readonly binaryBody?: Blob;
   readonly headers?: Readonly<Record<string, string>>;
   /**
-   * External AbortSignal for caller-driven cancellation. Composed with the
-   * internal timeout signal — aborting this signal surfaces as an abort error
-   * preserving the original reason, distinct from TimeoutError.
+   * An external AbortSignal. The caller can use it to cancel the request. The transport combines it
+   * with the internal timeout signal. If the caller aborts this signal, the transport throws an
+   * abort error that has the reason of the signal. This error is not a TimeoutError.
    */
   readonly signal?: AbortSignal;
   /**
-   * Shape of the response `data` field.
-   * - `'json'` (default) — body is parsed as JSON.
-   * - `'arrayBuffer'` — body is returned as `ArrayBuffer` (binary downloads).
-   * - `'stream'` — body is returned as a `ReadableStream<Uint8Array>` without
-   *   buffering. Each caller must consume or cancel its own stream, even with cache or batch middleware.
+   * The shape of the response `data` field.
+   * - `'json'`: The transport parses the response body as JSON. This is the default.
+   * - `'arrayBuffer'`: The transport returns the response body as an `ArrayBuffer` (for binary
+   *   downloads).
+   * - `'stream'`: The transport returns the response body as a `ReadableStream<Uint8Array>`. The
+   *   transport does not buffer the body. Each caller must consume or cancel its own stream. This
+   *   applies also with the cache middleware or the batch middleware.
    *
-   * 204 responses always return `undefined` regardless of `responseType`.
+   * A 204 response always returns `undefined`, for each value of `responseType`.
    */
   readonly responseType?: 'json' | 'arrayBuffer' | 'stream';
   /**
-   * Non-secret stable identifier for the configured authentication identity,
-   * injected by {@link HttpTransport} BEFORE the middleware chain runs so
-   * cache/batch middleware can partition by tenant without ever observing
-   * the raw `Authorization` value (PR review of round 4).
+   * A stable identifier for the configured authentication identity. The identifier is not secret.
+   * {@link HttpTransport} adds it BEFORE the middleware chain runs. Then the cache middleware and
+   * the batch middleware can make keys that are different for each tenant. They never see the raw
+   * `Authorization` value (PR review of round 4).
    *
-   * The value is a short hex prefix of the SHA-256 of the auth provider's
-   * `Authorization` header — long enough to make accidental collisions vanish
-   * in practice, short enough to keep dedupe keys compact, and one-way so a
-   * user-installed logging/metrics middleware that persists `RequestOptions`
-   * never accidentally writes the credential to a log sink.
+   * The value is a short hexadecimal prefix of the SHA-256 hash of the `Authorization` header of
+   * the authentication provider. The length of the value is sufficient, so accidental collisions
+   * are very unlikely. The value is short, so the cache keys and the batch keys stay compact. The
+   * value is one-way.
+   * Thus a logging or metrics middleware that the caller installs, and that stores
+   * `RequestOptions`, never writes the credential to a log sink by accident.
    *
-   * Callers MUST NOT set this manually; `HttpTransport` overwrites any
-   * caller-supplied value before middleware execution.
+   * Callers MUST NOT set this property by hand. `HttpTransport` overwrites a value that a caller
+   * gives, before the middleware runs.
    */
   readonly authIdentity?: string;
   /**
-   * `Authorization` header value set by the library's own auth middleware
-   * (e.g. {@link createOAuthRefreshMiddleware}, {@link createConnectJwtMiddleware})
-   * to override the configured `config.auth` credential for this request.
+   * An `Authorization` header value that an authentication middleware of the SDK sets. Examples are
+   * {@link createOAuthRefreshMiddleware} and {@link createConnectJwtMiddleware}. The value
+   * overrides the `config.auth` credential for this request.
    *
-   * This is a SEPARATE, trusted channel from caller-supplied
-   * `headers.Authorization`: the latter is always stripped at the transport's
-   * header chokepoint (B029) so a caller cannot smuggle around configured auth,
-   * whereas this field is applied AFTER the auth provider's header so a token
-   * the middleware refreshes/signs is what actually reaches the wire (#243).
+   * This property is a SEPARATE channel that the transport trusts. It is DIFFERENT from the
+   * `headers.Authorization` that the caller supplies. The transport always removes that header when
+   * it assembles the headers (B029). Thus a caller cannot use that header to change the configured
+   * authentication. The transport applies this property AFTER the header of the authentication
+   * provider. Thus the transport sends the token that the middleware refreshes or signs (#243).
    *
-   * Set by middleware inside the chain — resource methods never populate it.
+   * A middleware in the chain sets this property. Resource methods never set it.
    */
   readonly authorizationOverride?: string;
 }
@@ -71,35 +77,35 @@ export interface ApiResponse<T> {
   readonly status: number;
   readonly headers: Headers;
   /**
-   * Rate-limit metadata parsed from response headers when provided by the
-   * transport implementation. Populated by `HttpTransport` from `x-ratelimit-*`
-   * headers on every successful response; may be absent for custom `Transport`
-   * implementations. Individual fields are undefined when the corresponding
-   * header is absent or malformed.
+   * The rate-limit metadata that the transport parses from the response headers, if the transport
+   * gives it. `HttpTransport` sets this property from the `x-ratelimit-*` headers of each response
+   * to a request that succeeds. It can be missing for a custom `Transport` object. Each field is
+   * undefined if the header for that field is missing or has an incorrect format.
    */
   readonly rateLimit?: RateLimitInfo;
   /**
-   * Server-assigned request identifier captured from the response headers
-   * (B011). `HttpTransport` reads the first match from
-   * {@link ClientConfig.requestId | `requestId.readResponseHeaders`}
-   * (defaults to `['X-AREQUESTID', 'X-Request-Id']`) on both the success and
-   * error paths. Useful for correlating client-side logs with server-side
-   * traces. `undefined` when the server did not return a matching header.
+   * The request identifier that the server sends in a response header (B011). `HttpTransport` reads
+   * the first header that the response has from the list in
+   * {@link ClientConfig.requestId | `requestId.readResponseHeaders`}. The default list is
+   * `['X-AREQUESTID', 'X-Request-Id']`. The transport does this for a success response and for an
+   * error response. The identifier helps you to find the server-side trace that belongs to a
+   * client-side log. The value is `undefined` if the server did not return a matching header.
    *
-   * Note: this reflects what the **server returned**, which may differ from
-   * the outbound id sent via `requestId.generate` (they are kept distinct).
+   * This value is the identifier that the **server returned**. It can be different from the
+   * outbound identifier that the client sends with `requestId.generate`. The client keeps the two
+   * identifiers as different values.
    */
   readonly requestId?: string;
 }
 
-/** Transport abstraction — the only interface resource modules depend on. */
+/** The transport interface. This is the only interface that the resources use. */
 export interface Transport {
-  /** Execute an HTTP request and return the parsed response. */
+  /** Sends a request and returns the parsed response. */
   request<T>(options: RequestOptions): Promise<ApiResponse<T>>;
 }
 
 /**
- * Basic auth config (email + API token).
+ * The configuration for basic authentication: an email address and an API token.
  *
  * @example
  * ```ts
@@ -116,7 +122,7 @@ export interface BasicAuthConfig {
 }
 
 /**
- * Bearer auth config (OAuth 2.0 access token or PAT).
+ * The configuration for bearer authentication: an OAuth 2.0 access token or a PAT.
  *
  * @example
  * ```ts
@@ -132,7 +138,7 @@ export interface BearerAuthConfig {
 }
 
 /**
- * Discriminated union of supported auth strategies.
+ * A discriminated union of the authentication types that the client can use.
  *
  * @example
  * ```ts
@@ -162,141 +168,145 @@ export type AuthConfig = BasicAuthConfig | BearerAuthConfig;
  * ```
  */
 export interface ClientConfig {
-  /** Atlassian instance URL (e.g. https://mycompany.atlassian.net). */
+  /** The base URL of the Atlassian site (for example https://mycompany.atlassian.net). */
   readonly baseUrl: string;
-  /** Authentication configuration. */
+  /** The authentication configuration. */
   readonly auth: AuthConfig;
-  /** Request timeout in ms. Default: 30000. */
+  /** The request timeout in milliseconds. The default is 30000. */
   readonly timeout?: number;
-  /** Max retry attempts for retryable failures. Default: 3. */
+  /**
+   * The maximum number of retry attempts if an attempt fails with a retryable error. The default is
+   * 3.
+   */
   readonly retries?: number;
-  /** Base delay in ms for retry backoff. Default: 1000. */
+  /** The base delay of the retry backoff, in milliseconds. The default is 1000. */
   readonly retryDelay?: number;
-  /** Maximum delay in ms between retries. Default: 30000. */
+  /** The maximum delay between retry attempts, in milliseconds. The default is 30000. */
   readonly maxRetryDelay?: number;
   /**
-   * Maximum buffered response body size in bytes (B026). When set, the
-   * transport refuses to materialise any single response body larger than
-   * this value and throws {@link ResponseTooLargeError} instead.
+   * The maximum number of bytes in a buffered response body (B026). If you set this option, the
+   * transport throws {@link ResponseTooLargeError} for a response body that is larger than this
+   * value. The transport does not buffer such a body.
    *
-   * Enforcement applies to buffered modes (`responseType: 'json'` and
-   * `'arrayBuffer'`) on the success path AND to the error-response body
-   * parsed for error-message extraction — so a hostile upstream returning
-   * a multi-gigabyte 5xx body cannot exhaust the Node heap on a single
-   * request. `responseType: 'stream'` is exempt by design: the caller
-   * owns drain/abort of the `ReadableStream`, and applying the cap would
-   * defeat the purpose of streaming.
+   * The limit applies to the buffered modes (`responseType: 'json'` and `'arrayBuffer'`) for a
+   * success response. It also applies to the error response body that the transport parses to get
+   * the error message. Thus a hostile upstream server that returns a 5xx body of many gigabytes
+   * cannot fill the Node heap with one request. The limit does not apply to
+   * `responseType: 'stream'`. This is the intended behavior. The caller owns the drain or the abort
+   * of the `ReadableStream`, and a limit is against the purpose of streaming.
    *
-   * Detection is twofold: a fast-fail on the `content-length` header when
-   * it is present and exceeds the cap (no body bytes are read), plus a
-   * running stream-read tally that aborts mid-read when the byte total
-   * crosses the cap (handles chunked transfers, missing headers, and
-   * servers that lie about `content-length`).
+   * The transport has 2 checks for a body that is too large:
+   * - If the `content-length` header is larger than the limit, the transport fails the request. It
+   *   does not read the body.
+   * - The transport counts the bytes while it reads the body from the stream. It stops the read
+   *   when the total is larger than the limit. This check works for chunked transfers, for missing
+   *   headers, and for servers that give an incorrect `content-length`.
    *
-   * When omitted, no cap is applied — the default preserves prior
-   * behaviour for callers that already download large attachments via
-   * `arrayBuffer`. Recommended for any client that consumes responses
-   * from a third-party or untrusted proxy.
+   * If you do not set this option, the transport does not apply a limit. This default keeps the
+   * behavior from before this option for callers that download large attachments with
+   * `arrayBuffer`. We recommend this option for each client that gets responses from a third-party
+   * proxy or from a proxy that you do not trust.
    *
-   * Must be a finite positive integer when supplied.
+   * If you set this option, the value must be a finite positive integer.
    */
   readonly maxResponseBytes?: number;
   /**
-   * Hosts the transport is allowed to send the configured `Authorization`
-   * header to. When omitted, only the `baseUrl` host is allowed and the
-   * `baseUrl` itself must end in a known Atlassian suffix
-   * (`.atlassian.net`, `.atlassian.com`, `.jira-dev.com`, `.jira.com`).
+   * The allowlist: the hosts to which the transport can send the configured `Authorization` header.
+   * If you do not set this option, the transport sends the header only to the `baseUrl` host. Then
+   * the `baseUrl` must end with a known Atlassian suffix (`.atlassian.net`, `.atlassian.com`,
+   * `.jira-dev.com`, `.jira.com`).
    *
-   * Pass an explicit list for self-hosted, proxy, or test setups. Entries
-   * are **bare hostnames** — no scheme, no path, and **no port** — matched
-   * case-insensitively against the URL's `hostname` (not `host`). Port-
-   * bearing entries are rejected at config-resolution time so an entry like
-   * `'host:443'` cannot silently authorize `host:8443`; see
-   * `validateAllowedHosts` and PR review of [[B034]].
+   * For a self-hosted site, a proxy, or a test, give a list. Each entry is a **bare hostname**. It
+   * has no URL scheme, no URL path, and **no port**. The transport compares each entry with the
+   * `hostname` of the URL (not with `host`). Uppercase and lowercase letters are the same in an
+   * entry. The client rejects an entry that has a port when it resolves the configuration. Thus an
+   * entry such as `'host:443'` cannot let the transport send the header to `host:8443` by mistake.
+   * See `validateAllowedHosts` and PR review of [[B034]].
    *
-   * The `baseUrl` host MUST also appear in this list when it is supplied,
-   * otherwise the client could not call its own configured endpoint.
+   * If you set this option, the `baseUrl` host MUST also be in the list. If it is not, the client
+   * cannot send requests to its own base URL.
    */
   readonly allowedHosts?: readonly string[];
-  /** Injectable transport (for testing or custom HTTP layers). */
+  /** A transport that the caller gives, for tests or for a custom HTTP layer. */
   readonly transport?: Transport;
   /**
-   * Injectable `fetch` implementation. Defaults to the global `fetch`.
-   * Use this to plug in `undici.fetch` with a custom `Dispatcher` for proxy
-   * support, keep-alive tuning, or mTLS. Ignored when a custom `transport` is
-   * supplied.
+   * A `fetch` function that the caller gives. The default is the global `fetch`. You can set
+   * `undici.fetch` with a custom `Dispatcher` for a proxy, for keep-alive tuning, or for mTLS. The
+   * client ignores this option if the caller gives a custom `transport`.
    *
-   * It must honour `RequestInit.redirect`. The transport sends every non-GET
-   * request with `redirect: 'manual'` and follows a redirect only to a target
-   * on {@link allowedHosts}; a GET is left to the implementation, which must
-   * drop `Authorization` on a cross-origin hop as the built-in `fetch` does.
+   * The function must obey `RequestInit.redirect`. The transport sends each non-GET request with
+   * `redirect: 'manual'`. It follows a redirect only if the redirect target is on
+   * {@link allowedHosts}. For a GET request, the function controls the redirect. The function must
+   * remove `Authorization` when a redirect goes to a different origin, as the built-in `fetch`
+   * does.
    */
   readonly fetch?: typeof fetch;
-  /** Optional logger for request/response observability. */
+  /** An optional logger for information about requests and responses. */
   readonly logger?: Logger;
-  /** Optional middleware chain for request/response interception. */
+  /** An optional middleware chain. The middleware can examine and change requests and responses. */
   readonly middleware?: Middleware[];
   /**
-   * X-Request-Id propagation options (B011).
+   * The options for the X-Request-Id header (B011).
    *
-   * Inbound capture is always-on: the transport reads the server's response
-   * request-id header (per {@link RequestIdOptions.readResponseHeaders}) and
-   * exposes it on {@link ApiResponse.requestId} and {@link HttpError.requestId}.
+   * The transport always reads the request ID that the server sends. It reads the response headers
+   * that {@link RequestIdOptions.readResponseHeaders} gives. The transport puts the ID in
+   * {@link ApiResponse.requestId} and {@link HttpError.requestId}.
    *
-   * Outbound generation is opt-in: set `generate: true` to attach a unique id
-   * to every outgoing request. The same id is reused across retry attempts.
+   * The transport generates an outbound ID only if you set `generate: true`. Then it adds a unique
+   * ID to each request that the client sends. All the attempts of a request use the same ID.
    */
   readonly requestId?: RequestIdOptions;
 }
 
 /**
- * Internal resolved config with defaults applied.
+ * The internal configuration with the defaults applied.
  *
- * Produced by {@link resolveConfig} from a {@link ClientConfig}.
- * Contains validated values with all optional fields resolved to their defaults.
+ * {@link resolveConfig} makes it from a {@link ClientConfig}. It contains validated values. The
+ * function resolves each optional field to its default.
  */
 export interface ResolvedConfig {
-  /** Validated base URL with trailing slash removed. */
+  /** The validated base URL. It has no trailing slash. */
   readonly baseUrl: string;
-  /** Authentication strategy. */
+  /** The authentication configuration. */
   readonly auth: AuthConfig;
-  /** Request timeout in ms. */
+  /** The request timeout in milliseconds. */
   readonly timeout: number;
-  /** Max retry attempts for retryable failures. */
+  /** The maximum number of retry attempts if an attempt fails with a retryable error. */
   readonly retries: number;
-  /** Base delay in ms for retry backoff. */
+  /** The base delay of the retry backoff, in milliseconds. */
   readonly retryDelay: number;
-  /** Maximum delay in ms between retries. */
+  /** The maximum delay between retry attempts, in milliseconds. */
   readonly maxRetryDelay: number;
   /**
-   * Maximum buffered response body size in bytes. `undefined` means no cap.
-   * See {@link ClientConfig.maxResponseBytes} for the contract.
+   * The maximum number of bytes in a buffered response body. `undefined` means no limit. See
+   * {@link ClientConfig.maxResponseBytes} for the rules.
    */
   readonly maxResponseBytes?: number;
   /**
-   * Resolved set of hosts the transport is allowed to send the configured
-   * `Authorization` header to. Always populated — when the user did not
-   * provide `ClientConfig.allowedHosts`, this is just `[baseUrl.hostname]`.
-   * Entries are bare hostnames (no port); port-bearing entries are rejected
-   * at validation time. See `ClientConfig.allowedHosts` for the rationale.
+   * The allowlist after the client resolves it: the hosts to which the transport can send the
+   * configured `Authorization` header. This property always has a value. If the caller did not give
+   * `ClientConfig.allowedHosts`, the value is only `[baseUrl.hostname]`. The entries are bare
+   * hostnames (no port). The validation rejects an entry that has a port. See
+   * `ClientConfig.allowedHosts` for the cause of this.
    */
   readonly allowedHosts: readonly string[];
-  /** Injectable fetch implementation; defaults to global `fetch`. */
+  /** A fetch function that the caller gives. The default is the global `fetch`. */
   readonly fetch?: typeof fetch;
-  /** Optional logger for observability. */
+  /** An optional logger for information about requests and responses. */
   readonly logger?: Logger;
-  /** Optional middleware chain. */
+  /** An optional middleware chain. */
   readonly middleware?: Middleware[];
   /**
-   * Resolved X-Request-Id propagation options. Present only when the caller
-   * supplied `ClientConfig.requestId`; `undefined` means feature is unconfigured
-   * (inbound capture still always runs via the transport defaults).
+   * The resolved options for the X-Request-Id header. This property has a value only if the caller
+   * gave `ClientConfig.requestId`. `undefined` means that the caller did not configure the
+   * X-Request-Id options. The transport always reads the inbound ID from the response, with its
+   * default settings.
    */
   readonly requestId?: RequestIdOptions;
 }
 
 /**
- * Options controlling X-Request-Id propagation (B011).
+ * The options for the X-Request-Id header (B011).
  *
  * @example
  * ```ts
@@ -309,33 +319,35 @@ export interface ResolvedConfig {
  */
 export interface RequestIdOptions {
   /**
-   * When `true`, the transport generates a unique id for each top-level
-   * `request()` call and sends it in {@link header}. The same id is reused
-   * across all retry attempts so the server can correlate them. Default: `false`.
+   * If `true`, the transport generates a unique ID for each top-level `request()` call and sends it
+   * in {@link header}. All the retry attempts of the call use the same ID, so the server can find
+   * that they belong together. The default is `false`.
    */
   readonly generate?: boolean;
   /**
-   * Name of the outbound request header to carry the generated id.
-   * Default: `'X-Request-Id'`.
+   * The name of the outbound request header that carries the generated ID. The default is
+   * `'X-Request-Id'`.
    */
   readonly header?: string;
   /**
-   * Factory function used to produce the outbound request id. Must return a
-   * non-empty string. Default: `crypto.randomUUID` (from `node:crypto`).
+   * The function that makes the outbound request ID. It must return a non-empty string. The default
+   * is `crypto.randomUUID` (from `node:crypto`).
    */
   readonly generator?: () => string;
   /**
-   * Ordered list of response header names to look for the server-assigned
-   * request id (case-insensitive via `Headers.get`). The first matching header
-   * wins. Default: `['X-AREQUESTID', 'X-Request-Id']`.
+   * The list of response header names that the transport examines to find the request ID that the
+   * server sends. The transport looks up each name with `Headers.get`, so uppercase and lowercase
+   * letters are the same in a header name. The first name in the list that the response has wins.
+   * The default is `['X-AREQUESTID', 'X-Request-Id']`.
    */
   readonly readResponseHeaders?: readonly string[];
 }
 
 /**
- * Rate limit information parsed from response headers.
+ * The rate limit information that the transport parses from the response headers.
  *
- * Populated by the transport layer from `x-ratelimit-*` headers on every successful response.
+ * The transport sets it from the `x-ratelimit-*` headers of each response to a request that
+ * succeeds.
  */
 export interface RateLimitInfo {
   readonly limit?: number;
@@ -345,23 +357,24 @@ export interface RateLimitInfo {
 }
 
 /**
- * Logger interface for request/response observability.
- * Compatible with console, pino, winston, and any structured logger.
+ * The logger interface for information about requests and responses. It works with console, pino,
+ * winston, and all structured loggers.
  */
 export interface Logger {
-  /** Log a debug-level message. */
+  /** Writes a debug message to the log. */
   debug(message: string, context?: Record<string, unknown>): void;
-  /** Log an info-level message. */
+  /** Writes an info message to the log. */
   info(message: string, context?: Record<string, unknown>): void;
-  /** Log a warning-level message. */
+  /** Writes a warning message to the log. */
   warn(message: string, context?: Record<string, unknown>): void;
-  /** Log an error-level message. */
+  /** Writes an error message to the log. */
   error(message: string, context?: Record<string, unknown>): void;
 }
 
 /**
- * Middleware function for intercepting and transforming requests.
- * Call next(options) to pass control to the next middleware or the transport.
+ * The type of a middleware function. A middleware operates on a request before the transport sends
+ * it. It can examine and change the request. To give control to the next middleware or to the
+ * transport, call next(options).
  */
 export type Middleware = (
   options: RequestOptions,

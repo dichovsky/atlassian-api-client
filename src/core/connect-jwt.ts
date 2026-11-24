@@ -10,39 +10,40 @@ import type { Middleware, RequestOptions, HttpMethod } from './types.js';
 import { ValidationError } from './errors.js';
 import { trimTrailingSlashes } from './path.js';
 
-/** Configuration for the Atlassian Connect JWT middleware. */
+/** The configuration of the Atlassian Connect JWT middleware. */
 export interface ConnectJwtConfig {
-  /** The app key used as the JWT `iss` (issuer) claim. */
+  /** The app key. It is the value of the JWT `iss` (issuer) claim. */
   readonly issuer: string;
-  /** The shared secret used for HMAC-SHA256 signing. */
+  /** The shared secret that the middleware uses to sign the JWT with HMAC-SHA256. */
   readonly sharedSecret: string;
   /**
-   * Token lifetime in seconds.
+   * The number of seconds before the JWT expires.
    * @default 180
    */
   readonly tokenLifetimeSeconds?: number;
   /**
-   * Product context path discarded from the QSH canonical URI, e.g. `'/wiki'`
-   * for Confluence Cloud (its Connect base URL is `https://<site>.atlassian.net/wiki`).
-   * A full base URL (`'https://<site>.atlassian.net/wiki'`) is accepted and
-   * reduced to its path. Jira Cloud has no context path — leave unset.
+   * The product context path that the middleware removes from the QSH canonical URI. For example,
+   * use `'/wiki'` for Confluence Cloud (the Connect base URL of Confluence Cloud is
+   * `https://<site>.atlassian.net/wiki`). You can also give a full base URL
+   * (`'https://<site>.atlassian.net/wiki'`) and the middleware uses only the path of that URL.
+   * Jira Cloud has no context path, so do not set this property for Jira Cloud.
    */
   readonly contextPath?: string;
 }
 
 /**
- * Creates middleware that signs every request with an Atlassian Connect JWT.
+ * Constructs a middleware that signs each request with an Atlassian Connect JWT.
  *
- * Follows the Atlassian Connect JWT specification:
- * - Algorithm: HS256 (HMAC-SHA256)
- * - Claims: `iss`, `iat`, `exp`, `qsh`
- * - Sets `Authorization: JWT <token>` on every request
+ * The JWT follows the Atlassian Connect JWT specification:
+ * - The algorithm is HS256 (HMAC-SHA256).
+ * - The claims are `iss`, `iat`, `exp`, and `qsh`.
+ * - The middleware sets `Authorization: JWT <token>` on each request.
  *
- * The QSH is computed from `RequestOptions.path` before the transport resolves
- * it against `baseUrl`. Every library resource passes an absolute URL, so this
- * only matters when calling `transport.request()` directly: pass an absolute
- * URL there too. A relative path such as `'/pages'` is hashed as-is, not as the
- * `/api/v2/pages` the request is sent to, and Atlassian answers it with a 401.
+ * The middleware computes the QSH from `RequestOptions.path`. It does this before the transport
+ * puts `baseUrl` before the path. Each resource method passes an absolute URL, so this applies
+ * only if you call `transport.request()` directly. If you do this, also pass an absolute URL. The
+ * middleware hashes a relative path such as `'/pages'` without a change. It does not hash the
+ * `/api/v2/pages` that the transport sends the request to. Atlassian then sends a 401 response.
  *
  * @see https://developer.atlassian.com/cloud/jira/platform/understanding-jwt-for-connect-apps/
  */
@@ -59,8 +60,9 @@ export function createConnectJwtMiddleware(config: ConnectJwtConfig): Middleware
 }
 
 /**
- * Signs a Connect JWT for the given request options.
- * Exported for testing and advanced scenarios (e.g. signing outside middleware).
+ * Signs a Connect JWT for the specified request options.
+ * The module exports this function for tests and for other uses, for example if you sign a
+ * request outside the middleware.
  */
 export function signConnectJwt(config: ConnectJwtConfig, options: RequestOptions): string {
   const now = Math.floor(Date.now() / 1000);
@@ -79,21 +81,23 @@ export function signConnectJwt(config: ConnectJwtConfig, options: RequestOptions
 }
 
 /**
- * Computes the Query String Hash (QSH) per the Atlassian Connect specification.
+ * Computes the Query String Hash (QSH) as in the Atlassian Connect specification.
  *
  * QSH = SHA-256(`METHOD&canonicalPath&canonicalQuery`)
- * - `canonicalPath`: request path only — protocol/host/port of an absolute
- *   URL, the `contextPath` prefix, and the query string are discarded; a
- *   trailing `/` is stripped and `&` is percent-encoded
- * - `canonicalQuery`: percent-encoded key=value pairs sorted by codepoint
- *   (uppercase before lowercase, per the Connect spec), `undefined` values excluded
+ * - `canonicalPath` is the request path only. The function removes the protocol, the host, and
+ *   the port of an absolute URL, the `contextPath` prefix, and the query string. It also removes
+ *   a trailing `/` and percent-encodes `&`.
+ * - `canonicalQuery` is the key=value pairs, percent-encoded and sorted by codepoint. An uppercase
+ *   letter sorts before a lowercase letter, as in the Connect spec. The function does not
+ *   include the `undefined` values.
  *
- * `path` is expected to be the absolute request URL, which is what every
- * library resource sends; a relative path is hashed as-is (not resolved
- * against the client `baseUrl`).
+ * Give the absolute request URL as `path`. Each resource method sends this URL. The function
+ * hashes a relative path without a change. It does not resolve the path against the `baseUrl`
+ * of the client.
  *
- * Exported for testing and manual verification.
- * @throws {ValidationError} when `path` or `contextPath` is an unparseable absolute URL.
+ * The module exports this function for tests and for manual checks.
+ * @throws {ValidationError} if `path` or `contextPath` is an absolute URL that the function cannot
+ *   parse.
  */
 export function computeQsh(
   method: HttpMethod,
@@ -178,10 +182,10 @@ export function computeQsh(
 }
 
 /**
- * Canonical URI per the Connect spec: discard protocol/server/port (every
- * resource passes an absolute `https://host/rest/...` URL as `path`) and the
- * product context path, strip a trailing `/` unless it is the only character,
- * never emit an empty path, and percent-encode `&`.
+ * Makes the canonical URI as in the Connect spec. The function removes the protocol, the
+ * server, and the port. Each resource method passes an absolute `https://host/rest/...` URL as
+ * `path`. The function also removes the product context path. It removes a trailing `/`, unless
+ * that is the only character. It never returns an empty path, and it percent-encodes `&`.
  */
 function canonicalizePath(pathWithoutQuery: string, contextPath?: string): string {
   const pathname = ABSOLUTE_URL_RE.test(pathWithoutQuery)
@@ -195,8 +199,8 @@ function canonicalizePath(pathWithoutQuery: string, contextPath?: string): strin
 }
 
 /**
- * `'wiki'` / `'/wiki/'` / `'https://site.atlassian.net/wiki'` → `'/wiki'`;
- * `undefined` / `''` / `'/'` → `''` (nothing to strip).
+ * Changes `'wiki'`, `'/wiki/'`, or `'https://site.atlassian.net/wiki'` to `'/wiki'`.
+ * Changes `undefined`, `''`, or `'/'` to `''` (there is nothing to remove).
  */
 function normalizeContextPath(contextPath: string | undefined): string {
   if (contextPath === undefined) return '';
@@ -209,7 +213,10 @@ function normalizeContextPath(contextPath: string | undefined): string {
 
 const ABSOLUTE_URL_RE = /^https?:\/\//i;
 
-/** `URL.pathname` of an absolute URL, in the taxonomy; the raw value is never echoed. */
+/**
+ * Returns `URL.pathname` of an absolute URL. If the URL is not valid, the function throws a
+ * ValidationError. The error message never contains the value of the URL.
+ */
 function parsePathname(url: string, what: 'path' | 'contextPath'): string {
   try {
     return new URL(url).pathname;
@@ -219,14 +226,14 @@ function parsePathname(url: string, what: 'path' | 'contextPath'): string {
 }
 
 /**
- * RFC-3986 percent-encoding for QSH canonicalization.
+ * Percent-encodes a value as in RFC-3986, for the QSH canonicalization.
  *
- * `encodeURIComponent` leaves the sub-delimiters `! ' ( ) *` literal, but the
- * Atlassian Connect QSH spec requires them percent-encoded (e.g. `*` → `%2A`),
- * matching the server's own canonicalization. Without this, a query carrying
- * any of those characters yields a `qsh` the server cannot reproduce → 401.
- * `~` stays literal (RFC-3986 unreserved), which `encodeURIComponent` already
- * preserves.
+ * `encodeURIComponent` does not change the sub-delimiters `! ' ( ) *`. The Atlassian Connect QSH
+ * spec makes it necessary to percent-encode the sub-delimiters, for example `*` as `%2A`. This
+ * is the same as the canonicalization of the server. Without this step, a query that has one of
+ * those characters gives a `qsh` that the server cannot reproduce. Then the server returns a 401.
+ * The character `~` stays as it is (RFC-3986 unreserved). The function `encodeURIComponent` also
+ * keeps this character.
  *
  * @see https://developer.atlassian.com/cloud/jira/platform/understanding-jwt-for-connect-apps/
  */
@@ -242,62 +249,65 @@ function base64UrlEncode(input: string): string {
 }
 
 /**
- * The only signing algorithm Atlassian uses for asymmetric Connect JWTs.
+ * The only signing algorithm that Atlassian uses for asymmetric Connect JWTs.
  *
- * Pinning this is a SECURITY control, not a convenience: accepting any other
- * value opens the classic JWT algorithm-confusion hole. In particular an
- * attacker who only knows the (public) RSA key could forge an `HS256` token by
- * HMAC-signing it with that public key as the secret; if a verifier blindly
- * fed the same key into an HMAC verify it would accept the forgery. We reject
- * everything except `RS256` so the RSA public key is *only ever* used in an
- * RSA-verify path, and the `'none'` algorithm (unsigned tokens) is rejected too.
+ * The code pins this value. This is a SECURITY control, not a convenience. If the code accepts a
+ * different value, it opens the classic JWT algorithm-confusion hole. For example, an attacker
+ * who knows only the (public) RSA key can forge an `HS256` token. The attacker signs the token
+ * with HMAC and uses the public key as the secret. A function that verifies the token with the
+ * same key in HMAC mode then accepts the forgery. The code rejects each algorithm that is not
+ * `RS256`. Because of this, the code uses the RSA public key only in an RSA signature check. The
+ * code also rejects the `'none'` algorithm (unsigned tokens).
  */
 const ASYMMETRIC_JWT_ALG = 'RS256';
 
 /**
- * Default clock-skew tolerance (seconds) for `exp`/`iat`/`nbf` validation.
+ * The default clock-skew tolerance, in seconds. The code uses it when it validates
+ * `exp`/`iat`/`nbf`.
  *
- * Atlassian's own guidance is to allow "a little leeway" for clock drift
- * between peers. 30s is a small, conservative window: large enough to absorb
- * realistic NTP drift, small enough that an expired token is not honoured for
- * long. Callers can override via {@link AsymmetricJwtVerifyOptions.maxClockSkewSeconds}.
+ * Atlassian recommends that you give "a little leeway" for clock drift between peers. The value
+ * 30s is a small and careful tolerance. It is more than a typical NTP clock drift. It is also
+ * small, so the code does not accept an expired token for a long time. A caller can change this
+ * value with {@link AsymmetricJwtVerifyOptions.maxClockSkewSeconds}.
  */
 const DEFAULT_MAX_CLOCK_SKEW_SECONDS = 30;
 
 /**
- * Options for {@link verifyConnectAsymmetricJwt}.
+ * The options of {@link verifyConnectAsymmetricJwt}.
  *
- * Exactly one of {@link publicKey} or {@link publicKeyResolver} must be
- * supplied. The core stays network-free by design — only a caller-supplied
- * {@link publicKeyResolver} may reach out to fetch a key by `kid`, so the
- * library never adds an SSRF surface of its own.
+ * The caller must supply {@link publicKey} or {@link publicKeyResolver}. If the caller supplies the
+ * two, the function uses the public key and does not call the resolver. The architecture of the
+ * package keeps the core layer free of network requests. Only a {@link publicKeyResolver} that the
+ * caller supplies can send a request to get a key for a `kid`. Because of this, the package adds no
+ * SSRF surface of its own.
  */
 export interface AsymmetricJwtVerifyOptions {
   /**
-   * The RSA public key to verify against, as a PEM string or a
-   * {@link KeyObject}. Use when you already hold the key (e.g. cached). Takes
-   * precedence over {@link publicKeyResolver} when both are provided.
+   * The RSA public key that the function verifies the signature with, as a PEM string or a
+   * {@link KeyObject}. Use it if you have the key before you call the function, for example in a
+   * cache. If you give the two properties, the function uses this key and does not call
+   * {@link publicKeyResolver}.
    */
   readonly publicKey?: string | KeyObject;
   /**
-   * Resolver invoked with the token header's `kid` to obtain the public key
-   * when {@link publicKey} is not supplied. This is the ONLY hook permitted to
-   * perform network I/O (e.g. GET `https://connect-install-keys.atlassian.com/{kid}`).
-   * Keeping the fetch in caller code preserves the network-free core.
+   * A function that gets the public key. The verifier calls it with the `kid` of the token header,
+   * if {@link publicKey} is not supplied. This is the ONLY function that the architecture lets do
+   * network I/O (for example GET `https://connect-install-keys.atlassian.com/{kid}`). The code of
+   * the caller gets the key, so the core makes no network requests.
    */
   readonly publicKeyResolver?: (kid: string) => Promise<string | KeyObject> | string | KeyObject;
-  /** When set, the token's `iss` claim must equal this value (the app's `clientKey`). */
+  /** If set, the `iss` claim of the token must be this value (the `clientKey` of the app). */
   readonly issuer?: string;
   /**
-   * When set, this value must appear in the token's `aud` claim. Atlassian
-   * sends `aud` as either a string or an array of strings; both are accepted.
+   * If set, this value must be in the `aud` claim of the token. Atlassian sends `aud` as a string
+   * or as an array of strings. The function accepts the two forms.
    */
   readonly audience?: string;
   /**
-   * When set, the token's `qsh` claim must match the expected query-string hash.
-   * Provide the request shape (method/path/query) to compute it via
-   * {@link computeQsh}, or a precomputed hash string (e.g. the fixed
-   * `'context-qsh'` value used by context tokens).
+   * If set, the `qsh` claim of the token must be the same as the expected query-string hash. Give
+   * the request shape (method/path/query), and the function computes the hash with
+   * {@link computeQsh}. Or give a precomputed hash string, for example the fixed `'context-qsh'`
+   * value that context tokens use.
    */
   readonly qsh?:
     | {
@@ -307,53 +317,59 @@ export interface AsymmetricJwtVerifyOptions {
       }
     | string;
   /**
-   * Clock-skew tolerance in seconds applied to `exp`/`iat`/`nbf`.
+   * The clock-skew tolerance, in seconds, that the function applies to `exp`/`iat`/`nbf`.
    *
-   * Must be a non-negative finite number no greater than 86,400 (one day);
-   * anything else throws {@link ValidationError}. A `NaN`, infinite, or
-   * very large value makes every time comparison pass and silently disables
-   * expiry checking altogether, so it is rejected rather than honoured.
+   * The value must be a non-negative finite number that is not greater than 86,400 (one day). For
+   * all other values, the function throws {@link ValidationError}. A `NaN`, an infinite, or a very
+   * large value makes each time comparison pass. Then the function does no expiry check, and it
+   * gives no error. For this reason, the function rejects such a value.
    *
    * @default 30
    */
   readonly maxClockSkewSeconds?: number;
-  /** Clock injection for tests. Returns the current time in ms. @default Date.now */
+  /**
+   * A function that replaces the clock, for tests. It returns the current time in ms.
+   * @default Date.now
+   */
   readonly now?: () => number;
 }
 
 /**
- * Verifies an inbound Atlassian Connect asymmetric (RS256) JWT and returns its
- * claims.
+ * Verifies an inbound Atlassian Connect asymmetric (RS256) JWT and returns its claims.
  *
- * Atlassian signs lifecycle callbacks (and context/iframe tokens) with RS256
- * using a per-install key pair; apps must verify the signature against the
- * matching public key. (Outbound product-API calls are signed separately with
- * HS256 — see {@link signConnectJwt}; this function is for the inbound flow only.)
+ * Atlassian signs lifecycle callbacks (and context/iframe tokens) with RS256 and a key pair for
+ * each installation. An app must verify the signature with the matching public key. The app signs
+ * outbound product-API requests with HS256, in a different operation (see {@link signConnectJwt}).
+ * This function is only for the inbound flow.
  *
- * Verification happens in a strict order — the signature is checked BEFORE any
- * claim is trusted:
- * 1. Split the token into 3 segments and decode the JOSE header.
- * 2. **Algorithm pinning (security):** require `header.alg === 'RS256'`; reject
- *    everything else, especially `'none'` and `'HS256'` (algorithm confusion).
- * 3. Resolve the public key from {@link AsymmetricJwtVerifyOptions.publicKey} or,
- *    failing that, by passing the header `kid` to
- *    {@link AsymmetricJwtVerifyOptions.publicKeyResolver}, then **pin its type to
- *    RSA** (an EC/Ed25519 key under an `RS256` header is rejected — `crypto.verify`
- *    dispatches by key type, not the `alg` string, so this is required to keep the
- *    verify an RSA-PKCS1 operation).
- * 4. Verify the RSA-SHA256 (PKCS#1 v1.5) signature over `header.payload`.
- * 5. Validate claims: `exp`/`iat`/`nbf` (with clock skew), `iss`, `aud`, `qsh`.
- * 6. Return the decoded claims.
+ * The function verifies the token in a strict sequence. It checks the signature BEFORE it trusts
+ * any claim:
+ * 1. It splits the token into 3 segments and decodes the JOSE header.
+ * 2. **Algorithm pinning (security):** It requires `header.alg === 'RS256'`. It rejects all other
+ *    values, especially `'none'` and `'HS256'` (algorithm confusion).
+ * 3. It gets the public key from {@link AsymmetricJwtVerifyOptions.publicKey}. If you do not give
+ *    that property, it passes the `kid` of the header to
+ *    {@link AsymmetricJwtVerifyOptions.publicKeyResolver}. Then it **pins the type of the key to
+ *    RSA**. It rejects an EC/Ed25519 key with an `RS256` header. This is because
+ *    `crypto.verify` chooses the signature algorithm from the type of the key, not from the `alg`
+ *    string. The pin makes sure that the verification is always an RSA-PKCS1 operation.
+ * 4. It verifies the RSA-SHA256 (PKCS#1 v1.5) signature of `header.payload`.
+ * 5. It validates the claims `exp`/`iat`/`nbf` (with clock skew), `iss`, `aud`, and `qsh`.
+ * 6. It returns the decoded claims.
  *
- * All failures throw {@link ValidationError} with a distinct, non-leaking
- * message — the raw token, signature, and key material are never echoed.
+ * For each problem, the function throws {@link ValidationError} with a message that is different
+ * for each problem and does not leak data. The message never contains the token, the signature,
+ * or the key material in their original form. If the resolver function throws an error, the
+ * function does not change that error.
  *
- * @param token - The compact-serialised JWT (`header.payload.signature`).
- * @param options - Verification options; supply `publicKey` or `publicKeyResolver`.
- * @returns The verified claims (the decoded payload).
- * @throws {ValidationError} on malformed token, wrong algorithm, missing or
- *   non-RSA key, invalid key material, bad signature, expired/not-yet-valid
- *   token, or `iss`/`aud`/`qsh` mismatch.
+ * @param token - The JWT in its compact serialization (`header.payload.signature`).
+ * @param options - The options of the function. Give `publicKey` or `publicKeyResolver`.
+ * @returns The claims that the function verified (the decoded payload).
+ * @throws {ValidationError} if the algorithm is not RS256 or the format of the token is not
+ *   correct. The function also throws it if the key is missing or is not RSA, or if the key
+ *   material is not correct. The function also throws it if the signature is not correct, or if
+ *   the token has expired or is not yet valid. The function also throws it if `iss`/`aud`/`qsh`
+ *   is not the same as the expected value.
  *
  * @see https://developer.atlassian.com/cloud/jira/platform/understanding-jwt-for-connect-apps/
  *
@@ -423,7 +439,7 @@ export async function verifyConnectAsymmetricJwt(
   return payload;
 }
 
-/** Splits and decodes a compact JWT, validating structural shape only. */
+/** Splits and decodes a compact JWT. It validates the structure only. */
 function parseJwt(token: string): {
   signingInput: string;
   header: Record<string, unknown>;
@@ -459,7 +475,7 @@ function decodeJsonSegment(segment: string, name: string): Record<string, unknow
   return parsed as Record<string, unknown>;
 }
 
-/** Resolves the verifying key from an injected key or the caller's resolver. */
+/** Gets the key to verify with, from the key that the caller gave or from the caller's resolver. */
 async function resolvePublicKey(
   header: Record<string, unknown>,
   options: AsymmetricJwtVerifyOptions,
@@ -481,11 +497,12 @@ async function resolvePublicKey(
 }
 
 /**
- * Normalises a PEM string or KeyObject into a public KeyObject.
+ * Changes a PEM string or a KeyObject into a public KeyObject.
  *
- * `createPublicKey` throws a raw OpenSSL error (e.g. `error:1E08010C…`) on a
- * malformed PEM; wrap it so callers see the {@link ValidationError} taxonomy and
- * no raw key material leaks into the message.
+ * If the PEM is not correct, `createPublicKey` throws an OpenSSL error (for example
+ * `error:1E08010C…`). The function then throws a {@link ValidationError}, not the OpenSSL error.
+ * The caller gets an error from the error taxonomy, and no part of the key material is in the
+ * message.
  */
 function toKeyObject(key: string | KeyObject): KeyObject {
   if (typeof key === 'string') {
@@ -498,7 +515,10 @@ function toKeyObject(key: string | KeyObject): KeyObject {
   return key;
 }
 
-/** Validates `exp`, `iat`, and `nbf` with the configured clock-skew tolerance. */
+/**
+ * Validates `exp`, `iat`, and `nbf` with the clock-skew tolerance from the options. If the caller
+ * does not set a tolerance, the function uses the default tolerance.
+ */
 function validateTimeClaims(
   payload: Record<string, unknown>,
   options: AsymmetricJwtVerifyOptions,
@@ -523,17 +543,17 @@ function validateTimeClaims(
 }
 
 /**
- * Resolve the clock-skew tolerance, rejecting values that would silently
- * disable the time checks entirely.
+ * Gets the clock-skew tolerance. The function rejects a value that disables the time checks and
+ * gives no error.
  *
- * Every `exp`/`nbf`/`iat` comparison adds `skew` to one side, so a `NaN`
- * tolerance makes ALL THREE comparisons false and a token that expired years
- * ago verifies successfully — an authentication bypass with no error and no
- * log line. `NaN` is not exotic: `Number(process.env.JWT_SKEW)` yields it
- * whenever the variable is unset. `Infinity` disables the checks the same way.
+ * Each `exp`/`nbf`/`iat` comparison adds `skew` to one side. Because of this, a `NaN` tolerance
+ * makes ALL THREE comparisons false. Then a token that expired years ago passes the verification.
+ * This is an authentication bypass with no error and no log line. `NaN` is not rare:
+ * `Number(process.env.JWT_SKEW)` returns it if the variable is not set. `Infinity` disables the
+ * checks in the same way.
  *
- * Mirrors `resolveNonNegFiniteNumber` in oauth.ts, which already guards the
- * equivalent numeric options there.
+ * This function does the same as `resolveNonNegFiniteNumber` in oauth.ts. That function guards
+ * the equivalent numeric options in oauth.ts.
  */
 function resolveClockSkewSeconds(value: number | undefined): number {
   if (value === undefined) return DEFAULT_MAX_CLOCK_SKEW_SECONDS;
@@ -555,10 +575,10 @@ function resolveClockSkewSeconds(value: number | undefined): number {
   return value;
 }
 
-/** One day. Beyond this, `exp + skew` outruns any plausible clock difference. */
+/** One day. Above this value, `exp + skew` is more than all typical clock differences. */
 const MAX_CLOCK_SKEW_CEILING_SECONDS = 86_400;
 
-/** Reads a numeric claim, rejecting present-but-non-numeric values. */
+/** Reads a claim that must be a number. It rejects a claim that is present but is not a number. */
 function readNumericClaim(payload: Record<string, unknown>, name: string): number | undefined {
   const value = payload[name];
   if (value === undefined) return undefined;
@@ -568,7 +588,7 @@ function readNumericClaim(payload: Record<string, unknown>, name: string): numbe
   return value;
 }
 
-/** Enforces `iss === options.issuer` when an expected issuer is configured. */
+/** Makes sure that `iss === options.issuer` if the caller sets an expected issuer. */
 function validateIssuer(
   payload: Record<string, unknown>,
   options: AsymmetricJwtVerifyOptions,
@@ -579,7 +599,7 @@ function validateIssuer(
   }
 }
 
-/** Enforces `options.audience` membership in `aud` (string or string[]). */
+/** Makes sure that `aud` (string or string[]) contains `options.audience`. */
 function validateAudience(
   payload: Record<string, unknown>,
   options: AsymmetricJwtVerifyOptions,
@@ -595,7 +615,7 @@ function validateAudience(
   }
 }
 
-/** Enforces the `qsh` claim against the expected hash when configured. */
+/** Makes sure that the `qsh` claim is the same as the expected hash, if the caller sets one. */
 function validateQsh(payload: Record<string, unknown>, options: AsymmetricJwtVerifyOptions): void {
   if (options.qsh === undefined) return;
   const expected =
