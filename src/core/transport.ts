@@ -36,18 +36,18 @@ import {
 const sendRequest = Symbol('HttpTransport.sendRequest');
 
 /**
- * Drop a caller-supplied `authorizationOverride` at the request boundary.
+ * Removes an `authorizationOverride` that the caller supplied, at the request boundary.
  *
- * `authorizationOverride` is a trusted, middleware-only channel: the
- * OAuth-refresh and Connect-JWT middleware set it IN the chain so a rotated
- * token reaches the wire (#243). It is part of the public `RequestOptions`
- * shape only because middleware passes options through `next()`. A direct
- * `transport.request()` caller must never set it — doing so would bypass the
- * B029 guard that strips caller `Authorization` and let user code override the
- * configured auth. Always returns a new plain object without the field, so a
- * getter or `Proxy` on the caller's object is read only once and cannot return
- * a credential on a later read. Middleware adds its own override after this
- * point, so the credential path on the wire is unchanged.
+ * `authorizationOverride` is a trusted property that only a middleware sets. The OAuth refresh
+ * middleware and the Connect JWT middleware set it IN the chain, so the transport sends a refreshed
+ * or signed credential (#243). It is in the public `RequestOptions` type only because a middleware
+ * passes options to `next()`. A caller that calls `transport.request()` directly must never set it.
+ * If a caller sets it and the transport does not remove it, the B029 protection that removes the
+ * caller `Authorization` header does not apply. Then caller code can override the configured
+ * authentication. The function always returns a new plain object without the property. Thus the
+ * function reads a getter or a `Proxy` on the object of the caller only one time. A subsequent read
+ * cannot return a credential. A middleware adds its own override after this point. Thus the path of
+ * the credential on the network does not change.
  */
 function stripCallerAuthorizationOverride(options: RequestOptions): RequestOptions {
   const { authorizationOverride: _stripped, ...rest } = options;

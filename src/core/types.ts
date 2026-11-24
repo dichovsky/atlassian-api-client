@@ -56,29 +56,29 @@ export interface RequestOptions {
    */
   readonly authIdentity?: string;
   /**
-   * `Authorization` header value that a middleware in the chain sets to
-   * override the configured `config.auth` credential for this request.
+   * An `Authorization` header value that a middleware in the chain sets. The value overrides the
+   * `config.auth` credential for this request.
    *
-   * The library's own auth middleware ({@link createOAuthRefreshMiddleware},
-   * {@link createConnectJwtMiddleware}) do not write their credential to this
-   * field. They write a reference string that is valid only while the request
-   * runs, so a later middleware that logs `RequestOptions` cannot print the
-   * token. A custom terminal handler of {@link createMiddlewareChain} calls
-   * {@link resolveAuthorizationOverride} to get the value to send. A value
-   * that a custom middleware writes here is used as is and is visible to all
-   * later middleware. The last writer wins. To make one request use
-   * `config.auth` again, pass `{ ...opts, authorizationOverride: undefined }`.
-   * A transport from a package version without this reference (5.0.0 or
-   * older) sends the reference itself, and the server rejects the request.
+   * The authentication middleware of the SDK ({@link createOAuthRefreshMiddleware} and
+   * {@link createConnectJwtMiddleware}) do not write their credential to this property. They write
+   * a reference string. The reference resolves to the credential only while the request runs. Thus
+   * a subsequent middleware that writes `RequestOptions` to a log cannot write the credential to
+   * the log. A custom terminal handler of {@link createMiddlewareChain} calls
+   * {@link resolveAuthorizationOverride} to get the value to send. A value that a custom
+   * middleware writes here is used without a change, and all subsequent middleware can see it. If
+   * more than one middleware writes a value, the last one wins. To make one request use
+   * `config.auth` again, pass `{ ...opts, authorizationOverride: undefined }`. A transport from a
+   * version of the package that does not have this reference (5.0.0 or older) sends the reference
+   * and not the credential. The server rejects the request.
    *
-   * This is a SEPARATE, trusted channel from caller-supplied
-   * `headers.Authorization`: the latter is always stripped at the transport's
-   * header chokepoint (B029) so a caller cannot smuggle around configured auth,
-   * whereas this field is applied AFTER the auth provider's header so a token
-   * the middleware refreshes/signs is what actually reaches the wire (#243).
+   * This property is a SEPARATE channel that the transport trusts. It is DIFFERENT from the
+   * `headers.Authorization` that the caller supplies. The transport always removes that header when
+   * it assembles the headers (B029). Thus a caller cannot use that header to change the configured
+   * authentication. The transport applies this property AFTER the header of the authentication
+   * provider. Thus the transport sends the token that the middleware refreshes or signs (#243).
    *
-   * Set by middleware inside the chain — resource methods never populate it.
-   * `HttpTransport.request()` removes a caller-supplied value.
+   * A middleware in the chain sets this property. Resource methods never set it.
+   * `HttpTransport.request()` removes a value that the caller supplies.
    */
   readonly authorizationOverride?: string;
 }
