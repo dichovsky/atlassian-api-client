@@ -13,7 +13,7 @@ Get your own copy from the website. Part 1 gives the 53 writing rules. Part 2 gi
 
 ## Scope
 
-These rules apply to these files:
+These rules apply to these files and comments:
 
 - `README.md`
 - `CONTRIBUTING.md`
@@ -23,15 +23,16 @@ These rules apply to these files:
 - `docs/RELEASING.md`
 - `docs/WRITING.md`
 - `spec/README.md`
+- The JSDoc comments in `src/`. The [JSDoc comments](#jsdoc-comments) section gives more rules for them.
 
-These files are out of scope:
+These files and texts are out of scope:
 
 - Historical records: `CHANGELOG.md`, `BACKLOG-ARCHIVE.md`, `docs/archive/`, `docs/releases/`, and `docs/ATLASSIAN-API-REFRESH-2026-08-30.md`. Do not rewrite the history.
 - The work tracker: `BACKLOG.md`.
 - Generated files and test fixtures: `CODEMAP.md` and `test/fixtures/`. To change a generated file, change the generator or the source, then run the generator.
 - Legal text and vendored data: `LICENSE` and `spec/*.json`.
 - Agent instruction files: `AGENTS.md`, `CLAUDE.md`, and `skill/`. These files have their own tests and parity rules.
-- Code: JSDoc comments, other code comments, and runtime strings (errors, CLI output, and log messages) in `src/`, `scripts/`, and `test/`.
+- Code: the code comments that are not JSDoc comments, the JSDoc comments in `scripts/` and `test/`, and the runtime strings (errors, CLI output, and log messages) in `src/`, `scripts/`, and `test/`.
 
 ## Rule sequence
 
@@ -187,20 +188,21 @@ The categories are:
 
 ### Pagination and data
 
-| Term                                 | Category       | Meaning in this project                                                                                                                                                                                           | Do not use for this concept                     |
-| ------------------------------------ | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| page                                 | Technical name | One response of a paginated list. Write "Confluence page" for the content item if both meanings are possible.                                                                                                     | "batch", "chunk" (for a page of results)        |
-| cursor                               | Technical name | The value that gets the next page in cursor pagination, for example `cursor` or `nextPageToken`.                                                                                                                  | "token" (for a cursor), "marker"                |
-| cursor pagination, offset pagination | Technical name | The two pagination methods. Cursor pagination uses a cursor (Confluence, and some Jira endpoints, for example `/rest/api/3/search/jql`). Offset pagination uses `startAt` and `maxResults` (most Jira endpoints). | "paging"                                        |
-| TypeScript type                      | Technical name | A TypeScript type declaration. Write "TypeScript type" if the approved meaning of "type" is also possible.                                                                                                        | "interface" (unless it is an interface)         |
-| error                                | Technical name | An error object that the SDK throws, from the error classes in `src/core/errors.ts`.                                                                                                                              | "exception" (for an SDK error)                  |
-| throw                                | Technical verb | The SDK throws an error to stop a request.                                                                                                                                                                        | "raise"                                         |
-| error message                        | Technical name | The text that the CLI shows, or the `message` of an error.                                                                                                                                                        | "error" alone (for the text)                    |
-| construct                            | Technical verb | To make an object with `new` or a factory function, for example a client or a middleware. Use the verb, not the noun "construction" (rule 1.13).                                                                  | "create", "instantiate", "at construction time" |
-| return                               | Technical verb | The action of a function, an iterator, or a server when it gives a value or a response to its caller.                                                                                                             | "give back", "hand back"                        |
-| escape, encode                       | Technical verb | To replace characters with an escape sequence in generated code, or to change a path parameter into a URL-safe form (`encodePathSegment`).                                                                        | "sanitize" (for escape or encode)               |
-| export, import                       | Technical verb | To make a class or a TypeScript type available from a module, and to use it from a different module.                                                                                                              | "expose", "forward" (for export)                |
-| barrel file, package root            | Technical name | The index file of a product (`src/confluence/index.ts`, `src/jira/index.ts`), and `src/index.ts`, the source file of the only entry (`.`) in the `exports` field of `package.json`.                               | "entry point" (for these files)                 |
+| Term                                 | Category       | Meaning in this project                                                                                                                                                                                           | Do not use for this concept                                              |
+| ------------------------------------ | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| page                                 | Technical name | One response of a paginated list. Write "Confluence page" for the content item if both meanings are possible.                                                                                                     | "batch", "chunk" (for a page of results)                                 |
+| cursor                               | Technical name | The value that gets the next page in cursor pagination, for example `cursor` or `nextPageToken`.                                                                                                                  | "token" (for a cursor), "marker"                                         |
+| cursor pagination, offset pagination | Technical name | The two pagination methods. Cursor pagination uses a cursor (Confluence, and some Jira endpoints, for example `/rest/api/3/search/jql`). Offset pagination uses `startAt` and `maxResults` (most Jira endpoints). | "paging"                                                                 |
+| TypeScript type                      | Technical name | A TypeScript type declaration. Write "TypeScript type" if the approved meaning of "type" is also possible.                                                                                                        | "interface" (unless it is an interface)                                  |
+| error                                | Technical name | An error object that the SDK throws, from the error classes in `src/core/errors.ts`.                                                                                                                              | "exception" (for an SDK error)                                           |
+| throw                                | Technical verb | The SDK throws an error to stop a request.                                                                                                                                                                        | "raise"                                                                  |
+| error message                        | Technical name | The text that the CLI shows, or the `message` of an error.                                                                                                                                                        | "error" alone (for the text)                                             |
+| construct                            | Technical verb | To make an object with `new` or a factory function, for example a client or a middleware. Use the verb, not the noun "construction" (rule 1.13).                                                                  | "instantiate", "at construction time"                                    |
+| create                               | Technical verb | To make a new item on the Atlassian server with a write request, for example an issue or a Confluence page. The Atlassian operation names and the resource methods use this verb.                                 | "make" (for a new Atlassian item), an object in code (write "construct") |
+| return                               | Technical verb | The action of a function, an iterator, or a server when it gives a value or a response to its caller.                                                                                                             | "give back", "hand back"                                                 |
+| escape, encode                       | Technical verb | To replace characters with an escape sequence in generated code, or to change a path parameter into a URL-safe form (`encodePathSegment`).                                                                        | "sanitize" (for escape or encode)                                        |
+| export, import                       | Technical verb | To make a class or a TypeScript type available from a module, and to use it from a different module.                                                                                                              | "expose", "forward" (for export)                                         |
+| barrel file, package root            | Technical name | The index file of a product (`src/confluence/index.ts`, `src/jira/index.ts`), and `src/index.ts`, the source file of the only entry (`.`) in the `exports` field of `package.json`.                               | "entry point" (for these files)                                          |
 
 ### The CLI
 
@@ -275,15 +277,50 @@ These words are not approved, but the project keeps them in the specified places
 | "so the write's own redirects cannot carry it" in `SECURITY.md`                   | A test checks this sentence and the line that contains it.                                                              |
 | "after you change the workflow" and "Stop promotion" in `docs/RELEASING.md`       | The meaning is not clear in the original text, and the code does not resolve it. These phrases keep the original words. |
 
+## JSDoc comments
+
+These rules apply to the JSDoc comments in `src/`. The rules in the sections above also apply. `CODEMAP.md` copies the JSDoc text. After you change a JSDoc comment, run `npm run codemap`.
+
+### Text that you must not change in JSDoc
+
+- The tags, for example `@param`, `@returns`, `@throws`, `@deprecated`, `@experimental`, and `@example`. Tests examine the `@deprecated` and `@experimental` tags.
+- The parameter name after `@param`, the TypeScript types in braces, and the targets of `{@link}`.
+- The full text of an `@example` block.
+- Code spans, URLs, quoted values, numbers, and backlog IDs (for example `B409`).
+- The HTTP method and the URL path of a route, for example `GET /rest/api/3/groups/picker`.
+
+### How to write the text
+
+- Write the first sentence of a function, a method, or a class as a descriptive sentence in the present tense. For example, write "Gets the issue that has the specified ID.", not "Get issue by ID.".
+- You can write the description of a parameter, a return value, or a property as a noun phrase. Keep the articles. For example, write "The ID of the issue.", not "Issue ID.".
+- For a Boolean option, give the condition and the result. For example, write "If true, the server validates the JQL query.", not "Whether to validate the JQL query.".
+- Give a default value in a different sentence. For example, write "The default is 50.", not "(default 50)".
+- Write "for example", not "e.g.". Do not use "i.e.". Write a new sentence that gives the meaning.
+
+### Terms in JSDoc
+
+| Term                                                                                                                                                                  | Category       | Meaning in this project                                                                                                      | Do not use for this concept           |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Atlassian items, for example issue, project, field, board, sprint, space, page, blog post, comment, attachment, worklog, version, scheme, screen, status, user, group | Technical name | The items of Jira and Confluence. Use the name that the Atlassian API uses.                                                  | A different name for the same item    |
+| property                                                                                                                                                              | Technical name | A member of a TypeScript object type, or a key and its value in a JSON object.                                               | "attribute", "member" (for a value)   |
+| parameter, query parameter, path parameter                                                                                                                            | Technical name | A value that a function gets from its caller, and a value that a request sends in the URL.                                   | "param", "argument" (for a parameter) |
+| default                                                                                                                                                               | Technical name | The value that the SDK or the server uses if the caller does not give a value.                                               | "fallback"                            |
+| string, number, Boolean, array, object, `null`, `undefined`, enum, union, interface, promise                                                                          | Technical name | The TypeScript and JSON types of values.                                                                                     | Different words for these types       |
+| generator, iterator                                                                                                                                                   | Technical name | A function that returns an `AsyncGenerator`, and the object that it returns.                                                 | "stream" (for a generator)            |
+| delete, update, upload, download, validate, filter, sort, copy, enable, disable                                                                                       | Technical verb | The computer processes in ASD-STE100 rule 1.12, category 2.                                                                  | Synonyms of these verbs               |
+| parse, serialize                                                                                                                                                      | Technical verb | To read text (for example JSON) into a value, and to write a value as text.                                                  | "decode", "encode" (for these)        |
+| get                                                                                                                                                                   | Approved word  | The action of a resource method that reads data from the Atlassian server. For one page of a list, write "gets one page of". | "list" (v), "fetch", "retrieve"       |
+
 ## Validation
 
 Do these checks after you change a file in the scope of this guide:
 
 1. Format the file: `npx oxfmt --write <file>`.
 2. Run the documentation tests: `npx vitest run test/docs`.
-3. Before you open a pull request, run the full gate: `npm run validate`.
-4. Read each changed sentence again. Compare it with the sentence before your change. Examine the meaning, conditions, negation, numbers, and requirement strength.
-5. Look up each general word that you added in the ASD-STE100 dictionary (Part 2). Use the approved meaning and the approved part of speech.
+3. If you changed a JSDoc comment, run `npm run codemap`.
+4. Before you open a pull request, run the full gate: `npm run validate`.
+5. Read each changed sentence again. Compare it with the sentence before your change. Examine the meaning, conditions, negation, numbers, and requirement strength.
+6. Look up each general word that you added in the ASD-STE100 dictionary (Part 2). Use the approved meaning and the approved part of speech.
 
 ## Limits of the checks
 
