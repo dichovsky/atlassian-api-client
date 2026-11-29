@@ -2,17 +2,17 @@ import type { Transport } from '../../core/types.js';
 import { appendRepeatedParams } from '../../core/query.js';
 
 /**
- * Query parameters for {@link ClassificationLevelsResource.list}.
+ * The query parameters for {@link ClassificationLevelsResource.list}.
  * Spec: `GET /rest/api/3/classification-levels`.
  */
 export interface ListClassificationLevelsParams {
   /**
-   * Optional set of statuses to filter by.
-   * Spec: `type:array`, sent as repeated params.
+   * The optional set of statuses to use as a filter.
+   * Spec: `type:array`. The SDK sends one query parameter for each value.
    */
   readonly status?: readonly ('PUBLISHED' | 'ARCHIVED' | 'DRAFT')[];
   /**
-   * Ordering of the results by a given field.
+   * The field that the server uses to sort the results.
    * Spec: `enum: ["rank", "-rank", "+rank"]`.
    */
   readonly orderBy?: 'rank' | '-rank' | '+rank';
@@ -23,23 +23,23 @@ export interface ListClassificationLevelsParams {
  * Spec: `DataClassificationTagBean`.
  */
 export interface ClassificationLevel {
-  /** Required by spec. */
+  /** The spec makes this property necessary. */
   readonly id: string;
-  /** Required by spec. */
+  /** The spec makes this property necessary. */
   readonly status: string;
   readonly name?: string;
   readonly description?: string;
   readonly color?: string;
   readonly rank?: number;
   readonly guideline?: string;
-  /** ADF (Atlassian Document Format) rich-text guideline. */
+  /** The guideline as rich text in ADF (Atlassian Document Format). */
   readonly guidelineADF?: string;
 }
 
 /**
- * Jira Classification Levels resource — GET /rest/api/3/classification-levels.
+ * The Jira Classification Levels resource. It sends GET /rest/api/3/classification-levels.
  *
- * Returns the list of all data classification levels in the Jira instance.
+ * Returns the list of all the data classification levels in the Jira site.
  */
 export class ClassificationLevelsResource {
   constructor(
@@ -48,10 +48,11 @@ export class ClassificationLevelsResource {
   ) {}
 
   /**
-   * List all classification levels.
+   * Gets all the classification levels.
    * GET /rest/api/3/classification-levels
    *
-   * @param params - Optional filters: `status` (repeated), `orderBy`.
+   * @param params - The optional filters: `status` (one query parameter for each value) and
+   * `orderBy`.
    *
    * @experimental Atlassian marks this operation as experimental.
    */

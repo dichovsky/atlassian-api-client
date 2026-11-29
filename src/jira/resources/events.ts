@@ -8,7 +8,7 @@ export interface JiraEvent {
   readonly name?: string;
 }
 
-/** Jira Events resource — GET /rest/api/3/events. */
+/** The resource for Jira events. Its route is GET /rest/api/3/events. */
 export class EventsResource {
   constructor(
     private readonly transport: Transport,
@@ -16,7 +16,8 @@ export class EventsResource {
   ) {}
 
   /**
-   * List all Jira events (issue events used in workflow conditions and post-functions).
+   * Gets all the Jira events. These are the issue events that workflow conditions and
+   * post-functions use.
    *
    * @experimental Atlassian marks this operation as experimental.
    */

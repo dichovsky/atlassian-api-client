@@ -6,12 +6,16 @@ import { paginateOffset, validatePageSize } from '../../core/pagination.js';
 import { appendRepeatedParams } from '../../core/query.js';
 
 /**
- * A share permission entry on a Jira dashboard (read shape — `SharePermission` schema).
+ * A share permission entry on a Jira dashboard. This is the read shape: the `SharePermission`
+ * schema.
  *
- * Spec enum includes `projectRole` (write-only, normalised to `project` on read),
- * `authenticated` (write-only alias, surfaces as `loggedin`), and
- * `project-unknown` (returned when the project is inaccessible).
- * The `id` field is readOnly int64 — present in responses, absent in write requests.
+ * The spec enum includes these values:
+ * - `projectRole` is write-only. In a read, the server changes it to `project`.
+ * - `authenticated` is write-only. In a read, it shows as `loggedin`.
+ * - `project-unknown` is a value that the server returns if the user cannot get access to the
+ *   project.
+ *
+ * The `id` property is readOnly int64. Responses have it and write requests do not have it.
  */
 export interface DashboardSharePermission {
   readonly type:
@@ -23,7 +27,7 @@ export interface DashboardSharePermission {
     | 'projectRole'
     | 'authenticated'
     | 'project-unknown';
-  /** The unique identifier of the share permission (readOnly, int64). */
+  /** The ID of the share permission (readOnly, int64). */
   readonly id?: number;
   readonly project?: { readonly id: string };
   readonly role?: { readonly id: number };
@@ -31,7 +35,7 @@ export interface DashboardSharePermission {
   readonly user?: { readonly accountId: string };
 }
 
-/** A Jira dashboard containing gadgets and share permissions (`Dashboard` schema). */
+/** A Jira dashboard that has gadgets and share permissions (`Dashboard` schema). */
 export interface Dashboard {
   readonly id: string;
   readonly self?: string;
@@ -41,11 +45,11 @@ export interface Dashboard {
   readonly popularity?: number;
   readonly rank?: number;
   readonly isFavourite?: boolean;
-  /** Whether the current user has permission to edit the dashboard (readOnly). */
+  /** If true, the current user has permission to edit the dashboard (readOnly). */
   readonly isWritable?: boolean;
-  /** Whether this dashboard is the system dashboard (readOnly). */
+  /** If true, this dashboard is the system dashboard (readOnly). */
   readonly systemDashboard?: boolean;
-  /** Automatic refresh interval in milliseconds (readOnly). */
+  /** The automatic refresh interval in milliseconds (readOnly). */
   readonly automaticRefreshMs?: number;
   readonly sharePermissions?: DashboardSharePermission[];
   readonly editPermissions?: DashboardSharePermission[];
@@ -53,11 +57,10 @@ export interface Dashboard {
 }
 
 /**
- * Query parameters for listing Jira dashboards (`GET /dashboard`,
- * `getAllDashboards`).
+ * The query parameters for the list of Jira dashboards (`GET /dashboard`, `getAllDashboards`).
  *
- * The endpoint accepts only `filter`, `startAt`, and `maxResults`. Use
- * {@link SearchDashboardsParams} with `search()` for sorting and expansion.
+ * The endpoint accepts only `filter`, `startAt`, and `maxResults`. To sort or to expand the
+ * results, use {@link SearchDashboardsParams} with `search()`.
  */
 export interface ListDashboardsParams {
   readonly startAt?: number;
@@ -66,67 +69,74 @@ export interface ListDashboardsParams {
 }
 
 /**
- * Request body for creating a new Jira dashboard (`DashboardDetails` schema).
+ * The request body to create a new Jira dashboard (`DashboardDetails` schema).
  *
- * The spec requires `name`, `sharePermissions` and `editPermissions`; Jira
- * rejects a body without `editPermissions`. It stays optional here only to
- * keep 4.x callers compiling — always send it (`[]` for owner-only editing).
+ * The spec makes `name`, `sharePermissions`, and `editPermissions` necessary. Jira rejects a body
+ * that does not have `editPermissions`. This property is optional here only so that the compiler
+ * finds no type errors in the code of 4.x callers. Always send it (`[]` for editing by the owner
+ * only).
  */
 export interface CreateDashboardData {
   readonly name: string;
   readonly description?: string;
   readonly sharePermissions: DashboardSharePermission[];
-  /** Required by the spec (`DashboardDetails.required`); optional only for 4.x compatibility. */
+  /**
+   * The spec makes this property necessary (`DashboardDetails.required`). It is optional only so
+   * that the compiler finds no type errors in the code of 4.x callers.
+   */
   readonly editPermissions?: DashboardSharePermission[];
 }
 
 /**
- * Request body for updating an existing Jira dashboard (`DashboardDetails`
- * schema). Same contract as {@link CreateDashboardData}: always send
- * `editPermissions`.
+ * The request body to update a Jira dashboard (`DashboardDetails` schema). The contract is the
+ * same as for {@link CreateDashboardData}: always send `editPermissions`.
  */
 export interface UpdateDashboardData {
   readonly name: string;
   readonly description?: string;
   readonly sharePermissions: DashboardSharePermission[];
-  /** Required by the spec (`DashboardDetails.required`); optional only for 4.x compatibility. */
+  /**
+   * The spec makes this property necessary (`DashboardDetails.required`). It is optional only so
+   * that the compiler finds no type errors in the code of 4.x callers.
+   */
   readonly editPermissions?: DashboardSharePermission[];
 }
 
 /**
- * Query parameters for `POST /dashboard`, `PUT /dashboard/{id}` and
+ * The query parameters for `POST /dashboard`, `PUT /dashboard/{id}` and
  * `POST /dashboard/{id}/copy`.
  */
 export interface DashboardWriteParams {
   /**
-   * Use admin-level permissions (default `false`), e.g. to edit a dashboard
-   * owned by someone else. Only for users with the *Administer Jira* global
-   * permission.
+   * If true, the request uses admin-level permissions. For example, use it to edit a dashboard
+   * that a different user owns. The default is `false`. This is only for users who have the
+   * *Administer Jira* global permission.
    */
   readonly extendAdminPermissions?: boolean;
 }
 
-/** Position of a gadget on its dashboard. */
+/** The position of a gadget on its dashboard. */
 export interface DashboardGadgetPosition {
   readonly row: number;
   readonly column: number;
 }
 
 /**
- * A gadget instance attached to a dashboard (`DashboardGadget` schema).
+ * A gadget instance that is attached to a dashboard (`DashboardGadget` schema).
  *
- * Spec marks `color`, `position`, and `title` as required; `moduleKey` and
- * `uri` are optional.
+ * The spec makes `color`, `position`, and `title` necessary. `moduleKey` and `uri` are optional.
  */
 export interface DashboardGadget {
   readonly id: number;
   readonly moduleKey?: string;
   readonly uri?: string;
-  /** Required by spec: one of the predefined color values. */
+  /**
+   * The spec makes this property necessary. The value is one of the colors in the spec enum.
+   */
   readonly color: string;
-  /** Required by spec: grid position of the gadget. */
+  /** The spec makes this property necessary. The value is the grid position of the gadget. */
   readonly position: DashboardGadgetPosition;
-  /** Required by spec: display title of the gadget. */
+  /** The spec makes this property necessary. The value is the display title of the gadget. */
   readonly title: string;
 }
 
@@ -150,8 +160,8 @@ export interface UpdateDashboardGadgetData {
 }
 
 /**
- * A single property key entry (`PropertyKey` schema).
- * Both fields are readOnly and optional per spec.
+ * One property key entry (`PropertyKey` schema).
+ * The two properties are readOnly and optional in the spec.
  */
 export interface DashboardItemPropertyKey {
   readonly self?: string;
@@ -159,7 +169,7 @@ export interface DashboardItemPropertyKey {
 }
 
 /**
- * Response envelope for `GET /dashboard/{dashboardId}/items/{itemId}/properties`
+ * The response body of `GET /dashboard/{dashboardId}/items/{itemId}/properties`
  * (`PropertyKeys` schema).
  */
 export interface DashboardItemPropertyKeys {
@@ -172,8 +182,8 @@ export interface DashboardItemProperty {
 }
 
 /**
- * Request body for POST /dashboard/{id}/copy (`copyDashboard`).
- * `name`, `sharePermissions`, and `editPermissions` are required by the spec
+ * The request body for POST /dashboard/{id}/copy (`copyDashboard`).
+ * The spec makes `name`, `sharePermissions`, and `editPermissions` necessary
  * (`DashboardDetails` schema `required` array). `description` is optional.
  */
 export interface CopyDashboardData {
@@ -184,7 +194,7 @@ export interface CopyDashboardData {
 }
 
 /**
- * Action verb accepted by `PUT /dashboard/bulk/edit`
+ * The action that `PUT /dashboard/bulk/edit` accepts
  * (`BulkEditShareableEntityRequest.action` enum).
  *
  * Spec enum: `changeOwner`, `changePermission`, `addPermission`, `removePermission`.
@@ -197,22 +207,25 @@ export type BulkEditDashboardAction =
   | 'removePermission';
 
 export interface BulkEditDashboardsData {
-  /** Dashboard IDs to bulk-edit. Spec schema: `integer[]` (format: int64). */
+  /** The IDs of the dashboards to edit in bulk. Spec schema: `integer[]` (format: int64). */
   readonly entityIds: readonly number[];
   readonly action: BulkEditDashboardAction;
   /**
-   * Required when action is `changeOwner` (`BulkChangeOwnerDetails` schema).
-   * Both `newOwner` and `autofixName` are required by the spec.
+   * This property is necessary if the action is `changeOwner` (`BulkChangeOwnerDetails` schema).
+   * The spec makes `newOwner` and `autofixName` necessary.
    */
   readonly changeOwnerDetails?: {
     readonly newOwner: string;
-    /** Required by spec (`BulkChangeOwnerDetails.required: [autofixName, newOwner]`). */
+    /**
+     * The spec makes this property necessary
+     * (`BulkChangeOwnerDetails.required: [autofixName, newOwner]`).
+     */
     readonly autofixName: boolean;
   };
   readonly extendAdminPermissions?: boolean;
   /**
-   * Required when action modifies permissions (`PermissionDetails` schema).
-   * Both `sharePermissions` and `editPermissions` are required by the spec.
+   * This property is necessary if the action changes permissions (`PermissionDetails` schema).
+   * The spec makes `sharePermissions` and `editPermissions` necessary.
    */
   readonly permissionDetails?: {
     readonly sharePermissions: DashboardSharePermission[];
@@ -221,10 +234,10 @@ export interface BulkEditDashboardsData {
 }
 
 /**
- * Response from `PUT /dashboard/bulk/edit` (`BulkEditShareableEntityResponse` schema).
+ * The response of `PUT /dashboard/bulk/edit` (`BulkEditShareableEntityResponse` schema).
  *
- * `action` is required; `entityErrors` maps dashboard ID → error details.
- * The previous `taskId`/`status` shape was fictional.
+ * The spec makes `action` necessary. `entityErrors` is an object. Each key is a dashboard ID and
+ * each value has the error details. The previous `taskId`/`status` shape was not in the API.
  */
 export interface BulkEditDashboardsResponse {
   readonly action: BulkEditDashboardAction;
@@ -234,7 +247,7 @@ export interface BulkEditDashboardsResponse {
   >;
 }
 
-/** A descriptor for an available (catalogue) gadget — `GET /dashboard/gadgets`. */
+/** A description of an available gadget in the catalog (`GET /dashboard/gadgets`). */
 export interface AvailableDashboardGadget {
   readonly moduleKey?: string;
   readonly uri?: string;
@@ -246,25 +259,35 @@ export interface AvailableDashboardGadgetsResponse {
 }
 
 /**
- * Optional filter parameters for `GET /dashboard/{dashboardId}/gadget`.
- * All three are `type: array` query parameters (repeated, not CSV).
+ * The optional filter parameters for `GET /dashboard/{dashboardId}/gadget`.
+ * All three are `type: array` query parameters. The SDK sends one query parameter for each value,
+ * not a CSV list.
  */
 export interface ListGadgetsParams {
-  /** Filter by module key(s). Repeated query param: `moduleKey=key:one&moduleKey=key:two`. */
+  /**
+   * The module keys to use as a filter. The SDK sends one query parameter for each value:
+   * `moduleKey=key:one&moduleKey=key:two`.
+   */
   readonly moduleKey?: string[];
-  /** Filter by URI(s). Repeated query param: `uri=/rest/...&uri=/rest/...`. */
+  /**
+   * The URIs to use as a filter. The SDK sends one query parameter for each value:
+   * `uri=/rest/...&uri=/rest/...`.
+   */
   readonly uri?: string[];
-  /** Filter by gadget ID(s) (int64). Repeated query param: `gadgetId=10000&gadgetId=10001`. */
+  /**
+   * The gadget IDs (int64) to use as a filter. The SDK sends one query parameter for each value:
+   * `gadgetId=10000&gadgetId=10001`.
+   */
   readonly gadgetId?: number[];
 }
 
 /**
  * @deprecated `GET /dashboard/gadgets` (`getAllAvailableDashboardGadgets`) accepts NO query
- * parameters — the server-side catalogue endpoint does not filter by moduleKey, uri, gadgetId,
- * or dashboardId. These fields are retained only for backward compatibility with callers that
- * passed them before this was discovered. Passing params has no effect on the response.
+ * parameters. The catalog endpoint on the server does not filter by moduleKey, uri, gadgetId, or
+ * dashboardId. The SDK keeps these properties only for callers that gave them before this fact was
+ * found. A value for them has no effect on the response.
  *
- * For per-dashboard gadget filtering use {@link DashboardsResource.listGadgets} instead.
+ * To filter the gadgets of one dashboard, use {@link DashboardsResource.listGadgets}.
  */
 export interface ListAvailableGadgetsParams {
   readonly moduleKey?: string[];
@@ -273,7 +296,7 @@ export interface ListAvailableGadgetsParams {
   readonly dashboardId?: string[];
 }
 
-/** Sort orders accepted by `GET /dashboard/search`. */
+/** The sort values that `GET /dashboard/search` accepts. */
 export type SearchDashboardsOrderBy =
   | 'description'
   | '-description'
@@ -294,7 +317,7 @@ export type SearchDashboardsOrderBy =
   | '-owner'
   | '+owner';
 
-/** Status filter for `GET /dashboard/search`. */
+/** The status filter for `GET /dashboard/search`. */
 export type SearchDashboardsStatus = 'active' | 'archived' | 'deleted';
 
 export interface SearchDashboardsParams {
@@ -317,7 +340,7 @@ export class DashboardsResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** List dashboards with optional filtering. */
+  /** Gets one page of dashboards, with an optional filter. */
   async list(params?: ListDashboardsParams): Promise<OffsetPaginatedResponse<Dashboard>> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
     const query: Record<string, string | number | boolean | undefined> = {};
@@ -346,7 +369,7 @@ export class DashboardsResource {
     };
   }
 
-  /** Get a dashboard by ID. */
+  /** Gets the dashboard that has the specified ID. */
   async get(id: string): Promise<Dashboard> {
     const response = await this.transport.request<Dashboard>({
       method: 'GET',
@@ -356,7 +379,7 @@ export class DashboardsResource {
   }
 
   /**
-   * Create a new dashboard.
+   * Creates a new dashboard.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -372,7 +395,7 @@ export class DashboardsResource {
   }
 
   /**
-   * Update a dashboard.
+   * Updates a dashboard.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -392,7 +415,7 @@ export class DashboardsResource {
   }
 
   /**
-   * Delete a dashboard.
+   * Deletes a dashboard.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -404,10 +427,11 @@ export class DashboardsResource {
   }
 
   /**
-   * B391: List all gadgets on a dashboard.
+   * B391: Gets all the gadgets on a dashboard.
    *
-   * Supports optional filtering by `moduleKey`, `uri`, and `gadgetId` — all
-   * are `type: array` query parameters (repeated, not CSV). See {@link ListGadgetsParams}.
+   * You can filter by `moduleKey`, `uri`, and `gadgetId`. All three are `type: array` query
+   * parameters. The SDK sends one query parameter for each value, not a CSV list. Refer to
+   * {@link ListGadgetsParams}.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -433,7 +457,7 @@ export class DashboardsResource {
   }
 
   /**
-   * B392: Add a gadget to a dashboard.
+   * B392: Adds a gadget to a dashboard.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -456,7 +480,7 @@ export class DashboardsResource {
   }
 
   /**
-   * B394: Update a gadget on a dashboard. PUT returns 204.
+   * B394: Updates a gadget on a dashboard. The server returns 204 for the PUT request.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -480,7 +504,7 @@ export class DashboardsResource {
   }
 
   /**
-   * B393: Remove a gadget from a dashboard.
+   * B393: Removes a gadget from a dashboard.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -494,7 +518,7 @@ export class DashboardsResource {
     });
   }
 
-  /** B395: List property keys for a dashboard item. */
+  /** B395: Gets the property keys of a dashboard item. */
   async listItemProperties(
     dashboardId: string,
     itemId: string,
@@ -508,7 +532,7 @@ export class DashboardsResource {
     return response.data;
   }
 
-  /** B397: Get a dashboard item property. */
+  /** B397: Gets a dashboard item property. */
   async getItemProperty(
     dashboardId: string,
     itemId: string,
@@ -526,7 +550,10 @@ export class DashboardsResource {
     return response.data;
   }
 
-  /** B398: Set / overwrite a dashboard item property. Body is arbitrary JSON. */
+  /**
+   * B398: Sets a dashboard item property or replaces its value. The request body is a JSON value
+   * with no fixed structure.
+   */
   async setItemProperty(
     dashboardId: string,
     itemId: string,
@@ -545,7 +572,7 @@ export class DashboardsResource {
     });
   }
 
-  /** B396: Delete a dashboard item property. */
+  /** B396: Deletes a dashboard item property. */
   async deleteItemProperty(
     dashboardId: string,
     itemId: string,
@@ -563,8 +590,8 @@ export class DashboardsResource {
   }
 
   /**
-   * B402: Copy a dashboard. `data` is required — the spec mandates `name`,
-   * `sharePermissions`, and `editPermissions` in the `DashboardDetails` body.
+   * B402: Copies a dashboard. `data` is necessary. The spec makes `name`, `sharePermissions`, and
+   * `editPermissions` necessary in the `DashboardDetails` body.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -590,7 +617,7 @@ export class DashboardsResource {
   }
 
   /**
-   * B403: Apply a bulk edit action to many dashboards.
+   * B403: Applies a bulk edit action to many dashboards.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -621,12 +648,13 @@ export class DashboardsResource {
   }
 
   /**
-   * B404: List gadgets available to add to a dashboard (`GET /dashboard/gadgets`).
-   * This is the global catalogue endpoint and accepts NO query parameters.
+   * B404: Gets the gadgets that you can add to a dashboard (`GET /dashboard/gadgets`).
+   * This is the global catalog endpoint. It accepts NO query parameters.
    *
-   * @param params - @deprecated Ignored. `GET /dashboard/gadgets` accepts no query parameters.
-   *   Retained only for backward compatibility — passing params has no effect on the wire call.
-   *   For per-dashboard gadget filtering use {@link listGadgets} instead.
+   * @param params - @deprecated The SDK ignores this parameter. `GET /dashboard/gadgets` accepts
+   *   no query parameters. The SDK keeps the parameter only for callers that give it. A value for
+   *   it has no effect on the request that the SDK sends. To filter the gadgets of one dashboard,
+   *   use {@link listGadgets}.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -642,7 +670,7 @@ export class DashboardsResource {
     return response.data;
   }
 
-  /** B405: Search dashboards. Offset-paginated. */
+  /** B405: Gets one page of dashboard search results. The method uses offset pagination. */
   async search(params?: SearchDashboardsParams): Promise<OffsetPaginatedResponse<Dashboard>> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
     const query: Record<string, string | number | boolean | undefined> = {};
@@ -680,10 +708,10 @@ export class DashboardsResource {
   }
 
   /**
-   * Iterate every dashboard returned by `/dashboard/search`. Delegates to
-   * {@link paginateOffset} so advancement uses `values.length` (PR review
-   * [[B037]] — never the server-echoed `maxResults`) and the standard
-   * `maxPages` cap + 80 % warn safety guards apply.
+   * Gets each dashboard from all the pages of `/dashboard/search`. It uses {@link paginateOffset}.
+   * Thus the generator moves forward by `values.length`, and never by the `maxResults` that the
+   * server sends back (PR review [[B037]]). The standard safety guards of `maxPages` apply: a limit
+   * on the number of pages and a warning at 80% of the limit.
    */
   async *searchAll(
     params?: Omit<SearchDashboardsParams, 'startAt'>,
@@ -719,14 +747,13 @@ export class DashboardsResource {
   }
 
   /**
-   * Iterate over all dashboards across all result pages.
+   * Gets each dashboard from all the pages.
    *
-   * Safety guards (B033): `maxPages` (default {@link DEFAULT_MAX_PAGES})
-   * bounds the iteration so a hostile server cannot loop the client forever
-   * by returning full pages with `total: undefined`. A single `logger.warn`
-   * fires once the page count crosses 80% of the cap. The existing
-   * empty-page and total-reached checks remain as the normal-path exit
-   * conditions.
+   * Safety guards (B033): `maxPages` (the default is {@link DEFAULT_MAX_PAGES}) limits the
+   * iteration. Thus a hostile server cannot keep the client in a loop without end if it returns
+   * full pages with `total: undefined`. If the limit is 3 or more, the generator calls
+   * `logger.warn` one time when the page count gets to 80% of the limit. The iteration also stops
+   * at an empty page, at a page that is not full, or when it gets to the total.
    */
   async *listAll(
     params?: Omit<ListDashboardsParams, 'startAt'>,
@@ -782,7 +809,7 @@ export class DashboardsResource {
 
 const DEFAULT_MAX_PAGES = 10_000;
 
-/** The `extendAdminPermissions` query shared by dashboard create/update/copy. */
+/** The `extendAdminPermissions` query parameter that dashboard create, update, and copy share. */
 function dashboardWriteQuery(params: DashboardWriteParams | undefined): Record<string, boolean> {
   return params?.extendAdminPermissions === undefined
     ? {}

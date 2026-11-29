@@ -13,7 +13,7 @@ export class VersionsResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** List versions for a page. */
+  /** Gets one page of the versions of a Confluence page. */
   async listForPage(
     pageId: string,
     params?: ListVersionsParams,
@@ -27,7 +27,7 @@ export class VersionsResource {
     return response.data;
   }
 
-  /** Get a specific version of a page. */
+  /** Gets the specified version of a Confluence page. */
   async getForPage(pageId: string, versionNumber: number): Promise<DetailedVersion> {
     if (!Number.isInteger(versionNumber) || versionNumber <= 0) {
       throw new ValidationError('versionNumber must be a positive integer');
@@ -40,9 +40,10 @@ export class VersionsResource {
   }
 
   /**
-   * List versions for a blog post.
+   * Gets one page of the versions of a blog post.
    *
-   * @see {@link BlogPostsResource.listVersions} for the canonical method with the same parameters.
+   * @see {@link BlogPostsResource.listVersions} for the primary method that has the same
+   * parameters.
    */
   async listForBlogPost(
     blogPostId: string,
@@ -62,7 +63,7 @@ export class VersionsResource {
     return response.data;
   }
 
-  /** Get a specific version of a blog post. */
+  /** Gets the specified version of a blog post. */
   async getForBlogPost(blogPostId: string, versionNumber: number): Promise<DetailedVersion> {
     if (!Number.isInteger(versionNumber) || versionNumber <= 0) {
       throw new ValidationError('versionNumber must be a positive integer');
@@ -74,7 +75,7 @@ export class VersionsResource {
     return response.data;
   }
 
-  /** Iterate over all versions for a page across all result pages. */
+  /** Gets each version of a Confluence page from all the pages of the list. */
   async *listAllForPage(
     pageId: string,
     params?: Omit<ListVersionsParams, 'cursor'>,
@@ -87,7 +88,7 @@ export class VersionsResource {
     );
   }
 
-  /** Iterate over all versions for a blog post across all result pages. */
+  /** Gets each version of a blog post from all the pages of the list. */
   async *listAllForBlogPost(
     blogPostId: string,
     params?: Omit<ListBlogPostVersionsParams, 'cursor'>,

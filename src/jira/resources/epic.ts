@@ -7,7 +7,10 @@ import { appendRepeatedParams } from '../../core/query.js';
 import type { BoardIssue } from './boards.js';
 import type { ListSoftwareIssuesParams, SoftwareIssueResults } from './software-issues.js';
 
-/** Internal wire shape for agile epic/sprint issue endpoints (`{issues:[...]}`). */
+/**
+ * The internal shape of the response body of the agile epic and sprint issue endpoints
+ * (`{issues:[...]}`).
+ */
 interface EpicSearchResults {
   readonly issues: BoardIssue[];
   readonly startAt: number;
@@ -25,11 +28,11 @@ export interface Epic {
     readonly key: string;
   };
   readonly done: boolean;
-  /** Epic key (e.g. 'PROJ-42'). Not always present in spec responses. */
+  /** The key of the epic, for example 'PROJ-42'. The spec responses do not always have it. */
   readonly key?: string;
 }
 
-/** Enum values for `UpdateEpicData.color.key` as defined in the spec. */
+/** The enum values that the spec defines for `UpdateEpicData.color.key`. */
 export type EpicColorKey =
   | 'color_1'
   | 'color_2'
@@ -50,7 +53,7 @@ export interface UpdateEpicData {
   readonly name?: string;
   readonly summary?: string;
   readonly color?: {
-    /** Must be one of the 14 spec-defined color keys: color_1 … color_14. */
+    /** Must be one of the 14 color keys that the spec defines: color_1 … color_14. */
     readonly key: EpicColorKey;
   };
   readonly done?: boolean;
@@ -61,7 +64,7 @@ export interface ListEpicIssuesParams {
   readonly maxResults?: number;
   readonly jql?: string;
   readonly fields?: string[];
-  /** Whether to validate the JQL query (default: true). */
+  /** If true, the server validates the JQL query. The default is true. */
   readonly validateQuery?: boolean;
   /** A comma-separated list of fields to expand in the response. */
   readonly expand?: string;
@@ -80,10 +83,10 @@ export class EpicResource {
     private readonly transport: Transport,
     private readonly baseUrl: string,
     /**
-     * Base URL for the Jira Software "enhanced" (JSIS) endpoints
-     * (`/rest/software/1.0`). Optional for backwards-compatible direct
-     * instantiation; when omitted it is derived from `baseUrl` by
-     * swapping the agile segment (`/rest/agile/1.0` → `/rest/software/1.0`).
+     * The API URL for the Jira Software "enhanced" (JSIS) endpoints (`/rest/software/1.0`). This
+     * parameter is optional, so code that constructs the class directly can continue to work as
+     * before. If you do not give it, the constructor derives it from `baseUrl`. The constructor
+     * replaces the agile part of the URL (`/rest/agile/1.0` → `/rest/software/1.0`).
      */
     softwareBaseUrl?: string,
   ) {
@@ -91,7 +94,7 @@ export class EpicResource {
       softwareBaseUrl ?? baseUrl.replace('/rest/agile/1.0', '/rest/software/1.0');
   }
 
-  /** Get an epic by ID or key (B260). */
+  /** Gets the epic that has the specified ID or key (B260). */
   async get(epicIdOrKey: string): Promise<Epic> {
     if (typeof epicIdOrKey !== 'string' || epicIdOrKey.length === 0) {
       throw new ValidationError('epicIdOrKey must be a non-empty string');
@@ -103,7 +106,10 @@ export class EpicResource {
     return response.data;
   }
 
-  /** Partially update an epic (B261). POST verb is patch semantics per Atlassian Agile API. */
+  /**
+   * Updates only the properties of an epic that you give (B261).
+   * The Atlassian Agile API uses POST with patch semantics.
+   */
   async partialUpdate(epicIdOrKey: string, data: UpdateEpicData): Promise<Epic> {
     if (typeof epicIdOrKey !== 'string' || epicIdOrKey.length === 0) {
       throw new ValidationError('epicIdOrKey must be a non-empty string');
@@ -117,10 +123,11 @@ export class EpicResource {
   }
 
   /**
-   * Get issues in an epic (B901).
+   * Gets one page of the issues in an epic (B901).
    *
    * The agile endpoint returns `{issues:[...], startAt, maxResults, total}`.
-   * This method maps `.issues` → `.values` for a consistent `OffsetPaginatedResponse` shape.
+   * This method maps `.issues` → `.values`, so the result has the same shape as an
+   * `OffsetPaginatedResponse`.
    *
    * @deprecated Use {@link getIssuesEnhanced} for new integrations.
    */
@@ -159,7 +166,7 @@ export class EpicResource {
     };
   }
 
-  /** Move issues into an epic (B262). */
+  /** Moves issues into an epic (B262). */
   async moveIssues(epicIdOrKey: string, issues: readonly string[]): Promise<void> {
     if (typeof epicIdOrKey !== 'string' || epicIdOrKey.length === 0) {
       throw new ValidationError('epicIdOrKey must be a non-empty string');
@@ -179,7 +186,7 @@ export class EpicResource {
     });
   }
 
-  /** Rank an epic before or after another epic (B263). */
+  /** Ranks an epic before or after a different epic (B263). */
   async rank(epicIdOrKey: string, data: RankEpicData): Promise<void> {
     if (typeof epicIdOrKey !== 'string' || epicIdOrKey.length === 0) {
       throw new ValidationError('epicIdOrKey must be a non-empty string');
@@ -198,10 +205,11 @@ export class EpicResource {
   }
 
   /**
-   * Get issues without an epic (B902).
+   * Gets one page of the issues that do not have an epic (B902).
    *
    * The agile endpoint returns `{issues:[...], startAt, maxResults, total}`.
-   * This method maps `.issues` → `.values` for a consistent `OffsetPaginatedResponse` shape.
+   * This method maps `.issues` → `.values`, so the result has the same shape as an
+   * `OffsetPaginatedResponse`.
    *
    * @deprecated Use {@link getIssuesWithoutEpicEnhanced} for new integrations.
    */
@@ -232,7 +240,7 @@ export class EpicResource {
     };
   }
 
-  /** Remove issues from their epics (B264). */
+  /** Removes issues from their epics (B264). */
   async removeIssuesFromEpic(issues: readonly string[]): Promise<void> {
     if (!Array.isArray(issues) || issues.length === 0) {
       throw new ValidationError('issues must be a non-empty array');
@@ -252,9 +260,10 @@ export class EpicResource {
   // ── Enhanced (JSIS) epic issue endpoints (B1028-B1029) ───────────────────
 
   /**
-   * Get issues for an epic (token-paginated, non-deprecated) — operationId
-   * `getIssuesForEpicJSIS` (B1028). Hits `/rest/software/1.0/epic/{epicIdOrKey}/issue`.
-   * Use instead of the deprecated agile `getIssues` for new integrations.
+   * Gets one page of the issues for an epic (B1028). The method uses cursor pagination, and the
+   * operation is not deprecated. The operationId is `getIssuesForEpicJSIS`. The method sends the
+   * request to `/rest/software/1.0/epic/{epicIdOrKey}/issue`.
+   * For new integrations, use this method and not the deprecated agile `getIssues`.
    */
   async getIssuesEnhanced(
     epicIdOrKey: string,
@@ -286,9 +295,11 @@ export class EpicResource {
   }
 
   /**
-   * Get issues without an epic (token-paginated, non-deprecated) — operationId
-   * `getIssuesWithoutEpicJSIS` (B1029). Hits `/rest/software/1.0/epic/none/issue`.
-   * Use instead of the deprecated agile `getIssuesWithoutEpic` for new integrations.
+   * Gets one page of the issues that do not have an epic (B1029). The method uses cursor
+   * pagination, and the operation is not deprecated. The operationId is
+   * `getIssuesWithoutEpicJSIS`. The method sends the request to
+   * `/rest/software/1.0/epic/none/issue`.
+   * For new integrations, use this method and not the deprecated agile `getIssuesWithoutEpic`.
    */
   async getIssuesWithoutEpicEnhanced(
     params?: ListSoftwareIssuesParams,

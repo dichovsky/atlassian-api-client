@@ -12,7 +12,7 @@ export interface ChangelogItem {
 }
 
 /**
- * A participant in history metadata (actor, cause, generator).
+ * A participant in the history metadata: the actor, the cause, or the generator.
  * Spec: `HistoryMetadataParticipant` (additionalProperties:true).
  */
 export interface HistoryMetadataParticipant {
@@ -25,7 +25,7 @@ export interface HistoryMetadataParticipant {
 }
 
 /**
- * Metadata associated with a changelog entry.
+ * The metadata of a changelog entry.
  * Spec: `HistoryMetadata` (additionalProperties:true).
  */
 export interface HistoryMetadata {
@@ -42,7 +42,7 @@ export interface HistoryMetadata {
   readonly type?: string;
 }
 
-/** A single changelog entry for an issue. Spec: `Changelog`. */
+/** One changelog entry for an issue. Spec: `Changelog`. */
 export interface ChangelogEntry {
   readonly id?: string;
   /** The user who made the change. Spec: `UserDetails`. */
@@ -64,42 +64,48 @@ export interface ChangelogEntry {
 }
 
 /**
- * Request body for bulk-fetching changelogs.
+ * The request body to get the changelogs of many issues in one request.
  *
- * Spec: `BulkChangelogRequestBean` (additionalProperties:false). Only
- * `issueIdsOrKeys` is required; filtering is limited to `fieldIds`. Pagination
- * uses the opaque `nextPageToken` cursor (not offset `startAt`).
+ * Spec: `BulkChangelogRequestBean` (additionalProperties:false). The spec makes only
+ * `issueIdsOrKeys` necessary. The only filter is `fieldIds`. Pagination uses the
+ * `nextPageToken` cursor, not the offset `startAt`.
  */
 export interface BulkFetchChangelogData {
-  /** Issue IDs or keys to fetch changelogs for (1–1000). */
+  /** The IDs or keys of the issues to get the changelogs for. The array has 1–1000 items. */
   readonly issueIdsOrKeys: string[];
-  /** Return only changelog entries that contain changes to these fields (max 10). */
+  /**
+   * The IDs of the fields. The response has only the changelog entries that contain changes to
+   * these fields. The maximum number of IDs is 10.
+   */
   readonly fieldIds?: string[];
-  /** Maximum number of items to return per page (1–10000, default 1000). */
+  /** The maximum number of items in one page. The range is 1–10000. The default is 1000. */
   readonly maxResults?: number;
-  /** Opaque cursor for the next page, echoed from a prior response. */
+  /**
+   * The cursor for the next page. Use the value that a previous response returned. The value has
+   * no meaning for the caller.
+   */
   readonly nextPageToken?: string;
 }
 
-/** The changelogs for a single issue within a bulk-fetch response. */
+/** The changelogs of one issue in a bulk fetch response. */
 export interface IssueChangeLog {
   readonly issueId?: string;
   readonly changeHistories?: ChangelogEntry[];
 }
 
 /**
- * Response for bulk-fetching changelogs.
+ * The response of the bulk fetch of changelogs.
  *
- * Spec: `BulkChangelogResponseBean`. Changelogs are grouped per issue under
- * `issueChangeLogs`; `nextPageToken` is the cursor for the next page (null/absent
- * on the last page).
+ * Spec: `BulkChangelogResponseBean`. `issueChangeLogs` has one entry for each issue. Each entry
+ * has the changelogs of that issue. `nextPageToken` is the cursor for the next page. It is null
+ * or missing on the last page.
  */
 export interface BulkChangelogResponse {
   readonly issueChangeLogs: IssueChangeLog[];
   readonly nextPageToken?: string;
 }
 
-/** Jira Changelog resource — POST /rest/api/3/changelog/bulkfetch. */
+/** The Jira Changelog resource. It sends POST /rest/api/3/changelog/bulkfetch. */
 export class ChangelogResource {
   constructor(
     private readonly transport: Transport,
@@ -107,10 +113,10 @@ export class ChangelogResource {
   ) {}
 
   /**
-   * Bulk-fetch changelogs for a set of issues.
+   * Gets the changelogs of a set of issues in one request.
    *
-   * Returns changelogs grouped per issue (`issueChangeLogs`), with an opaque
-   * `nextPageToken` cursor for the next page.
+   * Returns the changelogs of each issue in `issueChangeLogs`. Also returns the `nextPageToken`
+   * cursor for the next page. The cursor has no meaning for the caller.
    */
   async bulkFetch(data: BulkFetchChangelogData): Promise<BulkChangelogResponse> {
     const body: Record<string, unknown> = { issueIdsOrKeys: data.issueIdsOrKeys };

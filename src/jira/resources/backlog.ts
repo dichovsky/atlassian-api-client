@@ -2,15 +2,15 @@ import type { Transport } from '../../core/types.js';
 import { ValidationError } from '../../core/errors.js';
 
 /**
- * Optional rank options for moving issues to the backlog of a board.
- * Allows ranking the moved issues relative to an existing issue.
+ * The optional rank options to move issues to the backlog of a board.
+ * The caller can use the options to rank the moved issues relative to an existing issue.
  */
 export interface MoveIssuesToBoardOptions {
-  /** Rank moved issues after this issue key. */
+  /** The key of an issue. The server ranks the moved issues after this issue. */
   readonly rankAfterIssue?: string;
-  /** Rank moved issues before this issue key. */
+  /** The key of an issue. The server ranks the moved issues before this issue. */
   readonly rankBeforeIssue?: string;
-  /** The ID of the custom field used for ranking. */
+  /** The ID of the custom field that the server uses to rank the issues. */
   readonly rankCustomFieldId?: number;
 }
 
@@ -21,9 +21,9 @@ export class BacklogResource {
   ) {}
 
   /**
-   * Move issues to the backlog scoped to a specific board (B235).
+   * Moves issues to the backlog of a specified board (B235).
    * POST /rest/agile/1.0/backlog/{boardId}/issue
-   * Response is 204 No Content (or 207 for partial success).
+   * The response is 204 No Content, or 207 if the request does not fully succeed.
    */
   async moveIssuesToBoard(
     boardId: number,
@@ -42,9 +42,9 @@ export class BacklogResource {
   }
 
   /**
-   * Move issues to the backlog without board scope (B236).
+   * Moves issues to the backlog, with no board scope (B236).
    * POST /rest/agile/1.0/backlog/issue
-   * Response is 204 No Content.
+   * The response is 204 No Content.
    */
   async moveIssues(issues: readonly string[]): Promise<void> {
     validateIssues(issues);

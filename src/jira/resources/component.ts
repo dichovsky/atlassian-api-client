@@ -5,14 +5,14 @@ import { paginateOffset, validatePageSize } from '../../core/pagination.js';
 import { ValidationError } from '../../core/errors.js';
 import { appendRepeatedParams } from '../../core/query.js';
 
-/** Assignment policy for the component. */
+/** The type of assignee for the component. */
 export type ComponentAssigneeType =
   | 'PROJECT_DEFAULT'
   | 'COMPONENT_LEAD'
   | 'PROJECT_LEAD'
   | 'UNASSIGNED';
 
-/** Minimal user reference returned in component payloads. */
+/** A user object with only some of the user properties. Component responses contain it. */
 export interface ComponentUserRef {
   readonly accountId: string;
   readonly displayName?: string;
@@ -42,7 +42,7 @@ export interface Component {
 }
 
 /**
- * Sort order for `GET /rest/api/3/component`.
+ * The values that tell the server how to sort the results of `GET /rest/api/3/component`.
  * Spec: enum description | -description | +description | name | -name | +name
  */
 export type ComponentOrderBy =
@@ -53,7 +53,7 @@ export type ComponentOrderBy =
   | '-name'
   | '+name';
 
-/** Query parameters for `GET /rest/api/3/component`. */
+/** The query parameters for `GET /rest/api/3/component`. */
 export interface ListComponentsParams {
   readonly projectIdsOrKeys?: readonly string[];
   readonly startAt?: number;
@@ -62,7 +62,7 @@ export interface ListComponentsParams {
   readonly query?: string;
 }
 
-/** Request body for `POST /rest/api/3/component`. */
+/** The request body for `POST /rest/api/3/component`. */
 export interface CreateComponentData {
   readonly name: string;
   readonly description?: string;
@@ -73,7 +73,7 @@ export interface CreateComponentData {
   readonly project?: string;
 }
 
-/** Request body for `PUT /rest/api/3/component/{id}`. */
+/** The request body for `PUT /rest/api/3/component/{id}`. */
 export interface UpdateComponentData {
   readonly name?: string;
   readonly description?: string;
@@ -83,25 +83,28 @@ export interface UpdateComponentData {
   readonly assigneeType?: ComponentAssigneeType;
 }
 
-/** Query parameters for `DELETE /rest/api/3/component/{id}`. */
+/** The query parameters for `DELETE /rest/api/3/component/{id}`. */
 export interface DeleteComponentParams {
-  /** ID of a component to which issues currently using the deleted component should be reassigned. */
+  /**
+   * The ID of a component. The server moves the issues that use the deleted component to this
+   * component.
+   */
   readonly moveIssuesTo?: string;
 }
 
-/** Response shape for `GET /rest/api/3/component/{id}/relatedIssueCounts`. */
+/** The shape of the response of `GET /rest/api/3/component/{id}/relatedIssueCounts`. */
 export interface ComponentRelatedIssueCounts {
   readonly self?: string;
   readonly issueCount: number;
 }
 
 /**
- * Jira Project Components resource — flat `/rest/api/3/component` surface
- * (paginated list, create, get, update, delete, relatedIssueCounts).
+ * The Jira Project Components resource. It includes the flat `/rest/api/3/component` endpoints:
+ * the paginated list, create, get, update, delete, and relatedIssueCounts.
  *
- * Endpoints scoped to a single project (`/rest/api/3/project/{id}/component[s]`)
- * are intentionally out of scope for this resource; they belong with the
- * `projects` resource if/when added.
+ * This resource does not include the endpoints for one project
+ * (`/rest/api/3/project/{id}/component[s]`). This is on purpose. If the SDK adds these endpoints,
+ * they go in the `projects` resource.
  */
 export class ComponentResource {
   constructor(
@@ -109,7 +112,10 @@ export class ComponentResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** B361: List components, optionally filtered by project. Offset-paginated. */
+  /**
+   * B361: Gets one page of components. You can filter the components by project. The SDK sends one
+   * query parameter for each project. This method uses offset pagination.
+   */
   async list(params?: ListComponentsParams): Promise<OffsetPaginatedResponse<Component>> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
     const query = buildListQuery(params);
@@ -133,9 +139,9 @@ export class ComponentResource {
   }
 
   /**
-   * Iterate every component returned by `/component`. Delegates to
-   * {@link paginateOffset} so advancement uses `values.length` and the
-   * standard `maxPages` cap + 80% warn safety guards apply.
+   * Gets each component from all the pages of `/component`. It uses {@link paginateOffset}. Thus
+   * the generator moves forward by `values.length`. The standard safety guards of `maxPages` apply:
+   * a limit on the number of pages and a warning at 80% of the limit.
    */
   async *listAll(
     params?: Omit<ListComponentsParams, 'startAt'>,
@@ -159,7 +165,7 @@ export class ComponentResource {
     yield* paginateOffset<Component>(this.transport, basePath, query, maxResults, paginateOptions);
   }
 
-  /** B362: Create a component. */
+  /** B362: Creates a component. */
   async create(data: CreateComponentData): Promise<Component> {
     if (data.project === undefined || data.project === '') {
       throw new ValidationError('component create requires "project"');
@@ -178,7 +184,7 @@ export class ComponentResource {
     return response.data;
   }
 
-  /** B364: Get a component by ID. */
+  /** B364: Gets the component that has the specified ID. */
   async get(id: string): Promise<Component> {
     const response = await this.transport.request<Component>({
       method: 'GET',
@@ -187,7 +193,7 @@ export class ComponentResource {
     return response.data;
   }
 
-  /** B365: Update a component. */
+  /** B365: Updates a component. */
   async update(id: string, data: UpdateComponentData): Promise<Component> {
     const body: Record<string, unknown> = {};
     if (data.name !== undefined) body['name'] = data.name;
@@ -203,7 +209,10 @@ export class ComponentResource {
     return response.data;
   }
 
-  /** B363: Delete a component, optionally reassigning its issues. */
+  /**
+   * B363: Deletes a component. The server can also move the issues of the deleted component to a
+   * different component.
+   */
   async delete(id: string, params?: DeleteComponentParams): Promise<void> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params?.moveIssuesTo !== undefined) query['moveIssuesTo'] = params.moveIssuesTo;
@@ -214,7 +223,7 @@ export class ComponentResource {
     });
   }
 
-  /** B366: Get the count of issues currently assigned to a component. */
+  /** B366: Gets the number of issues that are assigned to a component at this time. */
   async getRelatedIssueCounts(id: string): Promise<ComponentRelatedIssueCounts> {
     const response = await this.transport.request<ComponentRelatedIssueCounts>({
       method: 'GET',

@@ -4,30 +4,31 @@ import { encodePathSegment } from '../../core/path.js';
 import { appendRepeatedParams } from '../../core/query.js';
 
 /**
- * Field context configuration for an app-defined custom field.
+ * The field context configuration of an app-defined custom field.
  *
- * Maps to the spec `ContextualConfiguration` schema returned by
- * GET /rest/api/3/app/field/{fieldIdOrKey}/context/configuration.
+ * The spec schema for this type is `ContextualConfiguration`. The response of
+ * GET /rest/api/3/app/field/{fieldIdOrKey}/context/configuration has this schema.
  */
 export interface FieldContextConfiguration {
   /** The ID of the configuration. */
   readonly id: string;
-  /** The ID of the field context the configuration is associated with (read-only). */
+  /** The ID of the field context of the configuration (read-only). */
   readonly fieldContextId: string;
-  /** The configuration payload (app-defined opaque JSON). */
+  /** The configuration data (app-defined opaque JSON). */
   readonly configuration?: unknown;
-  /** The schema for the configuration payload (app-defined opaque JSON). */
+  /** The schema for the configuration data (app-defined opaque JSON). */
   readonly schema?: unknown;
 }
 
 /**
- * A single field-context configuration to update.
+ * One field-context configuration to update.
  *
- * Maps to the spec `ContextualConfiguration` (write shape): `id` identifies the
- * configuration to update and is **required**; `fieldContextId` is read-only (not sent).
+ * The spec schema for this type is `ContextualConfiguration` (write shape). `id` identifies the
+ * configuration to update, and the spec makes it **necessary**. `fieldContextId` is read-only, and
+ * the request body does not have it.
  */
 export interface FieldContextConfigurationUpdate {
-  /** The ID of the configuration to update (required by the spec). */
+  /** The ID of the configuration to update. The spec makes this property necessary. */
   readonly id: string;
   /** The field configuration (app-defined opaque JSON). */
   readonly configuration?: unknown;
@@ -36,11 +37,11 @@ export interface FieldContextConfigurationUpdate {
 }
 
 /**
- * Request body for PUT /rest/api/3/app/field/{fieldIdOrKey}/context/configuration.
+ * The request body of PUT /rest/api/3/app/field/{fieldIdOrKey}/context/configuration.
  *
  * The spec body is `CustomFieldConfigurations { configurations: ContextualConfiguration[] }`
- * (1–1000 items, each with a required `id`). A flat `{ configuration, schema }`
- * body omits the required `configurations` wrapper and is rejected by the server.
+ * (1–1000 items, and each item has a necessary `id`). A flat `{ configuration, schema }` body has
+ * no `configurations` wrapper, which the spec makes necessary. The server rejects this body.
  */
 export interface UpdateFieldContextConfigurationData {
   /** The configurations to update (1–1000 items). */
@@ -48,32 +49,34 @@ export interface UpdateFieldContextConfigurationData {
 }
 
 /**
- * Query parameters for GET /rest/api/3/app/field/{fieldIdOrKey}/context/configuration.
+ * The query parameters of GET /rest/api/3/app/field/{fieldIdOrKey}/context/configuration.
  *
- * Filters the paginated result set. Mutually exclusive filter groups:
+ * These parameters filter the result set. The server returns the result set in pages. A request
+ * can have only one of these filter groups:
  * `id` or `fieldContextId` or `issueId` or (`projectKeyOrId` + `issueTypeId`).
  */
 export interface GetFieldContextConfigurationParams {
-  /** Configuration IDs to filter by (repeated query param, type:array). */
+  /** The configuration IDs to filter by (one query parameter for each value, type:array). */
   readonly id?: readonly number[];
-  /** Field context IDs to filter by (repeated query param, type:array). */
+  /** The field context IDs to filter by (one query parameter for each value, type:array). */
   readonly fieldContextId?: readonly number[];
-  /** Issue ID to filter results by. */
+  /** The ID of the issue to filter the results by. */
   readonly issueId?: number;
-  /** Project ID or key to filter by (must be paired with issueTypeId). */
+  /** The ID or key of the project to filter by. You must use it with issueTypeId. */
   readonly projectKeyOrId?: string;
-  /** Issue type ID to filter by (must be paired with projectKeyOrId). */
+  /** The ID of the issue type to filter by. You must use it with projectKeyOrId. */
   readonly issueTypeId?: string;
-  /** Page offset (0-based). */
+  /** The offset of the page (0-based). */
   readonly startAt?: number;
-  /** Maximum items per page. */
+  /** The maximum number of items on each page. */
   readonly maxResults?: number;
 }
 
 /**
- * Paginated response from GET /rest/api/3/app/field/{fieldIdOrKey}/context/configuration.
+ * The response of GET /rest/api/3/app/field/{fieldIdOrKey}/context/configuration.
+ * The response has one page of the list.
  *
- * Maps to spec `PageBeanContextualConfiguration`.
+ * The spec schema for this type is `PageBeanContextualConfiguration`.
  */
 export interface PageBeanContextualConfiguration {
   readonly isLast?: boolean;
@@ -86,92 +89,97 @@ export interface PageBeanContextualConfiguration {
 }
 
 /**
- * Single field-value entry for PUT /rest/api/3/app/field/{fieldIdOrKey}/value.
+ * One field-value entry for PUT /rest/api/3/app/field/{fieldIdOrKey}/value.
  *
- * Maps to spec `CustomFieldValueUpdate`: `issueIds` is required, `value` is required.
- * Fields `issueIdsOrKeys` and `issueKeys` do NOT exist in the spec.
+ * The spec schema for this type is `CustomFieldValueUpdate`. The spec makes `issueIds` and `value`
+ * necessary. The spec does NOT have the fields `issueIdsOrKeys` and `issueKeys`.
  */
 export interface FieldValueUpdate {
-  /** Issue IDs to update (required). */
+  /** The IDs of the issues to update. The spec makes this property necessary. */
   readonly issueIds: readonly number[];
-  /** The app-defined value to set for the field on the listed issues. */
+  /** The app-defined value to set for the field on the issues in this entry. */
   readonly value: unknown;
 }
 
-/** Request body for PUT /rest/api/3/app/field/{fieldIdOrKey}/value. */
+/** The request body of PUT /rest/api/3/app/field/{fieldIdOrKey}/value. */
 export interface UpdateFieldValueData {
-  /** List of value updates to apply (one entry per distinct value). */
+  /** The list of value updates. The list has one entry for each different value. */
   readonly updates?: readonly FieldValueUpdate[];
 }
 
 /**
- * Query parameters for PUT /rest/api/3/app/field/{fieldIdOrKey}/value and
+ * The query parameters of PUT /rest/api/3/app/field/{fieldIdOrKey}/value and
  * POST /rest/api/3/app/field/value.
  */
 export interface UpdateFieldValueParams {
-  /** Whether to generate a changelog for this update (default: true). */
+  /** If true, the server generates a changelog for this update. The default is true. */
   readonly generateChangelog?: boolean;
-  /** Whether to generate app events for this update (default: true). */
+  /** If true, the server generates app events for this update. The default is true. */
   readonly generateAppEvents?: boolean;
 }
 
 /**
- * Request body for POST /rest/api/3/app/field/context/configuration/list.
+ * The request body of POST /rest/api/3/app/field/context/configuration/list.
  *
- * Maps to spec `ConfigurationsListParameters`. `fieldIdsOrKeys` is **required**
- * (minItems: 1). The spec does NOT include a `contextIds` field.
+ * The spec schema for this type is `ConfigurationsListParameters`. The spec makes `fieldIdsOrKeys`
+ * **necessary** (minItems: 1). The spec does NOT include a `contextIds` field.
  */
 export interface ListFieldContextConfigurationsData {
-  /** Field IDs or keys to fetch configurations for (required, 1+ items). */
+  /**
+   * The IDs or keys of the fields to get configurations for. The spec makes this property
+   * necessary, and the array has 1 or more items.
+   */
   readonly fieldIdsOrKeys: readonly string[];
 }
 
 /**
- * Query parameters for POST /rest/api/3/app/field/context/configuration/list.
+ * The query parameters of POST /rest/api/3/app/field/context/configuration/list.
  *
- * Filters the paginated result. Mutually exclusive filter groups:
+ * These parameters filter the result. The server returns the result in pages. A request can have
+ * only one of these filter groups:
  * `id` or `fieldContextId` or `issueId` or (`projectKeyOrId` + `issueTypeId`).
  */
 export interface ListFieldContextConfigurationsParams {
-  /** Configuration IDs to filter by (repeated query param, type:array). */
+  /** The configuration IDs to filter by (one query parameter for each value, type:array). */
   readonly id?: readonly number[];
-  /** Field context IDs to filter by (repeated query param, type:array). */
+  /** The field context IDs to filter by (one query parameter for each value, type:array). */
   readonly fieldContextId?: readonly number[];
-  /** Issue ID to filter results by. */
+  /** The ID of the issue to filter the results by. */
   readonly issueId?: number;
-  /** Project ID or key to filter by (must be paired with issueTypeId). */
+  /** The ID or key of the project to filter by. You must use it with issueTypeId. */
   readonly projectKeyOrId?: string;
-  /** Issue type ID to filter by (must be paired with projectKeyOrId). */
+  /** The ID of the issue type to filter by. You must use it with projectKeyOrId. */
   readonly issueTypeId?: string;
-  /** Page offset (0-based). */
+  /** The offset of the page (0-based). */
   readonly startAt?: number;
-  /** Maximum items per page. */
+  /** The maximum number of items on each page. */
   readonly maxResults?: number;
 }
 
 /**
- * A single field-context configuration item in the bulk listing response.
+ * One field-context configuration item in the bulk list response.
  *
- * Maps to spec `BulkContextualConfiguration` which includes `customFieldId`
- * in addition to the base `ContextualConfiguration` fields.
+ * The spec schema for this type is `BulkContextualConfiguration`. It has the fields of the base
+ * `ContextualConfiguration` schema, and it also has `customFieldId`.
  */
 export interface BulkContextualConfiguration {
   /** The ID of the configuration. */
   readonly id: string;
-  /** The ID of the custom field this configuration belongs to. */
+  /** The ID of the custom field for this configuration. */
   readonly customFieldId: string;
-  /** The ID of the field context the configuration is associated with (read-only). */
+  /** The ID of the field context of the configuration (read-only). */
   readonly fieldContextId: string;
-  /** The configuration payload (app-defined opaque JSON). */
+  /** The configuration data (app-defined opaque JSON). */
   readonly configuration?: unknown;
-  /** The schema for the configuration payload (app-defined opaque JSON). */
+  /** The schema for the configuration data (app-defined opaque JSON). */
   readonly schema?: unknown;
 }
 
 /**
- * Paginated response from POST /rest/api/3/app/field/context/configuration/list.
+ * The response of POST /rest/api/3/app/field/context/configuration/list.
+ * The response has one page of the list.
  *
- * Maps to spec `PageBeanBulkContextualConfiguration`.
+ * The spec schema for this type is `PageBeanBulkContextualConfiguration`.
  */
 export interface FieldContextConfigurationList {
   readonly isLast?: boolean;
@@ -180,64 +188,64 @@ export interface FieldContextConfigurationList {
   readonly self?: string;
   readonly startAt?: number;
   readonly total?: number;
-  /** The configuration entries for the requested fields/contexts. */
+  /** The configuration entries for the fields or contexts in the request. */
   readonly values?: readonly BulkContextualConfiguration[];
 }
 
 /**
- * Single bulk field-value entry for POST /rest/api/3/app/field/value.
+ * One bulk field-value entry for POST /rest/api/3/app/field/value.
  *
- * Maps to spec `MultipleCustomFieldValuesUpdate`: a flat shape with
- * `customField` (the field ID/key), `issueIds`, and `value` — NOT a nested
- * `updates` array. Each entry covers exactly one field and one value.
+ * The spec schema for this type is `MultipleCustomFieldValuesUpdate`. It is a flat shape that has
+ * `customField` (the field ID or key), `issueIds`, and `value`. It is NOT a nested `updates` array.
+ * Each entry has only one field and only one value.
  */
 export interface BulkFieldValueUpdate {
   /** The ID or key of the app-defined custom field to set. */
   readonly customField: string;
   /** The list of issue IDs to update. */
   readonly issueIds: readonly number[];
-  /** The app-defined value to set for the field on the listed issues. */
+  /** The app-defined value to set for the field on the issues in this entry. */
   readonly value: unknown;
 }
 
-/** Request body for POST /rest/api/3/app/field/value. */
+/** The request body of POST /rest/api/3/app/field/value. */
 export interface BulkUpdateFieldValueData {
-  /** List of per-field value updates. */
+  /** The list of value updates. Each update is for one field. */
   readonly updates?: readonly BulkFieldValueUpdate[];
 }
 
 /**
- * A dynamic Atlassian Connect module registered by the calling app.
+ * A dynamic Atlassian Connect module. The app that sends the request registers it.
  *
- * Returned by GET /rest/atlassian-connect/1/app/module/dynamic.
+ * GET /rest/atlassian-connect/1/app/module/dynamic returns it.
  */
 export interface DynamicModule {
-  /** The unique module key. */
+  /** The key of the module. Each module has a different key. */
   readonly key: string;
-  /** The Connect module type (e.g. `jiraIssueFields`, `webhook`, etc.). */
+  /** The Connect module type, for example `jiraIssueFields` or `webhook`. */
   readonly type?: string;
-  /** Module name (i18n object accepted by Connect). */
+  /** The name of the module. Connect accepts an i18n object for the name. */
   readonly name?: unknown;
-  /** Additional module-type-specific properties. */
+  /** More properties. They are different for each module type. */
   readonly [extra: string]: unknown;
 }
 
-/** Response from GET /rest/atlassian-connect/1/app/module/dynamic. */
+/** The response of GET /rest/atlassian-connect/1/app/module/dynamic. */
 export interface DynamicModulesResponse {
   readonly modules: readonly DynamicModule[];
 }
 
-/** Request body for POST /rest/atlassian-connect/1/app/module/dynamic. */
+/** The request body of POST /rest/atlassian-connect/1/app/module/dynamic. */
 export interface RegisterDynamicModulesData {
-  /** The dynamic modules to register for the calling app. */
+  /** The dynamic modules to register for the app that sends the request. */
   readonly modules: readonly DynamicModule[];
 }
 
-/** Query params for DELETE /rest/atlassian-connect/1/app/module/dynamic. */
+/** The query parameters of DELETE /rest/atlassian-connect/1/app/module/dynamic. */
 export interface DeleteDynamicModulesParams {
   /**
-   * Module keys to remove. When omitted, every dynamic module registered by
-   * the calling app is removed.
+   * The keys of the modules to remove. If you do not give this property, the server removes all
+   * the dynamic modules of the app that sends the request.
    */
   readonly moduleKey?: readonly string[];
 }
@@ -250,33 +258,33 @@ export interface ForgeAppProperty {
   readonly value: unknown;
 }
 
-/** A single key entry in the Forge app properties listing. */
+/** One key entry in the list of Forge app properties. */
 export interface ForgeAppPropertyKey {
   /** The property key. */
   readonly key: string;
-  /** Self URL of the property resource. */
+  /** The URL of the property resource. */
   readonly self?: string;
 }
 
-/** Response from GET /rest/forge/1/app/properties. */
+/** The response of GET /rest/forge/1/app/properties. */
 export interface ForgeAppPropertyKeys {
   readonly keys: readonly ForgeAppPropertyKey[];
 }
 
 /**
- * Jira "app" resource — Forge + Atlassian Connect app-scoped endpoints.
+ * The resource for the Jira "app" endpoints of Forge and Atlassian Connect.
  *
- * Groups three related but distinctly-based API surfaces:
+ * The resource has three groups of related endpoints. Each group has a different URL base:
  *
- * - **`/rest/api/3/app/...`** — app-defined custom field context/value
- *   management (B326-B330). Standard `apiBaseUrl`.
- * - **`/rest/atlassian-connect/1/app/module/dynamic`** — Connect dynamic
- *   module registration (B943-B945). Uses `atlassianConnectBaseUrl`.
- * - **`/rest/forge/1/app/properties`** — Forge app-scoped property storage
- *   (B975-B978). Uses `forgeBaseUrl`.
+ * - **`/rest/api/3/app/...`**: endpoints for the context and the value of app-defined
+ *   custom fields (B326-B330). They use the standard `apiBaseUrl`.
+ * - **`/rest/atlassian-connect/1/app/module/dynamic`**: endpoints that get, register, and delete
+ *   Connect dynamic modules (B943-B945). They use `atlassianConnectBaseUrl`.
+ * - **`/rest/forge/1/app/properties`**: endpoints for the properties that a Forge app keeps
+ *   (B975-B978). They use `forgeBaseUrl`.
  *
- * All three are scoped to the calling Forge / Connect app (not user-scoped).
- * Some endpoints require OAuth 2.0 (3LO) or Connect JWT instead of basic auth.
+ * All three groups are for the Forge or Connect app that sends the request. They are not for a
+ * user. Some endpoints accept only OAuth 2.0 (3LO) or Connect JWT, and not basic authentication.
  */
 export class AppResource {
   constructor(
@@ -289,7 +297,7 @@ export class AppResource {
   // ── Field context configuration (B326, B327, B329) ─────────────────────
 
   /**
-   * Get the paginated field context configurations for an app-defined custom field.
+   * Gets one page of the field context configurations of an app-defined custom field.
    * GET /rest/api/3/app/field/{fieldIdOrKey}/context/configuration
    */
   async getFieldContextConfiguration(
@@ -314,7 +322,7 @@ export class AppResource {
   }
 
   /**
-   * Update the field context configuration for an app-defined custom field.
+   * Updates the field context configuration of an app-defined custom field.
    * PUT /rest/api/3/app/field/{fieldIdOrKey}/context/configuration
    */
   async updateFieldContextConfiguration(
@@ -335,7 +343,7 @@ export class AppResource {
   }
 
   /**
-   * Fetch paginated field context configurations for the given fields.
+   * Gets one page of the field context configurations for the specified fields.
    * POST /rest/api/3/app/field/context/configuration/list
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -365,7 +373,7 @@ export class AppResource {
   // ── Field value updates (B328, B330) ───────────────────────────────────
 
   /**
-   * Update values for a single app-defined custom field on a set of issues.
+   * Updates the values of one app-defined custom field on a set of issues.
    * PUT /rest/api/3/app/field/{fieldIdOrKey}/value
    */
   async updateFieldValue(
@@ -387,7 +395,7 @@ export class AppResource {
   }
 
   /**
-   * Bulk-update values across multiple app-defined custom fields.
+   * Updates the values of more than one app-defined custom field in one bulk request.
    * POST /rest/api/3/app/field/value
    */
   async bulkUpdateFieldValue(
@@ -410,7 +418,7 @@ export class AppResource {
   // ── Atlassian Connect dynamic modules (B943, B944, B945) ───────────────
 
   /**
-   * List dynamic Connect modules registered by the calling app.
+   * Gets the dynamic Connect modules that the app that sends the request registered.
    * GET /rest/atlassian-connect/1/app/module/dynamic
    */
   async getDynamicModules(): Promise<DynamicModulesResponse> {
@@ -422,7 +430,7 @@ export class AppResource {
   }
 
   /**
-   * Register dynamic Connect modules for the calling app.
+   * Registers dynamic Connect modules for the app that sends the request.
    * POST /rest/atlassian-connect/1/app/module/dynamic
    */
   async registerDynamicModules(data: RegisterDynamicModulesData): Promise<void> {
@@ -434,15 +442,15 @@ export class AppResource {
   }
 
   /**
-   * Delete dynamic Connect modules. When `moduleKey` is omitted every
-   * dynamic module registered by the calling app is removed.
+   * Deletes dynamic Connect modules. If you do not give `moduleKey`, the server removes all the
+   * dynamic modules of the app that sends the request.
    * DELETE /rest/atlassian-connect/1/app/module/dynamic
    *
    * @remarks
-   * The Atlassian Connect spec requires `moduleKey` to be repeated for each
-   * key (`?moduleKey=a&moduleKey=b`). Since the shared transport `query`
-   * field collapses duplicate keys, the repeated query string is appended
-   * to the path directly.
+   * The Atlassian Connect spec makes it necessary to send `moduleKey` one time for each key
+   * (`?moduleKey=a&moduleKey=b`). The shared transport `query` field keeps only one value for each
+   * key. Because of this, the method appends the query string, with one parameter for each key, to
+   * the request path directly.
    */
   async deleteDynamicModules(params?: DeleteDynamicModulesParams): Promise<void> {
     let path = `${this.atlassianConnectBaseUrl}/app/module/dynamic`;
@@ -459,7 +467,7 @@ export class AppResource {
   // ── Forge app properties (B975, B976, B977, B978) ──────────────────────
 
   /**
-   * List the keys of every Forge app property stored for the calling app.
+   * Gets the keys of all the Forge app properties of the app that sends the request.
    * GET /rest/forge/1/app/properties
    */
   async listForgeProperties(): Promise<ForgeAppPropertyKeys> {
@@ -471,7 +479,7 @@ export class AppResource {
   }
 
   /**
-   * Get a single Forge app property by key.
+   * Gets the Forge app property that has the specified key.
    * GET /rest/forge/1/app/properties/{propertyKey}
    */
   async getForgeProperty(propertyKey: string): Promise<ForgeAppProperty> {
@@ -483,8 +491,8 @@ export class AppResource {
   }
 
   /**
-   * Create or update a Forge app property. The `value` is stored verbatim
-   * as opaque JSON and returned as-is by `getForgeProperty`.
+   * Creates a Forge app property or updates it. The server keeps the `value` as opaque JSON
+   * without a change, and `getForgeProperty` returns the same value.
    * PUT /rest/forge/1/app/properties/{propertyKey}
    */
   async setForgeProperty(propertyKey: string, value: unknown): Promise<void> {
@@ -496,7 +504,7 @@ export class AppResource {
   }
 
   /**
-   * Delete a Forge app property by key.
+   * Deletes the Forge app property that has the specified key.
    * DELETE /rest/forge/1/app/properties/{propertyKey}
    */
   async deleteForgeProperty(propertyKey: string): Promise<void> {
