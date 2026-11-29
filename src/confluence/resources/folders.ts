@@ -37,22 +37,22 @@ import type {
 } from '../types/folders.js';
 
 /**
- * Resource for Confluence v2 folders.
+ * The resource methods for Confluence v2 folders.
  *
- * Covers the full `/wiki/api/v2/folders` surface: the singular folder
- * lifecycle (`POST /folders`, `GET|DELETE /folders/{id}`), hierarchical
- * navigation (`ancestors`, `descendants`, `direct-children`), permitted
- * operations, and the cursor-paginated content-property collection
- * (`GET|POST /folders/{id}/properties` plus
- * `GET|PUT|DELETE /folders/{folder-id}/properties/{property-id}`).
+ * They include the full `/wiki/api/v2/folders` API:
+ *  - The requests for one folder (`POST /folders`, `GET|DELETE /folders/{id}`).
+ *  - The folder hierarchy (`ancestors`, `descendants`, `direct-children`).
+ *  - The permitted operations.
+ *  - The content properties of a folder, which use cursor pagination:
+ *    `GET|POST /folders/{id}/properties` and
+ *    `GET|PUT|DELETE /folders/{folder-id}/properties/{property-id}`.
  *
- * Pagination uses the standard Confluence v2 cursor model: the response
- * `_links.next` URL embeds the `cursor` query parameter, which the
- * `paginateCursor` helper extracts and threads back through on the next
- * call. `ancestors` is the lone exception — it returns a bare `{ results }`
- * object with no cursor, so the resource exposes a single-shot reader only
- * (callers paginate by re-calling with the highest ancestor's ID — same
- * convention as `DatabasesResource.listAncestors`).
+ * Pagination uses the standard Confluence v2 cursor pagination. The `_links.next` URL in the
+ * response contains the `cursor` query parameter. The `paginateCursor` helper reads this cursor and
+ * sends it in the next request. Only `ancestors` is different. It returns a bare `{ results }`
+ * object that has no cursor, so the resource has only a method that sends one request. To get more
+ * ancestors, the caller sends a new request with the ID of the highest ancestor.
+ * `DatabasesResource.listAncestors` uses the same convention.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-folder/
  */
@@ -65,11 +65,11 @@ export class FoldersResource {
   // ── lifecycle ─────────────────────────────────────────────────────────────
 
   /**
-   * Create a folder in a space.
+   * Creates a folder in a space.
    *
-   * The OpenAPI spec marks only `spaceId` as required; omit `title` to let
-   * the server pick a default and omit `parentId` to parent at the space
-   * root.
+   * The OpenAPI spec marks only `spaceId` as required. If you do not give `title`, the server uses
+   * a default title. If you do not give `parentId`, the server puts the folder at the root of the
+   * space.
    */
   async create(data: CreateFolderData): Promise<Folder> {
     const response = await this.transport.request<Folder>({
@@ -80,7 +80,7 @@ export class FoldersResource {
     return response.data;
   }
 
-  /** Fetch a single folder by ID. */
+  /** Gets the folder that has the specified ID. */
   async get(id: string, params?: GetFolderParams): Promise<Folder> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params?.['include-collaborators'] !== undefined) {
@@ -105,11 +105,11 @@ export class FoldersResource {
   }
 
   /**
-   * Delete a folder by ID.
+   * Deletes the folder that has the specified ID.
    *
-   * Confluence v2 returns 204; the resource discards the empty response.
-   * The OpenAPI spec exposes no `--purge` flag on this endpoint — deletion
-   * follows the standard space-trash recovery flow.
+   * Confluence v2 returns 204, and the resource method ignores the empty response. The OpenAPI
+   * spec has no `--purge` flag for this endpoint. The server moves the folder to the trash of the
+   * space, and you can restore it from the trash.
    */
   async delete(id: string): Promise<void> {
     await this.transport.request<undefined>({
@@ -121,11 +121,11 @@ export class FoldersResource {
   // ── hierarchy ─────────────────────────────────────────────────────────────
 
   /**
-   * List ancestors of a folder, top-to-bottom (highest ancestor first).
+   * Gets the ancestors of a folder, from the top to the bottom. The highest ancestor is first.
    *
-   * The endpoint returns a bare `{ results }` shape with no `_links.next`
-   * — additional pages are fetched by re-calling with the highest
-   * ancestor's ID, not via a cursor token. Mirrors `databases ancestors`.
+   * The endpoint returns a bare `{ results }` object that has no `_links.next`. To get more
+   * ancestors, call this method again with the ID of the highest ancestor. The method does not use
+   * a cursor. It follows the same convention as `databases ancestors`.
    */
   async listAncestors(
     id: string,
@@ -143,7 +143,7 @@ export class FoldersResource {
     return response.data;
   }
 
-  /** List descendants of a folder (single page). */
+  /** Gets one page of the descendants of a folder. */
   async listDescendants(
     id: string,
     params?: ListFolderDescendantsParams,
@@ -162,7 +162,7 @@ export class FoldersResource {
     return response.data;
   }
 
-  /** Iterate every descendant across all pages. */
+  /** Gets each descendant from all the pages. */
   async *listDescendantsAll(
     id: string,
     params?: Omit<ListFolderDescendantsParams, 'cursor'>,
@@ -178,7 +178,7 @@ export class FoldersResource {
     );
   }
 
-  /** List direct children of a folder (single page). */
+  /** Gets one page of the direct children of a folder. */
   async listDirectChildren(
     id: string,
     params?: ListFolderChildrenParams,
@@ -197,7 +197,7 @@ export class FoldersResource {
     return response.data;
   }
 
-  /** Iterate every direct child across all pages. */
+  /** Gets each direct child from all the pages. */
   async *listDirectChildrenAll(
     id: string,
     params?: Omit<ListFolderChildrenParams, 'cursor'>,
@@ -215,7 +215,7 @@ export class FoldersResource {
 
   // ── operations ────────────────────────────────────────────────────────────
 
-  /** Get the set of operations the calling user may perform on the folder. */
+  /** Gets the operations that the user who sends the request can do on the folder. */
   async getOperations(id: string): Promise<FolderOperationsResponse> {
     const response = await this.transport.request<FolderOperationsResponse>({
       method: 'GET',
@@ -226,7 +226,7 @@ export class FoldersResource {
 
   // ── content properties ────────────────────────────────────────────────────
 
-  /** List content properties for a folder (single page). */
+  /** Gets one page of the content properties of a folder. */
   async listProperties(
     id: string,
     params?: ListSharedContentPropertiesParams,
@@ -246,7 +246,7 @@ export class FoldersResource {
     return response.data;
   }
 
-  /** Iterate every content property on a folder across all pages. */
+  /** Gets each content property of a folder from all the pages. */
   async *listPropertiesAll(
     id: string,
     params?: Omit<ListSharedContentPropertiesParams, 'cursor'>,
@@ -263,7 +263,7 @@ export class FoldersResource {
     );
   }
 
-  /** Create a content property on a folder. */
+  /** Creates a content property on a folder. */
   async createProperty(id: string, data: CreateContentPropertyData): Promise<ContentProperty> {
     const response = await this.transport.request<ContentProperty>({
       method: 'POST',
@@ -273,7 +273,7 @@ export class FoldersResource {
     return response.data;
   }
 
-  /** Get a single content property on a folder by property ID. */
+  /** Gets the content property that has the specified property ID on a folder. */
   async getProperty(folderId: string, propertyId: string): Promise<ContentProperty> {
     const response = await this.transport.request<ContentProperty>({
       method: 'GET',
@@ -283,11 +283,10 @@ export class FoldersResource {
   }
 
   /**
-   * Update a content property on a folder.
+   * Updates a content property on a folder.
    *
-   * Confluence enforces optimistic concurrency: `data.version.number` must
-   * be exactly one greater than the property's current version, otherwise
-   * the server returns 409.
+   * Confluence uses optimistic concurrency. `data.version.number` must be the current version of
+   * the property plus one. If it is not, the server returns 409.
    */
   async updateProperty(
     folderId: string,
@@ -302,7 +301,7 @@ export class FoldersResource {
     return response.data;
   }
 
-  /** Delete a content property on a folder. */
+  /** Deletes the content property that has the specified property ID on a folder. */
   async deleteProperty(folderId: string, propertyId: string): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',
@@ -313,8 +312,8 @@ export class FoldersResource {
   // ── restriction state & direct permissions ────────────────────────────────
 
   /**
-   * Get the direct restriction state of a folder (spec `getFolderRestrictionState`).
-   * Inherited restrictions are not included.
+   * Gets the direct restriction state of a folder (spec `getFolderRestrictionState`).
+   * The response does not include the inherited restrictions.
    */
   async getRestrictionState(id: string): Promise<RestrictionStateResponse> {
     const response = await this.transport.request<RestrictionStateResponse>({
@@ -325,10 +324,10 @@ export class FoldersResource {
   }
 
   /**
-   * Set the direct restriction state of a folder (spec `setFolderRestrictionState`).
+   * Sets the direct restriction state of a folder (spec `setFolderRestrictionState`).
    *
-   * `params['allow-self-lockout']` is sent only when explicitly set; without it
-   * the server rejects a change that would remove the caller's own edit access.
+   * The client sends `params['allow-self-lockout']` only if the caller sets it. If the caller does
+   * not set it, the server rejects a change that removes the edit access of the caller.
    */
   async setRestrictionState(
     id: string,
@@ -345,8 +344,8 @@ export class FoldersResource {
   }
 
   /**
-   * List the direct permissions on a folder (single page; spec `getFolderPermissions`).
-   * `params['principal-id']` must be combined with `params['principal-type']`.
+   * Gets one page of the direct permissions on a folder (spec `getFolderPermissions`).
+   * If you give `params['principal-id']`, you must also give `params['principal-type']`.
    */
   async listPermissions(
     id: string,
@@ -362,7 +361,7 @@ export class FoldersResource {
     return response.data;
   }
 
-  /** Iterate every direct permission on a folder across all pages. */
+  /** Gets each direct permission on a folder from all the pages. */
   async *listPermissionsAll(
     id: string,
     params?: Omit<ListContentPermissionsParams, 'cursor'>,
@@ -375,9 +374,9 @@ export class FoldersResource {
   }
 
   /**
-   * Add or replace direct permissions for the given principals on a folder
-   * (spec `addFolderPermissions`); other principals keep theirs. A principal holds
-   * one `read` or `update` permission; `update` wins within a request.
+   * Adds or replaces the direct permissions of the specified principals on a folder (spec
+   * `addFolderPermissions`). The other principals keep their permissions. A principal has one
+   * `read` or `update` permission. In one request, `update` has priority.
    */
   async addPermissions(
     id: string,
@@ -394,8 +393,8 @@ export class FoldersResource {
   }
 
   /**
-   * Replace ALL direct permissions on a folder with the provided set (spec
-   * `setFolderPermissions`); permissions absent from `data` are removed.
+   * Replaces ALL the direct permissions on a folder with the set that you give (spec
+   * `setFolderPermissions`). The server removes the permissions that are not in `data`.
    */
   async setPermissions(
     id: string,
@@ -412,11 +411,11 @@ export class FoldersResource {
   }
 
   /**
-   * Delete direct permissions from a folder (spec `deleteFolderPermissions`).
+   * Deletes direct permissions from a folder (spec `deleteFolderPermissions`).
    *
-   * Destructive: with no filters ALL direct permissions are deleted. Narrow the
-   * scope with `principal-type` + `principal-id` (optionally plus `operation`);
-   * other filter combinations are rejected by the server with a 400.
+   * This method is destructive. If you give no filters, the server deletes ALL the direct
+   * permissions. To limit the scope, give `principal-type` and `principal-id`. You can also give
+   * `operation`. The server rejects other combinations of filters with a 400 response.
    */
   async deletePermissions(id: string, params?: DeleteContentPermissionsParams): Promise<void> {
     await this.transport.request<undefined>({

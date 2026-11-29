@@ -16,12 +16,14 @@ import type {
 } from '../types/labels.js';
 import type { Page } from '../types/pages.js';
 
-/** Query shape accepted by the underlying transport. Scalars only. */
+/** The query object that the transport accepts. Each value is a scalar. */
 type Query = Record<string, string | number | boolean | undefined>;
 
-/** A request target split into its (possibly repeated-param-bearing) path and
- * its scalar query bag. The `type: array` filters are baked into `path` as
- * repeated params; everything else stays in `query` (B1049). */
+/**
+ * A request target in two parts: the URL path and the scalar query object. The client puts the
+ * `type: array` filters in `path`, with one query parameter for each value. Everything else stays
+ * in `query` (B1049).
+ */
 interface PathAndQuery {
   readonly path: string;
   readonly query: Query;
@@ -33,7 +35,7 @@ export class LabelsResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** List labels for a page. */
+  /** Gets one page of the labels of a Confluence page. */
   async listForPage(
     pageId: string,
     params?: ListLabelsParams,
@@ -47,7 +49,7 @@ export class LabelsResource {
     return response.data;
   }
 
-  /** List labels for a space. The endpoint accepts only `prefix: 'my' | 'team'`. */
+  /** Gets one page of the labels of a space. The endpoint accepts only `prefix: 'my' | 'team'`. */
   async listForSpace(
     spaceId: string,
     params?: ListLabelsParams,
@@ -61,7 +63,7 @@ export class LabelsResource {
     return response.data;
   }
 
-  /** List labels for a blog post. */
+  /** Gets one page of the labels of a blog post. */
   async listForBlogPost(
     blogPostId: string,
     params?: ListLabelsParams,
@@ -76,11 +78,11 @@ export class LabelsResource {
   }
 
   /**
-   * List all labels in the tenant (`GET /labels`).
+   * Gets one page of the labels in the tenant (`GET /labels`).
    *
-   * Supports `label-id` and `prefix` array filters (`type: array` on the
-   * wire → emitted as repeated params, e.g. `?label-id=1&label-id=2`), plus
-   * `sort`, `limit`, `cursor`.
+   * This method supports the array filters `label-id` and `prefix` (`type: array`), and also
+   * `sort`, `limit`, and `cursor`. The client sends an array filter as one query parameter for
+   * each value, for example `?label-id=1&label-id=2`.
    */
   async list(params?: ListAllLabelsParams): Promise<CursorPaginatedResponse<Label>> {
     const { path, query } = this.buildList(params);
@@ -92,13 +94,13 @@ export class LabelsResource {
     return response.data;
   }
 
-  /** Iterate over every label in the tenant, transparently following cursors. */
+  /** Gets each label in the tenant from all the pages. The generator follows the cursors. */
   async *listAll(params?: Omit<ListAllLabelsParams, 'cursor'>): AsyncGenerator<Label> {
     const { path, query } = this.buildList(params);
     yield* paginateCursor<Label>(this.transport, path, query);
   }
 
-  /** List attachments tagged with a label (`GET /labels/{id}/attachments`). */
+  /** Gets one page of the attachments that have a label (`GET /labels/{id}/attachments`). */
   async listAttachments(
     labelId: string,
     params?: ListAttachmentsByLabelParams,
@@ -112,7 +114,9 @@ export class LabelsResource {
     return response.data;
   }
 
-  /** Iterate over every attachment tagged with a label, transparently following cursors. */
+  /**
+   * Gets each attachment that has a label from all the pages. The generator follows the cursors.
+   */
   async *listAllAttachments(
     labelId: string,
     params?: Omit<ListAttachmentsByLabelParams, 'cursor'>,
@@ -125,7 +129,7 @@ export class LabelsResource {
     );
   }
 
-  /** List blog posts tagged with a label (`GET /labels/{id}/blogposts`). */
+  /** Gets one page of the blog posts that have a label (`GET /labels/{id}/blogposts`). */
   async listBlogPosts(
     labelId: string,
     params?: ListBlogPostsByLabelParams,
@@ -143,7 +147,7 @@ export class LabelsResource {
     return response.data;
   }
 
-  /** Iterate over every blog post tagged with a label, transparently following cursors. */
+  /** Gets each blog post that has a label from all the pages. The generator follows the cursors. */
   async *listAllBlogPosts(
     labelId: string,
     params?: Omit<ListBlogPostsByLabelParams, 'cursor'>,
@@ -156,7 +160,7 @@ export class LabelsResource {
     yield* paginateCursor<BlogPost>(this.transport, path, query);
   }
 
-  /** List pages tagged with a label (`GET /labels/{id}/pages`). */
+  /** Gets one page of the Confluence pages that have a label (`GET /labels/{id}/pages`). */
   async listPages(
     labelId: string,
     params?: ListPagesByLabelParams,
@@ -174,7 +178,10 @@ export class LabelsResource {
     return response.data;
   }
 
-  /** Iterate over every page tagged with a label, transparently following cursors. */
+  /**
+   * Gets each Confluence page that has a label from all the pages. The generator follows the
+   * cursors.
+   */
   async *listAllPages(
     labelId: string,
     params?: Omit<ListPagesByLabelParams, 'cursor'>,
@@ -187,7 +194,7 @@ export class LabelsResource {
     yield* paginateCursor<Page>(this.transport, path, query);
   }
 
-  /** Iterate over all labels for a page. */
+  /** Gets each label of a Confluence page from all the pages. */
   async *listAllForPage(
     pageId: string,
     params?: Omit<ListLabelsParams, 'cursor'>,
@@ -203,9 +210,10 @@ export class LabelsResource {
   // ── internals ─────────────────────────────────────────────────────────────
 
   /**
-   * Build the path + scalar query bag for `GET /labels`. `label-id` and
-   * `prefix` are `type: array` → repeated params baked into the path; a CSV
-   * value would be parsed by the server as one nonexistent token (B1049).
+   * Builds the URL path and the scalar query object for `GET /labels`. `label-id` and `prefix`
+   * have `type: array`, so the client puts them in the URL path with one query parameter for each
+   * value. If the client sends a CSV value, the server parses it as one value, and no label has
+   * that value (B1049).
    */
   private buildList(params: ListAllLabelsParams | undefined): PathAndQuery {
     const basePath = `${this.baseUrl}/labels`;
@@ -221,10 +229,10 @@ export class LabelsResource {
   }
 
   /**
-   * Build the path + scalar query bag for `GET /labels/{id}/{pages|blogposts}`.
-   * Both share the same parameter shape (only the `sort` enum differs). The
-   * `space-id` filter is `type: array` → repeated params baked into the path,
-   * not CSV (B1049).
+   * Builds the URL path and the scalar query object for `GET /labels/{id}/{pages|blogposts}`. The
+   * two endpoints have the same parameters. Only the `sort` enum is different. The `space-id`
+   * filter has `type: array`. The client puts it in the URL path with one query parameter for each
+   * value and not as CSV (B1049).
    */
   private buildContentByLabel(
     basePath: string,

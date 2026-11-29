@@ -1,19 +1,19 @@
 /**
- * Shared query-builder primitives for Confluence v2 resources.
+ * The shared query-builder helpers for the Confluence v2 resources.
  *
- * These helpers exist so individual resources can keep their `build*Query`
- * methods focused on per-endpoint param shape without re-implementing the
- * same wire-format coercions (CSV joining, empty-array elision, etc.).
- * Add new helpers here only when a coercion is reused across 2+ resources.
+ * With these helpers, each resource can keep its `build*Query` methods for the parameters of one
+ * endpoint. The resource does not have to do the same wire-format conversions again. For example,
+ * a helper can put values into a CSV string or remove an empty array. Add a new helper here only
+ * if 2 or more resources use the same conversion.
  */
 
 import { ValidationError } from '../../core/errors.js';
 import type { BodyFormat } from '../types/common.js';
 
-/** Query bag accepted by the underlying transport. Scalars only. */
+/** The query object that the transport accepts. Each value is a scalar. */
 type Query = Record<string, string | number | boolean | undefined>;
 
-/** Reject an ID that cannot be represented exactly in the signed int64 wire format. */
+/** Throws an error if an ID cannot be represented accurately in the signed int64 wire format. */
 export function validateInt64Ids(
   name: string,
   ids: readonly (string | number)[] | undefined,
@@ -38,18 +38,18 @@ export function validateInt64Ids(
 }
 
 /**
- * Return `undefined` for an empty query bag so the transport does not append
- * a stray `?` to the URL. Used by methods whose params are entirely optional.
+ * Returns `undefined` for an empty query object. Then the transport does not add a `?` with no
+ * parameters to the URL. Methods in which all the parameters are optional use this function.
  */
 export function nonEmptyQuery(query: Query): Query | undefined {
   return Object.keys(query).length === 0 ? undefined : query;
 }
 
 /**
- * Shape shared by the Confluence v2 list endpoints that filter by space
- * (`GET /pages`, `GET /blogposts`). The public SDK input uses the camelCase
- * `spaceId` — matching the response-body field and the documented API — but
- * the wire query parameter is the kebab-case `space-id`.
+ * The parameters that the Confluence v2 list endpoints share if they filter by space
+ * (`GET /pages`, `GET /blogposts`). The public SDK input uses the camelCase `spaceId`. This name is
+ * the same as the field of the response body and the name in the documented API. The query
+ * parameter in the request is the kebab-case `space-id`.
  */
 export interface SpaceScopedListParams {
   readonly spaceId?: string;
@@ -61,11 +61,10 @@ export interface SpaceScopedListParams {
 }
 
 /**
- * Build the query bag for a space-scoped list endpoint, remapping the
- * ergonomic camelCase `spaceId` filter onto the kebab-case `space-id` query
- * parameter the Confluence v2 API expects. Sending `spaceId` as a query
- * parameter is silently ignored by the server, which then returns content
- * from every space instead of the requested one.
+ * Builds the query object for a list endpoint that filters by space. It changes the camelCase
+ * `spaceId` filter to the kebab-case `space-id` query parameter that the Confluence v2 API
+ * expects. The server ignores a `spaceId` query parameter and returns no error. Then it returns
+ * content from all the spaces and not from the requested space.
  */
 export function withSpaceIdParam(params?: SpaceScopedListParams): Query | undefined {
   if (params === undefined) return undefined;

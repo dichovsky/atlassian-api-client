@@ -5,17 +5,18 @@ import { paginateCursor, validatePageSize } from '../../core/pagination.js';
 import type { AppProperty, ListAppPropertiesParams, UpsertAppPropertyData } from '../types/app.js';
 
 /**
- * Resource for the experimental Confluence Forge app-properties API.
+ * The resource methods for the experimental Confluence Forge app-properties API.
  *
- * App properties are arbitrary JSON values keyed by `propertyKey`, scoped to
- * the calling app (not to any page / blog post / space). The Confluence v2
- * endpoints sit under `/wiki/api/v2/app/properties` and use the same
- * cursor-based pagination as other v2 collections.
+ * Each app property has a key (`propertyKey`) and a value. The value can be any JSON value. The
+ * property is for the app that sends the request. It is
+ * not for a page, a blog post, or a space. The paths of the Confluence v2 endpoints start with
+ * `/wiki/api/v2/app/properties`. The endpoints use the same cursor pagination as the other v2
+ * lists.
  *
- * Atlassian requires every operation in this group to be called through
- * Forge `asApp()`. The default basic/bearer HTTP transport cannot establish
- * that execution context; use a Forge-aware injected transport. These are
- * not Connect app properties or user-scoped properties.
+ * Atlassian makes it necessary to send each request of this API group through Forge `asApp()`. The
+ * default HTTP transport with basic or bearer authentication cannot make that execution context.
+ * Use an injected transport that is made for Forge. These properties are different from Connect
+ * app properties and from the properties of a user.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-app-properties/
  */
@@ -26,7 +27,7 @@ export class AppResource {
   ) {}
 
   /**
-   * List app properties (single page).
+   * Gets one page of app properties.
    * @experimental Forge `asApp()` only.
    */
   async listProperties(
@@ -46,7 +47,7 @@ export class AppResource {
   }
 
   /**
-   * Get a single app property by key.
+   * Gets the app property that has the specified key.
    * @experimental Forge `asApp()` only.
    */
   async getProperty(propertyKey: string): Promise<AppProperty> {
@@ -58,14 +59,14 @@ export class AppResource {
   }
 
   /**
-   * Create or update an app property at `propertyKey`.
+   * Creates or updates the app property that has the key `propertyKey`.
    *
-   * The Confluence v2 endpoint is a single `PUT` that upserts; the request body
-   * is the raw JSON value to store (Confluence wraps it server-side). Callers
-   * pass the value directly via `data.value`; there is no wrapper object and
-   * no version field (Confluence does not enforce optimistic concurrency on
-   * app properties). The endpoint returns no response body (200 on update, 201
-   * on create).
+   * The Confluence v2 endpoint is one `PUT` request that creates the property or updates it. The
+   * request body is the raw JSON value to keep, and the Confluence server wraps it. The caller
+   * gives the value in `data.value`. There is no wrapper object and no version field, because
+   * Confluence does not use optimistic concurrency for app properties. The endpoint returns no
+   * response body. The status code is 200 if the request updates the property, and 201 if it
+   * creates the property.
    *
    * @experimental Forge `asApp()` only.
    */
@@ -78,7 +79,7 @@ export class AppResource {
   }
 
   /**
-   * Delete an app property by key.
+   * Deletes the app property that has the specified key.
    * @experimental Forge `asApp()` only.
    */
   async deleteProperty(propertyKey: string): Promise<void> {
@@ -89,7 +90,7 @@ export class AppResource {
   }
 
   /**
-   * Iterate over every app property across all pages.
+   * Gets each app property from all the pages.
    * @experimental Forge `asApp()` only.
    */
   async *listPropertiesAll(

@@ -58,18 +58,19 @@ import type { CustomContent } from '../types/custom-content.js';
 import type { ContentVersion } from '../types/versions.js';
 
 /**
- * Resource for Confluence v2 blog posts.
+ * The resource methods for Confluence v2 blog posts.
  *
- * Covers the `/blogposts` and `/blogposts/{id}/…` surfaces: lifecycle
- * (`list` / `get` / `create` / `update` / `delete`), content properties,
- * attachments, custom-content children, footer + inline comment listings,
- * labels, likes (count + users), permitted operations, classification
- * level (read / write / reset), the redaction verb, and version history.
+ * The methods work with the URL paths `/blogposts` and `/blogposts/{id}/…`. The lifecycle methods
+ * are `list`, `get`, `create`, `update`, and `delete`. Other methods work with these items of a
+ * blog post: content properties, attachments, custom-content children, footer comments, and
+ * inline comments. More methods work with labels, likes (count and users), and the version history.
+ * Other methods get the permitted operations and redact content. Some methods read, write, and
+ * reset the classification level.
  *
- * Pagination uses Confluence's standard cursor model: every `list*` method
- * returns a `CursorPaginatedResponse` whose `_links.next` URL embeds the
- * `cursor` parameter, and `paginateCursor` powers the `listAll*` async
- * generators that thread the cursor back through on each page.
+ * Pagination uses the standard cursor pagination of Confluence. Each `list*` method returns a
+ * `CursorPaginatedResponse`. The `_links.next` URL of this response has the `cursor` parameter. The
+ * `listAll*` async generators call `paginateCursor`. This function puts the cursor in the request
+ * for each page.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/
  */
@@ -81,7 +82,7 @@ export class BlogPostsResource {
 
   // ── lifecycle ─────────────────────────────────────────────────────────────
 
-  /** List blog posts with optional filtering. */
+  /** Gets one page of blog posts. The filter parameters are optional. */
   async list(params?: ListBlogPostsParams): Promise<CursorPaginatedResponse<BlogPost>> {
     if (params?.limit !== undefined) validatePageSize(params.limit, 'limit');
     // `id` and `status` are `type: array` → repeated path params (B1059).
@@ -100,13 +101,12 @@ export class BlogPostsResource {
   }
 
   /**
-   * Get a blog post by ID.
+   * Gets the blog post that has the specified ID.
    *
-   * Every `include-*` flag in `params` asks the server to inline an extra
-   * sub-resource block on the response — each is capped server-side at 50
-   * with a `_links.next` pointer for the full collection. Leaving the flags
-   * unset keeps the payload minimal; pass `body-format` to control which
-   * primary body representation the server returns.
+   * Each `include-*` flag in `params` tells the server to put the items of one more sub-resource in
+   * the response. For each flag, the server returns at most 50 items and a `_links.next` pointer to
+   * the full list. If you do not set the flags, the response body is as small as possible. To set
+   * the primary body representation that the server returns, give `body-format`.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-id-get
    */
@@ -156,8 +156,8 @@ export class BlogPostsResource {
   }
 
   /**
-   * Create a new blog post. A title is required for a current post; the
-   * spec makes it optional for `status: 'draft'`, so a draft may omit it.
+   * Creates a blog post. A current blog post must have a title. The spec makes the title optional
+   * for `status: 'draft'`, so a draft can have no title.
    */
   async create(
     data:
@@ -179,7 +179,7 @@ export class BlogPostsResource {
     return response.data;
   }
 
-  /** Update an existing blog post. */
+  /** Updates a blog post. */
   async update(id: string, data: UpdateBlogPostData): Promise<BlogPost> {
     const response = await this.transport.request<BlogPost>({
       method: 'PUT',
@@ -189,7 +189,7 @@ export class BlogPostsResource {
     return response.data;
   }
 
-  /** Delete a blog post. */
+  /** Deletes a blog post. */
   async delete(id: string, params?: DeleteBlogPostParams): Promise<void> {
     const query: Record<string, boolean | undefined> = {};
     if (params?.purge !== undefined) query['purge'] = params.purge;
@@ -201,7 +201,7 @@ export class BlogPostsResource {
     });
   }
 
-  /** Iterate over all blog posts across all result pages. */
+  /** Gets each blog post from all the pages. */
   async *listAll(params?: Omit<ListBlogPostsParams, 'cursor'>): AsyncGenerator<BlogPost> {
     if (params?.limit !== undefined) validatePageSize(params.limit, 'limit');
     // `id` and `status` are `type: array` → repeated path params (B1059).
@@ -225,7 +225,7 @@ export class BlogPostsResource {
   // value, otherwise the server returns 409.
 
   /**
-   * List content properties for a blog post (single page).
+   * Gets one page of the content properties of a blog post.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-blogpost-id-properties-get
    */
@@ -249,7 +249,7 @@ export class BlogPostsResource {
   }
 
   /**
-   * Iterate every content property on a blog post across all pages.
+   * Gets each content property of a blog post from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-blogpost-id-properties-get
    */
@@ -270,7 +270,7 @@ export class BlogPostsResource {
   }
 
   /**
-   * Create a content property on a blog post.
+   * Creates a content property on a blog post.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-blogpost-id-properties-post
    */
@@ -287,7 +287,7 @@ export class BlogPostsResource {
   }
 
   /**
-   * Get a single content property on a blog post by property ID.
+   * Gets the content property of a blog post that has the specified property ID.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-blogpost-id-properties-property-id-get
    */
@@ -300,11 +300,10 @@ export class BlogPostsResource {
   }
 
   /**
-   * Update a content property on a blog post.
+   * Updates a content property on a blog post.
    *
-   * Confluence enforces optimistic concurrency: `data.version.number` must
-   * be exactly one greater than the property's current version, otherwise
-   * the server returns 409.
+   * Confluence uses optimistic concurrency. The value of `data.version.number` must be one more
+   * than the current version of the property. If it is not, the server returns 409.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-blogpost-id-properties-property-id-put
    */
@@ -322,7 +321,7 @@ export class BlogPostsResource {
   }
 
   /**
-   * Delete a content property on a blog post.
+   * Deletes a content property on a blog post.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-blogpost-id-properties-property-id-delete
    */
@@ -336,7 +335,7 @@ export class BlogPostsResource {
   // ── attachments (B072) ────────────────────────────────────────────────────
 
   /**
-   * List attachments on a blog post (single page).
+   * Gets one page of the attachments on a blog post.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-id-attachments-get
    */
@@ -358,7 +357,7 @@ export class BlogPostsResource {
   }
 
   /**
-   * Iterate over every attachment on a blog post across all pages.
+   * Gets each attachment on a blog post from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-id-attachments-get
    */
@@ -377,7 +376,7 @@ export class BlogPostsResource {
   // ── classification level (B073-B075) ──────────────────────────────────────
 
   /**
-   * Get the classification level applied to a blog post.
+   * Gets the classification level of a blog post.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-classification-level/#api-blogposts-id-classification-level-get
    */
@@ -396,10 +395,10 @@ export class BlogPostsResource {
   }
 
   /**
-   * Update the classification level applied to a blog post.
+   * Updates the classification level of a blog post.
    *
-   * The server returns 204 with no body; the resource discards the empty
-   * response. `status` selects the `current` or `draft` version.
+   * The server returns 204 with no response body, and the resource discards the empty response.
+   * `status` selects the `current` version or the `draft` version.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-classification-level/#api-blogposts-id-classification-level-put
    */
@@ -415,10 +414,10 @@ export class BlogPostsResource {
   }
 
   /**
-   * Reset the blog-post classification level to the space default.
+   * Resets the classification level of a blog post to the default of the space.
    *
-   * Body is `{ status }` (`current` by default, or `draft`); the server
-   * returns 204.
+   * The request body is `{ status }`. The SDK default is `current`, and the other value is `draft`.
+   * The server returns 204.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-classification-level/#api-blogposts-id-classification-level-reset-post
    */
@@ -436,7 +435,8 @@ export class BlogPostsResource {
   // ── custom content (B076) ─────────────────────────────────────────────────
 
   /**
-   * List custom content children of a blog post (single page). `type` is required by the server.
+   * Gets one page of the custom-content children of a blog post. The server makes `type`
+   * necessary.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-id-custom-content-get
    */
@@ -455,7 +455,7 @@ export class BlogPostsResource {
   }
 
   /**
-   * Iterate every custom content child of a blog post across all pages.
+   * Gets each custom-content child of a blog post from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-id-custom-content-get
    */
@@ -475,7 +475,7 @@ export class BlogPostsResource {
   // ── footer comments (B077) ────────────────────────────────────────────────
 
   /**
-   * List footer comments on a blog post (single page).
+   * Gets one page of the footer comments on a blog post.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-id-footer-comments-get
    */
@@ -497,7 +497,7 @@ export class BlogPostsResource {
   }
 
   /**
-   * Iterate every footer comment on a blog post across all pages.
+   * Gets each footer comment on a blog post from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-id-footer-comments-get
    */
@@ -516,7 +516,7 @@ export class BlogPostsResource {
   // ── inline comments (B078) ────────────────────────────────────────────────
 
   /**
-   * List inline comments on a blog post (single page).
+   * Gets one page of the inline comments on a blog post.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-id-inline-comments-get
    */
@@ -538,7 +538,7 @@ export class BlogPostsResource {
   }
 
   /**
-   * Iterate every inline comment on a blog post across all pages.
+   * Gets each inline comment on a blog post from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-id-inline-comments-get
    */
@@ -557,10 +557,10 @@ export class BlogPostsResource {
   // ── likes (B080-B081) ─────────────────────────────────────────────────────
 
   /**
-   * Get the like count for a blog post.
+   * Gets the like count of a blog post.
    *
-   * Returns the bare `{ count }` envelope — this endpoint is not paginated
-   * and does not accept query parameters.
+   * The method returns only the `{ count }` envelope. This endpoint does not use pagination, and
+   * it does not accept query parameters.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-id-likes-count-get
    */
@@ -573,10 +573,10 @@ export class BlogPostsResource {
   }
 
   /**
-   * List the users who liked a blog post (single page).
+   * Gets one page of the users who liked a blog post.
    *
-   * The spec allows `limit=0` for this endpoint (minimum=0), so the
-   * `validatePageSize` helper (minimum=1) is not applied here.
+   * The spec allows `limit=0` for this endpoint (minimum=0). Because of this, the method does not
+   * use the `validatePageSize` function (minimum=1).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-id-likes-users-get
    */
@@ -599,10 +599,10 @@ export class BlogPostsResource {
   }
 
   /**
-   * Iterate over every like author across all pages.
+   * Gets each user who liked a blog post from all the pages.
    *
-   * Unlike {@link listLikeUsers}, `limit` must be at least 1: zero-size
-   * pages return no users, so they cannot drive an iteration.
+   * Unlike {@link listLikeUsers}, `limit` must be 1 or more. A request with a limit of 0 returns a
+   * page that has no users, so the iteration cannot make progress with such pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-id-likes-users-get
    */
@@ -623,7 +623,7 @@ export class BlogPostsResource {
   // ── operations (B082) ─────────────────────────────────────────────────────
 
   /**
-   * Get the set of operations the calling user may perform on the blog post.
+   * Gets the set of operations that the user who sends the request can do on the blog post.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-id-operations-get
    */
@@ -638,13 +638,12 @@ export class BlogPostsResource {
   // ── redact (B083) ─────────────────────────────────────────────────────────
 
   /**
-   * Redact sensitive content from a blog post.
+   * Redacts sensitive content from a blog post.
    *
-   * Requires Atlassian Guard Premium on the target tenant. The server
-   * responds 202 with the list of redactions actually applied; each entry
-   * includes a UUID that can be used to restore the redaction later
-   * (except for code-block redactions, which are not restorable per
-   * Atlassian's documentation).
+   * The tenant that you send the request to must have Atlassian Guard Premium. The server returns
+   * 202 and the list of the redactions that it did. Each entry has a UUID. You can use the UUID to
+   * restore the redaction after this request. The Atlassian documentation says that you cannot
+   * restore a code-block redaction.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-redactions/#api-blogposts-id-redact-post
    */
@@ -665,7 +664,7 @@ export class BlogPostsResource {
   // callers can stay on a single resource handle).
 
   /**
-   * List labels for a blog post (single page).
+   * Gets one page of the labels of a blog post.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-label/#api-blogposts-id-labels-get
    */
@@ -688,7 +687,7 @@ export class BlogPostsResource {
   }
 
   /**
-   * Iterate over every label on a blog post across all pages.
+   * Gets each label on a blog post from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-label/#api-blogposts-id-labels-get
    */
@@ -715,7 +714,7 @@ export class BlogPostsResource {
   // stays self-contained for callers walking the full sub-resource graph.
 
   /**
-   * List versions of a blog post (single page).
+   * Gets one page of the versions of a blog post.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-version/#api-blogposts-id-versions-get
    */
@@ -738,7 +737,7 @@ export class BlogPostsResource {
   }
 
   /**
-   * Iterate over every blog-post version across all pages.
+   * Gets each version of a blog post from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-version/#api-blogposts-id-versions-get
    */
@@ -761,8 +760,8 @@ export class BlogPostsResource {
   // ── restriction state & direct permissions ────────────────────────────────
 
   /**
-   * Get the direct restriction state of a blog post (spec `getBlogPostRestrictionState`).
-   * Inherited restrictions are not included.
+   * Gets the direct restriction state of a blog post (spec `getBlogPostRestrictionState`).
+   * The result does not include inherited restrictions.
    */
   async getRestrictionState(id: string): Promise<RestrictionStateResponse> {
     const response = await this.transport.request<RestrictionStateResponse>({
@@ -773,10 +772,11 @@ export class BlogPostsResource {
   }
 
   /**
-   * Set the direct restriction state of a blog post (spec `setBlogPostRestrictionState`).
+   * Sets the direct restriction state of a blog post (spec `setBlogPostRestrictionState`).
    *
-   * `params['allow-self-lockout']` is sent only when explicitly set; without it
-   * the server rejects a change that would remove the caller's own edit access.
+   * The method sends `params['allow-self-lockout']` only if the caller gives a value for it. If the
+   * caller gives no value, the server rejects a change that removes the edit access that the caller
+   * has.
    */
   async setRestrictionState(
     id: string,
@@ -793,8 +793,8 @@ export class BlogPostsResource {
   }
 
   /**
-   * List the direct permissions on a blog post (single page; spec `getBlogPostPermissions`).
-   * `params['principal-id']` must be combined with `params['principal-type']`.
+   * Gets one page of the direct permissions on a blog post (spec `getBlogPostPermissions`).
+   * `params['principal-id']` must be used with `params['principal-type']`.
    */
   async listPermissions(
     id: string,
@@ -810,7 +810,7 @@ export class BlogPostsResource {
     return response.data;
   }
 
-  /** Iterate every direct permission on a blog post across all pages. */
+  /** Gets each direct permission on a blog post from all the pages. */
   async *listPermissionsAll(
     id: string,
     params?: Omit<ListContentPermissionsParams, 'cursor'>,
@@ -823,9 +823,9 @@ export class BlogPostsResource {
   }
 
   /**
-   * Add or replace direct permissions for the given principals on a blog post
-   * (spec `addBlogPostPermissions`); other principals keep theirs. A principal holds
-   * one `read` or `update` permission; `update` wins within a request.
+   * Adds or replaces direct permissions for the specified principals on a blog post (spec
+   * `addBlogPostPermissions`). The other principals keep their permissions. A principal holds one
+   * `read` permission or one `update` permission. In one request, `update` has priority.
    */
   async addPermissions(
     id: string,
@@ -842,8 +842,8 @@ export class BlogPostsResource {
   }
 
   /**
-   * Replace ALL direct permissions on a blog post with the provided set (spec
-   * `setBlogPostPermissions`); permissions absent from `data` are removed.
+   * Replaces ALL direct permissions on a blog post with the specified set (spec
+   * `setBlogPostPermissions`). The server removes the permissions that are not in `data`.
    */
   async setPermissions(
     id: string,
@@ -860,11 +860,11 @@ export class BlogPostsResource {
   }
 
   /**
-   * Delete direct permissions from a blog post (spec `deleteBlogPostPermissions`).
+   * Deletes direct permissions from a blog post (spec `deleteBlogPostPermissions`).
    *
-   * Destructive: with no filters ALL direct permissions are deleted. Narrow the
-   * scope with `principal-type` + `principal-id` (optionally plus `operation`);
-   * other filter combinations are rejected by the server with a 400.
+   * This method is destructive. If you give no filters, the server deletes ALL direct permissions.
+   * To make the scope smaller, give `principal-type` and `principal-id`. You can also give
+   * `operation`. The server rejects other combinations of filters with a 400 response.
    */
   async deletePermissions(id: string, params?: DeleteContentPermissionsParams): Promise<void> {
     await this.transport.request<undefined>({
@@ -877,8 +877,9 @@ export class BlogPostsResource {
   // ── internals ─────────────────────────────────────────────────────────────
 
   /**
-   * Build the path + query bag for `GET /blogposts/{id}/attachments`. `status`
-   * is `type: array` → repeated params baked into the path, not CSV (B1049).
+   * Returns the path and the query object for `GET /blogposts/{id}/attachments`. `status` has
+   * `type: array`. The function puts it in the path as repeated query parameters, and it does not
+   * write it as a CSV value (B1049).
    */
   private buildAttachments(
     basePath: string,
@@ -896,8 +897,8 @@ export class BlogPostsResource {
   }
 
   /**
-   * Build the path + query bag for `GET /blogposts/{id}/footer-comments`.
-   * `status` is `type: array` → repeated params baked into the path (B1049).
+   * Returns the path and the query object for `GET /blogposts/{id}/footer-comments`. `status` has
+   * `type: array`. The function puts it in the path as repeated query parameters (B1049).
    */
   private buildComments(
     basePath: string,
@@ -914,9 +915,9 @@ export class BlogPostsResource {
   }
 
   /**
-   * Build the path + query bag for `GET /blogposts/{id}/inline-comments`.
-   * `status` and `resolution-status` are `type: array` → repeated params baked
-   * into the path, not CSV (B1049).
+   * Returns the path and the query object for `GET /blogposts/{id}/inline-comments`. `status` and
+   * `resolution-status` have `type: array`. The function puts them in the path as repeated query
+   * parameters, and it does not write them as CSV values (B1049).
    */
   private buildInlineComments(
     basePath: string,
@@ -933,7 +934,7 @@ export class BlogPostsResource {
     return { path, query };
   }
 
-  /** Build the query bag for `GET /blogposts/{id}/custom-content`. */
+  /** Returns the query object for `GET /blogposts/{id}/custom-content`. */
   private buildCustomContentQuery(
     params: ListBlogPostCustomContentParams,
   ): Record<string, string | number | boolean | undefined> {

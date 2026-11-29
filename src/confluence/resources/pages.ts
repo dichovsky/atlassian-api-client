@@ -62,21 +62,25 @@ import type {
 } from '../types/pages.js';
 
 /**
- * Resource for Confluence v2 pages.
+ * The resource methods for Confluence v2 pages.
  *
- * Covers the full `/pages` surface: lifecycle (`list` / `get` / `create` /
- * `update` / `delete`), hierarchical navigation (`ancestors`, `descendants`,
- * `direct-children`, `children`), classification level (read / write /
- * reset), custom-content children, footer + inline comment listings, likes
- * (count + users), permitted operations, the redaction verb, and the
- * targeted title update.
+ * They include all of the `/pages` API:
+ *  - The basic methods: `list` / `get` / `create` / `update` / `delete`.
+ *  - The page hierarchy: `ancestors`, `descendants`, `direct-children`, `children`.
+ *  - The classification level (read, write, and reset).
+ *  - The custom content children.
+ *  - The lists of footer comments and inline comments.
+ *  - The likes (count and users).
+ *  - The permitted operations.
+ *  - The request that redacts content.
+ *  - The method that updates only the title.
  *
- * Pagination uses Confluence's standard cursor model: every `list*` method
- * returns a `CursorPaginatedResponse` whose `_links.next` URL embeds the
- * `cursor` parameter, and `paginateCursor` powers the `listAll*` async
- * generators that thread the cursor back through on each page. `ancestors`
- * is the lone exception — it returns a bare `{ results }` object with no
- * cursor, mirroring the folder / database ancestor convention.
+ * Pagination uses the standard Confluence cursor pagination. Each `list*` method returns a
+ * `CursorPaginatedResponse`. The `_links.next` URL of this response contains the `cursor`
+ * parameter. The `listAll*` async generators use `paginateCursor`. For each page, the helper puts
+ * the cursor in the next request. Only `ancestors` is different. It returns a bare `{ results }`
+ * object that has no cursor. This follows the convention of the ancestors of folders and
+ * databases.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/
  */
@@ -88,7 +92,7 @@ export class PagesResource {
 
   // ── lifecycle ─────────────────────────────────────────────────────────────
 
-  /** List pages with optional filtering. */
+  /** Gets one page of Confluence pages. The caller can give optional filters. */
   async list(params?: ListPagesParams): Promise<CursorPaginatedResponse<Page>> {
     if (params?.limit !== undefined) validatePageSize(params.limit, 'limit');
     // `id` and `status` are `type: array` → repeated path params (B1059).
@@ -106,7 +110,7 @@ export class PagesResource {
     return response.data;
   }
 
-  /** Get a page by ID. */
+  /** Gets the page that has the specified ID. */
   async get(id: string, params?: GetPageParams): Promise<Page> {
     const status = params?.status;
     const query =
@@ -123,7 +127,7 @@ export class PagesResource {
     return response.data;
   }
 
-  /** Create a new page. */
+  /** Creates a new page. */
   async create(data: CreatePageData | CreatePageRequest, params?: CreatePageParams): Promise<Page> {
     const response = await this.transport.request<Page>({
       method: 'POST',
@@ -134,7 +138,7 @@ export class PagesResource {
     return response.data;
   }
 
-  /** Update an existing page. Requires version.number to be current + 1. */
+  /** Updates a page. The value of version.number must be the current version + 1. */
   async update(id: string, data: UpdatePageData): Promise<Page> {
     const response = await this.transport.request<Page>({
       method: 'PUT',
@@ -144,7 +148,10 @@ export class PagesResource {
     return response.data;
   }
 
-  /** Delete a page. Optionally purge (permanent delete). */
+  /**
+   * Deletes a page. If you set the purge parameter for a page that is in the trash, the server
+   * deletes the page, and you cannot restore it.
+   */
   async delete(id: string, params?: DeletePageParams): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',
@@ -153,7 +160,7 @@ export class PagesResource {
     });
   }
 
-  /** Iterate over all pages across all result pages. */
+  /** Gets each Confluence page from all the pages. */
   async *listAll(params?: Omit<ListPagesParams, 'cursor'>): AsyncGenerator<Page> {
     // `id` and `status` are `type: array` → repeated path params (B1059).
     const id = params?.id;
@@ -168,11 +175,11 @@ export class PagesResource {
   // ── hierarchy ─────────────────────────────────────────────────────────────
 
   /**
-   * List ancestors of a page, top-to-bottom (highest ancestor first).
+   * Gets the ancestors of a page, from the top to the bottom. The highest ancestor is first.
    *
-   * The endpoint returns a bare `{ results }` shape with no `_links.next`
-   * — additional pages are fetched by re-calling with the highest
-   * ancestor's ID, not via a cursor token. Mirrors `folders ancestors`.
+   * The endpoint returns a bare `{ results }` object that has no `_links.next`. To get more
+   * ancestors, call this method again with the ID of the highest ancestor. The method does not use
+   * a cursor. It follows the same convention as `folders ancestors`.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/#api-pages-id-ancestors-get
    */
@@ -193,7 +200,7 @@ export class PagesResource {
   }
 
   /**
-   * List descendants of a page (single page).
+   * Gets one page of the descendants of a page.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/#api-pages-id-descendants-get
    */
@@ -215,7 +222,7 @@ export class PagesResource {
     return response.data;
   }
 
-  /** Iterate every descendant across all pages. */
+  /** Gets each descendant from all the pages. */
   async *listDescendantsAll(
     id: string,
     params?: Omit<ListPageDescendantsParams, 'cursor'>,
@@ -232,10 +239,10 @@ export class PagesResource {
   }
 
   /**
-   * List direct children of a page (single page).
+   * Gets one page of the direct children of a page.
    *
-   * Sort tokens come from the shared `ContentSortOrder` enum
-   * (`created-date`/`-created-date`/`id`/`-id`/`modified-date`/etc.).
+   * The sort values come from the shared `ContentSortOrder` enum, for example
+   * `created-date`, `-created-date`, `id`, `-id`, and `modified-date`.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/#api-pages-id-direct-children-get
    */
@@ -257,7 +264,7 @@ export class PagesResource {
     return response.data;
   }
 
-  /** Iterate every direct child across all pages. */
+  /** Gets each direct child from all the pages. */
   async *listDirectChildrenAll(
     id: string,
     params?: Omit<ListPageDirectChildrenParams, 'cursor'>,
@@ -274,16 +281,16 @@ export class PagesResource {
   }
 
   /**
-   * List child pages (single page).
+   * Gets one page of the child pages of a page.
    *
-   * Distinct from `listDirectChildren` — `/children` returns only child
-   * pages (not generic content children) and accepts the narrower
-   * `ChildPageSortOrder` enum (no `title` sort).
+   * This method is different from `listDirectChildren`. The `/children` endpoint returns only
+   * child pages, and not generic content children. It accepts the narrower `ChildPageSortOrder`
+   * enum, which has no `title` sort.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-children/#api-pages-id-children-get
-   * @deprecated Atlassian marks this endpoint deprecated. Use
-   * {@link listDirectChildren} for immediate mixed-content children or
-   * {@link listDescendants} for recursive traversal.
+   * @deprecated Atlassian marks this endpoint as deprecated. Use {@link listDirectChildren} for the
+   * direct children of mixed content types. Use {@link listDescendants} for a recursive
+   * traversal.
    */
   async listChildren(
     id: string,
@@ -304,8 +311,8 @@ export class PagesResource {
   }
 
   /**
-   * Iterate every child page across all pages.
-   * @deprecated Atlassian marks the backing `/children` endpoint deprecated.
+   * Gets each child page from all the pages.
+   * @deprecated Atlassian marks the `/children` endpoint of this method as deprecated.
    * Use {@link listDirectChildrenAll} or {@link listDescendantsAll}.
    */
   async *listChildrenAll(
@@ -326,7 +333,7 @@ export class PagesResource {
   // ── classification level (B171-B173) ──────────────────────────────────────
 
   /**
-   * Get the classification level applied to a page.
+   * Gets the classification level of a page.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-classification-level/#api-pages-id-classification-level-get
    */
@@ -345,12 +352,11 @@ export class PagesResource {
   }
 
   /**
-   * Update the classification level applied to a page.
+   * Updates the classification level of a page.
    *
-   * The server returns 204 with no body; the resource discards the empty
-   * response. `status` accepts `current` or `draft` — unlike the blog-post
-   * variant the page endpoint allows updating draft classification
-   * independently from the published page.
+   * The server returns 204 with no response body, and the resource method ignores the empty
+   * response. `status` accepts `current` or `draft`, so you can update the classification of the
+   * draft independently of the published page. The blog post endpoint accepts the same values.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-classification-level/#api-pages-id-classification-level-put
    */
@@ -366,10 +372,10 @@ export class PagesResource {
   }
 
   /**
-   * Reset the page classification level to the space default.
+   * Resets the classification level of a page to the default of the space.
    *
-   * Body is `{ status }`; the server returns 204. Defaults to
-   * `status: 'current'` when omitted.
+   * The request body is `{ status }`, and the server returns 204. If you do not give a request
+   * body, the method sends `status: 'current'`.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-classification-level/#api-pages-id-classification-level-reset-post
    */
@@ -387,7 +393,7 @@ export class PagesResource {
   // ── custom content (B174) ─────────────────────────────────────────────────
 
   /**
-   * List custom content children of a page (single page). `type` is required by the server.
+   * Gets one page of the custom content children of a page. The server requires `type`.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/#api-pages-id-custom-content-get
    */
@@ -406,7 +412,7 @@ export class PagesResource {
   }
 
   /**
-   * Iterate every custom content child of a page across all pages.
+   * Gets each custom content child of a page from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/#api-pages-id-custom-content-get
    */
@@ -431,7 +437,7 @@ export class PagesResource {
   // sub-resource graph — same approach as `BlogPostsResource`.
 
   /**
-   * List footer comments on a page (single page).
+   * Gets one page of the footer comments on a page.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/#api-pages-id-footer-comments-get
    */
@@ -452,7 +458,7 @@ export class PagesResource {
     return response.data;
   }
 
-  /** Iterate every footer comment on a page across all pages. */
+  /** Gets each footer comment on a page from all the pages. */
   async *listFooterCommentsAll(
     id: string,
     params?: Omit<ListPageFooterCommentsParams, 'cursor'>,
@@ -466,7 +472,7 @@ export class PagesResource {
   }
 
   /**
-   * List inline comments on a page (single page).
+   * Gets one page of the inline comments on a page.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/#api-pages-id-inline-comments-get
    */
@@ -487,7 +493,7 @@ export class PagesResource {
     return response.data;
   }
 
-  /** Iterate every inline comment on a page across all pages. */
+  /** Gets each inline comment on a page from all the pages. */
   async *listInlineCommentsAll(
     id: string,
     params?: Omit<ListPageInlineCommentsParams, 'cursor'>,
@@ -503,10 +509,10 @@ export class PagesResource {
   // ── likes (B177-B178) ─────────────────────────────────────────────────────
 
   /**
-   * Get the like count for a page.
+   * Gets the like count for a page.
    *
-   * Returns the bare `{ count }` envelope — this endpoint is not paginated
-   * and does not accept query parameters.
+   * Returns the bare `{ count }` envelope. This endpoint is not paginated, and it does not accept
+   * query parameters.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/#api-pages-id-likes-count-get
    */
@@ -519,10 +525,10 @@ export class PagesResource {
   }
 
   /**
-   * List the users who liked a page (single page).
+   * Gets one page of the users who liked a page.
    *
-   * The spec allows `limit=0` for this endpoint (minimum=0), so the
-   * `validatePageSize` helper (minimum=1) is not applied here.
+   * The spec allows `limit=0` for this endpoint (minimum=0), so this method does not use the
+   * `validatePageSize` helper (minimum=1).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/#api-pages-id-likes-users-get
    */
@@ -545,10 +551,10 @@ export class PagesResource {
   }
 
   /**
-   * Iterate over every like author across all pages.
+   * Gets each like author from all the pages.
    *
-   * Unlike {@link listLikeUsers}, `limit` must be at least 1: zero-size
-   * pages return no users, so they cannot drive an iteration.
+   * Unlike {@link listLikeUsers}, `limit` must be 1 or more. If the limit is 0, a page has no
+   * users, so the generator cannot use that value for the iteration.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/#api-pages-id-likes-users-get
    */
@@ -569,7 +575,7 @@ export class PagesResource {
   // ── operations (B179) ─────────────────────────────────────────────────────
 
   /**
-   * Get the set of operations the calling user may perform on the page.
+   * Gets the operations that the user who sends the request can do on the page.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/#api-pages-id-operations-get
    */
@@ -584,13 +590,12 @@ export class PagesResource {
   // ── redact (B180) ─────────────────────────────────────────────────────────
 
   /**
-   * Redact sensitive content from a page.
+   * Redacts sensitive content from a page.
    *
-   * Requires Atlassian Guard Premium on the target tenant. The server
-   * responds 202 with the list of redactions actually applied; each entry
-   * includes a UUID that can be used to restore the redaction later
-   * (except for code-block redactions, which are not restorable per
-   * Atlassian's documentation).
+   * This method needs Atlassian Guard Premium on the target tenant. The server returns 202 with
+   * the list of the redactions that it applied. Each entry includes a UUID. After this request, you
+   * can use the UUID to restore the redaction, but not for code-block redactions. The documentation
+   * of Atlassian says that code-block redactions are not restorable.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-redactions/#api-pages-id-redact-post
    */
@@ -606,12 +611,12 @@ export class PagesResource {
   // ── title (B181) ──────────────────────────────────────────────────────────
 
   /**
-   * Update only the title of a page.
+   * Updates only the title of a page.
    *
-   * Distinct from the full {@link update}: this endpoint accepts
-   * `{ status, title }` without optimistic concurrency
-   * (no `version.number` field). `status` selects whether the title update
-   * targets the published (`current`) or `draft` revision.
+   * This method is different from the full {@link update}. This endpoint accepts
+   * `{ status, title }` and does not use optimistic concurrency, so the request has no
+   * `version.number` property. `status` selects the revision that the title update applies to: the
+   * published revision (`current`) or the `draft` revision.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/#api-pages-id-title-put
    */
@@ -634,7 +639,7 @@ export class PagesResource {
   // greater than the current value, otherwise the server returns 409.
 
   /**
-   * List content properties for a page (single page).
+   * Gets one page of the content properties of a Confluence page.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-content-properties/#api-pages-page-id-properties-get
    */
@@ -658,7 +663,7 @@ export class PagesResource {
   }
 
   /**
-   * Iterate every content property on a page across all pages.
+   * Gets each content property of a Confluence page from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-content-properties/#api-pages-page-id-properties-get
    */
@@ -679,7 +684,7 @@ export class PagesResource {
   }
 
   /**
-   * Create a content property on a page.
+   * Creates a content property on a page.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-content-properties/#api-pages-page-id-properties-post
    */
@@ -693,7 +698,7 @@ export class PagesResource {
   }
 
   /**
-   * Get a single content property on a page by property ID.
+   * Gets the content property that has the specified property ID on a page.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-content-properties/#api-pages-page-id-properties-property-id-get
    */
@@ -706,11 +711,10 @@ export class PagesResource {
   }
 
   /**
-   * Update a content property on a page.
+   * Updates a content property on a page.
    *
-   * Confluence enforces optimistic concurrency: `data.version.number` must
-   * be exactly one greater than the property's current version, otherwise
-   * the server returns 409.
+   * Confluence uses optimistic concurrency. `data.version.number` must be the current version of
+   * the property plus one. If it is not, the server returns 409.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-content-properties/#api-pages-page-id-properties-property-id-put
    */
@@ -728,7 +732,7 @@ export class PagesResource {
   }
 
   /**
-   * Delete a content property on a page.
+   * Deletes the content property that has the specified property ID on a page.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-content-properties/#api-pages-page-id-properties-property-id-delete
    */
@@ -742,8 +746,8 @@ export class PagesResource {
   // ── restriction state & direct permissions ────────────────────────────────
 
   /**
-   * Get the direct restriction state of a page (spec `getPageRestrictionState`).
-   * Inherited restrictions are not included.
+   * Gets the direct restriction state of a page (spec `getPageRestrictionState`).
+   * The response does not include the inherited restrictions.
    */
   async getRestrictionState(id: string): Promise<RestrictionStateResponse> {
     const response = await this.transport.request<RestrictionStateResponse>({
@@ -754,10 +758,10 @@ export class PagesResource {
   }
 
   /**
-   * Set the direct restriction state of a page (spec `setPageRestrictionState`).
+   * Sets the direct restriction state of a page (spec `setPageRestrictionState`).
    *
-   * `params['allow-self-lockout']` is sent only when explicitly set; without it
-   * the server rejects a change that would remove the caller's own edit access.
+   * The client sends `params['allow-self-lockout']` only if the caller sets it. If the caller does
+   * not set it, the server rejects a change that removes the edit access of the caller.
    */
   async setRestrictionState(
     id: string,
@@ -774,8 +778,8 @@ export class PagesResource {
   }
 
   /**
-   * List the direct permissions on a page (single page; spec `getPagePermissions`).
-   * `params['principal-id']` must be combined with `params['principal-type']`.
+   * Gets one page of the direct permissions on a page (spec `getPagePermissions`).
+   * If you give `params['principal-id']`, you must also give `params['principal-type']`.
    */
   async listPermissions(
     id: string,
@@ -791,7 +795,7 @@ export class PagesResource {
     return response.data;
   }
 
-  /** Iterate every direct permission on a page across all pages. */
+  /** Gets each direct permission on a page from all the pages. */
   async *listPermissionsAll(
     id: string,
     params?: Omit<ListContentPermissionsParams, 'cursor'>,
@@ -804,9 +808,9 @@ export class PagesResource {
   }
 
   /**
-   * Add or replace direct permissions for the given principals on a page
-   * (spec `addPagePermissions`); other principals keep theirs. A principal holds
-   * one `read` or `update` permission; `update` wins within a request.
+   * Adds or replaces the direct permissions of the specified principals on a page (spec
+   * `addPagePermissions`). The other principals keep their permissions. A principal has one `read`
+   * or `update` permission. In one request, `update` has priority.
    */
   async addPermissions(
     id: string,
@@ -823,8 +827,8 @@ export class PagesResource {
   }
 
   /**
-   * Replace ALL direct permissions on a page with the provided set (spec
-   * `setPagePermissions`); permissions absent from `data` are removed.
+   * Replaces ALL the direct permissions on a page with the set that you give (spec
+   * `setPagePermissions`). The server removes the permissions that are not in `data`.
    */
   async setPermissions(
     id: string,
@@ -841,11 +845,11 @@ export class PagesResource {
   }
 
   /**
-   * Delete direct permissions from a page (spec `deletePagePermissions`).
+   * Deletes direct permissions from a page (spec `deletePagePermissions`).
    *
-   * Destructive: with no filters ALL direct permissions are deleted. Narrow the
-   * scope with `principal-type` + `principal-id` (optionally plus `operation`);
-   * other filter combinations are rejected by the server with a 400.
+   * This method is destructive. If you give no filters, the server deletes ALL the direct
+   * permissions. To limit the scope, give `principal-type` and `principal-id`. You can also give
+   * `operation`. The server rejects other combinations of filters with a 400 response.
    */
   async deletePermissions(id: string, params?: DeleteContentPermissionsParams): Promise<void> {
     await this.transport.request<undefined>({
@@ -857,7 +861,7 @@ export class PagesResource {
 
   // ── internals ─────────────────────────────────────────────────────────────
 
-  /** Build the query bag for `GET /pages/{id}/custom-content`. */
+  /** Builds the query object for `GET /pages/{id}/custom-content`. */
   private buildCustomContentQuery(
     params: ListPageCustomContentParams,
   ): Record<string, string | number | boolean | undefined> {
@@ -871,8 +875,9 @@ export class PagesResource {
   }
 
   /**
-   * Build the path + query bag for `GET /pages/{id}/footer-comments`. `status`
-   * is `type: array` → repeated params baked into the path, not CSV (B1049).
+   * Builds the URL path and query object for `GET /pages/{id}/footer-comments`. `status` has
+   * `type: array`. The client puts it in the URL path with one query parameter for each value and
+   * not as CSV (B1049).
    */
   private buildFooterComments(
     basePath: string,
@@ -889,9 +894,9 @@ export class PagesResource {
   }
 
   /**
-   * Build the path + query bag for `GET /pages/{id}/inline-comments`. `status`
-   * and `resolution-status` are `type: array` → repeated params baked into the
-   * path, not CSV (B1049).
+   * Builds the URL path and query object for `GET /pages/{id}/inline-comments`. `status` and
+   * `resolution-status` have `type: array`. The client puts them in the URL path with one query
+   * parameter for each value and not as CSV (B1049).
    */
   private buildInlineComments(
     basePath: string,

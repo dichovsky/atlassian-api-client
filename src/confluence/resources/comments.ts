@@ -23,10 +23,10 @@ import type {
 } from '../types/comments.js';
 
 /**
- * Build the request for a page comment listing. `status` and
- * `resolution-status` are spec `type: array` params, so they are baked into
- * the path as repeated pairs (a comma-joined value is one nonexistent token,
- * B1049); the remaining scalars go in the query bag.
+ * Returns the request path and query for a list of the comments on a Confluence page. In the spec,
+ * `status` and `resolution-status` have `type: array`, so the function puts them in the path as
+ * repeated query parameters. The server reads a comma-joined value as one unknown value (B1049).
+ * The other parameters, which have one value each, go in the query object.
  */
 function commentListRequest(
   basePath: string,
@@ -48,7 +48,7 @@ export class CommentsResource {
 
   // --- Footer Comments ---
 
-  /** List footer comments for a page. */
+  /** Gets one page of the footer comments on a Confluence page. */
   async listFooter(
     pageId: string,
     params?: ListFooterCommentsParams,
@@ -65,7 +65,7 @@ export class CommentsResource {
     return response.data;
   }
 
-  /** Get a footer comment by ID. */
+  /** Gets the footer comment that has the specified ID. */
   async getFooter(commentId: string, params?: GetFooterCommentParams): Promise<FooterComment> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params?.['body-format'] !== undefined) query['body-format'] = params['body-format'];
@@ -87,7 +87,7 @@ export class CommentsResource {
     return response.data;
   }
 
-  /** Create a footer comment. */
+  /** Creates a footer comment. */
   async createFooter(data: CreateFooterCommentData): Promise<FooterComment> {
     const response = await this.transport.request<FooterComment>({
       method: 'POST',
@@ -97,7 +97,7 @@ export class CommentsResource {
     return response.data;
   }
 
-  /** Update a footer comment. */
+  /** Updates a footer comment. */
   async updateFooter(commentId: string, data: UpdateCommentData): Promise<FooterComment> {
     const response = await this.transport.request<FooterComment>({
       method: 'PUT',
@@ -107,7 +107,7 @@ export class CommentsResource {
     return response.data;
   }
 
-  /** Delete a footer comment. */
+  /** Deletes a footer comment. */
   async deleteFooter(commentId: string): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',
@@ -117,7 +117,7 @@ export class CommentsResource {
 
   // --- Inline Comments ---
 
-  /** List inline comments for a page. */
+  /** Gets one page of the inline comments on a Confluence page. */
   async listInline(
     pageId: string,
     params?: ListInlineCommentsParams,
@@ -134,7 +134,7 @@ export class CommentsResource {
     return response.data;
   }
 
-  /** Get an inline comment by ID. */
+  /** Gets the inline comment that has the specified ID. */
   async getInline(commentId: string, params?: GetInlineCommentParams): Promise<InlineComment> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params?.['body-format'] !== undefined) query['body-format'] = params['body-format'];
@@ -156,7 +156,7 @@ export class CommentsResource {
     return response.data;
   }
 
-  /** Create an inline comment. */
+  /** Creates an inline comment. */
   async createInline(data: CreateInlineCommentData): Promise<InlineComment> {
     const response = await this.transport.request<InlineComment>({
       method: 'POST',
@@ -167,9 +167,9 @@ export class CommentsResource {
   }
 
   /**
-   * Update an inline comment. Accepts the shared comment-update body plus the
-   * inline-only `resolved` flag — the PUT endpoint is the resolve / unresolve
-   * verb for the inline thread (spec: `UpdateInlineCommentModel`).
+   * Updates an inline comment. The method accepts the shared comment-update body and the
+   * `resolved` flag, which only inline comments have. The PUT endpoint also resolves and
+   * unresolves the inline comment (spec: `UpdateInlineCommentModel`).
    */
   async updateInline(commentId: string, data: UpdateInlineCommentData): Promise<InlineComment> {
     const response = await this.transport.request<InlineComment>({
@@ -180,7 +180,7 @@ export class CommentsResource {
     return response.data;
   }
 
-  /** Delete an inline comment. */
+  /** Deletes an inline comment. */
   async deleteInline(commentId: string): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',
@@ -199,7 +199,7 @@ export class CommentsResource {
   //
   // @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-comment-properties/
 
-  /** List content properties on a comment (single page). */
+  /** Gets one page of the content properties of a comment. */
   async listProperties(
     commentId: string,
     params?: ListSharedContentPropertiesParams,
@@ -219,7 +219,7 @@ export class CommentsResource {
     return response.data;
   }
 
-  /** Iterate every content property on a comment across all pages. */
+  /** Gets each content property of a comment from all the pages. */
   async *listPropertiesAll(
     commentId: string,
     params?: Omit<ListSharedContentPropertiesParams, 'cursor'>,
@@ -236,7 +236,7 @@ export class CommentsResource {
     );
   }
 
-  /** Create a content property on a comment. */
+  /** Creates a content property on a comment. */
   async createProperty(
     commentId: string,
     data: CreateContentPropertyData,
@@ -249,7 +249,7 @@ export class CommentsResource {
     return response.data;
   }
 
-  /** Get a single content property on a comment by property ID. */
+  /** Gets the content property of a comment that has the specified property ID. */
   async getProperty(commentId: string, propertyId: string): Promise<ContentProperty> {
     const response = await this.transport.request<ContentProperty>({
       method: 'GET',
@@ -259,11 +259,10 @@ export class CommentsResource {
   }
 
   /**
-   * Update a content property on a comment.
+   * Updates a content property on a comment.
    *
-   * Confluence enforces optimistic concurrency: `data.version.number` must be
-   * exactly one greater than the property's current version, otherwise the
-   * server returns 409.
+   * Confluence uses optimistic concurrency. The value of `data.version.number` must be one more
+   * than the current version of the property. If it is not, the server returns 409.
    */
   async updateProperty(
     commentId: string,
@@ -278,7 +277,7 @@ export class CommentsResource {
     return response.data;
   }
 
-  /** Delete a content property on a comment. */
+  /** Deletes a content property on a comment. */
   async deleteProperty(commentId: string, propertyId: string): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',

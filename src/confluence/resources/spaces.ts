@@ -34,34 +34,36 @@ import type {
   UpdateSpaceDefaultClassificationLevelData,
 } from '../types/spaces.js';
 
-/** Query shape accepted by the underlying transport. Scalars only. */
+/** The query object that the transport accepts. Each value is a scalar. */
 type Query = Record<string, string | number | boolean | undefined>;
 
-/** A request target split into its repeated-param-bearing path and its scalar
- * query bag (the `type: array` filters are baked into `path` — B1049). */
+/**
+ * A request target in two parts: the URL path and the scalar query object. The client puts the
+ * `type: array` filters in `path`, with one query parameter for each value (B1049).
+ */
 interface PathAndQuery {
   readonly path: string;
   readonly query: Query;
 }
 
 /**
- * Resource for Confluence v2 spaces.
+ * The resource methods for Confluence v2 spaces.
  *
- * Covers the `/spaces` surface end-to-end:
- *  - Lifecycle: `list`, `get`, `create`.
- *  - Sub-collections: `listBlogPosts`, `listPages`, `listCustomContent`,
+ * They include all of the `/spaces` API:
+ *  - The basic methods: `list`, `get`, `create`.
+ *  - The sub-collections: `listBlogPosts`, `listPages`, `listCustomContent`,
  *    `listContentLabels`, `listLabels`, `listPermissions`,
  *    `listRoleAssignments`, `listProperties`.
- *  - Single-shot operations: `getOperations`.
- *  - Default classification level (`get` / `update` / `delete`).
- *  - Role-assignment writes: `setRoleAssignments`.
- *  - Space-property CRUD: `createProperty` / `getProperty` /
- *    `updateProperty` / `deleteProperty`.
+ *  - The permitted operations, with no pagination: `getOperations`.
+ *  - The default classification level (`get` / `update` / `delete`).
+ *  - The write request for role assignments: `setRoleAssignments`.
+ *  - The create, get, update, and delete requests for space properties: `createProperty` /
+ *    `getProperty` / `updateProperty` / `deleteProperty`.
  *
- * Pagination uses Confluence's standard cursor model: every `list*` method
- * returns a `CursorPaginatedResponse` whose `_links.next` URL embeds the
- * `cursor` parameter, and `paginateCursor` powers the `listAll*` async
- * generators that thread the cursor back through on each page.
+ * Pagination uses the standard Confluence cursor pagination. Each `list*` method returns a
+ * `CursorPaginatedResponse`. The `_links.next` URL of this response contains the `cursor`
+ * parameter. The `listAll*` async generators use `paginateCursor`. For each page, the helper puts
+ * the cursor in the next request.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/
  */
@@ -74,7 +76,7 @@ export class SpacesResource {
   // ── lifecycle ─────────────────────────────────────────────────────────────
 
   /**
-   * List spaces with optional filtering.
+   * Gets one page of spaces. The caller can give optional filters.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-get
    */
@@ -92,7 +94,7 @@ export class SpacesResource {
   }
 
   /**
-   * Get a space by ID.
+   * Gets the space that has the specified ID.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-id-get
    */
@@ -105,7 +107,7 @@ export class SpacesResource {
     return response.data;
   }
 
-  /** Iterate over all spaces across all result pages. */
+  /** Gets each space from all the pages. */
   async *listAll(params?: Omit<ListSpacesParams, 'cursor'>): AsyncGenerator<Space> {
     if (params?.limit !== undefined) validatePageSize(params.limit, 'limit');
     const { path, query } = this.buildSpaces(`${this.baseUrl}/spaces`, params);
@@ -113,12 +115,12 @@ export class SpacesResource {
   }
 
   /**
-   * Create a space (B196).
+   * Creates a space (B196).
    *
-   * Only `name` is required; supply either `key` or `alias` for the URL
-   * identifier. Available on tenants with Role-Based Access Control.
-   * Pass `roleAssignments` to bootstrap an explicit grant set; supply a
-   * single admin entry for the calling user to mint a private space.
+   * Only `name` is required. Give `key` or `alias` for the URL identifier. This method is
+   * available on tenants that have Role-Based Access Control. To create the space with an explicit
+   * set of grants, give `roleAssignments`. To create a private space, give a single admin entry for
+   * the user who sends the request.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-post
    */
@@ -134,7 +136,7 @@ export class SpacesResource {
   // ── blog posts in space (B197) ────────────────────────────────────────────
 
   /**
-   * List blog posts in a space (single page).
+   * Gets one page of the blog posts in a space.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-id-blogposts-get
    */
@@ -156,7 +158,7 @@ export class SpacesResource {
   }
 
   /**
-   * Iterate every blog post in a space across all pages.
+   * Gets each blog post in a space from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-id-blogposts-get
    */
@@ -175,7 +177,7 @@ export class SpacesResource {
   // ── default classification level (B198-B200) ──────────────────────────────
 
   /**
-   * Get the default classification level for a space (B199).
+   * Gets the default classification level of a space (B199).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-classification-level/#api-spaces-id-classification-level-default-get
    */
@@ -188,10 +190,10 @@ export class SpacesResource {
   }
 
   /**
-   * Update the default classification level for a space (B200).
+   * Updates the default classification level of a space (B200).
    *
-   * The server returns 204 with no body; the resource discards the empty
-   * response. Pass `{ id: '<classification-level-id>' }`.
+   * The server returns 204 with no response body, and the resource method ignores the empty
+   * response. Give `{ id: '<classification-level-id>' }`.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-classification-level/#api-spaces-id-classification-level-default-put
    */
@@ -207,10 +209,10 @@ export class SpacesResource {
   }
 
   /**
-   * Delete (clear) the default classification level for a space (B198).
+   * Deletes (clears) the default classification level of a space (B198).
    *
-   * Returns 204 with no body. After deletion, content in the space falls
-   * back to the tenant-wide default classification.
+   * Returns 204 with no response body. After you delete the level, the content in the space uses
+   * the default classification of the tenant.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-classification-level/#api-spaces-id-classification-level-default-delete
    */
@@ -224,12 +226,11 @@ export class SpacesResource {
   // ── content labels (B201) ─────────────────────────────────────────────────
 
   /**
-   * List labels applied to content within a space (single page) (B201).
+   * Gets one page of the labels on the content in a space (B201).
    *
-   * Distinct from `listLabels` (B203, `/spaces/{id}/labels`): the
-   * `/content/labels` endpoint returns labels that appear on the space's
-   * pages / blog posts / attachments / etc., whereas `/labels` returns
-   * labels applied to the space entity itself.
+   * This method is different from `listLabels` (B203, `/spaces/{id}/labels`). The
+   * `/content/labels` endpoint returns the labels that are on the pages, blog posts, attachments,
+   * and other content of the space. The `/labels` endpoint returns the labels on the space itself.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-label/#api-spaces-id-content-labels-get
    */
@@ -248,7 +249,7 @@ export class SpacesResource {
   }
 
   /**
-   * Iterate every content label in a space across all pages (B201).
+   * Gets each content label in a space from all the pages (B201).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-label/#api-spaces-id-content-labels-get
    */
@@ -268,8 +269,8 @@ export class SpacesResource {
   // ── custom content (B202) ─────────────────────────────────────────────────
 
   /**
-   * List custom content of a given type inside a space (single page) (B202).
-   * `type` is required by the server.
+   * Gets one page of the custom content of a specified type in a space (B202).
+   * The server requires `type`.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-id-custom-content-get
    */
@@ -288,7 +289,7 @@ export class SpacesResource {
   }
 
   /**
-   * Iterate every custom-content entry in a space across all pages (B202).
+   * Gets each custom content entry in a space from all the pages (B202).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-id-custom-content-get
    */
@@ -312,7 +313,7 @@ export class SpacesResource {
   // stays self-contained for callers walking the full sub-resource graph.
 
   /**
-   * List labels applied directly to the space entity (single page) (B203).
+   * Gets one page of the labels that are directly on the space itself (B203).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-label/#api-spaces-id-labels-get
    */
@@ -331,7 +332,7 @@ export class SpacesResource {
   }
 
   /**
-   * Iterate every label on the space entity across all pages (B203).
+   * Gets each label on the space itself from all the pages (B203).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-label/#api-spaces-id-labels-get
    */
@@ -351,7 +352,7 @@ export class SpacesResource {
   // ── operations (B204) ─────────────────────────────────────────────────────
 
   /**
-   * Get the set of operations the calling user may perform on the space (B204).
+   * Gets the operations that the user who sends the request can do on the space (B204).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-id-operations-get
    */
@@ -366,7 +367,7 @@ export class SpacesResource {
   // ── pages in space (B205) ─────────────────────────────────────────────────
 
   /**
-   * List pages in a space (single page) (B205).
+   * Gets one page of the Confluence pages in a space (B205).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-id-pages-get
    */
@@ -388,7 +389,7 @@ export class SpacesResource {
   }
 
   /**
-   * Iterate every page in a space across all pages (B205).
+   * Gets each Confluence page in a space from all the pages (B205).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-id-pages-get
    */
@@ -407,11 +408,11 @@ export class SpacesResource {
   // ── permission assignments (B206) ─────────────────────────────────────────
 
   /**
-   * List per-space permission assignments (single page) (B206).
+   * Gets one page of the permission assignments of a space (B206).
    *
-   * Distinct from `/space-permissions` (which lists *available* permission
-   * definitions): this endpoint returns the (principal, operation) grants
-   * that have actually been issued on the named space.
+   * This endpoint is different from `/space-permissions`, which lists the *available* permission
+   * definitions. This endpoint returns the (principal, operation) grants that the named space
+   * has.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-id-permissions-get
    */
@@ -432,7 +433,7 @@ export class SpacesResource {
   }
 
   /**
-   * Iterate every permission assignment on a space across all pages (B206).
+   * Gets each permission assignment of a space from all the pages (B206).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-id-permissions-get
    */
@@ -452,7 +453,7 @@ export class SpacesResource {
   // ── role assignments (B207-B208) ──────────────────────────────────────────
 
   /**
-   * List role assignments on a space (single page) (B207).
+   * Gets one page of the role assignments of a space (B207).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-id-role-assignments-get
    */
@@ -471,7 +472,7 @@ export class SpacesResource {
   }
 
   /**
-   * Iterate every role assignment on a space across all pages (B207).
+   * Gets each role assignment of a space from all the pages (B207).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-id-role-assignments-get
    */
@@ -489,15 +490,14 @@ export class SpacesResource {
   }
 
   /**
-   * Set (overwrite) the role assignments on a space (B208).
+   * Sets (overwrites) the role assignments on a space (B208).
    *
-   * The request body is a JSON array of `{ principal, roleId }` entries;
-   * the server replaces the space's assignments wholesale with the provided
-   * list. Returns 200 with a `MultiEntityResult<SpaceRoleAssignment>`
-   * envelope — `results` is the server's confirmed, normalised set of
-   * assignments after the replace (principals are resolved, role IDs are
-   * canonicalised). Callers should treat the returned `results` as the
-   * authoritative post-write state rather than echoing back the request.
+   * The request body is a JSON array of `{ principal, roleId }` entries. The server replaces all
+   * the assignments of the space with the list that you give. The server returns 200 with a
+   * `MultiEntityResult<SpaceRoleAssignment>` envelope. `results` is the set of assignments that
+   * the server confirms after the replacement. In this set, the server resolves the principals and
+   * canonicalizes the role IDs. Callers should use the returned `results` as the authoritative
+   * set of assignments after the write request. They should not use the data that they sent.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-id-role-assignments-post
    */
@@ -523,10 +523,10 @@ export class SpacesResource {
   // current value, otherwise the server returns 409).
 
   /**
-   * List space properties (single page) (B209).
+   * Gets one page of space properties (B209).
    *
-   * `GET /spaces/{space-id}/properties` defines no `sort` parameter, so a
-   * `params.sort` (accepted by the shared params type) is not sent.
+   * `GET /spaces/{space-id}/properties` has no `sort` parameter. The shared TypeScript type for the
+   * parameters accepts `params.sort`, but the client does not send it.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space-properties/#api-spaces-space-id-properties-get
    */
@@ -549,10 +549,10 @@ export class SpacesResource {
   }
 
   /**
-   * Iterate every space property across all pages (B209).
+   * Gets each space property from all the pages (B209).
    *
-   * `GET /spaces/{space-id}/properties` defines no `sort` parameter, so a
-   * `params.sort` (accepted by the shared params type) is not sent.
+   * `GET /spaces/{space-id}/properties` has no `sort` parameter. The shared TypeScript type for the
+   * parameters accepts `params.sort`, but the client does not send it.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space-properties/#api-spaces-space-id-properties-get
    */
@@ -572,7 +572,7 @@ export class SpacesResource {
   }
 
   /**
-   * Create a space property (B210).
+   * Creates a space property (B210).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space-properties/#api-spaces-space-id-properties-post
    */
@@ -586,7 +586,7 @@ export class SpacesResource {
   }
 
   /**
-   * Get a single space property by property ID (B212).
+   * Gets the space property that has the specified property ID (B212).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space-properties/#api-spaces-space-id-properties-property-id-get
    */
@@ -599,11 +599,10 @@ export class SpacesResource {
   }
 
   /**
-   * Update a space property (B213).
+   * Updates a space property (B213).
    *
-   * Confluence enforces optimistic concurrency: `data.version.number` must
-   * be exactly one greater than the property's current version, otherwise
-   * the server returns 409.
+   * Confluence uses optimistic concurrency. `data.version.number` must be the current version of
+   * the property plus one. If it is not, the server returns 409.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space-properties/#api-spaces-space-id-properties-property-id-put
    */
@@ -621,7 +620,7 @@ export class SpacesResource {
   }
 
   /**
-   * Delete a space property by property ID (B211).
+   * Deletes the space property that has the specified property ID (B211).
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space-properties/#api-spaces-space-id-properties-property-id-delete
    */
@@ -635,12 +634,12 @@ export class SpacesResource {
   // ── internals ─────────────────────────────────────────────────────────────
 
   /**
-   * Build the shared path + query bag for `GET /spaces` (B196). Reused by both
-   * `list` and `listAll` so the param-omission rules stay in one place. The
-   * `cursor` param is intentionally excluded — `listAll` threads cursors
-   * itself, and `list` overlays its caller-supplied cursor after this helper
-   * returns. `ids`, `keys`, and `labels` are array parameters and are emitted
-   * as repeated query pairs; scalar filters stay in the query bag.
+   * Builds the shared URL path and query object for `GET /spaces` (B196). `list` and `listAll` use
+   * it, so one helper has the rules for the parameters that the client does not send. This helper
+   * leaves out the `cursor` parameter. `listAll` follows the cursors itself, and `list` adds the
+   * cursor of the caller after this helper returns. `ids`, `keys`, and `labels` are array
+   * parameters. The client sends each of them as one query parameter for each value. The scalar
+   * filters stay in the query object.
    */
   private buildSpaces(
     basePath: string,
@@ -667,9 +666,9 @@ export class SpacesResource {
   }
 
   /**
-   * Build the path + query bag for `GET /spaces/{id}/blogposts` (B197).
-   * `status` is `type: array` → repeated params baked into the path, not CSV
-   * (B1049).
+   * Builds the URL path and query object for `GET /spaces/{id}/blogposts` (B197). `status` has
+   * `type: array`. The client puts it in the URL path with one query parameter for each value and
+   * not as CSV (B1049).
    */
   private buildBlogPosts(
     basePath: string,
@@ -686,7 +685,7 @@ export class SpacesResource {
     return { path, query };
   }
 
-  /** Build the query bag for the label collections (B201, B203). */
+  /** Builds the query object for the label collections (B201, B203). */
   private buildLabelsQuery(
     params: ListSpaceContentLabelsParams | ListSpaceLabelsParams | undefined,
   ): Query {
@@ -699,7 +698,7 @@ export class SpacesResource {
     return query;
   }
 
-  /** Build the query bag for `GET /spaces/{id}/custom-content` (B202). */
+  /** Builds the query object for `GET /spaces/{id}/custom-content` (B202). */
   private buildCustomContentQuery(params: ListSpaceCustomContentParams): Query {
     const query: Query = {};
     query['type'] = params.type;
@@ -710,8 +709,9 @@ export class SpacesResource {
   }
 
   /**
-   * Build the path + query bag for `GET /spaces/{id}/pages` (B205). `status`
-   * is `type: array` → repeated params baked into the path, not CSV (B1049).
+   * Builds the URL path and query object for `GET /spaces/{id}/pages` (B205). `status` has
+   * `type: array`. The client puts it in the URL path with one query parameter for each value and
+   * not as CSV (B1049).
    */
   private buildPages(basePath: string, params: ListSpacePagesParams | undefined): PathAndQuery {
     const query: Query = {};
@@ -726,7 +726,7 @@ export class SpacesResource {
     return { path, query };
   }
 
-  /** Build the query bag for `GET /spaces/{id}/permissions` (B206). */
+  /** Builds the query object for `GET /spaces/{id}/permissions` (B206). */
   private buildPermissionsQuery(params: ListSpacePermissionAssignmentsParams | undefined): Query {
     const query: Query = {};
     if (params === undefined) return query;
@@ -735,7 +735,7 @@ export class SpacesResource {
     return query;
   }
 
-  /** Build the query bag for `GET /spaces/{id}/role-assignments` (B207). */
+  /** Builds the query object for `GET /spaces/{id}/role-assignments` (B207). */
   private buildRoleAssignmentsQuery(params: ListSpaceRoleAssignmentsParams | undefined): Query {
     const query: Query = {};
     if (params === undefined) return query;

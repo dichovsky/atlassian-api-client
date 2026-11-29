@@ -15,24 +15,24 @@ import type {
 } from '../types/space-permissions.js';
 
 /**
- * Resource for the Confluence v2 `space-permissions` API.
+ * The resource methods for the Confluence v2 `space-permissions` API.
  *
  * Endpoints:
- *  - `GET /space-permissions` — list the available space permissions defined
- *    in the organization. These are the permission *definitions* (id /
- *    displayName / description / requiredPermissionIds), not per-space
- *    assignments (those live under `/spaces/{id}/permissions`).
+ *  - `GET /space-permissions` — gets the available space permissions that the organization
+ *    defines. These are the permission *definitions* (id / displayName / description /
+ *    requiredPermissionIds). They are not the assignments for each space, which are in
+ *    `/spaces/{id}/permissions`.
  *
- *  - `POST /space-permissions/transition/access-removals` — bulk-remove access.
- *  - `GET  /space-permissions/transition/combinations` — list combinations.
- *  - `POST /space-permissions/transition/combinations` — generate combinations.
- *  - `POST /space-permissions/transition/role-assignments` — bulk-assign roles.
- *  - `GET  /space-permissions/transition/tasks/{taskId}` — poll task status.
+ *  - `POST /space-permissions/transition/access-removals` — removes access in bulk.
+ *  - `GET  /space-permissions/transition/combinations` — gets the combinations.
+ *  - `POST /space-permissions/transition/combinations` — generates the combinations.
+ *  - `POST /space-permissions/transition/role-assignments` — assigns roles in bulk.
+ *  - `GET  /space-permissions/transition/tasks/{taskId}` — gets the status of a task.
  *
- * Available on tenants with Role-Based Access Control. `list`/`listAll` return
- * the standard `{ results, _links }` cursor shape. The combinations endpoints
- * use a body `cursor` field (no `_links`) — `paginateCursor` does NOT apply
- * there; `listAllCombinations` uses its own hand-rolled body-cursor loop.
+ * This API is available on tenants that have Role-Based Access Control. `list`/`listAll` return
+ * the standard `{ results, _links }` cursor object. The combinations endpoints use a `cursor`
+ * field in the response body and have no `_links`. `paginateCursor` does NOT apply to them.
+ * `listAllCombinations` has its own loop for the body cursor.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space-permissions/
  */
@@ -42,7 +42,7 @@ export class SpacePermissionsResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** List the available space permissions (single page). */
+  /** Gets one page of the available space permissions. */
   async list(
     params?: ListSpacePermissionsParams,
   ): Promise<CursorPaginatedResponse<SpacePermission>> {
@@ -59,7 +59,7 @@ export class SpacePermissionsResource {
     return response.data;
   }
 
-  /** Iterate over every available space permission across all pages. */
+  /** Gets each available space permission from all the pages. */
   async *listAll(
     params?: Omit<ListSpacePermissionsParams, 'cursor'>,
   ): AsyncGenerator<SpacePermission> {
@@ -76,15 +76,15 @@ export class SpacePermissionsResource {
   // ── Transition API (B1031–B1035) ──────────────────────────────────────────
 
   /**
-   * Bulk-remove space permission access across a selection of spaces (B1031).
+   * Removes space permission access in bulk for a selection of spaces (B1031).
    *
-   * @experimental Atlassian marks the transition API experimental.
+   * @experimental Atlassian marks the transition API as experimental.
    *
-   * Submits an async task (`POST /space-permissions/transition/access-removals`,
-   * operationId: `bulkRemoveSpacePermissionAccess`). Poll the returned `taskId`
-   * with {@link getTransitionTaskStatus} to confirm completion.
+   * Starts an asynchronous task (`POST /space-permissions/transition/access-removals`,
+   * operationId: `bulkRemoveSpacePermissionAccess`). To make sure that the task is complete,
+   * monitor it with {@link getTransitionTaskStatus} and the returned `taskId`.
    *
-   * @returns 202 task envelope with `taskId`, `status`, and `statusUrl`.
+   * @returns The 202 task envelope that has `taskId`, `status`, and `statusUrl`.
    */
   async bulkRemoveAccess(data: BulkRemoveAccessRequest): Promise<BulkTransitionTaskResponse> {
     const response = await this.transport.request<BulkTransitionTaskResponse>({
@@ -96,17 +96,17 @@ export class SpacePermissionsResource {
   }
 
   /**
-   * List the current page of unassigned permission combinations (B1032).
+   * Gets one page of the unassigned permission combinations (B1032).
    *
-   * @experimental Atlassian marks the transition API experimental.
+   * @experimental Atlassian marks the transition API as experimental.
    *
    * `GET /space-permissions/transition/combinations`,
    * operationId: `listSpacePermissionCombinations`.
    *
-   * Cursor-paginated (1-250 per page, server default 25). Use
-   * {@link listAllCombinations} to iterate all pages. The combinations table
-   * is populated by {@link generateCombinations}; before the first run
-   * `results` may be empty.
+   * This endpoint uses cursor pagination. You can request 1-250 items for each page, and the server
+   * default is 25. To get all the pages, use {@link listAllCombinations}.
+   * {@link generateCombinations} fills the combinations table. Before the first run, `results` can
+   * be empty.
    */
   async listCombinations(
     params?: ListSpacePermissionCombinationsParams,
@@ -125,12 +125,12 @@ export class SpacePermissionsResource {
   }
 
   /**
-   * Iterate over every permission combination across all pages (B1032).
+   * Gets each permission combination from all the pages (B1032).
    *
-   * @experimental Uses Atlassian's experimental transition API.
+   * @experimental This method uses the experimental transition API of Atlassian.
    *
-   * Async generator wrapping cursor pagination over
-   * `GET /space-permissions/transition/combinations`.
+   * This async generator gets the pages of `GET /space-permissions/transition/combinations` with
+   * cursor pagination.
    */
   async *listAllCombinations(
     params?: Omit<ListSpacePermissionCombinationsParams, 'cursor'>,
@@ -159,15 +159,15 @@ export class SpacePermissionsResource {
   }
 
   /**
-   * Trigger generation of the permission-combinations table (B1033).
+   * Starts the task that generates the permission-combinations table (B1033).
    *
-   * @experimental Atlassian marks the transition API experimental.
+   * @experimental Atlassian marks the transition API as experimental.
    *
-   * Submits an async task (`POST /space-permissions/transition/combinations`,
-   * operationId: `generateSpacePermissionCombinations`). No request body is
-   * required. Poll the returned `taskId` with {@link getTransitionTaskStatus}.
+   * The task is asynchronous (`POST /space-permissions/transition/combinations`,
+   * operationId: `generateSpacePermissionCombinations`). This request needs no request body. To
+   * monitor the task, use {@link getTransitionTaskStatus} with the returned `taskId`.
    *
-   * @returns 202 task envelope with `taskId`, `status`, and `statusUrl`.
+   * @returns The 202 task envelope that has `taskId`, `status`, and `statusUrl`.
    */
   async generateCombinations(): Promise<BulkTransitionTaskResponse> {
     const response = await this.transport.request<BulkTransitionTaskResponse>({
@@ -178,15 +178,15 @@ export class SpacePermissionsResource {
   }
 
   /**
-   * Bulk-assign space permission roles across a selection of spaces (B1034).
+   * Assigns space permission roles in bulk for a selection of spaces (B1034).
    *
-   * @experimental Atlassian marks the transition API experimental.
+   * @experimental Atlassian marks the transition API as experimental.
    *
-   * Submits an async task (`POST /space-permissions/transition/role-assignments`,
-   * operationId: `bulkAssignSpacePermissionRoles`). Poll the returned `taskId`
-   * with {@link getTransitionTaskStatus} to confirm completion.
+   * Starts an asynchronous task (`POST /space-permissions/transition/role-assignments`,
+   * operationId: `bulkAssignSpacePermissionRoles`). To make sure that the task is complete,
+   * monitor it with {@link getTransitionTaskStatus} and the returned `taskId`.
    *
-   * @returns 202 task envelope with `taskId`, `status`, and `statusUrl`.
+   * @returns The 202 task envelope that has `taskId`, `status`, and `statusUrl`.
    */
   async bulkAssignRoles(data: BulkAssignRolesRequest): Promise<BulkTransitionTaskResponse> {
     const response = await this.transport.request<BulkTransitionTaskResponse>({
@@ -198,15 +198,15 @@ export class SpacePermissionsResource {
   }
 
   /**
-   * Poll the status of an async space-permission transition task (B1035).
+   * Gets the status of an asynchronous space-permission transition task (B1035).
    *
-   * @experimental Atlassian marks the transition API experimental.
+   * @experimental Atlassian marks the transition API as experimental.
    *
    * `GET /space-permissions/transition/tasks/{taskId}`,
    * operationId: `getSpacePermissionTransitionTaskStatus`.
    *
-   * @param taskId - The task ID returned by `bulkRemoveAccess`,
-   *   `generateCombinations`, or `bulkAssignRoles`.
+   * @param taskId - The task ID that `bulkRemoveAccess`, `generateCombinations`, or
+   *   `bulkAssignRoles` returns.
    */
   async getTransitionTaskStatus(taskId: string): Promise<BulkTransitionTaskStatusResponse> {
     const response = await this.transport.request<BulkTransitionTaskStatusResponse>({

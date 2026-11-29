@@ -2,15 +2,16 @@ import type { Transport } from '../../core/types.js';
 import type { SpaceRoleMode } from '../types/space-roles.js';
 
 /**
- * Resource for the Confluence v2 space-role-mode API.
+ * The resource methods for the Confluence v2 space-role-mode API.
  *
  * Endpoints:
- *  - `GET /space-role-mode` — retrieve the tenant's space role mode.
+ *  - `GET /space-role-mode` — gets the space role mode of the tenant.
  *
- * Available on tenants with Role-Based Access Control (RBAC). The mode
- * indicates whether the site is still using pre-roles space permissions
- * (`PRE_ROLES`), is transitioning (`ROLES_TRANSITION`), or has fully
- * adopted the new role-based model (`ROLES`).
+ * This API is available on tenants that have Role-Based Access Control (RBAC). The mode has
+ * one of these values:
+ *  - `PRE_ROLES`: the site continues to use the pre-roles space permissions.
+ *  - `ROLES_TRANSITION`: the site is in transition to the new role-based model.
+ *  - `ROLES`: the site has fully changed to the new role-based model.
  *
  * See https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space-roles/
  */
@@ -20,7 +21,7 @@ export class SpaceRoleModeResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** Retrieve the space role mode for the calling tenant. */
+  /** Gets the space role mode of the tenant. */
   async get(): Promise<SpaceRoleMode> {
     const response = await this.transport.request<SpaceRoleMode>({
       method: 'GET',
