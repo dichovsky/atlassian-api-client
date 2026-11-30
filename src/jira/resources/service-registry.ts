@@ -4,7 +4,7 @@ import { appendRepeatedParams } from '../../core/query.js';
 
 /**
  * A service tier from the Atlassian Connect service registry.
- * Spec: `ServiceRegistryTier`.
+ * In the spec, this is `ServiceRegistryTier`.
  */
 export interface ServiceRegistryTier {
   readonly id?: string;
@@ -16,9 +16,9 @@ export interface ServiceRegistryTier {
 
 /**
  * A service entry from the Atlassian Connect service registry.
- * Spec: `ServiceRegistry`.
+ * In the spec, this is `ServiceRegistry`.
  *
- * NOTE: Base URL deviates from the standard `/rest/api/3/…` — this resource
+ * The API URL is different from the standard `/rest/api/3/…`. This resource
  * uses `/rest/atlassian-connect/1/…` (Atlassian Connect API).
  */
 export interface ServiceRegistryEntry {
@@ -31,10 +31,10 @@ export interface ServiceRegistryEntry {
 }
 
 /**
- * Jira Service Registry resource — GET /rest/atlassian-connect/1/service-registry.
+ * The Jira Service Registry resource for GET /rest/atlassian-connect/1/service-registry.
  *
- * @devnotes URL base: `/rest/atlassian-connect/1` (not `/rest/api/3`).
- *   This is the Atlassian Connect service registry API, used to look up
+ * @devnotes The URL path starts with `/rest/atlassian-connect/1`, not `/rest/api/3`.
+ *   This is the Atlassian Connect service registry API. You can use it to find the
  *   installed Connect apps and their metadata.
  */
 export class ServiceRegistryResource {
@@ -44,11 +44,12 @@ export class ServiceRegistryResource {
   ) {}
 
   /**
-   * Get service registry entries by service ID.
+   * Gets the service registry entries that have the specified service IDs.
    * GET /rest/atlassian-connect/1/service-registry
    *
-   * The `serviceIds` query parameter is **required** (`type: array`, min 1, max 20).
-   * Sent as repeated params: `?serviceIds=a&serviceIds=b`.
+   * The `serviceIds` query parameter is **necessary** (`type: array`, a minimum of 1 item and
+   * a maximum of 20 items). The SDK sends one query parameter for each ID:
+   * `?serviceIds=a&serviceIds=b`.
    *
    * @experimental Atlassian marks this operation as experimental.
    */

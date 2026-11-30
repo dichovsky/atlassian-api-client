@@ -5,7 +5,7 @@ import { paginateOffset, validatePageSize } from '../../core/pagination.js';
 
 // ─── Response types ────────────────────────────────────────────────────────
 
-/** Jira and JSM views supported by UI modification contexts. */
+/** The Jira and JSM views that a UI modification context can use. */
 export type UiModificationViewType =
   | 'GIC'
   | 'IssueView'
@@ -15,23 +15,23 @@ export type UiModificationViewType =
   | 'IssueViewAgentView'
   | 'IssueTransitionAgentView';
 
-/** Context in which a UI modification is applied (response shape). */
+/** The context in which Jira applies a UI modification (the response shape). */
 export interface UiModificationContextDetails {
   /**
    * The ID of the UI modification context.
-   * Spec: `readOnly` — present in responses; omit from request bodies.
+   * Spec: `readOnly`. The response has this property. Do not send it in a request body.
    */
   readonly id?: string;
   /**
-   * Whether a context is available.
-   * Spec: `readOnly` — present in responses; omit from request bodies.
+   * If true, the context is available.
+   * Spec: `readOnly`. The response has this property. Do not send it in a request body.
    */
   readonly isAvailable?: boolean;
-  /** The issue type ID of the context. Null is treated as a wildcard. */
+  /** The issue type ID of the context. A null value is a wildcard. */
   readonly issueTypeId?: string | null;
   /** The portal ID of the context (JSM only). */
   readonly portalId?: string;
-  /** The project ID of the context. Null is treated as a wildcard. */
+  /** The project ID of the context. A null value is a wildcard. */
   readonly projectId?: string | null;
   /** The request type ID of the context (JSM only). */
   readonly requestTypeId?: string;
@@ -40,19 +40,19 @@ export interface UiModificationContextDetails {
 }
 
 /**
- * Request body shape for a UI modification context.
+ * The shape of the request body for a UI modification context.
  *
- * Mirrors `UiModificationContextDetails` but omits `readOnly` fields
- * (`id`, `isAvailable`) that must not be sent to the server.
- * Spec: `UiModificationContextDetails` schema is `writeOnly: true`;
- * `id` and `isAvailable` inside it are `readOnly: true`.
+ * This type is the same as `UiModificationContextDetails`, but it does not have the `readOnly`
+ * properties (`id`, `isAvailable`). The caller must not send these properties to the server.
+ * Spec: The `UiModificationContextDetails` schema is `writeOnly: true`. In this schema, `id` and
+ * `isAvailable` are `readOnly: true`.
  */
 export interface UiModificationContextInput {
-  /** The issue type ID of the context. Null is treated as a wildcard. */
+  /** The issue type ID of the context. A null value is a wildcard. */
   readonly issueTypeId?: string | null;
   /** The portal ID of the context (JSM only). */
   readonly portalId?: string;
-  /** The project ID of the context. Null is treated as a wildcard. */
+  /** The project ID of the context. A null value is a wildcard. */
   readonly projectId?: string | null;
   /** The request type ID of the context (JSM only). */
   readonly requestTypeId?: string;
@@ -72,11 +72,11 @@ export interface UiModificationDetails {
   readonly description?: string;
   /** The data of the UI modification. */
   readonly data?: string;
-  /** List of contexts of the UI modification. */
+  /** The list of the contexts of the UI modification. */
   readonly contexts?: readonly UiModificationContextDetails[];
 }
 
-/** Response from POST /rest/api/3/uiModifications — only {id, self}. */
+/** The response from POST /rest/api/3/uiModifications. It has only {id, self}. */
 export interface UiModificationIdentifiers {
   /** The ID of the UI modification. */
   readonly id: string;
@@ -87,54 +87,58 @@ export interface UiModificationIdentifiers {
 // ─── Request body types ───────────────────────────────────────────────────
 
 /**
- * Body for POST /rest/api/3/uiModifications (create UI modification).
- * `name` is required; all other fields are optional.
+ * The request body for POST /rest/api/3/uiModifications (create UI modification).
+ * `name` is necessary. All other properties are optional.
  *
- * IMPORTANT: This is a DISTINCT schema from UpdateUiModificationDetails.
- * Create requires `name`; Update requires nothing.
+ * IMPORTANT: This schema is DIFFERENT from UpdateUiModificationDetails.
+ * `name` is necessary for the create request. No property is necessary for the update request.
  */
 export interface CreateUiModificationDetails {
-  /** Required name (max 255 chars). */
+  /** The name. This property is necessary. The maximum length is 255 characters. */
   readonly name: string;
-  /** Optional data (max 50000 chars). */
+  /** The data. This property is optional. The maximum length is 50000 characters. */
   readonly data?: string;
-  /** Optional description (max 255 chars). */
+  /** The description. This property is optional. The maximum length is 255 characters. */
   readonly description?: string;
-  /** Optional list of contexts (max 1000). Omits readOnly fields. */
+  /**
+   * The list of contexts. This property is optional. The maximum is 1000 contexts. The items do not
+   * have the readOnly properties.
+   */
   readonly contexts?: readonly UiModificationContextInput[];
 }
 
 /**
- * Body for PUT /rest/api/3/uiModifications/{uiModificationId} (update UI modification).
- * All fields are optional; only provided fields are updated.
+ * The request body for PUT /rest/api/3/uiModifications/{uiModificationId} (update UI modification).
+ * All properties are optional. The server updates only the properties that the caller gives.
  *
- * IMPORTANT: This is a DISTINCT schema from CreateUiModificationDetails.
- * Update requires nothing; Create requires `name`.
+ * IMPORTANT: This schema is DIFFERENT from CreateUiModificationDetails.
+ * No property is necessary for the update request. `name` is necessary for the create request.
  */
 export interface UpdateUiModificationDetails {
-  /** Optional name (max 255 chars). */
+  /** The name. This property is optional. The maximum length is 255 characters. */
   readonly name?: string;
-  /** Optional data (max 50000 chars). */
+  /** The data. This property is optional. The maximum length is 50000 characters. */
   readonly data?: string;
-  /** Optional description (max 255 chars). */
+  /** The description. This property is optional. The maximum length is 255 characters. */
   readonly description?: string;
   /**
-   * Optional list of contexts (max 1000).
-   * When provided, replaces all existing contexts. Omits readOnly fields.
+   * The list of contexts. This property is optional. The maximum is 1000 contexts. If the caller
+   * gives this property, it replaces all the contexts that the UI modification has. The items do
+   * not have the readOnly properties.
    */
   readonly contexts?: readonly UiModificationContextInput[];
 }
 
 // ─── Query param interfaces ───────────────────────────────────────────────
 
-/** Query parameters for GET /rest/api/3/uiModifications. */
+/** The query parameters for GET /rest/api/3/uiModifications. */
 export interface ListUiModificationsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
   /**
-   * Comma-separated expand options.
-   * `data` — returns UI modification data.
-   * `contexts` — returns UI modification contexts.
+   * A CSV list of expand options.
+   * `data`: returns the UI modification data.
+   * `contexts`: returns the UI modification contexts.
    */
   readonly expand?: string;
 }
@@ -142,12 +146,12 @@ export interface ListUiModificationsParams {
 // ─── Resource class ───────────────────────────────────────────────────────
 
 /**
- * Jira UI Modifications resource — B787-B790.
+ * The Jira UI modifications resource (B787-B790).
  *
- * Covers the `/rest/api/3/uiModifications` surface: paginated listing,
+ * The resource has methods for the `/rest/api/3/uiModifications` endpoints: the paginated list,
  * create, update, and delete.
  *
- * Note: UI modifications can only be created/modified by Forge apps.
+ * Only Forge apps can create or change UI modifications.
  */
 export class UiModificationsResource {
   constructor(
@@ -156,7 +160,7 @@ export class UiModificationsResource {
   ) {}
 
   /**
-   * B787: List UI modifications with offset pagination.
+   * B787: Gets one page of the UI modifications. The method uses offset pagination.
    * GET /rest/api/3/uiModifications
    */
   async list(
@@ -173,7 +177,7 @@ export class UiModificationsResource {
   }
 
   /**
-   * B787: Iterate every UI modification. Delegates to {@link paginateOffset}.
+   * B787: Gets each UI modification from all the pages. It uses {@link paginateOffset}.
    */
   async *listAll(
     params?: Omit<ListUiModificationsParams, 'startAt'>,
@@ -189,9 +193,10 @@ export class UiModificationsResource {
   }
 
   /**
-   * B788: Create a UI modification.
+   * B788: Creates a UI modification.
    * POST /rest/api/3/uiModifications
-   * Returns `UiModificationIdentifiers` ({id, self}) — NOT the full object.
+   * The method returns `UiModificationIdentifiers` ({id, self}). It does NOT return the full
+   * object.
    */
   async create(data: CreateUiModificationDetails): Promise<UiModificationIdentifiers> {
     const body: Record<string, unknown> = {
@@ -210,7 +215,7 @@ export class UiModificationsResource {
   }
 
   /**
-   * B790: Update a UI modification. Returns void (204 No Content).
+   * B790: Updates a UI modification. The method returns void (204 No Content).
    * PUT /rest/api/3/uiModifications/{uiModificationId}
    */
   async update(uiModificationId: string, data: UpdateUiModificationDetails): Promise<void> {
@@ -228,7 +233,7 @@ export class UiModificationsResource {
   }
 
   /**
-   * B789: Delete a UI modification. Returns void (204 No Content).
+   * B789: Deletes a UI modification. The method returns void (204 No Content).
    * DELETE /rest/api/3/uiModifications/{uiModificationId}
    */
   async delete(uiModificationId: string): Promise<void> {

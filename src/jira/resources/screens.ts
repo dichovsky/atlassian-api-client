@@ -8,7 +8,8 @@ import { appendRepeatedParams } from '../../core/query.js';
 
 /**
  * The scope of a screen or permission scheme.
- * Spec: `Scope` schema — `type` is a closed enum; `project` follows `ProjectDetails`.
+ * The spec `Scope` schema has this shape. The `type` property is a closed enum.
+ * The `project` property has the shape of `ProjectDetails`.
  */
 export interface ScreenScope {
   readonly type?: 'PROJECT' | 'TEMPLATE';
@@ -27,7 +28,7 @@ export interface Screen {
   readonly description?: string;
   readonly id?: number;
   readonly name?: string;
-  /** The scope of the screen. Spec: `Scope` object. */
+  /** The scope of the screen. In the spec, this is a `Scope` object. */
   readonly scope?: ScreenScope;
 }
 
@@ -43,7 +44,7 @@ export interface ScreenableField {
   readonly name?: string;
 }
 
-/** A screen-tab cross-reference (returned by GET /screens/tabs). */
+/** A pair of a screen and a tab, as GET /screens/tabs returns it. */
 export interface ScreenTabRef {
   readonly screenId?: number;
   readonly tabId?: number;
@@ -52,38 +53,38 @@ export interface ScreenTabRef {
 
 // ─── Request body types ───────────────────────────────────────────────────
 
-/** Body for POST /rest/api/3/screens (create screen). */
+/** Request body for POST /rest/api/3/screens (create screen). */
 export interface CreateScreenData {
-  /** Required screen name. */
+  /** The name of the screen. This property is necessary. */
   readonly name: string;
   readonly description?: string;
 }
 
-/** Body for PUT /rest/api/3/screens/{screenId} (update screen). */
+/** Request body for PUT /rest/api/3/screens/{screenId} (update screen). */
 export interface UpdateScreenData {
   readonly name?: string;
   readonly description?: string;
 }
 
-/** Body for POST /rest/api/3/screens/{screenId}/tabs (create tab). */
+/** Request body for POST /rest/api/3/screens/{screenId}/tabs (create tab). */
 export interface CreateScreenTabData {
-  /** Required tab name. */
+  /** The name of the tab. This property is necessary. */
   readonly name: string;
 }
 
-/** Body for PUT /rest/api/3/screens/{screenId}/tabs/{tabId} (rename tab). */
+/** Request body for PUT /rest/api/3/screens/{screenId}/tabs/{tabId} (change tab name). */
 export interface UpdateScreenTabData {
-  /** Required new tab name. */
+  /** The new name of the tab. This property is necessary. */
   readonly name: string;
 }
 
-/** Body for POST /rest/api/3/screens/{screenId}/tabs/{tabId}/fields (add field). */
+/** Request body for POST /rest/api/3/screens/{screenId}/tabs/{tabId}/fields (add field). */
 export interface AddFieldToTabData {
-  /** Required field ID. */
+  /** The ID of the field. This property is necessary. */
   readonly fieldId: string;
 }
 
-/** Body for POST /rest/api/3/screens/{screenId}/tabs/{tabId}/fields/{id}/move. */
+/** Request body for POST /rest/api/3/screens/{screenId}/tabs/{tabId}/fields/{id}/move. */
 export interface MoveFieldData {
   readonly after?: string;
   readonly position?: 'Earlier' | 'Later' | 'First' | 'Last';
@@ -91,17 +92,17 @@ export interface MoveFieldData {
 
 // ─── Query param interfaces ───────────────────────────────────────────────
 
-/** Ordering for GET /rest/api/3/screens (closed enum per the v3 spec). */
+/** The values that sort the results of GET /rest/api/3/screens. The v3 spec has a closed enum. */
 export type ScreensOrderBy = 'name' | '-name' | '+name' | 'id' | '-id' | '+id';
 
 /** Query parameters for GET /rest/api/3/screens. */
 export interface ListScreensParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter by screen IDs. */
+  /** The screen IDs to filter by. */
   readonly id?: number[];
   readonly queryString?: string;
-  /** Filter by scope. Spec: closed enum — `GLOBAL`, `TEMPLATE`, `PROJECT`. */
+  /** The scopes to filter by. The spec has a closed enum: `GLOBAL`, `TEMPLATE`, `PROJECT`. */
   readonly scope?: ('GLOBAL' | 'TEMPLATE' | 'PROJECT')[];
   readonly orderBy?: ScreensOrderBy;
 }
@@ -122,9 +123,9 @@ export interface ListAllTabsParams {
 // ─── Resource class ───────────────────────────────────────────────────────
 
 /**
- * Jira Screens resource — B746-B761.
+ * The Jira Screens resource for B746-B761.
  *
- * Covers the `/rest/api/3/screens` surface: paginated listing,
+ * It has the methods for the endpoints of `/rest/api/3/screens`: paginated lists,
  * CRUD, tabs, tab fields, field move, and add-to-default.
  */
 export class ScreensResource {
@@ -134,7 +135,7 @@ export class ScreensResource {
   ) {}
 
   /**
-   * B746: List screens with offset pagination.
+   * B746: Gets one page of screens. The method uses offset pagination.
    * GET /rest/api/3/screens
    */
   async list(params?: ListScreensParams): Promise<OffsetPaginatedResponse<Screen>> {
@@ -149,7 +150,7 @@ export class ScreensResource {
   }
 
   /**
-   * B746: Iterate every screen. Delegates to {@link paginateOffset}.
+   * B746: Gets each screen from all the pages. It uses {@link paginateOffset} to get the pages.
    */
   async *listAll(params?: Omit<ListScreensParams, 'startAt'>): AsyncGenerator<Screen> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
@@ -163,7 +164,7 @@ export class ScreensResource {
   }
 
   /**
-   * B747: Create a screen.
+   * B747: Creates a screen.
    * POST /rest/api/3/screens
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -180,7 +181,7 @@ export class ScreensResource {
   }
 
   /**
-   * B748: Delete a screen.
+   * B748: Deletes a screen.
    * DELETE /rest/api/3/screens/{screenId}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -193,7 +194,7 @@ export class ScreensResource {
   }
 
   /**
-   * B749: Update a screen.
+   * B749: Updates a screen.
    * PUT /rest/api/3/screens/{screenId}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -211,7 +212,7 @@ export class ScreensResource {
   }
 
   /**
-   * B750: List available fields for a screen.
+   * B750: Gets the available fields of a screen.
    * GET /rest/api/3/screens/{screenId}/availableFields
    */
   async listAvailableFields(screenId: number): Promise<ScreenableField[]> {
@@ -223,7 +224,7 @@ export class ScreensResource {
   }
 
   /**
-   * B751: List tabs for a screen.
+   * B751: Gets the tabs of a screen.
    * GET /rest/api/3/screens/{screenId}/tabs
    */
   async listTabs(screenId: number, projectKey?: string): Promise<ScreenableTab[]> {
@@ -238,7 +239,7 @@ export class ScreensResource {
   }
 
   /**
-   * B752: Create a tab on a screen.
+   * B752: Creates a tab on a screen.
    * POST /rest/api/3/screens/{screenId}/tabs
    */
   async createTab(screenId: number, data: CreateScreenTabData): Promise<ScreenableTab> {
@@ -251,7 +252,7 @@ export class ScreensResource {
   }
 
   /**
-   * B753: Delete a tab from a screen.
+   * B753: Deletes a tab from a screen.
    * DELETE /rest/api/3/screens/{screenId}/tabs/{tabId}
    */
   async deleteTab(screenId: number, tabId: number): Promise<void> {
@@ -262,7 +263,7 @@ export class ScreensResource {
   }
 
   /**
-   * B754: Rename a tab on a screen.
+   * B754: Changes the name of a tab on a screen.
    * PUT /rest/api/3/screens/{screenId}/tabs/{tabId}
    */
   async updateTab(
@@ -279,7 +280,7 @@ export class ScreensResource {
   }
 
   /**
-   * B755: List fields on a screen tab.
+   * B755: Gets the fields on a screen tab.
    * GET /rest/api/3/screens/{screenId}/tabs/{tabId}/fields
    */
   async listTabFields(
@@ -298,7 +299,7 @@ export class ScreensResource {
   }
 
   /**
-   * B756: Add a field to a screen tab.
+   * B756: Adds a field to a screen tab.
    * POST /rest/api/3/screens/{screenId}/tabs/{tabId}/fields
    */
   async addFieldToTab(
@@ -319,7 +320,7 @@ export class ScreensResource {
   }
 
   /**
-   * B757: Remove a field from a screen tab.
+   * B757: Removes a field from a screen tab.
    * DELETE /rest/api/3/screens/{screenId}/tabs/{tabId}/fields/{id}
    */
   async removeFieldFromTab(screenId: number, tabId: number, id: string): Promise<void> {
@@ -330,7 +331,7 @@ export class ScreensResource {
   }
 
   /**
-   * B758: Move a field on a screen tab.
+   * B758: Moves a field on a screen tab.
    * POST /rest/api/3/screens/{screenId}/tabs/{tabId}/fields/{id}/move
    */
   async moveField(screenId: number, tabId: number, id: string, data: MoveFieldData): Promise<void> {
@@ -345,7 +346,7 @@ export class ScreensResource {
   }
 
   /**
-   * B759: Move a tab on a screen.
+   * B759: Moves a tab on a screen.
    * POST /rest/api/3/screens/{screenId}/tabs/{tabId}/move/{pos}
    */
   async moveTab(screenId: number, tabId: number, pos: number): Promise<void> {
@@ -356,7 +357,7 @@ export class ScreensResource {
   }
 
   /**
-   * B760: Add a field to the default screen.
+   * B760: Adds a field to the default screen.
    * POST /rest/api/3/screens/addToDefault/{fieldId}
    */
   async addToDefault(fieldId: string): Promise<unknown> {
@@ -368,7 +369,7 @@ export class ScreensResource {
   }
 
   /**
-   * B761: List a page of screen tabs across screens (offset-paginated).
+   * B761: Gets one page of screen tabs across screens. The method uses offset pagination.
    * GET /rest/api/3/screens/tabs
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -385,13 +386,13 @@ export class ScreensResource {
   }
 
   /**
-   * B761: Iterate every screen tab across screens.
+   * B761: Gets each screen tab across screens from all the pages.
    *
-   * NOTE: The `/rest/api/3/screens/tabs` endpoint uses `maxResult` (no trailing
-   * 's') as its page-size query parameter. This differs from the standard Jira
-   * offset-pagination convention (`maxResults`). Because {@link paginateOffset}
-   * always injects `maxResults`, this generator drives the loop manually to
-   * emit the correct wire parameter.
+   * The `/rest/api/3/screens/tabs` endpoint uses `maxResult` (no trailing
+   * 's') as its page-size query parameter. This is different from the standard Jira
+   * offset pagination, which uses `maxResults`. Because {@link paginateOffset} always adds
+   * `maxResults` to the query, this generator runs its own loop. The loop sends the correct
+   * query parameter.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -440,7 +441,10 @@ function buildListQuery(
   return query;
 }
 
-/** Append the repeated `id` and `scope` (`type: array`) params to a screens path. */
+/**
+ * Adds the `id` and `scope` (`type: array`) query parameters to a screens URL path.
+ * It adds one query parameter for each value.
+ */
 function buildScreensPath(basePath: string, params: ListScreensParams | undefined): string {
   let path = appendRepeatedParams(basePath, 'id', params?.id);
   path = appendRepeatedParams(path, 'scope', params?.scope);
@@ -458,7 +462,10 @@ function buildListAllTabsQuery(
   return query;
 }
 
-/** Append the repeated `screenId` and `tabId` (`type: array`) params to a tabs path. */
+/**
+ * Adds the `screenId` and `tabId` (`type: array`) query parameters to a tabs URL path.
+ * It adds one query parameter for each value.
+ */
 function buildScreenTabsPath(basePath: string, params: ListAllTabsParams | undefined): string {
   let path = appendRepeatedParams(basePath, 'screenId', params?.screenId);
   path = appendRepeatedParams(path, 'tabId', params?.tabId);

@@ -6,19 +6,22 @@ import { ValidationError } from '../../core/errors.js';
 import { appendRepeatedParams } from '../../core/query.js';
 
 /**
- * A status as returned by the bulk-get/create/search endpoints.
+ * A status that the bulk get, create, and search endpoints return.
  *
- * Spec: `BulkJiraStatus`. `statusCategory` is a plain string enum (`TODO` |
- * `IN_PROGRESS` | `DONE`), distinct from the richer `StatusCategory` object
- * returned by the `/rest/api/3/status` and `/rest/api/3/statuses/search`
- * offset-paginated endpoints.
+ * Spec: `BulkJiraStatus`. `statusCategory` is a string enum (`TODO` | `IN_PROGRESS` | `DONE`), not
+ * an object. In the `/rest/api/3/status` endpoint, this property is a `StatusCategory` object,
+ * which has more properties. The `/rest/api/3/statuses/search` endpoint (offset pagination) returns
+ * this type.
  */
 export interface BulkJiraStatus {
   readonly id?: string;
   readonly name?: string;
   readonly description?: string;
   readonly statusCategory?: 'TODO' | 'IN_PROGRESS' | 'DONE';
-  /** Scope of the status (`GLOBAL` for company-managed, `PROJECT` for team-managed). */
+  /**
+   * The scope of the status (`GLOBAL` for company-managed projects, `PROJECT` for team-managed
+   * projects).
+   */
   readonly scope?: {
     readonly type: 'GLOBAL' | 'PROJECT';
     readonly project?: { readonly id: string };
@@ -27,7 +30,7 @@ export interface BulkJiraStatus {
 
 // ─── New types for extended endpoints (B777-B784) ───────────────────────────
 
-/** Request body entry for bulk-creating a status. */
+/** A status entry in the request body of a bulk create request. */
 export interface CreateStatusData {
   readonly name: string;
   readonly description?: string;
@@ -35,18 +38,20 @@ export interface CreateStatusData {
 }
 
 /**
- * Scope of statuses being created (B778).
+ * The scope of the statuses that the request creates (B778).
  *
- * Spec: `StatusScope` (required `type`). `GLOBAL` for company-managed projects,
- * `PROJECT` for team-managed projects; `project.id` is required when
- * `type === 'PROJECT'`.
+ * Spec: `StatusScope` (`type` is necessary). `GLOBAL` is for company-managed projects. `PROJECT` is
+ * for team-managed projects. The `project.id` property is necessary if `type === 'PROJECT'`.
  */
 export interface StatusScope {
   readonly type: 'GLOBAL' | 'PROJECT';
   readonly project?: { readonly id: string };
 }
 
-/** Request body entry for bulk-updating a status. Spec: `StatusUpdate` — `name` and `statusCategory` are required. */
+/**
+ * A status entry in the request body of a bulk update request.
+ * Spec: `StatusUpdate`. The spec makes `name` and `statusCategory` necessary.
+ */
 export interface UpdateStatusData {
   readonly id: string;
   readonly name: string;
@@ -54,42 +59,41 @@ export interface UpdateStatusData {
   readonly statusCategory: 'TODO' | 'IN_PROGRESS' | 'DONE';
 }
 
-/** Spec `StatusUpdate.statusCategory` enum. */
+/** The enum of `StatusUpdate.statusCategory` in the spec. */
 const STATUS_UPDATE_CATEGORIES: readonly string[] = ['TODO', 'IN_PROGRESS', 'DONE'];
 
 /**
- * A nested page of usage entries inside the usage-listing DTOs
- * (B780 issueTypeUsages, B781 projectUsages, B782 workflowUsages).
+ * A page of usage entries. The page is nested in the DTOs of the usage listings (B780
+ * issueTypeUsages, B781 projectUsages, B782 workflowUsages).
  *
- * These endpoints use `nextPageToken` (opaque cursor string) rather than the
- * standard offset model. The page is **nested** inside the response DTO under a
- * resource-specific key (`projects` / `workflows` / `issueTypes`), not at the
- * top level.
+ * These endpoints use `nextPageToken` (an opaque cursor string) and not the standard offset model.
+ * The page is **nested** in the response DTO. The key of the page is different in each response DTO
+ * (`projects` / `workflows` / `issueTypes`). The page is not at the top level.
  */
 export interface StatusUsagesPage<T> {
   readonly values: T[];
-  /** Opaque token for the next page; absent when there are no more results. */
+  /** The opaque cursor for the next page. The cursor is missing if there are no more results. */
   readonly nextPageToken?: string;
 }
 
-/** A single project-usage entry returned by B781. Spec: `StatusProjectUsage`. */
+/** One project-usage entry that B781 returns. Spec: `StatusProjectUsage`. */
 export interface StatusProjectUsage {
   readonly id: string;
 }
 
-/** A single workflow-usage entry returned by B782. Spec: `StatusWorkflowUsageWorkflow`. */
+/** One workflow-usage entry that B782 returns. Spec: `StatusWorkflowUsageWorkflow`. */
 export interface StatusWorkflowUsage {
   readonly id: string;
 }
 
-/** A single issue-type usage entry returned by B780. Spec: `StatusProjectIssueTypeUsage`. */
+/** One issue-type usage entry that B780 returns. Spec: `StatusProjectIssueTypeUsage`. */
 export interface StatusIssueTypeUsage {
   readonly id: string;
 }
 
 /**
- * Response DTO for B781 (`GET /statuses/{statusId}/projectUsages`).
- * Spec: `StatusProjectUsageDTO` — the page is nested under `projects`.
+ * The response DTO for B781 (`GET /statuses/{statusId}/projectUsages`).
+ * Spec: `StatusProjectUsageDTO`. The page is nested in the `projects` property.
  */
 export interface StatusProjectUsageDTO {
   readonly statusId?: string;
@@ -97,8 +101,8 @@ export interface StatusProjectUsageDTO {
 }
 
 /**
- * Response DTO for B782 (`GET /statuses/{statusId}/workflowUsages`).
- * Spec: `StatusWorkflowUsageDTO` — the page is nested under `workflows`.
+ * The response DTO for B782 (`GET /statuses/{statusId}/workflowUsages`).
+ * Spec: `StatusWorkflowUsageDTO`. The page is nested in the `workflows` property.
  */
 export interface StatusWorkflowUsageDTO {
   readonly statusId?: string;
@@ -106,9 +110,9 @@ export interface StatusWorkflowUsageDTO {
 }
 
 /**
- * Response DTO for B780
+ * The response DTO for B780
  * (`GET /statuses/{statusId}/project/{projectId}/issueTypeUsages`).
- * Spec: `StatusProjectIssueTypeUsageDTO` — the page is nested under `issueTypes`.
+ * Spec: `StatusProjectIssueTypeUsageDTO`. The page is nested in the `issueTypes` property.
  */
 export interface StatusProjectIssueTypeUsageDTO {
   readonly statusId?: string;
@@ -117,30 +121,33 @@ export interface StatusProjectIssueTypeUsageDTO {
 }
 
 /**
- * Query parameters for GET /rest/api/3/statuses/search (B784).
+ * The query parameters for GET /rest/api/3/statuses/search (B784).
  *
- * Uses standard Jira offset pagination (`startAt` / `maxResults`).
+ * The endpoint uses standard Jira offset pagination (`startAt` / `maxResults`).
  */
 export interface SearchStatusesParams {
-  /** Filter by project ID. */
+  /** The ID of the project to filter on. */
   readonly projectId?: string;
-  /** Pagination start offset (default 0). */
+  /** The start offset for pagination. The default is 0. */
   readonly startAt?: number;
-  /** Maximum number of statuses to return per page. */
+  /** The maximum number of statuses that the server returns for each page. */
   readonly maxResults?: number;
-  /** Text to match against status name. */
+  /** The text that the server compares with the status name. */
   readonly searchString?: string;
-  /** Filter by status category: `'TODO'`, `'IN_PROGRESS'`, or `'DONE'`. */
+  /** The status category to filter on: `'TODO'`, `'IN_PROGRESS'`, or `'DONE'`. */
   readonly statusCategory?: 'TODO' | 'IN_PROGRESS' | 'DONE';
-  /** Include global statuses when filtering by a project. Defaults to false. */
+  /**
+   * If true, the response includes the global statuses when the request filters by a project. The
+   * default is false.
+   */
   readonly includeGlobalStatuses?: boolean;
 }
 
-/** Query parameters for the usages endpoints (B780-B782). */
+/** The query parameters for the usages endpoints (B780-B782). */
 export interface StatusUsagesParams {
-  /** Opaque token returned by the previous page response. */
+  /** The opaque cursor that the response for the previous page returned. */
   readonly nextPageToken?: string;
-  /** Maximum number of items to return. */
+  /** The maximum number of items that the server returns. */
   readonly maxResults?: number;
 }
 
@@ -151,12 +158,12 @@ export class StatusesResource {
   ) {}
 
   /**
-   * Get statuses by ID (`getStatusesById`).
+   * Gets the statuses that have the specified IDs (`getStatusesById`).
    * GET /rest/api/3/statuses
    *
-   * The endpoint's `id` query parameter is **required** (`type: array`); the
-   * previous parameterless call always 400'd. To list every status instead,
-   * use the `status` resource (`GET /rest/api/3/status`).
+   * The `id` query parameter of the endpoint is **necessary** (`type: array`). The previous call
+   * without a parameter always got a 400 response. To get all the statuses, use the `status`
+   * resource (`GET /rest/api/3/status`).
    */
   async list(ids: readonly string[]): Promise<BulkJiraStatus[]> {
     if (!Array.isArray(ids) || ids.length === 0) {
@@ -177,10 +184,11 @@ export class StatusesResource {
   // ── Extended endpoints (B777-B784) ─────────────────────────────────────────
 
   /**
-   * B777: Bulk-delete statuses.
+   * B777: Deletes statuses in bulk.
    * DELETE /rest/api/3/statuses
    *
-   * Returns void (200 or 204 on success).
+   * The method returns void. The server sends the status code 200 or 204 if it completes the
+   * request.
    */
   async bulkDelete(params: { id: string[] }): Promise<void> {
     if (params.id === undefined || params.id.length === 0) {
@@ -199,10 +207,10 @@ export class StatusesResource {
   }
 
   /**
-   * B778: Bulk-create statuses.
+   * B778: Creates statuses in bulk.
    * POST /rest/api/3/statuses
    *
-   * Returns the created statuses.
+   * The method returns the statuses that the request created.
    */
   async bulkCreate(data: {
     scope: StatusScope;
@@ -223,10 +231,11 @@ export class StatusesResource {
   }
 
   /**
-   * B779: Bulk-update statuses.
+   * B779: Updates statuses in bulk.
    * PUT /rest/api/3/statuses
    *
-   * Returns void (200 or 204 on success).
+   * The method returns void. The server sends the status code 200 or 204 if it completes the
+   * request.
    */
   async bulkUpdate(data: { statuses: UpdateStatusData[] }): Promise<void> {
     if (data.statuses === undefined || data.statuses.length === 0) {
@@ -261,11 +270,11 @@ export class StatusesResource {
   }
 
   /**
-   * B780: Get issue-type usages for a status scoped to a project.
+   * B780: Gets the issue-type usages of a status in a project.
    * GET /rest/api/3/statuses/{statusId}/project/{projectId}/issueTypeUsages
    *
-   * Uses next-page-token cursor pagination (not offset). Pass the returned
-   * `nextPageToken` back in `params.nextPageToken` to retrieve subsequent pages.
+   * The method uses cursor pagination, and not offset pagination. To get the next page, put the
+   * `nextPageToken` from the response in `params.nextPageToken`.
    */
   async getIssueTypeUsages(
     statusId: string,
@@ -285,11 +294,11 @@ export class StatusesResource {
   }
 
   /**
-   * B781: Get project usages for a status.
+   * B781: Gets the project usages of a status.
    * GET /rest/api/3/statuses/{statusId}/projectUsages
    *
-   * Uses next-page-token cursor pagination. Pass the returned
-   * `nextPageToken` back in `params.nextPageToken` to retrieve subsequent pages.
+   * The method uses cursor pagination. To get the next page, put the `nextPageToken` from the
+   * response in `params.nextPageToken`.
    */
   async getProjectUsages(
     statusId: string,
@@ -308,11 +317,11 @@ export class StatusesResource {
   }
 
   /**
-   * B782: Get workflow usages for a status.
+   * B782: Gets the workflow usages of a status.
    * GET /rest/api/3/statuses/{statusId}/workflowUsages
    *
-   * Uses next-page-token cursor pagination. Pass the returned
-   * `nextPageToken` back in `params.nextPageToken` to retrieve subsequent pages.
+   * The method uses cursor pagination. To get the next page, put the `nextPageToken` from the
+   * response in `params.nextPageToken`.
    */
   async getWorkflowUsages(
     statusId: string,
@@ -331,11 +340,13 @@ export class StatusesResource {
   }
 
   /**
-   * B783: Get statuses by name.
+   * B783: Gets the statuses that have the specified names.
    * GET /rest/api/3/statuses/byNames
    *
-   * @param params.names Required list of status names (type:array — repeated `name=` params).
-   * @param params.projectId Optional project ID to scope the search (spec: optional query param).
+   * @param params.names The list of status names. This parameter is necessary (type:array). The SDK
+   *   sends one `name=` query parameter for each name.
+   * @param params.projectId The ID of the project that limits the search. This parameter is
+   *   optional (spec: optional query parameter).
    */
   async byNames(params: { names: string[]; projectId?: string }): Promise<BulkJiraStatus[]> {
     // The spec parameter is `name` (NOT `statusName`), required, 1–50 items and
@@ -352,10 +363,11 @@ export class StatusesResource {
   }
 
   /**
-   * B784: Search for statuses with optional filtering (offset-paginated).
+   * B784: Gets one page of the status search results, with optional filters. The method uses offset
+   * pagination.
    * GET /rest/api/3/statuses/search
    *
-   * Returns one page of results. For full iteration use {@link searchAll}.
+   * To get each status from all the pages, use {@link searchAll}.
    */
   async search(params?: SearchStatusesParams): Promise<OffsetPaginatedResponse<BulkJiraStatus>> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
@@ -369,8 +381,8 @@ export class StatusesResource {
   }
 
   /**
-   * B784: Iterate every status returned by `/statuses/search` across all pages.
-   * Delegates to {@link paginateOffset}.
+   * B784: Gets each status from all the pages of `/statuses/search`. It uses
+   * {@link paginateOffset}.
    */
   async *searchAll(params?: Omit<SearchStatusesParams, 'startAt'>): AsyncGenerator<BulkJiraStatus> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');

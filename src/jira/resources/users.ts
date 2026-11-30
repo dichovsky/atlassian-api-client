@@ -31,13 +31,13 @@ import type {
   SearchAllUsersParams,
 } from '../types.js';
 
-/** Query parameters for GET /rest/api/3/user and GET /rest/api/3/myself. */
+/** The query parameters for GET /rest/api/3/user and GET /rest/api/3/myself. */
 export interface GetUserParams {
-  /** Comma-separated expand list: `groups` (incl. nested), `applicationRoles`. */
+  /** A CSV list of expand options: `groups` (with the nested groups), `applicationRoles`. */
   readonly expand?: string;
 }
 
-/** Throw when a required `type: array` query parameter would be sent empty. */
+/** Throws an error if a necessary `type: array` query parameter has no values. */
 function requireValues(values: readonly string[], name: string): void {
   if (values.length === 0) throw new ValidationError(`${name} must contain at least one value`);
 }
@@ -48,7 +48,7 @@ export class UsersResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** Get a user by account ID. */
+  /** Gets the user that has the specified account ID. */
   async get(accountId: string, params?: GetUserParams): Promise<User> {
     const response = await this.transport.request<User>({
       method: 'GET',
@@ -58,7 +58,7 @@ export class UsersResource {
     return response.data;
   }
 
-  /** Get the currently authenticated user. */
+  /** Gets the user that the credentials of the client identify. */
   async getCurrentUser(params?: GetUserParams): Promise<User> {
     const response = await this.transport.request<User>({
       method: 'GET',
@@ -68,7 +68,7 @@ export class UsersResource {
     return response.data;
   }
 
-  /** Search for users by query string. */
+  /** Finds users with a query string. */
   async search(params: SearchUsersParams): Promise<User[]> {
     const query: Record<string, string | number | undefined> = {};
     if (params.query !== undefined) query['query'] = params.query;
@@ -84,7 +84,7 @@ export class UsersResource {
     return response.data;
   }
 
-  /** Delete a user by account ID (B797). */
+  /** Deletes the user that has the specified account ID (B797). */
   async deleteUser(accountId: string): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',
@@ -93,7 +93,7 @@ export class UsersResource {
     });
   }
 
-  /** Create a new user (B798). */
+  /** Creates a new user (B798). */
   async createUser(data: CreateUserData): Promise<User> {
     const response = await this.transport.request<User>({
       method: 'POST',
@@ -103,7 +103,7 @@ export class UsersResource {
     return response.data;
   }
 
-  /** Search for users assignable to issues in multiple projects (B799). */
+  /** Finds the users who can be assigned to issues in one or more projects (B799). */
   async assignableMultiProjectSearch(params: AssignableMultiProjectSearchParams): Promise<User[]> {
     const query: Record<string, string | number | undefined> = {};
     if (params.query !== undefined) query['query'] = params.query;
@@ -120,7 +120,7 @@ export class UsersResource {
     return response.data;
   }
 
-  /** Search for users assignable to issues in a project, or to one issue (B800). */
+  /** Finds the users who can be assigned to issues in a project, or to one issue (B800). */
   async assignableSearch(params: AssignableSearchParams): Promise<User[]> {
     const query: Record<string, string | number | boolean | undefined> = {
       project: params.project,
@@ -148,7 +148,7 @@ export class UsersResource {
   }
 
   /**
-   * Fetch multiple users by account ID (B801).
+   * Gets the users that have the specified account IDs (B801).
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -167,7 +167,7 @@ export class UsersResource {
   }
 
   /**
-   * Get account IDs for legacy usernames or keys (B802).
+   * Gets the account IDs for legacy usernames or keys (B802).
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -196,7 +196,7 @@ export class UsersResource {
     return response.data;
   }
 
-  /** Reset the default issue table columns for a user (B803). */
+  /** Resets the default issue table columns of a user (B803). */
   async resetColumns(accountId?: string): Promise<void> {
     const query: Record<string, string | undefined> = {};
     if (accountId !== undefined) query['accountId'] = accountId;
@@ -207,7 +207,7 @@ export class UsersResource {
     });
   }
 
-  /** Get the default issue table columns for a user (B804). */
+  /** Gets the default issue table columns of a user (B804). */
   async getColumns(accountId?: string): Promise<UserColumnItem[]> {
     const query: Record<string, string | undefined> = {};
     if (accountId !== undefined) query['accountId'] = accountId;
@@ -219,7 +219,10 @@ export class UsersResource {
     return response.data;
   }
 
-  /** Set columns in order. An empty array removes all default columns for this user. */
+  /**
+   * Sets the columns in the sequence of the array. An empty array removes all the default columns
+   * for this user.
+   */
   async setColumns(columns: string[], accountId?: string): Promise<void> {
     const query: Record<string, string | undefined> = {};
     if (accountId !== undefined) query['accountId'] = accountId;
@@ -234,7 +237,7 @@ export class UsersResource {
     });
   }
 
-  /** Get a user's email address by account ID (B806). */
+  /** Gets the email address of the user that has the specified account ID (B806). */
   async getEmail(accountId: string): Promise<UserEmailRecord> {
     const response = await this.transport.request<UserEmailRecord>({
       method: 'GET',
@@ -244,7 +247,7 @@ export class UsersResource {
     return response.data;
   }
 
-  /** Get email addresses for multiple users by account IDs (B807). */
+  /** Gets the email addresses of the users that have the specified account IDs (B807). */
   async bulkGetEmails(accountIds: string[]): Promise<BulkUserEmailsResponse> {
     requireValues(accountIds, 'accountIds');
     const response = await this.transport.request<BulkUserEmailsResponse>({
@@ -254,7 +257,7 @@ export class UsersResource {
     return response.data;
   }
 
-  /** Get the groups a user belongs to (B808). */
+  /** Gets the groups of a user (B808). */
   async getGroups(params: GetUserGroupsParams): Promise<UserGroupEntry[]> {
     const query: Record<string, string | undefined> = {
       accountId: params.accountId,
@@ -269,7 +272,7 @@ export class UsersResource {
     return response.data;
   }
 
-  /** Search for users with a specific permission (B809). */
+  /** Finds the users that have a specified permission (B809). */
   async getPermissionUsers(params: GetPermissionUsersParams = {}): Promise<User[]> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params.projectKey !== undefined) query['projectKey'] = params.projectKey;
@@ -288,7 +291,7 @@ export class UsersResource {
     return response.data;
   }
 
-  /** Returns a list of users matching a query string for use in a user picker (B810). */
+  /** Returns a list of the users that a query string finds, for use in a user picker (B810). */
   async picker(params: UserPickerParams): Promise<UserPickerResponse> {
     const query: Record<string, string | number | boolean | undefined> = { query: params.query };
     if (params.maxResults !== undefined) query['maxResults'] = params.maxResults;
@@ -307,7 +310,7 @@ export class UsersResource {
     return response.data;
   }
 
-  /** Returns the keys of all properties for a user (B811). */
+  /** Returns the keys of all the properties of a user (B811). */
   async listProperties(params: UserIdentifierParams = {}): Promise<UserPropertyKeys> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params.userKey !== undefined) query['userKey'] = params.userKey;
@@ -362,7 +365,7 @@ export class UsersResource {
     });
   }
 
-  /** Searches for users using structured query parameters (B815). */
+  /** Finds users with structured query parameters (B815). */
   async searchQuery(params: SearchUsersQueryParams = {}): Promise<UserSearchQueryResult> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params.query !== undefined) query['query'] = params.query;
@@ -376,7 +379,7 @@ export class UsersResource {
     return response.data;
   }
 
-  /** Searches for users by query and returns user keys (B816). */
+  /** Finds users with a query and returns their user keys (B816). */
   async searchQueryKey(params: SearchUsersQueryParams = {}): Promise<UserKeySearchQueryResult> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params.query !== undefined) query['query'] = params.query;
@@ -391,7 +394,10 @@ export class UsersResource {
     return response.data;
   }
 
-  /** Returns users who can be assigned to an issue based on view permissions (B817). */
+  /**
+   * Returns the users who have the permission to browse an issue, or the issues in a project
+   * (B817).
+   */
   async viewIssueSearch(params: ViewIssueSearchUsersParams = {}): Promise<User[]> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params.issueKey !== undefined) query['issueKey'] = params.issueKey;
@@ -424,10 +430,10 @@ export class UsersResource {
   }
 
   /**
-   * Returns a page of all users (B819), like {@link list}. The spec for
-   * GET /users/search declares only `startAt`, `maxResults` and `expand`;
-   * `query` and `username` are not part of it and do not filter. To search by
-   * name or email use {@link search} or {@link picker}.
+   * Returns a page of all users (B819). This method is almost the same as {@link list}. The spec
+   * for GET /users/search has only `startAt`, `maxResults`, and `expand`. `query` and `username`
+   * are not part of the spec, and they do not filter. To find users by name or email address, use
+   * {@link search} or {@link picker}.
    */
   async listSearch(params: SearchAllUsersParams = {}): Promise<User[]> {
     const query: Record<string, string | number | boolean | undefined> = {};
