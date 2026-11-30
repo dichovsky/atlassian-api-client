@@ -2,7 +2,7 @@ import type { Transport } from '../../core/types.js';
 import { encodePathSegment } from '../../core/path.js';
 
 /**
- * A Jira issue link type reference used in link requests.
+ * A Jira issue link type that the link requests use.
  * Spec: `IssueLinkType` schema (id, inward, name, outward, self).
  */
 export interface IssueLinkTypeRef {
@@ -14,13 +14,13 @@ export interface IssueLinkTypeRef {
 }
 
 /**
- * Key fields from a linked issue (response-only).
- * Spec: `Fields` schema — present on `LinkedIssue.fields` in GET responses.
+ * The key fields of a linked issue. They are in responses only.
+ * Spec: `Fields` schema. The `LinkedIssue.fields` property has this schema in GET responses.
  *
- * All sub-object fields (assignee, issueType, priority, status, timetracking)
- * are typed as `unknown` because the referenced sub-schemas (UserDetails,
- * IssueTypeDetails, Priority, StatusDetails, TimeTrackingDetails) live in
- * shared jira types outside this resource's scope.
+ * The type of all the sub-object fields (assignee, issueType, priority, status, timetracking) is
+ * `unknown`. The cause is that the sub-schemas of these fields (UserDetails, IssueTypeDetails,
+ * Priority, StatusDetails, TimeTrackingDetails) are in the shared Jira types. These shared types
+ * are outside the scope of this resource.
  */
 export interface LinkedIssueFields {
   /** The summary description of the linked issue. */
@@ -35,28 +35,28 @@ export interface LinkedIssueFields {
   readonly priority?: unknown;
   /** The status of the linked issue. */
   readonly status?: unknown;
-  /** Time tracking information for the linked issue. */
+  /** The time tracking information of the linked issue. */
   readonly timetracking?: unknown;
 }
 
 /**
- * A linked issue reference (inward or outward side of a link).
+ * The linked issue on the inward side or on the outward side of a link.
  * Spec: `LinkedIssue` schema (fields, id, key, self).
  */
 export interface LinkedIssue {
   readonly id?: string;
   readonly key?: string;
   readonly self?: string;
-  /** Key fields from the linked issue (response-only, not sent in requests). */
+  /** The key fields of the linked issue. They are in responses only. Requests do not have them. */
   readonly fields?: LinkedIssueFields;
 }
 
 /**
- * Comment to optionally attach to the outward issue of a new link.
- * Spec: `Comment` schema (additionalProperties: true, so extra fields are allowed).
+ * An optional comment to add to the outward issue of a new link.
+ * Spec: `Comment` schema (additionalProperties: true, so the schema allows more fields).
  *
- * Only writable fields are listed here; read-only response fields (author,
- * created, id, etc.) are omitted.
+ * This interface lists only the writable fields. It does not list the read-only response fields
+ * (for example author, created, and id).
  */
 export interface IssueLinkComment {
   /**
@@ -64,20 +64,20 @@ export interface IssueLinkComment {
    * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/
    */
   readonly body?: unknown;
-  /** Visibility restriction for the comment. */
+  /** The visibility restriction of the comment. */
   readonly visibility?: {
     readonly type?: string;
     readonly value?: string;
     readonly identifier?: string;
   };
-  /** Optional comment properties. */
+  /** The optional properties of the comment. */
   readonly properties?: readonly { readonly key: string; readonly value: unknown }[];
-  /** Allow any additional fields the server accepts. */
+  /** This index signature allows the other fields that the server accepts. */
   readonly [key: string]: unknown;
 }
 
 /**
- * An issue link instance returned by GET /rest/api/3/issueLink/{linkId}.
+ * An issue link that GET /rest/api/3/issueLink/{linkId} returns.
  * Spec: `IssueLink` schema.
  */
 export interface IssueLink {
@@ -89,27 +89,27 @@ export interface IssueLink {
 }
 
 /**
- * Request body for POST /rest/api/3/issueLink (B530).
+ * The request body for POST /rest/api/3/issueLink (B530).
  * Spec: `LinkIssueRequestJsonBean` schema.
  */
 export interface CreateIssueLinkData {
-  /** The type of link between the issues. Required. */
+  /** The type of link between the issues. This property is necessary. */
   readonly type: IssueLinkTypeRef;
-  /** The inward issue of the link. Required. */
+  /** The inward issue of the link. This property is necessary. */
   readonly inwardIssue: LinkedIssue;
-  /** The outward issue of the link. Required. */
+  /** The outward issue of the link. This property is necessary. */
   readonly outwardIssue: LinkedIssue;
   /** An optional comment to add to the outward issue. */
   readonly comment?: IssueLinkComment;
 }
 
 /**
- * Jira Issue Link resource — create/get/delete endpoints under
- * `/rest/api/3/issueLink` (B530-B532).
+ * The Jira Issue Link resource. Its resource methods create, get, and delete issue links. The
+ * endpoints start with `/rest/api/3/issueLink` (B530-B532).
  *
- * Issue links represent relationships between two issue instances,
- * e.g. "TEST-1 blocks TEST-2". Distinct from `IssueLinkTypeResource`
- * which manages the link type definitions (B533-B537).
+ * Issue links give the relationship between two issues (for example "TEST-1 blocks TEST-2"). This
+ * resource is different from `IssueLinkTypeResource`, which manages the definitions of the link
+ * types (B533-B537).
  */
 export class IssueLinkResource {
   constructor(
@@ -118,11 +118,11 @@ export class IssueLinkResource {
   ) {}
 
   /**
-   * B530: Create an issue link.
-   * POST /rest/api/3/issueLink
+   * B530: Creates an issue link.
+   * The route is POST /rest/api/3/issueLink.
    *
-   * Returns void — the spec 201 response has an empty body. To obtain
-   * the created link ID, query the linked issue's `issuelinks` field.
+   * Returns void. The 201 response in the spec has an empty body. To get the ID of the created
+   * link, read the `issuelinks` field of the linked issue.
    */
   async create(data: CreateIssueLinkData): Promise<void> {
     const body: Record<string, unknown> = {
@@ -141,8 +141,8 @@ export class IssueLinkResource {
   }
 
   /**
-   * B532: Get a single issue link by ID.
-   * GET /rest/api/3/issueLink/{linkId}
+   * B532: Gets the issue link that has the specified ID.
+   * The route is GET /rest/api/3/issueLink/{linkId}.
    */
   async get(linkId: string): Promise<IssueLink> {
     const response = await this.transport.request<IssueLink>({
@@ -153,10 +153,10 @@ export class IssueLinkResource {
   }
 
   /**
-   * B531: Delete an issue link.
-   * DELETE /rest/api/3/issueLink/{linkId}
+   * B531: Deletes an issue link.
+   * The route is DELETE /rest/api/3/issueLink/{linkId}.
    *
-   * Returns void (204 No Content on success).
+   * Returns void. On success, the server returns 204 No Content.
    */
   async delete(linkId: string): Promise<void> {
     await this.transport.request<undefined>({

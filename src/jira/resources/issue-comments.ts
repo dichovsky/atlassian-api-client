@@ -9,7 +9,7 @@ import type {
 } from '../types.js';
 import { validatePageSize } from '../../core/pagination.js';
 
-/** Paginated response for issue comments. */
+/** A paginated response that has the comments of an issue. */
 export interface IssueCommentsResponse {
   readonly comments: IssueComment[];
   readonly startAt: number;
@@ -17,50 +17,55 @@ export interface IssueCommentsResponse {
   readonly total: number;
 }
 
-/** Single property key entry as returned by GET /comment/{commentId}/properties. */
+/** One property key entry that GET /comment/{commentId}/properties returns. */
 export interface IssueCommentPropertyKey {
   readonly self: string;
   readonly key: string;
 }
 
-/** Response from GET /comment/{commentId}/properties. */
+/** The response of GET /comment/{commentId}/properties. */
 export interface IssueCommentPropertyKeys {
   readonly keys: readonly IssueCommentPropertyKey[];
 }
 
-/** A single comment property value retrieved by key. */
+/** One comment property that the caller gets by its key. */
 export interface IssueCommentProperty {
   readonly key: string;
   readonly value: unknown;
 }
 
-/** Request body for POST /comment/list — bulk fetch comments by IDs. */
+/**
+ * The request body for POST /comment/list. It gets many comments with one request, by their IDs.
+ */
 export interface BulkFetchIssueCommentsData {
-  /** Comment IDs to fetch (max 1000). The Jira API expects int64 IDs. */
+  /** The IDs of the comments to get. The maximum is 1000. The Jira API accepts only int64 IDs. */
   readonly ids: readonly number[];
 }
 
-/** Query parameters for POST /comment/list. */
+/** The query parameters for POST /comment/list. */
 export interface BulkFetchIssueCommentsParams {
-  /** Comma-separated expand list (e.g. `renderedBody,properties`). */
+  /** A comma-separated list of the items to expand (for example `renderedBody,properties`). */
   readonly expand?: string;
 }
 
-/** Query parameters for GET and POST /issue/{issueIdOrKey}/comment[/{id}]. */
+/** The query parameters for GET and POST /issue/{issueIdOrKey}/comment[/{id}]. */
 export interface IssueCommentExpandParams {
-  /** `renderedBody` returns the comment body rendered in HTML. */
+  /** The value `renderedBody` makes the server return the comment body as rendered HTML. */
   readonly expand?: string;
 }
 
-/** Query parameters for PUT /issue/{issueIdOrKey}/comment/{id}. */
+/** The query parameters for PUT /issue/{issueIdOrKey}/comment/{id}. */
 export interface UpdateIssueCommentParams extends IssueCommentExpandParams {
-  /** Whether users are notified of the update (server default `true`). */
+  /** If true, the server notifies the users of the update. The server default is `true`. */
   readonly notifyUsers?: boolean;
-  /** Edit despite screen security (Connect/Forge apps with Administer Jira only). */
+  /**
+   * If true, the server makes the edit also if the screen security prevents it. Only Connect and
+   * Forge apps that have Administer Jira can use this query parameter.
+   */
   readonly overrideEditableFlag?: boolean;
 }
 
-/** Paginated response from POST /comment/list (`PageBeanComment`). */
+/** The paginated response of POST /comment/list (`PageBeanComment`). */
 export interface BulkFetchIssueCommentsResponse {
   readonly values: readonly IssueComment[];
   readonly startAt: number;
@@ -71,21 +76,26 @@ export interface BulkFetchIssueCommentsResponse {
   readonly nextPage?: string;
 }
 
-/** Validate that `value` is a non-empty string; throws `ValidationError` otherwise. */
+/**
+ * Validates that `value` is a non-empty string. If the value is not a non-empty string, the
+ * function throws `ValidationError`.
+ */
 function requireNonEmpty(name: string, value: string): void {
   if (typeof value !== 'string' || value.length === 0) {
     throw new ValidationError(`${name} must be a non-empty string`);
   }
 }
 
-/** Jira Issue Comments resource — list, get, create, update, and delete comments on issues. */
+/**
+ * The Jira Issue Comments resource. It gets, creates, updates, and deletes the comments on issues.
+ */
 export class IssueCommentsResource {
   constructor(
     private readonly transport: Transport,
     private readonly baseUrl: string,
   ) {}
 
-  /** List comments for an issue. */
+  /** Gets one page of the comments of an issue. */
   async list(
     issueIdOrKey: string,
     params?: ListIssueCommentsParams,
@@ -106,7 +116,7 @@ export class IssueCommentsResource {
     return response.data;
   }
 
-  /** Get a single comment by ID. */
+  /** Gets the comment that has the specified ID. */
   async get(
     issueIdOrKey: string,
     commentId: string,
@@ -120,7 +130,7 @@ export class IssueCommentsResource {
     return response.data;
   }
 
-  /** Add a comment to an issue. */
+  /** Creates a comment on an issue. */
   async create(
     issueIdOrKey: string,
     data: CreateIssueCommentData,
@@ -135,7 +145,7 @@ export class IssueCommentsResource {
     return response.data;
   }
 
-  /** Update an existing comment. */
+  /** Updates an existing comment. */
   async update(
     issueIdOrKey: string,
     commentId: string,
@@ -155,7 +165,7 @@ export class IssueCommentsResource {
     return response.data;
   }
 
-  /** Delete a comment. */
+  /** Deletes a comment. */
   async delete(issueIdOrKey: string, commentId: string): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',
@@ -163,7 +173,10 @@ export class IssueCommentsResource {
     });
   }
 
-  /** List property keys for a comment (B356). GET /comment/{commentId}/properties. */
+  /**
+   * Gets the property keys of a comment (B356). The route is
+   * GET /comment/{commentId}/properties.
+   */
   async listProperties(commentId: string): Promise<IssueCommentPropertyKeys> {
     requireNonEmpty('commentId', commentId);
     const response = await this.transport.request<IssueCommentPropertyKeys>({
@@ -173,7 +186,10 @@ export class IssueCommentsResource {
     return response.data;
   }
 
-  /** Get a single comment property (B358). GET /comment/{commentId}/properties/{propertyKey}. */
+  /**
+   * Gets one comment property (B358). The route is
+   * GET /comment/{commentId}/properties/{propertyKey}.
+   */
   async getProperty(commentId: string, propertyKey: string): Promise<IssueCommentProperty> {
     requireNonEmpty('commentId', commentId);
     requireNonEmpty('propertyKey', propertyKey);
@@ -184,7 +200,10 @@ export class IssueCommentsResource {
     return response.data;
   }
 
-  /** Set/overwrite a comment property (B359). Value is arbitrary JSON. Status 200 or 201. */
+  /**
+   * Sets a comment property (B359). If the property exists, the server replaces its value. The
+   * value is JSON that has no fixed type. The response status is 200 or 201.
+   */
   async setProperty(commentId: string, propertyKey: string, value: unknown): Promise<void> {
     requireNonEmpty('commentId', commentId);
     requireNonEmpty('propertyKey', propertyKey);
@@ -195,7 +214,10 @@ export class IssueCommentsResource {
     });
   }
 
-  /** Delete a comment property (B357). DELETE /comment/{commentId}/properties/{propertyKey}. */
+  /**
+   * Deletes a comment property (B357). The route is
+   * DELETE /comment/{commentId}/properties/{propertyKey}.
+   */
   async deleteProperty(commentId: string, propertyKey: string): Promise<void> {
     requireNonEmpty('commentId', commentId);
     requireNonEmpty('propertyKey', propertyKey);
@@ -206,10 +228,10 @@ export class IssueCommentsResource {
   }
 
   /**
-   * Bulk fetch comments by IDs (B360). POST /comment/list.
+   * Gets many comments with one request, by their IDs (B360). The route is POST /comment/list.
    *
    * Returns a `PageBeanComment` page (`values`, `startAt`, `maxResults`, `total`, `isLast`).
-   * Maximum 1000 IDs per request.
+   * The maximum is 1000 IDs for each request.
    */
   async bulkFetch(
     data: BulkFetchIssueCommentsData,

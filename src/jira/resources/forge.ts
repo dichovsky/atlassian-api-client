@@ -1,80 +1,98 @@
 import type { Transport } from '../../core/types.js';
 
 /**
- * A single project pin/unpin action for a Forge issue panel.
+ * One action that pins or unpins a Forge issue panel for one project.
  *
  * @remarks
- * Each entry pins or unpins the panel identified by the request's `moduleId`
- * to or from one project.
+ * Each entry pins the panel that the `moduleId` of the request identifies to one project, or
+ * unpins the panel from one project.
  */
 export interface ForgeProjectPinAction {
-  /** The action to perform on the project. */
+  /** The action to do on the project. */
   readonly action: 'PIN' | 'UNPIN';
-  /** The project ID or key to pin or unpin the panel to or from. */
+  /**
+   * The ID or key of the project. The action pins the panel to this project or unpins the panel
+   * from this project.
+   */
   readonly projectIdOrKey: string;
 }
 
-/** Request body for pinning/unpinning a Forge panel across projects in bulk (async). */
+/**
+ * The request body to pin or unpin a Forge panel for many projects in bulk. The processing is
+ * asynchronous.
+ */
 export interface BulkForgePanelPinData {
   /**
-   * The moduleId of the Forge panel, in the format
+   * The moduleId of the Forge panel. The format is
    * `ari:cloud:ecosystem::extension/{app-id}/{environment-id}/static/{module-key}`.
    */
   readonly moduleId: string;
-  /** The list of projects to pin or unpin the panel to or from. */
+  /** The list of projects, with the action (pin or unpin) for each project. */
   readonly projectList: ForgeProjectPinAction[];
 }
 
 /**
- * Response from POST /rest/api/3/forge/panel/action/bulk/async.
- * Returns a task ID that can be polled for completion status.
+ * The response of POST /rest/api/3/forge/panel/action/bulk/async.
+ * The response contains a task ID. The caller can monitor the status of the task with this ID until
+ * the task is complete.
  */
 export interface BulkForgeActionResponse {
   readonly taskId: string;
 }
 
-/** Request body for POST /rest/api/3/forge/panel/action/bulk/status. Spec: `ForgePanelProjectPinStatusRequest`. */
+/**
+ * The request body of POST /rest/api/3/forge/panel/action/bulk/status.
+ * Spec: `ForgePanelProjectPinStatusRequest`.
+ */
 export interface BulkForgePanelPinStatusData {
   /**
-   * The moduleId of the Forge panel, in the format
+   * The moduleId of the Forge panel. The format is
    * `ari:cloud:ecosystem::extension/{app-id}/{environment-id}/static/{module-key}`.
    */
   readonly moduleId: string;
-  /** IDs or keys of the projects to check (at most 1000). */
+  /** The IDs or keys of the projects to check. The list cannot have more than 1000 entries. */
   readonly projectList: readonly string[];
 }
 
 /** The pin status of a Forge issue panel for one project. Spec: `ForgePanelProjectPinStatus`. */
 export interface ForgePanelProjectPinStatus {
-  /** Why the status could not be read for the project; absent/null on success. */
+  /**
+   * If Jira cannot read the status for the project, this property gives the cause. If Jira can
+   * read the status, this property is not in the response, or it is null.
+   */
   readonly error?: string | null;
-  /** Whether the panel is currently pinned to the project. */
+  /** If true, the panel is pinned to the project at this time. */
   readonly pinned?: boolean;
-  /** When the panel was pinned, in epoch milliseconds. */
+  /** The time when the panel was pinned, in epoch milliseconds. */
   readonly pinnedAt?: number;
-  /** The project ID or key supplied in the request. */
+  /** The project ID or key that the request gives. */
   readonly projectIdOrKey?: string;
 }
 
-/** Response from POST /rest/api/3/forge/panel/action/bulk/status. Spec: `ForgePanelProjectPinStatusResponse`. */
+/**
+ * The response of POST /rest/api/3/forge/panel/action/bulk/status.
+ * Spec: `ForgePanelProjectPinStatusResponse`.
+ */
 export interface BulkForgePanelPinStatusResponse {
-  /** The moduleId that was requested. */
+  /** The moduleId that the request gives. */
   readonly moduleId?: string;
-  /** One entry per requested project. */
+  /** One entry for each project in the request. */
   readonly statuses?: readonly ForgePanelProjectPinStatus[];
 }
 
 /**
- * Jira Forge resource — `/rest/api/3/forge/panel/action/bulk/{async,status}`.
+ * The resource for Jira Forge. Its methods send requests to
+ * `/rest/api/3/forge/panel/action/bulk/{async,status}`.
  *
  * @remarks
- * **Auth note:** This endpoint requires OAuth 2.0 (3LO) with the
- * `manage:jira-project` scope, or basic auth (admin API token).
- * Use `--auth-type bearer --token <OAUTH_TOKEN>` with a token
- * obtained via the Atlassian OAuth 2.0 flow.
+ * **Auth note:** To use these endpoints, you must use one of two authentication methods. The first
+ * is OAuth 2.0 (3LO) with the `manage:jira-project` scope. The second is basic authentication with
+ * the API token of an administrator.
+ * Use `--auth-type bearer --token <OAUTH_TOKEN>` with a token that you get from the Atlassian
+ * OAuth 2.0 flow.
  *
- * **URL base:** Uses the standard `/rest/api/3` base, not a separate Forge
- * tunnel URL. The Forge app must already be installed on the site.
+ * **URL base:** The resource uses the standard `/rest/api/3` base. It does not use a different
+ * Forge tunnel URL. The Forge app must be installed on the site before you use the resource.
  */
 export class ForgeResource {
   constructor(
@@ -83,12 +101,12 @@ export class ForgeResource {
   ) {}
 
   /**
-   * Pin or unpin a Forge issue panel across a batch of projects asynchronously.
+   * Pins or unpins a Forge issue panel in a group of projects. The operation is asynchronous.
    *
    * @remarks
-   * This is a project-level operation: the panel identified by `moduleId` is
-   * pinned to or unpinned from each project listed in `projectList`. Returns a
-   * task ID that can be used to poll for completion.
+   * This is a project-level operation. The panel that `moduleId` identifies is pinned to or
+   * unpinned from each project in `projectList`. The method returns a task ID. You can use the
+   * task ID to monitor the task until it is complete.
    */
   async bulkPanelAction(data: BulkForgePanelPinData): Promise<BulkForgeActionResponse> {
     const response = await this.transport.request<BulkForgeActionResponse>({
@@ -100,13 +118,13 @@ export class ForgeResource {
   }
 
   /**
-   * Get the pin status of a Forge issue panel for several projects.
+   * Gets the pin status of a Forge issue panel for a list of projects.
    * POST /rest/api/3/forge/panel/action/bulk/status (`getBulkPinStatus`).
    *
    * @remarks
-   * Read-only and synchronous; requires *Administer Jira*. Unknown or
-   * inaccessible projects are returned with `pinned: false` and the reason in
-   * `error` — the request itself still succeeds.
+   * The method is read-only and synchronous. The user must have the *Administer Jira* permission.
+   * The response has an entry for an unknown project or for a project that the user cannot access.
+   * The entry has `pinned: false` and the cause in `error`. The request does not fail.
    */
   async getBulkPinStatus(
     data: BulkForgePanelPinStatusData,

@@ -271,7 +271,7 @@ export class BoardsResource {
     private readonly transport: Transport,
     private readonly baseUrl: string,
     /**
-     * The base URL for the Jira Software "enhanced" (JSIS) endpoints (`/rest/software/1.0`). This
+     * The API URL for the Jira Software "enhanced" (JSIS) endpoints (`/rest/software/1.0`). This
      * parameter is optional so that code that constructs the resource without a client stays
      * compatible with earlier versions. If the caller omits it, the constructor replaces the agile
      * segment of `baseUrl` (`/rest/agile/1.0` → `/rest/software/1.0`) and uses the result.

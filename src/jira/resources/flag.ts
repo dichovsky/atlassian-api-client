@@ -1,34 +1,34 @@
 import type { Transport } from '../../core/types.js';
 import { encodePathSegment } from '../../core/path.js';
 
-/** Rollout configuration for a feature flag. Spec: `FeatureFlagRollout`. */
+/** The rollout configuration of a feature flag. Spec: `FeatureFlagRollout`. */
 export interface FeatureFlagRollout {
   readonly percentage?: number;
   readonly text?: string;
   readonly rules?: number;
 }
 
-/** Status of a feature flag in one environment. Spec: `FeatureFlagStatus`. */
+/** The status of a feature flag in one environment. Spec: `FeatureFlagStatus`. */
 export interface FeatureFlagStatus {
   readonly enabled: boolean;
   readonly defaultValue?: string;
   readonly rollout?: FeatureFlagRollout;
 }
 
-/** Summary information for a feature flag. Spec: `FeatureFlagSummary`. */
+/** The summary information of a feature flag. Spec: `FeatureFlagSummary`. */
 export interface FeatureFlagSummary {
   readonly url?: string;
   readonly status: FeatureFlagStatus;
   readonly lastUpdated: string;
 }
 
-/** Details of a single environment. Spec: `EnvironmentDetails`. */
+/** The details of one environment. Spec: `EnvironmentDetails`. */
 export interface EnvironmentDetails {
   readonly name: string;
   readonly type?: 'development' | 'testing' | 'staging' | 'production';
 }
 
-/** Per-environment details for a feature flag. Spec: `FeatureFlagDetails`. */
+/** The details of a feature flag in one environment. Spec: `FeatureFlagDetails`. */
 export interface FeatureFlagDetails {
   readonly url: string;
   readonly lastUpdated: string;
@@ -36,36 +36,38 @@ export interface FeatureFlagDetails {
   readonly status: FeatureFlagStatus;
 }
 
-/** Issue ID or keys association. Spec: `IssueIdOrKeysAssociation`. */
+/** An association that gives issue IDs or issue keys. Spec: `IssueIdOrKeysAssociation`. */
 export interface IssueIdOrKeysAssociation {
   readonly associationType: 'issueKeys' | 'issueIdOrKeys';
   readonly values: readonly string[];
 }
 
 /**
- * A Jira feature flag entity.
+ * A Jira feature flag.
  * Spec: `FeatureFlagData` (GET /rest/featureflags/0.1/flag/{featureFlagId}).
  */
 export interface FeatureFlag {
   readonly id: string;
-  /** Identifier users reference in source code. Required by spec. */
+  /** The identifier that users refer to in source code. The spec makes this property necessary. */
   readonly key: string;
   readonly updateSequenceId: number;
   readonly displayName?: string;
   readonly schemaVersion?: '1.0';
-  /** @deprecated Use `associations` instead per spec. */
+  /** @deprecated The spec says to use `associations` and not this property. */
   readonly issueKeys?: readonly string[];
   readonly associations?: readonly IssueIdOrKeysAssociation[];
-  /** Summary information for the flag. Spec type: `FeatureFlagSummary` (not `string`). */
+  /** The summary information of the flag. The spec type is `FeatureFlagSummary` (not `string`). */
   readonly summary: FeatureFlagSummary;
-  /** Per-environment details. Spec type: `FeatureFlagDetails[]`. */
+  /** The details for each environment. The spec type is `FeatureFlagDetails[]`. */
   readonly details: readonly FeatureFlagDetails[];
 }
 
 /**
- * Jira Feature Flags resource — GET and DELETE /rest/featureflags/0.1/flag/{featureFlagId}.
+ * The resource for Jira Feature Flags. Its methods send GET and DELETE requests to
+ * /rest/featureflags/0.1/flag/{featureFlagId}.
  *
- * Base URL: /rest/featureflags/0.1 (Jira Software DevInfo API — not /rest/api/3).
+ * The URL paths start with /rest/featureflags/0.1. This is the Jira Software DevInfo API. The URL
+ * paths do not start with /rest/api/3.
  */
 export class FlagResource {
   constructor(
@@ -74,8 +76,8 @@ export class FlagResource {
   ) {}
 
   /**
-   * Get a feature flag entity by ID.
-   * Returns the feature flag details stored via the Jira DevInfo API.
+   * Gets the feature flag that has the specified ID.
+   * Returns the feature flag details that are in the DevInfo storage of Jira.
    */
   async get(featureFlagId: string): Promise<FeatureFlag> {
     const response = await this.transport.request<FeatureFlag>({
@@ -86,8 +88,8 @@ export class FlagResource {
   }
 
   /**
-   * Delete a feature flag entity by ID.
-   * Removes the flag from Jira's DevInfo store.
+   * Deletes the feature flag that has the specified ID.
+   * Removes the flag from the DevInfo storage of Jira.
    */
   async delete(featureFlagId: string): Promise<void> {
     await this.transport.request<undefined>({

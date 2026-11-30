@@ -4,16 +4,16 @@ import type { OffsetPaginatedResponse } from '../../core/pagination.js';
 import { paginateOffset, validatePageSize } from '../../core/pagination.js';
 import { appendRepeatedParams } from '../../core/query.js';
 
-/** Details of a Jira field configuration. */
+/** A Jira field configuration. */
 export interface FieldConfiguration {
   readonly id: number;
   readonly name: string;
-  /** Always present in API responses — `required` in the spec schema. */
+  /** The API responses always have this property. In the spec schema, it is `required`. */
   readonly description: string;
   readonly isDefault?: boolean;
 }
 
-/** A single field entry within a field configuration. */
+/** One field entry in a field configuration. */
 export interface FieldConfigurationItem {
   readonly id: string;
   readonly description?: string;
@@ -22,52 +22,53 @@ export interface FieldConfigurationItem {
   readonly renderer?: string;
 }
 
-/** Query parameters for GET /rest/api/3/fieldconfiguration. */
+/** The query parameters of GET /rest/api/3/fieldconfiguration. */
 export interface ListFieldConfigurationsParams {
-  /** Pagination offset (default 0). */
+  /** The pagination offset. The default is 0. */
   readonly startAt?: number;
-  /** Page size (default 50). */
+  /** The maximum number of items on each page. The default is 50. */
   readonly maxResults?: number;
-  /** Filter by field configuration IDs. */
+  /** The field configuration IDs to filter by. */
   readonly id?: number[];
-  /** Whether to filter for the default configuration. */
+  /** If true, the server filters for the default configuration. */
   readonly isDefault?: boolean;
-  /** Substring match on name or description. */
+  /** The substring to find in the name or in the description. */
   readonly query?: string;
 }
 
-/** Query parameters for GET /rest/api/3/fieldconfiguration/{id}/fields. */
+/** The query parameters of GET /rest/api/3/fieldconfiguration/{id}/fields. */
 export interface ListFieldConfigurationItemsParams {
-  /** Pagination offset (default 0). */
+  /** The pagination offset. The default is 0. */
   readonly startAt?: number;
-  /** Page size (default 50). */
+  /** The maximum number of items on each page. The default is 50. */
   readonly maxResults?: number;
 }
 
-/** Request body for POST /rest/api/3/fieldconfiguration. */
+/** The request body of POST /rest/api/3/fieldconfiguration. */
 export interface CreateFieldConfigurationData {
   readonly name: string;
   readonly description?: string;
 }
 
-/** Request body for PUT /rest/api/3/fieldconfiguration/{id}. */
+/** The request body of PUT /rest/api/3/fieldconfiguration/{id}. */
 export interface UpdateFieldConfigurationData {
   readonly name: string;
   readonly description?: string;
 }
 
-/** Request body for PUT /rest/api/3/fieldconfiguration/{id}/fields. */
+/** The request body of PUT /rest/api/3/fieldconfiguration/{id}/fields. */
 export interface UpdateFieldConfigurationItemsData {
   readonly fieldConfigurationItems: FieldConfigurationItem[];
 }
 
 /**
- * Jira Issue Field Configurations resource — B908-B913.
+ * The Jira Issue Field Configurations resource (B908-B913).
  *
- * Covers the flat `/rest/api/3/fieldconfiguration` surface: paginated listing,
- * CRUD on configurations, and paginated read/update of field items within a
- * configuration. Each endpoint is documented as deprecated by Atlassian in
- * favour of the newer "Field schemes" API but remains available on Jira Cloud.
+ * The resource has methods for the flat `/rest/api/3/fieldconfiguration` group of endpoints. The
+ * methods get pages of configurations, and create, update, and delete configurations. They also
+ * get pages of the field items in a configuration, and update these items. Atlassian deprecates
+ * each endpoint, but the endpoints are available on Jira Cloud. The alternative is the newer
+ * "Field schemes" API.
  */
 export class FieldConfigurationResource {
   constructor(
@@ -76,10 +77,11 @@ export class FieldConfigurationResource {
   ) {}
 
   /**
-   * B908: List field configurations with offset pagination.
+   * B908: Gets one page of the field configurations. The method uses offset pagination.
    * GET /rest/api/3/fieldconfiguration
    *
-   * @deprecated Atlassian deprecates this operation; use field schemes (`JiraClient.config`, `/rest/api/3/config/fieldschemes`) instead.
+   * @deprecated Atlassian deprecates this operation. Use field schemes (`JiraClient.config`,
+   * `/rest/api/3/config/fieldschemes`) as the alternative.
    */
   async list(
     params?: ListFieldConfigurationsParams,
@@ -95,9 +97,11 @@ export class FieldConfigurationResource {
   }
 
   /**
-   * B908: Iterate every field configuration. Delegates to {@link paginateOffset}.
+   * B908: Gets each field configuration from all the pages. The method calls
+   * {@link paginateOffset}.
    *
-   * @deprecated Atlassian deprecates this operation; use field schemes (`JiraClient.config`, `/rest/api/3/config/fieldschemes`) instead.
+   * @deprecated Atlassian deprecates this operation. Use field schemes (`JiraClient.config`,
+   * `/rest/api/3/config/fieldschemes`) as the alternative.
    */
   async *listAll(
     params?: Omit<ListFieldConfigurationsParams, 'startAt'>,
@@ -113,10 +117,11 @@ export class FieldConfigurationResource {
   }
 
   /**
-   * B909: Create a field configuration.
+   * B909: Creates a field configuration.
    * POST /rest/api/3/fieldconfiguration
    *
-   * @deprecated Atlassian deprecates this operation; use field schemes (`JiraClient.config`, `/rest/api/3/config/fieldschemes`) instead.
+   * @deprecated Atlassian deprecates this operation. Use field schemes (`JiraClient.config`,
+   * `/rest/api/3/config/fieldschemes`) as the alternative.
    */
   async create(data: CreateFieldConfigurationData): Promise<FieldConfiguration> {
     const body: Record<string, unknown> = { name: data.name };
@@ -130,10 +135,11 @@ export class FieldConfigurationResource {
   }
 
   /**
-   * B910: Delete a field configuration. Returns void (204 No Content).
+   * B910: Deletes a field configuration. The method returns void (204 No Content).
    * DELETE /rest/api/3/fieldconfiguration/{id}
    *
-   * @deprecated Atlassian deprecates this operation; use field schemes (`JiraClient.config`, `/rest/api/3/config/fieldschemes`) instead.
+   * @deprecated Atlassian deprecates this operation. Use field schemes (`JiraClient.config`,
+   * `/rest/api/3/config/fieldschemes`) as the alternative.
    */
   async delete(id: number): Promise<void> {
     await this.transport.request<undefined>({
@@ -143,10 +149,11 @@ export class FieldConfigurationResource {
   }
 
   /**
-   * B911: Update a field configuration. Returns void (204 No Content).
+   * B911: Updates a field configuration. The method returns void (204 No Content).
    * PUT /rest/api/3/fieldconfiguration/{id}
    *
-   * @deprecated Atlassian deprecates this operation; use field schemes (`JiraClient.config`, `/rest/api/3/config/fieldschemes`) instead.
+   * @deprecated Atlassian deprecates this operation. Use field schemes (`JiraClient.config`,
+   * `/rest/api/3/config/fieldschemes`) as the alternative.
    */
   async update(id: number, data: UpdateFieldConfigurationData): Promise<void> {
     const body: Record<string, unknown> = { name: data.name };
@@ -159,10 +166,12 @@ export class FieldConfigurationResource {
   }
 
   /**
-   * B912: List fields in a field configuration with offset pagination.
+   * B912: Gets one page of the fields in a field configuration. The method uses offset
+   * pagination.
    * GET /rest/api/3/fieldconfiguration/{id}/fields
    *
-   * @deprecated Atlassian deprecates this operation; use field schemes (`JiraClient.config`, `/rest/api/3/config/fieldschemes`) instead.
+   * @deprecated Atlassian deprecates this operation. Use field schemes (`JiraClient.config`,
+   * `/rest/api/3/config/fieldschemes`) as the alternative.
    */
   async listFields(
     id: number,
@@ -179,9 +188,11 @@ export class FieldConfigurationResource {
   }
 
   /**
-   * B912: Iterate every field item in a configuration. Delegates to {@link paginateOffset}.
+   * B912: Gets each field item in a configuration from all the pages. The method calls
+   * {@link paginateOffset}.
    *
-   * @deprecated Atlassian deprecates this operation; use field schemes (`JiraClient.config`, `/rest/api/3/config/fieldschemes`) instead.
+   * @deprecated Atlassian deprecates this operation. Use field schemes (`JiraClient.config`,
+   * `/rest/api/3/config/fieldschemes`) as the alternative.
    */
   async *listAllFields(
     id: number,
@@ -198,10 +209,11 @@ export class FieldConfigurationResource {
   }
 
   /**
-   * B913: Update fields in a field configuration. Returns void (204 No Content).
+   * B913: Updates the fields in a field configuration. The method returns void (204 No Content).
    * PUT /rest/api/3/fieldconfiguration/{id}/fields
    *
-   * @deprecated Atlassian deprecates this operation; use field schemes (`JiraClient.config`, `/rest/api/3/config/fieldschemes`) instead.
+   * @deprecated Atlassian deprecates this operation. Use field schemes (`JiraClient.config`,
+   * `/rest/api/3/config/fieldschemes`) as the alternative.
    */
   async updateFields(id: number, data: UpdateFieldConfigurationItemsData): Promise<void> {
     await this.transport.request<undefined>({

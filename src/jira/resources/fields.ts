@@ -6,7 +6,7 @@ import { validatePageSize } from '../../core/pagination.js';
 import { appendRepeatedParams } from '../../core/query.js';
 import type { TaskProgressBeanObject } from './workflowscheme.js';
 
-/** JsonTypeBean — the schema of a Jira field. */
+/** The schema of a Jira field (JsonTypeBean). */
 export interface FieldSchema {
   readonly type: string;
   readonly system?: string;
@@ -17,20 +17,20 @@ export interface FieldSchema {
 }
 
 /**
- * A Jira field as returned by the paginated GET /field/search endpoint.
- * Spec: Field schema — required: id, name, schema.
- * Note: does NOT include `custom`, `orderable`, `navigable`, `searchable`,
- * `clauseNames`, or `scope` — those are part of FieldDetails (GET /field).
+ * A Jira field that the paginated GET /field/search endpoint returns.
+ * Spec: Field schema. The spec makes id, name, and schema necessary.
+ * This type does NOT include `custom`, `orderable`, `navigable`, `searchable`,
+ * `clauseNames`, or `scope`. These properties are part of FieldDetails (GET /field).
  */
 export interface Field {
   readonly id: string;
   readonly name: string;
-  /** Localized field name for the requesting user. */
+  /** The field name, translated for the user that sends the request. */
   readonly translatedName?: string;
   readonly schema: FieldSchema;
   readonly key?: string;
   readonly description?: string;
-  /** Localized field description for the requesting user. */
+  /** The field description, translated for the user that sends the request. */
   readonly translatedDescription?: string;
   readonly isLocked?: boolean;
   readonly isUnscreenable?: boolean;
@@ -47,9 +47,9 @@ export interface Field {
 }
 
 /**
- * A Jira field as returned by GET /field (all fields, flat array) and
- * POST /field (create custom field). Spec: FieldDetails schema.
- * Includes `custom`, `orderable`, `navigable`, `searchable`, `clauseNames`, `scope`.
+ * A Jira field that GET /field (all fields, flat array) and POST /field (create custom field)
+ * return. Spec: FieldDetails schema.
+ * This type includes `custom`, `orderable`, `navigable`, `searchable`, `clauseNames`, `scope`.
  */
 export interface FieldDetails {
   readonly id: string;
@@ -67,7 +67,10 @@ export interface FieldDetails {
   readonly schema?: FieldSchema;
 }
 
-/** Valid searcher keys for Jira custom fields. Spec: CustomFieldDefinitionJsonBean.searcherKey enum. */
+/**
+ * The searcher keys that Jira custom fields accept.
+ * Spec: CustomFieldDefinitionJsonBean.searcherKey enum.
+ */
 export type FieldSearcherKey =
   | 'com.atlassian.jira.plugin.system.customfieldtypes:cascadingselectsearcher'
   | 'com.atlassian.jira.plugin.system.customfieldtypes:daterange'
@@ -83,7 +86,7 @@ export type FieldSearcherKey =
   | 'com.atlassian.jira.plugin.system.customfieldtypes:userpickergroupsearcher'
   | 'com.atlassian.jira.plugin.system.customfieldtypes:versionsearcher';
 
-/** Request body for creating a new custom Jira field. */
+/** The request body that creates a new custom Jira field. */
 export interface CreateFieldData {
   readonly name: string;
   readonly description?: string;
@@ -91,7 +94,7 @@ export interface CreateFieldData {
   readonly searcherKey?: FieldSearcherKey;
 }
 
-/** Request body for updating an existing custom Jira field. */
+/** The request body that updates a custom Jira field. */
 export interface UpdateFieldData {
   readonly name?: string;
   readonly description?: string;
@@ -99,9 +102,9 @@ export interface UpdateFieldData {
 }
 
 /**
- * Valid orderBy values for GET /field/search.
- * Spec: contextsCount, lastUsed, name, screensCount, projectsCount (with optional +/- prefix).
- * The `| (string & {})` tail preserves autocomplete while still accepting arbitrary strings.
+ * The orderBy values that GET /field/search accepts.
+ * Spec: contextsCount, lastUsed, name, screensCount, projectsCount (with an optional +/- prefix).
+ * The `| (string & {})` tail keeps autocomplete, and the type also accepts all other strings.
  */
 export type FieldOrderBy =
   | 'contextsCount'
@@ -121,7 +124,7 @@ export type FieldOrderBy =
   | '+projectsCount'
   | (string & {});
 
-/** Query parameters for listing Jira fields. */
+/** The query parameters to get one page of Jira fields. */
 export interface ListFieldsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
@@ -130,7 +133,7 @@ export interface ListFieldsParams {
   readonly query?: string;
   readonly orderBy?: FieldOrderBy;
   readonly expand?: string;
-  /** Filter by project IDs. Spec: projectIds (int64[]). B446 */
+  /** The project IDs to filter by. Spec: projectIds (int64[]). B446 */
   readonly projectIds?: number[];
 }
 
@@ -143,10 +146,10 @@ export interface FieldContext {
   readonly isAnyIssueType: boolean;
 }
 
-/** Paginated page of FieldContext items. */
+/** One page of FieldContext items. */
 export type FieldContextPage = OffsetPaginatedResponse<FieldContext>;
 
-/** Query parameters for listing field contexts (B415). */
+/** The query parameters to get one page of field contexts (B415). */
 export interface ListFieldContextsParams {
   readonly isAnyIssueType?: boolean;
   readonly isGlobalContext?: boolean;
@@ -155,7 +158,7 @@ export interface ListFieldContextsParams {
   readonly maxResults?: number;
 }
 
-/** Request body for creating a custom field context (B416). */
+/** The request body that creates a custom field context (B416). */
 export interface CreateFieldContextData {
   readonly name: string;
   readonly description?: string;
@@ -163,7 +166,10 @@ export interface CreateFieldContextData {
   readonly issueTypeIds?: string[];
 }
 
-/** Response shape returned by POST /field/{fieldId}/context (CreateCustomFieldContext). B416 */
+/**
+ * The shape of the response that POST /field/{fieldId}/context returns
+ * (CreateCustomFieldContext). B416
+ */
 export interface CreatedFieldContext {
   readonly id?: string;
   readonly name: string;
@@ -172,13 +178,13 @@ export interface CreatedFieldContext {
   readonly issueTypeIds?: string[];
 }
 
-/** Request body for updating a custom field context (B418). */
+/** The request body that updates a custom field context (B418). */
 export interface UpdateFieldContextData {
   readonly name?: string;
   readonly description?: string;
 }
 
-/** A single custom field context option (B421). */
+/** One custom field context option (B421). */
 export interface FieldContextOption {
   readonly id: string;
   readonly value: string;
@@ -186,62 +192,70 @@ export interface FieldContextOption {
   readonly optionId?: string;
 }
 
-/** Paginated page of FieldContextOption items (B421). */
+/** One page of FieldContextOption items (B421). */
 export type FieldContextOptionPage = OffsetPaginatedResponse<FieldContextOption>;
 
-/** Query parameters for listing field context options (B421). */
+/** The query parameters to get one page of field context options (B421). */
 export interface ListFieldContextOptionsParams {
   readonly optionId?: number;
-  /** Case-insensitive literal substring of the option value. A blank query matches any value. */
+  /**
+   * A literal substring of the option value. The filter is case-insensitive. If the query is
+   * blank, all the values pass the filter.
+   */
   readonly query?: string;
   readonly onlyOptions?: boolean;
   readonly startAt?: number;
   readonly maxResults?: number;
 }
 
-/** A single option to create within a field context (B422). */
+/** One option to create in a field context (B422). */
 export interface FieldContextOptionCreateItem {
   readonly value: string;
   readonly disabled?: boolean;
   readonly optionId?: string;
 }
 
-/** Request body for bulk-creating custom field context options (B422). */
+/** The request body that creates many custom field context options in one request (B422). */
 export interface BulkCreateFieldContextOptionData {
   readonly options?: readonly FieldContextOptionCreateItem[];
 }
 
-/** Response envelope returned by POST /field/{fieldId}/context/{contextId}/option (B422). */
+/** The response body that POST /field/{fieldId}/context/{contextId}/option returns (B422). */
 export interface CreatedFieldContextOptionsList {
   readonly options?: readonly FieldContextOption[];
 }
 
-/** A single option to update within a field context (B423). */
+/** One option to update in a field context (B423). */
 export interface FieldContextOptionUpdateItem {
   readonly id: string;
   readonly value?: string;
   readonly disabled?: boolean;
 }
 
-/** Request body for bulk-updating custom field context options (B423). */
+/** The request body that updates many custom field context options in one request (B423). */
 export interface BulkUpdateFieldContextOptionData {
   readonly options?: readonly FieldContextOptionUpdateItem[];
 }
 
-/** Response envelope returned by PUT /field/{fieldId}/context/{contextId}/option (B423).
- * Note: the spec's `CustomFieldUpdatedContextOptionsList` wraps `CustomFieldOptionUpdate` items
- * (id + value? + disabled?), not the full `CustomFieldContextOption` shape. */
+/**
+ * The response body that PUT /field/{fieldId}/context/{contextId}/option returns (B423).
+ * In the spec, `CustomFieldUpdatedContextOptionsList` contains `CustomFieldOptionUpdate` items
+ * (id + value? + disabled?). The items do not have the full `CustomFieldContextOption` shape.
+ */
 export interface UpdatedFieldContextOptionsList {
   readonly options?: readonly FieldContextOptionUpdateItem[];
 }
 
-/** Query parameters for replacing a custom field option on issues (B425). */
+/** The query parameters to replace a custom field option on issues (B425). */
 export interface ReplaceContextOptionOnIssuesParams {
   readonly replaceWith?: number;
   readonly jql?: string;
 }
 
-/** Task progress result returned by DELETE /field/{fieldId}/context/{contextId}/option/{optionId}/issue (B425, 303). */
+/**
+ * The task progress result that
+ * DELETE /field/{fieldId}/context/{contextId}/option/{optionId}/issue returns (B425, 303).
+ */
 export interface TaskProgressBeanRemoveOptionFromIssuesResult {
   readonly id: string;
   readonly self: string;
@@ -262,7 +276,7 @@ export interface TaskProgressBeanRemoveOptionFromIssuesResult {
   };
 }
 
-/** Request body for reordering custom field context options (B426). */
+/** The request body that changes the sequence of custom field context options (B426). */
 export interface OrderFieldContextOptionsData {
   readonly customFieldOptionIds: readonly string[];
   readonly after?: string;
@@ -271,42 +285,49 @@ export interface OrderFieldContextOptionsData {
 
 // ── Issue-type mapping types (B419, B420, B429) ──────────────────────────────
 
-/** Request body for adding or removing issue types from a context (B419, B420). */
+/**
+ * The request body that adds issue types to a context or removes issue types from it (B419, B420).
+ */
 export interface FieldContextIssueTypeIdsBody {
   readonly issueTypeIds: readonly string[];
 }
 
 /**
- * Request body for adding issue types to a context (B419). Spec: `AddIssueTypesToContext`.
+ * The request body that adds issue types to a context (B419). Spec: `AddIssueTypesToContext`.
  *
  * @remarks
- * At least one of `issueTypeIds` or `isAnyIssueType` must be provided
- * (`issueTypeIds: []` counts as provided).
+ * The caller must give a minimum of one of `issueTypeIds` and `isAnyIssueType`.
+ * The value `issueTypeIds: []` counts as given.
  */
 export interface AddIssueTypesToContextBody {
-  /** The issue type IDs to add. Optional (and nullable) when `isAnyIssueType` is set. */
+  /**
+   * The issue type IDs to add. If `isAnyIssueType` is set, this property is optional and nullable.
+   */
   readonly issueTypeIds?: readonly string[] | null;
-  /** Whether to add or retain the any-issue-type mapping. Defaults to false. */
+  /** If true, the request adds or keeps the any-issue-type mapping. The default is false. */
   readonly isAnyIssueType?: boolean;
-  /** Default value for newly added mappings; if omitted, Jira copies the first existing mapping's default. */
+  /**
+   * The default value for the mappings that the request adds. If you do not give it, Jira copies
+   * the default of the first mapping that the context has.
+   */
   readonly defaultValue?: FieldContextDefaultValue;
 }
 
-/** A single mapping of a context to an issue type (B429). */
+/** One mapping of a context to an issue type (B429). */
 export interface FieldContextIssueTypeMapping {
   /** The ID of the context. */
   readonly contextId: string;
-  /** The ID of the issue type. Absent when isAnyIssueType is true. */
+  /** The ID of the issue type. It is missing if isAnyIssueType is true. */
   readonly issueTypeId?: string;
-  /** Whether the context applies to any issue type. */
+  /** If true, the context applies to all issue types. */
   readonly isAnyIssueType?: boolean;
 }
 
-/** Paginated page of FieldContextIssueTypeMapping items (B429). */
+/** One page of FieldContextIssueTypeMapping items (B429). */
 export type FieldContextIssueTypeMappingPage =
   OffsetPaginatedResponse<FieldContextIssueTypeMapping>;
 
-/** Query parameters for listing field context issue-type mappings (B429). */
+/** The query parameters to get one page of field context issue-type mappings (B429). */
 export interface ListFieldContextIssueTypeMappingParams {
   readonly contextId?: number[];
   readonly startAt?: number;
@@ -352,14 +373,14 @@ export interface ListFieldContextIssueTypeMappingParams {
 //   version.multiple   → FieldContextDefaultValueMultipleVersionPicker
 //   version.single     → FieldContextDefaultValueSingleVersionPicker
 
-/** Filter applied to user-picker autocomplete suggestions. */
+/** The filter for the autocomplete suggestions of a user picker. */
 export interface FieldContextUserFilter {
   readonly enabled: boolean;
   readonly groups?: readonly string[];
   readonly roleIds?: readonly number[];
 }
 
-/** type: `option.cascading` — cascading select list default. */
+/** type: `option.cascading`. The default value of a cascading select list. */
 export interface FieldContextDefaultValueCascadingOption {
   readonly type: 'option.cascading';
   readonly contextId: string;
@@ -367,21 +388,21 @@ export interface FieldContextDefaultValueCascadingOption {
   readonly cascadingOptionId?: string;
 }
 
-/** type: `option.multiple` — multi-select / checkbox default. */
+/** type: `option.multiple`. The default value of a multi-select list or a checkbox list. */
 export interface FieldContextDefaultValueMultipleOption {
   readonly type: 'option.multiple';
   readonly contextId: string;
   readonly optionIds: readonly string[];
 }
 
-/** type: `option.single` — single-select / radio-button default. */
+/** type: `option.single`. The default value of a single-select list or a radio-button list. */
 export interface FieldContextDefaultValueSingleOption {
   readonly type: 'option.single';
   readonly contextId: string;
   readonly optionId: string;
 }
 
-/** type: `single.user.select` — single user picker default. */
+/** type: `single.user.select`. The default value of a single user picker. */
 export interface FieldContextDefaultValueSingleUserPicker {
   readonly type: 'single.user.select';
   readonly contextId: string;
@@ -389,28 +410,28 @@ export interface FieldContextDefaultValueSingleUserPicker {
   readonly userFilter: FieldContextUserFilter;
 }
 
-/** type: `multi.user.select` — multi user picker default. */
+/** type: `multi.user.select`. The default value of a multi user picker. */
 export interface FieldContextDefaultValueMultiUserPicker {
   readonly type: 'multi.user.select';
   readonly contextId: string;
   readonly accountIds: readonly string[];
 }
 
-/** type: `grouppicker.single` — single group picker default. */
+/** type: `grouppicker.single`. The default value of a single group picker. */
 export interface FieldContextDefaultValueSingleGroupPicker {
   readonly type: 'grouppicker.single';
   readonly contextId: string;
   readonly groupId: string;
 }
 
-/** type: `grouppicker.multiple` — multiple group picker default. */
+/** type: `grouppicker.multiple`. The default value of a multiple group picker. */
 export interface FieldContextDefaultValueMultipleGroupPicker {
   readonly type: 'grouppicker.multiple';
   readonly contextId: string;
   readonly groupIds: readonly string[];
 }
 
-/** type: `datepicker` — date field default (ISO date string). */
+/** type: `datepicker`. The default value of a date field (ISO date string). */
 export interface FieldContextDefaultValueDate {
   readonly type: 'datepicker';
   readonly contextId: string;
@@ -418,7 +439,7 @@ export interface FieldContextDefaultValueDate {
   readonly useCurrent?: boolean;
 }
 
-/** type: `datetimepicker` — date-time field default (ISO datetime string). */
+/** type: `datetimepicker`. The default value of a date-time field (ISO datetime string). */
 export interface FieldContextDefaultValueDateTime {
   readonly type: 'datetimepicker';
   readonly contextId: string;
@@ -426,63 +447,72 @@ export interface FieldContextDefaultValueDateTime {
   readonly useCurrent?: boolean;
 }
 
-/** type: `url` — URL field default. */
+/** type: `url`. The default value of a URL field. */
 export interface FieldContextDefaultValueURL {
   readonly type: 'url';
   readonly contextId: string;
   readonly url: string;
 }
 
-/** type: `project` — project picker default. */
+/** type: `project`. The default value of a project picker. */
 export interface FieldContextDefaultValueProject {
   readonly type: 'project';
   readonly contextId: string;
   readonly projectId: string;
 }
 
-/** type: `float` — floating-point number default. */
+/** type: `float`. The default value of a floating-point number field. */
 export interface FieldContextDefaultValueFloat {
   readonly type: 'float';
   readonly contextId: string;
   readonly number: number;
 }
 
-/** type: `labels` — labels field default. */
+/** type: `labels`. The default value of a labels field. */
 export interface FieldContextDefaultValueLabels {
   readonly type: 'labels';
   readonly contextId: string;
   readonly labels: readonly string[];
 }
 
-/** type: `longtext` — plain-text paragraph field default (line breaks preserved). */
+/**
+ * type: `longtext`. The default value of a plain-text paragraph field. The value keeps the line
+ * breaks.
+ */
 export interface FieldContextDefaultValueLongText {
   readonly type: 'longtext';
   readonly contextId: string;
   readonly text?: string;
 }
 
-/** type: `textfield` — text field default (max 254 chars). */
+/** type: `textfield`. The default value of a text field. The maximum length is 254 characters. */
 export interface FieldContextDefaultValueTextField {
   readonly type: 'textfield';
   readonly contextId: string;
   readonly text?: string;
 }
 
-/** Text area field default. The Jira instance's text field character limit applies. */
+/**
+ * The default value of a text area field. The character limit of text fields on the Jira instance
+ * applies.
+ */
 export interface FieldContextDefaultValueTextArea {
   readonly type: 'textarea';
   readonly contextId: string;
   readonly text?: string;
 }
 
-/** type: `readonly` — read-only text field default (max 255 chars). */
+/**
+ * type: `readonly`. The default value of a read-only text field. The maximum length is 255
+ * characters.
+ */
 export interface FieldContextDefaultValueReadOnly {
   readonly type: 'readonly';
   readonly contextId: string;
   readonly text?: string;
 }
 
-/** type: `version.single` — single version picker default. */
+/** type: `version.single`. The default value of a single version picker. */
 export interface FieldContextDefaultValueSingleVersionPicker {
   readonly type: 'version.single';
   readonly contextId: string;
@@ -490,7 +520,7 @@ export interface FieldContextDefaultValueSingleVersionPicker {
   readonly versionOrder?: string;
 }
 
-/** type: `version.multiple` — multiple version picker default. */
+/** type: `version.multiple`. The default value of a multiple version picker. */
 export interface FieldContextDefaultValueMultipleVersionPicker {
   readonly type: 'version.multiple';
   readonly contextId: string;
@@ -498,28 +528,33 @@ export interface FieldContextDefaultValueMultipleVersionPicker {
   readonly versionOrder?: string;
 }
 
-/** type: `forge.string` — Forge string field default (max 254 chars). */
+/**
+ * type: `forge.string`. The default value of a Forge string field. The maximum length is 254
+ * characters.
+ */
 export interface FieldContextDefaultValueForgeStringField {
   readonly type: 'forge.string';
   readonly contextId: string;
   readonly text?: string;
 }
 
-/** type: `forge.string.list` — Forge collection-of-strings field default. */
+/**
+ * type: `forge.string.list`. The default value of a Forge field that has a collection of strings.
+ */
 export interface FieldContextDefaultValueForgeMultiStringField {
   readonly type: 'forge.string.list';
   readonly contextId: string;
   readonly values?: readonly string[];
 }
 
-/** type: `forge.object` — Forge object field default. */
+/** type: `forge.object`. The default value of a Forge object field. */
 export interface FieldContextDefaultValueForgeObjectField {
   readonly type: 'forge.object';
   readonly contextId: string;
   readonly object?: Record<string, unknown>;
 }
 
-/** type: `forge.datetime` — Forge date-time field default. */
+/** type: `forge.datetime`. The default value of a Forge date-time field. */
 export interface FieldContextDefaultValueForgeDateTimeField {
   readonly type: 'forge.datetime';
   readonly contextId: string;
@@ -527,28 +562,28 @@ export interface FieldContextDefaultValueForgeDateTimeField {
   readonly useCurrent?: boolean;
 }
 
-/** type: `forge.group` — Forge group field default. */
+/** type: `forge.group`. The default value of a Forge group field. */
 export interface FieldContextDefaultValueForgeGroupField {
   readonly type: 'forge.group';
   readonly contextId: string;
   readonly groupId: string;
 }
 
-/** type: `forge.group.list` — Forge group-collection field default. */
+/** type: `forge.group.list`. The default value of a Forge field that has a collection of groups. */
 export interface FieldContextDefaultValueForgeMultiGroupField {
   readonly type: 'forge.group.list';
   readonly contextId: string;
   readonly groupIds: readonly string[];
 }
 
-/** type: `forge.number` — Forge number field default. */
+/** type: `forge.number`. The default value of a Forge number field. */
 export interface FieldContextDefaultValueForgeNumberField {
   readonly type: 'forge.number';
   readonly contextId: string;
   readonly number: number;
 }
 
-/** type: `forge.user` — Forge user field default. */
+/** type: `forge.user`. The default value of a Forge user field. */
 export interface FieldContextDefaultValueForgeUserField {
   readonly type: 'forge.user';
   readonly contextId: string;
@@ -556,7 +591,7 @@ export interface FieldContextDefaultValueForgeUserField {
   readonly userFilter: FieldContextUserFilter;
 }
 
-/** type: `forge.user.list` — Forge user-collection field default. */
+/** type: `forge.user.list`. The default value of a Forge field that has a collection of users. */
 export interface FieldContextDefaultValueForgeMultiUserField {
   readonly type: 'forge.user.list';
   readonly contextId: string;
@@ -564,9 +599,9 @@ export interface FieldContextDefaultValueForgeMultiUserField {
 }
 
 /**
- * Forward-compat fallback for default-value variants not yet defined in the
- * spec snapshot (2026-05-30). Placed last in the union so typed variants take
- * precedence in narrowing.
+ * The type for the default-value variants that are not in the spec snapshot (2026-05-30).
+ * It gives compatibility with future versions of the spec. The union has this type last, so the
+ * typed variants come first in narrowing.
  */
 export interface FieldContextDefaultValueUnknown {
   readonly type: string;
@@ -575,10 +610,10 @@ export interface FieldContextDefaultValueUnknown {
 }
 
 /**
- * Polymorphic union for CustomFieldContextDefaultValue.
- * Discriminated by the `type` string literal.
- * 28 variants typed exactly per spec snapshot 2026-11-08.
- * FieldContextDefaultValueUnknown at the end covers future variants.
+ * The polymorphic union for CustomFieldContextDefaultValue.
+ * The discriminator is the `type` string literal.
+ * The union has 28 variants. Each variant has an accurate type from the spec snapshot 2026-11-08.
+ * FieldContextDefaultValueUnknown at the end is the type for future variants.
  */
 export type FieldContextDefaultValue =
   | FieldContextDefaultValueCascadingOption
@@ -611,36 +646,39 @@ export type FieldContextDefaultValue =
   | FieldContextDefaultValueForgeMultiUserField
   | FieldContextDefaultValueUnknown;
 
-/** Paginated page of FieldContextDefaultValue items (B905). */
+/** One page of FieldContextDefaultValue items (B905). */
 export type FieldContextDefaultValuePage = OffsetPaginatedResponse<FieldContextDefaultValue>;
 
-/** Query parameters for listing field context default values (B905). */
+/** The query parameters to get one page of field context default values (B905). */
 export interface ListFieldContextDefaultValueParams {
   readonly contextId?: number[];
   readonly startAt?: number;
   readonly maxResults?: number;
 }
 
-/** A default value associated with one issue type within a field context. */
+/** A default value for one issue type in a field context. */
 export interface IssueTypeDefaultValue {
-  /** Present and true when the value applies to any issue type not listed separately. */
+  /**
+   * If this property is true, the value applies to all the issue types that do not have their own
+   * entry.
+   */
   readonly isAnyIssueType?: boolean | null;
-  /** Specific issue type ID, or null for the catch-all entry. */
+  /** The ID of one issue type, or null for the catch-all entry. */
   readonly issueTypeId?: string | null;
-  /** Polymorphic field default value. */
+  /** The polymorphic default value of the field. */
   readonly value?: FieldContextDefaultValue;
 }
 
-/** Default values grouped under one custom-field context. */
+/** The default values of one custom-field context, as one group. */
 export interface ContextDefaultValues {
   readonly contextId: number;
   readonly defaultValues?: readonly IssueTypeDefaultValue[];
 }
 
-/** Page returned by the current grouped default-values endpoint. */
+/** The page that the current grouped default-values endpoint returns. */
 export type GroupedContextDefaultValuesPage = OffsetPaginatedResponse<ContextDefaultValues>;
 
-/** Query parameters for the current grouped default-values endpoint. */
+/** The query parameters of the current grouped default-values endpoint. */
 export interface GetContextDefaultValuesParams {
   readonly contextId?: number[];
   readonly issueTypeId?: string[];
@@ -648,27 +686,32 @@ export interface GetContextDefaultValuesParams {
   readonly maxResults?: number;
 }
 
-/** Request body for bulk-updating field context default values (B906). */
+/** The request body that updates many field context default values in one request (B906). */
 export interface FieldContextDefaultValueUpdateBody {
   readonly defaultValues?: readonly FieldContextDefaultValue[];
 }
 
 /**
- * One default-value update for an issue-type scope within a context.
+ * One default-value update for an issue-type scope in a context.
  * Spec: `IssueTypeDefaultValueUpdate`.
  */
 export interface IssueTypeDefaultValueUpdate {
   /** The ID of the context. */
   readonly contextId: number;
-  /** The issue type this default applies to. Omit when using `isAnyIssueType`. */
+  /** The issue type that this default applies to. Do not give it if you use `isAnyIssueType`. */
   readonly issueTypeId?: string | null;
-  /** True for the catch-all default for issue types without a specific default. */
+  /**
+   * If true, this is the catch-all default for the issue types that do not have their own default.
+   */
   readonly isAnyIssueType?: boolean | null;
-  /** The new default value; null removes the default for this target. */
+  /** The new default value. If it is null, the request removes the default for this target. */
   readonly value?: FieldContextDefaultValue | null;
 }
 
-/** Request body for PUT /field/{fieldId}/context/defaultValues. Spec: `CustomFieldContextDefaultValuesUpdate`. */
+/**
+ * The request body of PUT /field/{fieldId}/context/defaultValues.
+ * Spec: `CustomFieldContextDefaultValuesUpdate`.
+ */
 export interface UpdateContextDefaultValuesBody {
   readonly defaultValues?: readonly IssueTypeDefaultValueUpdate[];
 }
@@ -676,114 +719,121 @@ export interface UpdateContextDefaultValuesBody {
 // ── Field-key option types (B433–B440) ─────────────────────────────────────
 
 /**
- * Scope configuration for a field-key option.
+ * The scope configuration of a field-key option.
  * Spec: IssueFieldOptionConfiguration.scope (IssueFieldOptionScopeBean)
  */
 export interface IssueFieldOptionScope {
-  /** DEPRECATED. Legacy project IDs. */
+  /** DEPRECATED. The legacy project IDs. */
   readonly projects?: readonly number[];
-  /** Projects the option is available in (overrides global context). */
+  /** The projects in which the option is available. This property overrides the global context. */
   readonly projects2?: readonly {
-    /** The ID of the project the option's behavior applies to. */
+    /** The ID of the project that the option attributes apply to. */
     readonly id?: number;
-    /** Behavior of the option in the project. */
+    /** The attributes of the option in the project. */
     readonly attributes?: readonly ('notSelectable' | 'defaultValue')[];
   }[];
   /**
-   * If present (even as empty object), the option is available in all projects.
+   * If this property is in the object, the option is available in all projects, also if its value
+   * is an empty object.
    * Spec: GlobalScopeBean.
    */
   readonly global?: {
-    /** Behavior of the option in the global context. */
+    /** The attributes of the option in the global context. */
     readonly attributes?: readonly ('notSelectable' | 'defaultValue')[];
   };
 }
 
-/** Configuration for a field-key option. Spec: IssueFieldOptionConfiguration. */
+/** The configuration of a field-key option. Spec: IssueFieldOptionConfiguration. */
 export interface IssueFieldOptionConfiguration {
-  /** DEPRECATED. Attributes applied to the option. */
+  /** DEPRECATED. The attributes that apply to the option. */
   readonly attributes?: readonly ('notSelectable' | 'defaultValue')[];
-  /** Project scope for the option. */
+  /** The project scope of the option. */
   readonly scope?: IssueFieldOptionScope;
 }
 
 /**
- * A single issue field option (Connect-app-managed).
- * Spec: IssueFieldOption — required: id, value.
+ * One issue field option (managed by a Connect app).
+ * Spec: IssueFieldOption. The spec makes id and value necessary.
  * B433, B434, B436, B437
  */
 export interface IssueFieldOption {
-  /** The unique identifier for the option. */
+  /** The unique ID of the option. */
   readonly id: number;
-  /** The option's name, which is displayed in Jira. */
+  /** The name of the option. Jira shows this name. */
   readonly value: string;
-  /** Arbitrary key-value properties searchable via JQL. */
+  /** Key-value properties that the caller selects. JQL queries can use these properties. */
   readonly properties?: Record<string, unknown>;
-  /** Scope and attribute configuration. */
+  /** The configuration of the scope and the attributes. */
   readonly config?: IssueFieldOptionConfiguration;
 }
 
-/** Paginated page of IssueFieldOption items. B433, B439, B440 */
+/** One page of IssueFieldOption items. B433, B439, B440 */
 export type IssueFieldOptionPage = OffsetPaginatedResponse<IssueFieldOption>;
 
-/** Query params for listing all field options (B433). */
+/** The query parameters to get one page of the field options (B433). */
 export interface ListIssueFieldOptionsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
 }
 
 /**
- * Request body for creating a field option (B434).
- * Spec: IssueFieldOptionCreateBean — required: value.
+ * The request body that creates a field option (B434).
+ * Spec: IssueFieldOptionCreateBean. The spec makes value necessary.
  */
 export interface CreateIssueFieldOptionData {
-  /** The option's name, which is displayed in Jira. */
+  /** The name of the option. Jira shows this name. */
   readonly value: string;
-  /** Arbitrary key-value properties searchable via JQL. */
+  /** Key-value properties that the caller selects. JQL queries can use these properties. */
   readonly properties?: Record<string, unknown>;
-  /** Scope and attribute configuration. */
+  /** The configuration of the scope and the attributes. */
   readonly config?: IssueFieldOptionConfiguration;
 }
 
-/** Query params for replacing a field option on issues (B438). */
+/** The query parameters to replace a field option on issues (B438). */
 export interface ReplaceIssueFieldOptionOnIssuesParams {
-  /** The ID of the option that will replace the currently selected option. */
+  /** The ID of the option that replaces the selected option. */
   readonly replaceWith?: number;
-  /** A JQL query that specifies the issues to be updated. */
+  /** A JQL query that gives the issues to update. */
   readonly jql?: string;
-  /** Whether screen security is overridden to enable hidden fields to be edited. */
+  /**
+   * If true, the server overrides the screen security so that the request can change hidden
+   * fields.
+   */
   readonly overrideScreenSecurity?: boolean;
-  /** Whether screen security is overridden to enable uneditable fields to be edited. */
+  /**
+   * If true, the server overrides the screen security so that the request can change fields that
+   * are not editable.
+   */
   readonly overrideEditableFlag?: boolean;
 }
 
-/** Query params for listing field option suggestions (B439, B440). */
+/** The query parameters to get one page of field option suggestions (B439, B440). */
 export interface ListIssueFieldOptionSuggestionsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter results to options available in the specified project. */
+  /** The ID of the project. The results include only the options that are available in it. */
   readonly projectId?: number;
 }
 
 // ── Field admin types (B414, B432, B442, B443, B444, B445, B446, B447) ──────
 
-/** A single project association entry returned by B414.
+/** One project association entry that B414 returns.
  * Spec: FieldProjectAssociation */
 export interface FieldProjectAssociation {
   readonly projectId?: string;
 }
 
-/** Paginated page of FieldProjectAssociation items (B414).
+/** One page of FieldProjectAssociation items (B414).
  * Spec: PageBeanFieldProjectAssociation */
 export type FieldProjectAssociationPage = OffsetPaginatedResponse<FieldProjectAssociation>;
 
-/** Query parameters for listing field project associations (B414). */
+/** The query parameters to get one page of field project associations (B414). */
 export interface ListFieldProjectAssociationsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
 }
 
-/** A single screen with tab info returned by B432.
+/** One screen with tab data that B432 returns.
  * Spec: ScreenWithTab */
 export interface ScreenWithTab {
   readonly id?: number;
@@ -796,32 +846,32 @@ export interface ScreenWithTab {
   };
 }
 
-/** Paginated page of ScreenWithTab items (B432).
+/** One page of ScreenWithTab items (B432).
  * Spec: PageBeanScreenWithTab */
 export type ScreenWithTabPage = OffsetPaginatedResponse<ScreenWithTab>;
 
-/** Query parameters for listing screens for a field (B432). */
+/** The query parameters to get one page of the screens for a field (B432). */
 export interface ListScreensForFieldParams {
   readonly startAt?: number;
   readonly maxResults?: number;
   readonly expand?: string;
 }
 
-/** Context association item in an association request (B444, B445).
- * Spec: AssociationContextObject — discriminated by `type` (e.g. PROJECT_ID). */
+/** A context association item in an association request (B444, B445).
+ * Spec: AssociationContextObject. The discriminator is `type` (for example PROJECT_ID). */
 export interface AssociationContextObject {
   readonly type: string;
   readonly identifier?: unknown;
 }
 
-/** Field identifier item in an association request (B444, B445).
- * Spec: FieldIdentifierObject — discriminated by `type` (e.g. FIELD_ID). */
+/** A field identifier item in an association request (B444, B445).
+ * Spec: FieldIdentifierObject. The discriminator is `type` (for example FIELD_ID). */
 export interface FieldIdentifierObject {
   readonly type: string;
   readonly identifier?: unknown;
 }
 
-/** Request body for PUT /rest/api/3/field/association (B445) and
+/** The request body of PUT /rest/api/3/field/association (B445) and
  * DELETE /rest/api/3/field/association (B444).
  * Spec: FieldAssociationsRequest */
 export interface FieldAssociationsRequest {
@@ -829,7 +879,7 @@ export interface FieldAssociationsRequest {
   readonly fields: readonly FieldIdentifierObject[];
 }
 
-/** Query parameters for GET /rest/api/3/field/search/trashed (B447). */
+/** The query parameters of GET /rest/api/3/field/search/trashed (B447). */
 export interface ListTrashedFieldsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
@@ -841,71 +891,71 @@ export interface ListTrashedFieldsParams {
 
 // ── Project mapping types (B427, B428, B430, B431) ──────────────────────────
 
-/** Request body for assigning or removing projects from a context (B427, B428).
+/** The request body that assigns projects to a context or removes projects from it (B427, B428).
  * Spec: ProjectIds */
 export interface FieldContextProjectIdsBody {
   readonly projectIds: readonly string[];
 }
 
-/** A single context-to-project association entry (B431).
+/** One context-to-project association entry (B431).
  * Spec: CustomFieldContextProjectMapping */
 export interface FieldContextProjectMapping {
   /** The ID of the context. */
   readonly contextId: string;
-  /** The ID of the project. Absent for global contexts. */
+  /** The ID of the project. It is missing for global contexts. */
   readonly projectId?: string;
-  /** Whether the context is global (applies to all projects). */
+  /** If true, the context is global (it applies to all projects). */
   readonly isGlobalContext?: boolean;
 }
 
-/** Paginated page of FieldContextProjectMapping items (B431).
+/** One page of FieldContextProjectMapping items (B431).
  * Spec: PageBeanCustomFieldContextProjectMapping */
 export type FieldContextProjectMappingPage = OffsetPaginatedResponse<FieldContextProjectMapping>;
 
-/** Query parameters for listing context-to-project mappings (B431). */
+/** The query parameters to get one page of context-to-project mappings (B431). */
 export interface ListFieldContextProjectMappingParams {
-  /** Filter by specific context IDs. */
+  /** The IDs of the contexts to filter by. */
   readonly contextId?: number[];
   readonly startAt?: number;
   readonly maxResults?: number;
 }
 
-/** A single project+issueType entry in a bulk mapping lookup (B430).
+/** One project+issueType entry in the request that gets the contexts for many pairs (B430).
  * Spec: ProjectIssueTypeMapping */
 export interface FieldContextProjectIssueTypeMapping {
   readonly projectId: string;
   readonly issueTypeId: string;
 }
 
-/** Request body for bulk-looking up contexts by project+issueType pairs (B430).
+/** The request body that gets the contexts for many project+issueType pairs (B430).
  * Spec: ProjectIssueTypeMappings */
 export interface FieldContextMappingBulkBody {
   readonly mappings: readonly FieldContextProjectIssueTypeMapping[];
 }
 
-/** A single result item from the bulk context lookup (B430).
- * Spec: ContextForProjectAndIssueType — contextId is required (non-nullable string). */
+/** One result item from the request that gets the contexts for many pairs (B430).
+ * Spec: ContextForProjectAndIssueType. The spec makes contextId necessary (non-nullable string). */
 export interface FieldContextForProjectAndIssueType {
   readonly contextId: string;
   readonly issueTypeId: string;
   readonly projectId: string;
 }
 
-/** Paginated response for the bulk context lookup (B430).
+/** One page of results of the request that gets the contexts for many pairs (B430).
  * Spec: PageBeanContextForProjectAndIssueType */
 export type FieldContextMappingPage = OffsetPaginatedResponse<FieldContextForProjectAndIssueType>;
 
-/** Query parameters for the bulk context lookup (B430). */
+/** The query parameters of the request that gets the contexts for many pairs (B430). */
 export interface GetFieldContextMappingsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
 }
 
-/** Options for {@link FieldsResource.delete}. */
+/** The options of {@link FieldsResource.delete}. */
 export interface DeleteFieldParams {
   /**
-   * Client-side only (never sent): resolve with the deletion task
-   * (`TaskProgressBeanObject`) instead of `void`.
+   * Only the SDK uses this option. The SDK does not send it to the server. If true, the method
+   * returns the deletion task (`TaskProgressBeanObject`) and not `void`.
    */
   readonly returnTask?: boolean;
 }
@@ -916,7 +966,7 @@ export class FieldsResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** List fields with optional filtering (paginated). */
+  /** Gets one page of the fields, with optional filters. */
   async list(params?: ListFieldsParams): Promise<OffsetPaginatedResponse<Field>> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
     const query: Record<string, string | number | boolean | undefined> = {};
@@ -942,7 +992,7 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Get all fields (flat array, not paginated). Spec: GET /field → FieldDetails[]. */
+  /** Gets all the fields (flat array, without pagination). Spec: GET /field → FieldDetails[]. */
   async listAll(): Promise<FieldDetails[]> {
     const response = await this.transport.request<FieldDetails[]>({
       method: 'GET',
@@ -952,9 +1002,9 @@ export class FieldsResource {
   }
 
   /**
-   * Create a custom field.
+   * Creates a custom field.
    * Spec: POST /field → 201 FieldDetails (not Field).
-   * @returns FieldDetails (includes custom, orderable, navigable, etc.)
+   * @returns FieldDetails. It includes custom, orderable, navigable, and other properties.
    */
   async create(data: CreateFieldData): Promise<FieldDetails> {
     const response = await this.transport.request<FieldDetails>({
@@ -965,7 +1015,7 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Update a custom field. Returns void (204 No Content per spec). */
+  /** Updates a custom field. The method returns void (204 No Content in the spec). */
   async update(fieldId: string, data: UpdateFieldData): Promise<void> {
     await this.transport.request<undefined>({
       method: 'PUT',
@@ -975,21 +1025,22 @@ export class FieldsResource {
   }
 
   /**
-   * Delete a custom field (in the trash or not). Deletion is asynchronous:
-   * Jira answers 303 to the deletion task, which the transport follows. With
-   * `returnTask: true` this resolves that task (poll it with
-   * `client.task.get(task.id)`), or `undefined` when Jira answers without one
-   * (a 204 or an empty 200; the spec documents only the 303); otherwise `void`.
+   * Deletes a custom field (the field can be in the trash or not). The deletion is asynchronous.
+   * Jira returns a 303 redirect to the deletion task, and the transport follows the redirect.
+   * If you give `returnTask: true`, the method returns that task (monitor it with
+   * `client.task.get(task.id)`), or `undefined` if the response of Jira has no task (a 204 or an
+   * empty 200). The spec gives only the 303. If you do not give this value, the method returns
+   * `void`.
    */
   delete(
     fieldId: string,
     params: DeleteFieldParams & { readonly returnTask: true },
   ): Promise<TaskProgressBeanObject | undefined>;
   /**
-   * Delete a custom field (asynchronous; see the `returnTask` overload). Only a
-   * literal `returnTask: true` selects the task-typed overload: a
-   * `DeleteFieldParams` value whose `returnTask` is `true` at runtime is typed
-   * `Promise<void>` here but still resolves the task.
+   * Deletes a custom field. The deletion is asynchronous (see the `returnTask` overload). Only a
+   * literal `returnTask: true` selects the task-typed overload. If a `DeleteFieldParams` value has
+   * a `returnTask` of `true` at runtime, the return type here is `Promise<void>`. But the method
+   * returns the task.
    */
   delete(fieldId: string, params?: DeleteFieldParams): Promise<void>;
   async delete(
@@ -1003,7 +1054,7 @@ export class FieldsResource {
     return params?.returnTask === true ? response.data : undefined;
   }
 
-  /** List contexts for a custom field (paginated). B415 */
+  /** Gets one page of the contexts for a custom field. B415 */
   async listContexts(fieldId: string, params?: ListFieldContextsParams): Promise<FieldContextPage> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
     const query: Record<string, string | number | boolean | undefined> = {};
@@ -1026,7 +1077,7 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Create a custom field context. B416 */
+  /** Creates a custom field context. B416 */
   async createContext(fieldId: string, data: CreateFieldContextData): Promise<CreatedFieldContext> {
     const response = await this.transport.request<CreatedFieldContext>({
       method: 'POST',
@@ -1036,7 +1087,7 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Update a custom field context. B418 */
+  /** Updates a custom field context. B418 */
   async updateContext(
     fieldId: string,
     contextId: number,
@@ -1049,7 +1100,7 @@ export class FieldsResource {
     });
   }
 
-  /** Delete a custom field context. B417 */
+  /** Deletes a custom field context. B417 */
   async deleteContext(fieldId: string, contextId: number): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',
@@ -1058,9 +1109,9 @@ export class FieldsResource {
   }
 
   /**
-   * List options for a custom field context (paginated). B421
+   * Gets one page of the options for a custom field context. B421
    * Jira applies `query`, `optionId`, and `onlyOptions` together before pagination.
-   * The response's `total` counts the matching options across all pages.
+   * The `total` of the response is the number of options in the filtered result, on all the pages.
    */
   async listContextOptions(
     fieldId: string,
@@ -1084,7 +1135,7 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Bulk-create options for a custom field context. B422 */
+  /** Creates many options for a custom field context in one request. B422 */
   async createContextOptions(
     fieldId: string,
     contextId: number,
@@ -1098,7 +1149,7 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Bulk-update options for a custom field context. B423 */
+  /** Updates many options for a custom field context in one request. B423 */
   async updateContextOptions(
     fieldId: string,
     contextId: number,
@@ -1112,7 +1163,7 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Delete a single custom field context option. B424 */
+  /** Deletes one custom field context option. B424 */
   async deleteContextOption(fieldId: string, contextId: number, optionId: number): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',
@@ -1120,8 +1171,8 @@ export class FieldsResource {
     });
   }
 
-  /** Replace a custom field option on issues (starts async task). B425
-   * Returns 303 with a TaskProgressBeanRemoveOptionFromIssuesResult. */
+  /** Replaces a custom field option on issues. The method starts an asynchronous task. B425
+   * Jira returns 303 with a TaskProgressBeanRemoveOptionFromIssuesResult. */
   async replaceContextOptionOnIssues(
     fieldId: string,
     contextId: number,
@@ -1141,7 +1192,7 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Reorder custom field context options. B426 */
+  /** Changes the sequence of the custom field context options. B426 */
   async reorderContextOptions(
     fieldId: string,
     contextId: number,
@@ -1155,10 +1206,10 @@ export class FieldsResource {
   }
 
   /**
-   * Add issue types to a custom field context. B419
+   * Adds issue types to a custom field context. B419
    *
-   * @throws ValidationError when neither `issueTypeIds` nor `isAnyIssueType` is
-   * provided (both undefined or null); `issueTypeIds: []` counts as provided.
+   * @throws ValidationError if `issueTypeIds` is undefined or null, and `isAnyIssueType` is
+   * undefined or null. The value `issueTypeIds: []` counts as given.
    */
   async setContextIssueTypes(
     fieldId: string,
@@ -1179,7 +1230,7 @@ export class FieldsResource {
     });
   }
 
-  /** Remove issue types from a custom field context. B420 */
+  /** Removes issue types from a custom field context. B420 */
   async removeContextIssueTypes(
     fieldId: string,
     contextId: number,
@@ -1192,7 +1243,7 @@ export class FieldsResource {
     });
   }
 
-  /** Get issue-type-to-context mappings for a custom field (paginated). B429 */
+  /** Gets one page of the issue-type-to-context mappings for a custom field. B429 */
   async listContextIssueTypeMappings(
     fieldId: string,
     params?: ListFieldContextIssueTypeMappingParams,
@@ -1216,8 +1267,10 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Get default values for custom field contexts (paginated). B905
-   * @deprecated This API is deprecated and will be removed in October 2026 (CHANGE-3082). */
+  /**
+   * Gets one page of the default values for custom field contexts. B905
+   * @deprecated This API is deprecated. Atlassian will remove it in October 2026 (CHANGE-3082).
+   */
   async listContextDefaultValues(
     fieldId: string,
     params?: ListFieldContextDefaultValueParams,
@@ -1242,12 +1295,14 @@ export class FieldsResource {
   }
 
   /**
-   * Get default values grouped by custom-field context and issue type.
+   * Gets one page of the default values. The response groups them by custom-field context and
+   * issue type.
    * GET /rest/api/3/field/{fieldId}/context/defaultValues
    *
-   * This is the replacement for the deprecated singular `/defaultValue` reader.
-   * The tenant must be enrolled in the early access program (CHANGE-3082), and the caller
-   * must have the Administer Jira global permission. Jira returns HTTP 403 if either is missing.
+   * This endpoint replaces the deprecated singular `/defaultValue` endpoint.
+   * The tenant must be in the early access program (CHANGE-3082), and the caller
+   * must have the Administer Jira global permission. Jira returns HTTP 403 if one of these is
+   * missing.
    * @experimental Atlassian marks this operation as experimental.
    */
   async getContextDefaultValues(
@@ -1273,8 +1328,10 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Set default values for custom field contexts. B906
-   * @deprecated This API is deprecated and will be removed in October 2026 (CHANGE-3082). */
+  /**
+   * Sets the default values for custom field contexts. B906
+   * @deprecated This API is deprecated. Atlassian will remove it in October 2026 (CHANGE-3082).
+   */
   async setContextDefaultValues(
     fieldId: string,
     data: FieldContextDefaultValueUpdateBody,
@@ -1287,15 +1344,16 @@ export class FieldsResource {
   }
 
   /**
-   * Update default values per context and issue type (204).
+   * Updates the default values for each context and issue type (204).
    * PUT /rest/api/3/field/{fieldId}/context/defaultValues (`setContextDefaultValues`).
    *
    * @remarks
-   * Named `updateContextDefaultValues` because {@link FieldsResource.setContextDefaultValues}
-   * is the deprecated singular `/context/defaultValue` writer. Each entry targets one
-   * issue type (`issueTypeId`) or the catch-all (`isAnyIssueType: true`); a null
-   * `value` removes the default for that target, and unlisted entries are unchanged.
-   * Atlassian currently limits this to tenants in the early access program (CHANGE-3082).
+   * The method has the name `updateContextDefaultValues` because
+   * {@link FieldsResource.setContextDefaultValues} writes to the deprecated singular
+   * `/context/defaultValue` endpoint. Each entry has one issue type (`issueTypeId`) or the
+   * catch-all (`isAnyIssueType: true`) as its target. A null `value` removes the default for that
+   * target. The entries that the request does not list stay the same.
+   * At this time, Atlassian limits this to tenants in the early access program (CHANGE-3082).
    */
   async updateContextDefaultValues(
     fieldId: string,
@@ -1308,7 +1366,7 @@ export class FieldsResource {
     });
   }
 
-  /** Assign a custom field context to projects. B427
+  /** Assigns a custom field context to projects. B427
    * PUT /rest/api/3/field/{fieldId}/context/{contextId}/project — 204 */
   async setContextProjects(
     fieldId: string,
@@ -1322,7 +1380,7 @@ export class FieldsResource {
     });
   }
 
-  /** Remove a custom field context from projects. B428
+  /** Removes a custom field context from projects. B428
    * POST /rest/api/3/field/{fieldId}/context/{contextId}/project/remove — 204 */
   async removeContextProjects(
     fieldId: string,
@@ -1336,8 +1394,8 @@ export class FieldsResource {
     });
   }
 
-  /** Get custom field contexts for a set of project+issueType pairs (bulk lookup). B430
-   * POST /rest/api/3/field/{fieldId}/context/mapping — paginated 200 */
+  /** Gets one page of the custom field contexts for a set of project+issueType pairs. B430
+   * POST /rest/api/3/field/{fieldId}/context/mapping — 200 (one page) */
   async getContextMappings(
     fieldId: string,
     data: FieldContextMappingBulkBody,
@@ -1358,7 +1416,7 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Get context-to-project mappings for a custom field (paginated). B431
+  /** Gets one page of the context-to-project mappings for a custom field. B431
    * GET /rest/api/3/field/{fieldId}/context/projectmapping */
   async listContextProjectMappings(
     fieldId: string,
@@ -1385,7 +1443,7 @@ export class FieldsResource {
 
   // ── Field admin methods (B414, B432, B442, B443, B444, B445, B447) ──────────
 
-  /** Get project associations for a custom field (paginated). B414
+  /** Gets one page of the project associations for a custom field. B414
    * GET /rest/api/3/field/{fieldId}/association/project
    *
    * @experimental Atlassian marks this operation as experimental. */
@@ -1407,7 +1465,7 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Get screens for a field (paginated). B432
+  /** Gets one page of the screens for a field. B432
    * GET /rest/api/3/field/{fieldId}/screens */
   async listFieldScreens(
     fieldId: string,
@@ -1428,7 +1486,7 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Restore a custom field from trash. B442
+  /** Restores a custom field from the trash. B442
    * POST /rest/api/3/field/{id}/restore — 200 empty object */
   async restoreField(id: string): Promise<void> {
     await this.transport.request<undefined>({
@@ -1437,7 +1495,7 @@ export class FieldsResource {
     });
   }
 
-  /** Move a custom field to trash. B443
+  /** Moves a custom field to the trash. B443
    * POST /rest/api/3/field/{id}/trash — 200 empty object */
   async trashField(id: string): Promise<void> {
     await this.transport.request<undefined>({
@@ -1446,7 +1504,7 @@ export class FieldsResource {
     });
   }
 
-  /** Remove associations between fields and projects/issue type contexts. B444
+  /** Removes the associations between fields and projects or issue type contexts. B444
    * DELETE /rest/api/3/field/association — 204 */
   async removeAssociations(data: FieldAssociationsRequest): Promise<void> {
     await this.transport.request<undefined>({
@@ -1456,7 +1514,7 @@ export class FieldsResource {
     });
   }
 
-  /** Create associations between fields and projects. B445
+  /** Creates associations between fields and projects. B445
    * PUT /rest/api/3/field/association — 204 */
   async createAssociations(data: FieldAssociationsRequest): Promise<void> {
     await this.transport.request<undefined>({
@@ -1466,7 +1524,7 @@ export class FieldsResource {
     });
   }
 
-  /** List trashed custom fields (paginated). B447
+  /** Gets one page of the custom fields in the trash. B447
    * GET /rest/api/3/field/search/trashed */
   async listTrashedFields(
     params?: ListTrashedFieldsParams,
@@ -1491,7 +1549,7 @@ export class FieldsResource {
 
   // ── Field-key option methods (B433–B440) — Connect-app-managed options ─────
 
-  /** List all options for a Connect-app select list field (paginated). B433
+  /** Gets one page of all the options for a Connect-app select list field. B433
    * GET /rest/api/3/field/{fieldKey}/option */
   async listFieldOptions(
     fieldKey: string,
@@ -1511,7 +1569,7 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Create an option for a Connect-app select list field. B434
+  /** Creates an option for a Connect-app select list field. B434
    * POST /rest/api/3/field/{fieldKey}/option */
   async createFieldOption(
     fieldKey: string,
@@ -1525,7 +1583,7 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Delete an option from a Connect-app select list field. B435
+  /** Deletes an option from a Connect-app select list field. B435
    * DELETE /rest/api/3/field/{fieldKey}/option/{optionId} — 204 */
   async deleteFieldOption(fieldKey: string, optionId: number): Promise<void> {
     await this.transport.request<undefined>({
@@ -1534,7 +1592,7 @@ export class FieldsResource {
     });
   }
 
-  /** Get a single option from a Connect-app select list field. B436
+  /** Gets one option from a Connect-app select list field. B436
    * GET /rest/api/3/field/{fieldKey}/option/{optionId} */
   async getFieldOption(fieldKey: string, optionId: number): Promise<IssueFieldOption> {
     const response = await this.transport.request<IssueFieldOption>({
@@ -1544,9 +1602,9 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Update (or create) an option on a Connect-app select list field. B437
+  /** Updates (or creates) an option on a Connect-app select list field. B437
    * PUT /rest/api/3/field/{fieldKey}/option/{optionId}
-   * The id in the body must match the optionId path parameter. */
+   * The id in the body must be the same as the optionId path parameter. */
   async updateFieldOption(
     fieldKey: string,
     optionId: number,
@@ -1560,9 +1618,11 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** Deselect a Connect-app field option from all matching issues (async task). B438
+  /** Deselects a Connect-app field option on all the issues that have this option. B438
+   * If you give a JQL query, the server changes only the issues that the query finds.
+   * The method starts an asynchronous task.
    * DELETE /rest/api/3/field/{fieldKey}/option/{optionId}/issue — 303
-   * Returns a TaskProgressBeanRemoveOptionFromIssuesResult. */
+   * The method returns a TaskProgressBeanRemoveOptionFromIssuesResult. */
   async replaceFieldOptionOnIssues(
     fieldKey: string,
     optionId: number,
@@ -1585,7 +1645,7 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** List selectable options for a Connect-app field (edit suggestions). B439
+  /** Gets one page of the selectable options for a Connect-app field (edit suggestions). B439
    * GET /rest/api/3/field/{fieldKey}/option/suggestions/edit */
   async listFieldOptionSuggestionsEdit(
     fieldKey: string,
@@ -1606,7 +1666,8 @@ export class FieldsResource {
     return response.data;
   }
 
-  /** List visible options for a Connect-app field (search/view suggestions). B440
+  /** Gets one page of the options that the user can see for a Connect-app field (search/view
+   * suggestions). B440
    * GET /rest/api/3/field/{fieldKey}/option/suggestions/search */
   async listFieldOptionSuggestionsSearch(
     fieldKey: string,

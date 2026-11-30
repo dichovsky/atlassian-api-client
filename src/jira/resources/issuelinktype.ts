@@ -2,12 +2,12 @@ import type { Transport } from '../../core/types.js';
 import { encodePathSegment } from '../../core/path.js';
 
 /**
- * A Jira issue link type (e.g. "Blocks", "Clones", "Duplicate").
+ * A Jira issue link type (for example "Blocks", "Clones", "Duplicate").
  *
  * `IssueLinkType` fields: id, inward, name, outward, self.
  *
- * No type-name collision found in src/jira/types.ts or src/jira/resources/*.ts
- * as of this implementation (grep confirmed empty result).
+ * When this code was written, grep found no collision of type names in src/jira/types.ts or in
+ * src/jira/resources/*.ts (the result was empty).
  */
 export interface IssueLinkType {
   readonly id?: string;
@@ -17,19 +17,19 @@ export interface IssueLinkType {
   readonly self?: string;
 }
 
-/** Response envelope for GET /rest/api/3/issueLinkType. */
+/** The response envelope of GET /rest/api/3/issueLinkType. */
 export interface IssueLinkTypes {
   readonly issueLinkTypes: IssueLinkType[];
 }
 
-/** Request body for POST /rest/api/3/issueLinkType (B534). */
+/** The request body for POST /rest/api/3/issueLinkType (B534). */
 export interface CreateIssueLinkTypeData {
   readonly name: string;
   readonly inward: string;
   readonly outward: string;
 }
 
-/** Request body for PUT /rest/api/3/issueLinkType/{issueLinkTypeId} (B537). */
+/** The request body for PUT /rest/api/3/issueLinkType/{issueLinkTypeId} (B537). */
 export interface UpdateIssueLinkTypeData {
   readonly name?: string;
   readonly inward?: string;
@@ -37,11 +37,11 @@ export interface UpdateIssueLinkTypeData {
 }
 
 /**
- * Jira Issue Link Type resource — CRUD endpoints under
- * `/rest/api/3/issueLinkType` (B533-B537).
+ * The Jira Issue Link Type resource. Its resource methods get, create, update, and delete issue
+ * link types. The endpoints start with `/rest/api/3/issueLinkType` (B533-B537).
  *
- * Issue link types define the directional relationships between issues,
- * such as "Blocks" / "is blocked by", "Clones" / "is cloned by", etc.
+ * Issue link types give the relationships between issues, and the relationships have a direction.
+ * For example: "Blocks" / "is blocked by" and "Clones" / "is cloned by".
  */
 export class IssueLinkTypeResource {
   constructor(
@@ -50,12 +50,12 @@ export class IssueLinkTypeResource {
   ) {}
 
   /**
-   * B533: List all issue link types.
-   * GET /rest/api/3/issueLinkType
+   * B533: Gets all the issue link types.
+   * The route is GET /rest/api/3/issueLinkType.
    *
-   * Returns the unwrapped array (the `issueLinkTypes` property of the response
-   * envelope), matching the pattern of other non-paginated list endpoints
-   * (e.g. `PrioritiesResource.list`, `StatusCategoryResource.list`).
+   * Returns the array without the envelope (the `issueLinkTypes` property of the response
+   * envelope). This is the same pattern as the other list endpoints that do not use pagination
+   * (for example `PrioritiesResource.list`, `StatusCategoryResource.list`).
    */
   async list(): Promise<IssueLinkType[]> {
     const response = await this.transport.request<IssueLinkTypes>({
@@ -67,10 +67,11 @@ export class IssueLinkTypeResource {
   }
 
   /**
-   * B534: Create an issue link type.
-   * POST /rest/api/3/issueLinkType
+   * B534: Creates an issue link type.
+   * The route is POST /rest/api/3/issueLinkType.
    *
-   * `id` and `self` are server-assigned and must NOT be sent in the body.
+   * The server assigns `id` and `self`. The request body must NOT contain them, and this method
+   * does not send them.
    */
   async create(data: CreateIssueLinkTypeData): Promise<IssueLinkType> {
     const response = await this.transport.request<IssueLinkType>({
@@ -86,8 +87,8 @@ export class IssueLinkTypeResource {
   }
 
   /**
-   * B536: Get a single issue link type by ID.
-   * GET /rest/api/3/issueLinkType/{issueLinkTypeId}
+   * B536: Gets the issue link type that has the specified ID.
+   * The route is GET /rest/api/3/issueLinkType/{issueLinkTypeId}.
    */
   async get(issueLinkTypeId: string): Promise<IssueLinkType> {
     const response = await this.transport.request<IssueLinkType>({
@@ -98,10 +99,11 @@ export class IssueLinkTypeResource {
   }
 
   /**
-   * B537: Update an issue link type.
-   * PUT /rest/api/3/issueLinkType/{issueLinkTypeId}
+   * B537: Updates an issue link type.
+   * The route is PUT /rest/api/3/issueLinkType/{issueLinkTypeId}.
    *
-   * All fields are optional per the spec `IssueLinkType` schema (no `required` array).
+   * All the fields are optional in the spec `IssueLinkType` schema. The schema has no `required`
+   * array.
    */
   async update(issueLinkTypeId: string, data: UpdateIssueLinkTypeData): Promise<IssueLinkType> {
     const body: Record<string, unknown> = {};
@@ -118,8 +120,8 @@ export class IssueLinkTypeResource {
   }
 
   /**
-   * B535: Delete an issue link type.
-   * DELETE /rest/api/3/issueLinkType/{issueLinkTypeId}
+   * B535: Deletes an issue link type.
+   * The route is DELETE /rest/api/3/issueLinkType/{issueLinkTypeId}.
    */
   async delete(issueLinkTypeId: string): Promise<void> {
     await this.transport.request<undefined>({
