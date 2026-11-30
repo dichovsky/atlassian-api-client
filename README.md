@@ -550,7 +550,7 @@ try {
 
 The circuit breaker prevents cascading failures when a server that the client uses does not operate correctly. If a request passes, the circuit breaker sets the failure counter to 0. If the counter gets to `failureThreshold`, the circuit breaker opens. Then each subsequent request fails immediately with `CircuitBreakerOpenError`, and the transport does not send it.
 
-After `resetTimeoutMs`, the circuit breaker does not change to half-open immediately. The change occurs **only** at the next request after the `resetTimeoutMs` interval, not with a background timer. That request is the only half-open trial. If the half-open trial passes, the circuit breaker changes to closed.
+After `resetTimeoutMs`, the circuit breaker does not change to half-open immediately. The change occurs **only** at the next request after the `resetTimeoutMs` interval, not with a background timer. That request is the only half-open trial. If the half-open trial passes, the circuit breaker changes to closed. If the half-open trial fails with an error that the circuit breaker counts, the circuit breaker opens again for `resetTimeoutMs`. If the half-open trial fails with a different error (for example, a 4xx `HttpError`), the circuit breaker changes to closed and sets the counter to 0.
 
 **Failure classification:** The circuit breaker counts `NetworkError`, `TimeoutError`, and `HttpError` with a 5xx status. It also counts `ResponseTooLargeError` at all HTTP status codes. While the circuit is closed, the errors in the list that follows go to the caller, and the counter does not change:
 
