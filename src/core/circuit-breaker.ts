@@ -14,8 +14,8 @@ export interface CircuitBreakerOptions {
    * The number of qualifying failures, one after the other, that opens the circuit.
    * These errors are qualifying failures: {@link NetworkError}, {@link TimeoutError},
    * {@link HttpError} with a 5xx status, and {@link ResponseTooLargeError}.
-   * Non-qualifying errors (4xx, abort, {@link ValidationError}, and others) go through
-   * and do not change the counter.
+   * In the CLOSED state, non-qualifying errors (4xx, abort, {@link ValidationError}, and others)
+   * go through and do not change the counter.
    * @default 5
    */
   readonly failureThreshold?: number;
@@ -210,8 +210,9 @@ export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions):
  * {@link NetworkError}, {@link TimeoutError}, {@link HttpError} with a 5xx status, and
  * {@link ResponseTooLargeError}. A {@link ResponseTooLargeError} shows that the server sends bodies
  * that are too large. For any HTTP status on the response that caused the error, this is a server
- * problem that can open the circuit. All other errors (4xx, abort,
- * {@link ValidationError}, and others) go through, and they do not change the failure counter.
+ * problem that can open the circuit. In the CLOSED state, all other errors
+ * (4xx, abort, {@link ValidationError}, and others) go through, and they do not change the failure
+ * counter.
  */
 function isQualifyingFailure(error: unknown): boolean {
   if (error instanceof NetworkError) return true;

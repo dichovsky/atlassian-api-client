@@ -35,7 +35,8 @@ export interface RequestOptions {
    *   transport does not buffer the body. Each caller must consume or cancel its own stream. This
    *   applies also with the cache middleware or the batch middleware.
    *
-   * A 204 response always returns `undefined`, for each value of `responseType`.
+   * For a 204 response, the transport always sets the data to `undefined`, for each value of
+   * `responseType`.
    */
   readonly responseType?: 'json' | 'arrayBuffer' | 'stream';
   /**

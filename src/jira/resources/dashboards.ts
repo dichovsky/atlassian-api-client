@@ -652,9 +652,9 @@ export class DashboardsResource {
    * This is the global catalog endpoint. It accepts NO query parameters.
    *
    * @param params - @deprecated The SDK ignores this parameter. `GET /dashboard/gadgets` accepts
-   *   no query parameters. The SDK keeps the parameter only for callers that give it. A value for
-   *   it has no effect on the request that the SDK sends. To filter the gadgets of one dashboard,
-   *   use {@link listGadgets}.
+   *   no query parameters. The SDK keeps the parameter only for compatibility with callers that
+   *   gave it before. A value for it has no effect on the request that the SDK sends. To filter
+   *   the gadgets of one dashboard, use {@link listGadgets}.
    *
    * @experimental Atlassian marks this operation as experimental.
    */

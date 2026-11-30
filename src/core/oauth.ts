@@ -36,16 +36,17 @@ export interface OAuthRefreshConfig {
   /**
    * The token endpoint URL.
    *
-   * SECURITY (B036): The host of this URL receives the OAuth credential set
-   * (`refresh_token` + `client_id` + `client_secret`) on each refresh. By default, the middleware
-   * accepts only `auth.atlassian.com`. You must add each other host with
-   * {@link OAuthRefreshConfig.allowedTokenEndpointHosts}. The middleware rejects a misconfigured
-   * token endpoint, for example from a spelling error, a poisoned environment variable, or a
-   * social-engineered configuration pull request. It throws `ValidationError` when the caller
-   * constructs the middleware. The error occurs before the middleware sends a request, so the
-   * first 401 response cannot leak credentials to an attacker. This is the defense-in-depth pair
-   * of `ClientConfig.allowedHosts` (B034). The auth host has a separate allowlist because the
-   * threat models are different. This is a decision of the architecture.
+   * SECURITY (B036): The host of this URL receives the OAuth credential set (`refresh_token` +
+   * `client_id` + `client_secret`) on each refresh. By default, the middleware accepts only
+   * `auth.atlassian.com`. To accept a different host, you must give it in
+   * {@link OAuthRefreshConfig.allowedTokenEndpointHosts}. That list replaces the default list. The
+   * middleware rejects a misconfigured token endpoint, for example from a spelling error, a
+   * poisoned environment variable, or a social-engineered configuration pull request. It throws
+   * `ValidationError` when the caller constructs the middleware. The error occurs before the
+   * middleware sends a request, so the first 401 response cannot leak credentials to an attacker.
+   * This is the defense-in-depth pair of `ClientConfig.allowedHosts` (B034). The auth host has a
+   * separate allowlist because the threat models are different. This is a decision of the
+   * architecture.
    *
    * The URL must also use the default port of the scheme. It must have no userinfo. For example,
    * `https://auth.atlassian.com:8443/…` and `https://user:pw@auth.atlassian.com/…`
@@ -62,7 +63,9 @@ export interface OAuthRefreshConfig {
    * replaces its default in the same way, so the result is easy to know.
    *
    * Each entry must be a bare host (lowercase, no port, no path, no whitespace or control
-   * characters). The middleware rejects each entry that does not follow these rules.
+   * characters). An entry that has a port, a path, whitespace, or a control character causes an
+   * error when the caller constructs the middleware. The host comparison ignores the difference
+   * between uppercase and lowercase letters.
    */
   readonly allowedTokenEndpointHosts?: readonly string[];
   /**
@@ -80,8 +83,8 @@ export interface OAuthRefreshConfig {
   /**
    * The upper limit, in milliseconds, of a random jitter. The middleware applies the jitter to the
    * retry of each request that waits for the refresh. The default is `100`. The value `0` disables
-   * the jitter and restores the earlier behavior. In this behavior, the middleware sends the
-   * retries of all the waiting requests in the same tick.
+   * the jitter. Then the middleware operates as in earlier versions: it sends the retries of all
+   * the waiting requests in the same tick.
    *
    * STABILITY (B016): If N concurrent requests share one refresh that is in progress, the refresh
    * deduplication sends one token request, not N. But it still gives N retried API requests that
@@ -96,9 +99,9 @@ export interface OAuthRefreshConfig {
   readonly retryJitterMs?: number;
   /**
    * The time, in milliseconds, in which the middleware keeps a refresh **failure** after the
-   * refresh settles. In this time, the middleware throws the kept failure again and does not send
-   * a new token request. The default is `1000`. The value `0` disables the cooldown and restores
-   * the earlier behavior, in which the middleware starts a new refresh on each 401 response.
+   * refresh settles. In this time, the middleware throws the kept failure again and does not send a
+   * new token request. The default is `1000`. The value `0` disables the cooldown. Then the
+   * middleware operates as in earlier versions: it starts a new refresh on each 401 response.
    *
    * STABILITY (B016): Without a cooldown, an outage of the auth server causes a loop without a
    * limit. Each incoming request gets a 401 response and starts a new refresh. The refresh fails,

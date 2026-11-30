@@ -153,10 +153,10 @@ function maybeWarnNearLimit(
  * An async generator for Confluence cursor pagination.
  * It yields each item from all the pages.
  *
- * If the server returns a non-empty `_links.next` URL but the generator cannot get a `cursor`
- * query parameter from it, the iteration stops. The generator then calls `logger?.warn`. Thus the
- * generator does not stop without a warning. Confluence v2 always includes `cursor`. Thus a next
- * URL that cannot be parsed usually shows that the schema of the server changed.
+ * If the server returns a non-empty `_links.next` URL but the generator cannot get a `cursor` query
+ * parameter from it, the iteration stops. The generator then calls `logger?.warn`. Thus, if the
+ * caller gives a logger, the stop is not silent. Confluence v2 always includes `cursor`. Thus a
+ * next URL that cannot be parsed usually shows that the schema of the server changed.
  *
  * Safety protections:
  * - The generator throws {@link PaginationError} if the server returns the same `cursor` value in
@@ -249,8 +249,9 @@ export async function* paginateCursor<T>(
  * server delivered), and never by the `maxResults` that the server returns. Jira can limit
  * `maxResults` to a value below the requested `pageSize`, or it can return a different value. If
  * the generator uses this value to move forward, it skips or duplicates rows. The generator uses
- * the `maxResults` of the server only as a hint to find a short page. After a short page, the
- * iteration stops and does not request one more page.
+ * the `maxResults` of the server only to find a short page. A short page ends the iteration only if
+ * the response does not set `isLast` to false and has no `total`. If `isLast` is false, or if
+ * `total` shows that more rows remain, the generator requests the next page.
  *
  * **Forward-progress guard:** The generator throws {@link PaginationError} if the server returns an
  * empty page and the response also signals more data (`isLast === false` or `total > startAt`).

@@ -10,7 +10,7 @@
     "name": "atlassian-api-client",
     "version": "5.0.0"
   },
-  "sourceHash": "39d686461f0d8912b91382a13a0631aefa5ab9f8c3dbbb5df40d5d2d1d86ee3e",
+  "sourceHash": "cfc52a6150aded33b865ad15d37b990093c40e3f69aa11d6fe60e02657527244",
   "entrypoints": [
     "src/index.ts"
   ],
@@ -37,7 +37,7 @@
       "name": "ApiResponse",
       "kind": "interface",
       "file": "src/core/types.ts",
-      "line": 87,
+      "line": 88,
       "signature": "export interface ApiResponse<T> { readonly data: T; readonly status: number; readonly headers: Headers; readonly rateLim…",
       "jsdoc": "Parsed API response.",
       "typeOnly": true
@@ -189,7 +189,7 @@
       "name": "AuthConfig",
       "kind": "type",
       "file": "src/core/types.ts",
-      "line": 164,
+      "line": 165,
       "signature": "export type AuthConfig = BasicAuthConfig | BearerAuthConfig;",
       "jsdoc": "A discriminated union of the authentication types that the client can use. @example ```ts // Basic auth const basicAuth: AuthConfig = { type: 'basic', email: 'user@…",
       "typeOnly": true
@@ -206,7 +206,7 @@
       "name": "BasicAuthConfig",
       "kind": "interface",
       "file": "src/core/types.ts",
-      "line": 130,
+      "line": 131,
       "signature": "export interface BasicAuthConfig { readonly type: 'basic'; readonly email: string; readonly apiToken: string; }",
       "jsdoc": "The configuration for basic authentication: an email address and an API token. @example ```ts const config: ClientConfig = { baseUrl: 'https://mycompany.atlassian.net',…",
       "typeOnly": true
@@ -215,7 +215,7 @@
       "name": "BearerAuthConfig",
       "kind": "interface",
       "file": "src/core/types.ts",
-      "line": 147,
+      "line": 148,
       "signature": "export interface BearerAuthConfig { readonly type: 'bearer'; readonly token: string; }",
       "jsdoc": "The configuration for bearer authentication: an OAuth 2.0 access token or a PAT. @example ```ts const config: ClientConfig = { baseUrl: 'https://mycompany.atlassian.net',…",
       "typeOnly": true
@@ -610,7 +610,7 @@
       "name": "ClientConfig",
       "kind": "interface",
       "file": "src/core/types.ts",
-      "line": 182,
+      "line": 183,
       "signature": "export interface ClientConfig { readonly baseUrl: string; readonly auth: AuthConfig; readonly timeout?: number; readonly…",
       "jsdoc": "Client configuration. @example ```ts const config: ClientConfig = { baseUrl: 'https://mycompany.atlassian.net',…",
       "typeOnly": true
@@ -3421,7 +3421,7 @@
       "name": "Logger",
       "kind": "interface",
       "file": "src/core/types.ts",
-      "line": 375,
+      "line": 376,
       "signature": "export interface Logger { debug(message: string, context?: Record<string, unknown>): void; info(message: string, context…",
       "jsdoc": "The logger interface for information about requests and responses. It works with console, pino, winston, and all structured loggers.",
       "typeOnly": true
@@ -3430,7 +3430,7 @@
       "name": "Middleware",
       "kind": "type",
       "file": "src/core/types.ts",
-      "line": 391,
+      "line": 392,
       "signature": "export type Middleware = ( options: RequestOptions, next: (options: RequestOptions) => Promise<ApiResponse<unknown>>, ) …",
       "jsdoc": "The type of a middleware function. A middleware operates on a request before the transport sends it. It can examine and change the request. To give control to the next middleware or to the transport, call next(options).",
       "typeOnly": true
@@ -3455,7 +3455,7 @@
       "name": "OAuthError",
       "kind": "class",
       "file": "src/core/oauth.ts",
-      "line": 131,
+      "line": 134,
       "signature": "export class OAuthError extends HttpError",
       "jsdoc": "The SDK throws this error if the token refresh request itself fails."
     },
@@ -3758,7 +3758,7 @@
       "name": "RateLimitInfo",
       "kind": "interface",
       "file": "src/core/types.ts",
-      "line": 364,
+      "line": 365,
       "signature": "export interface RateLimitInfo { readonly limit?: number; readonly remaining?: number; readonly reset?: string; readonly…",
       "jsdoc": "The rate limit information that the transport parses from the response headers.",
       "typeOnly": true
@@ -3883,7 +3883,7 @@
       "name": "RequestIdOptions",
       "kind": "interface",
       "file": "src/core/types.ts",
-      "line": 332,
+      "line": 333,
       "signature": "export interface RequestIdOptions { readonly generate?: boolean; readonly header?: string; readonly generator?: () => st…",
       "jsdoc": "The options for the X-Request-Id header (B011). @example ```ts const config: ClientConfig = { baseUrl: 'https://mycompany.atlassian.net',…",
       "typeOnly": true
@@ -4376,7 +4376,7 @@
       "name": "Transport",
       "kind": "interface",
       "file": "src/core/types.ts",
-      "line": 114,
+      "line": 115,
       "signature": "export interface Transport { request<T>(options: RequestOptions): Promise<ApiResponse<T>>; }",
       "jsdoc": "The transport interface. This is the only interface that the resources use.",
       "typeOnly": true
@@ -4846,7 +4846,7 @@
       "name": "createOAuthRefreshMiddleware",
       "kind": "function",
       "file": "src/core/oauth.ts",
-      "line": 161,
+      "line": 164,
       "signature": "export function createOAuthRefreshMiddleware(config: OAuthRefreshConfig): Middleware",
       "jsdoc": "Constructs a middleware that refreshes an OAuth 2.0 access token after a 401 response."
     },
@@ -4886,7 +4886,7 @@
       "name": "fetchRefreshedTokens",
       "kind": "function",
       "file": "src/core/oauth.ts",
-      "line": 304,
+      "line": 307,
       "signature": "export async function fetchRefreshedTokens( config: Pick< OAuthRefreshConfig, 'clientId' | 'clientSecret' | 'tokenEndpoi…",
       "jsdoc": "Sends a request to the token endpoint with the refresh token and returns new {@link OAuthTokens}. The module exports this function for direct use, for example for a proactive token refresh."
     },
@@ -4918,7 +4918,7 @@
       "name": "paginateOffset",
       "kind": "function",
       "file": "src/core/pagination.ts",
-      "line": 260,
+      "line": 261,
       "signature": "export async function* paginateOffset<T>( transport: Transport, basePath: string, query?: Readonly<Record<string, string…",
       "jsdoc": "An async generator for Jira offset pagination. It yields each item from all the pages."
     },
@@ -4926,7 +4926,7 @@
       "name": "paginateSearch",
       "kind": "function",
       "file": "src/core/pagination.ts",
-      "line": 368,
+      "line": 369,
       "signature": "export async function* paginateSearch<T>( transport: Transport, basePath: string, body: Record<string, unknown>, pageSiz…",
       "jsdoc": "An async generator for Jira search pagination (uses the 'issues' key). It yields each item from all the pages."
     },
@@ -16371,9 +16371,9 @@
         {
           "name": "isQualifyingFailure",
           "kind": "function",
-          "line": 216,
+          "line": 217,
           "signature": "function isQualifyingFailure(error: unknown): boolean",
-          "jsdoc": "Returns `true` if the caught error counts as a circuit breaker failure. The errors are {@link NetworkError}, {@link TimeoutError}, {@link HttpError} with a 5xx status, and {@link ResponseTooLargeError}. A {@link ResponseTooLargeError} shows that the server sends bodies that are too large. For any HTTP status on the response that caused the error, this is a server problem that can open the circuit. All other errors (4xx, abort, {@link ValidationError}, and others) go through, and they do not change the failure counter."
+          "jsdoc": "Returns `true` if the caught error counts as a circuit breaker failure. The errors are {@link NetworkError}, {@link TimeoutError}, {@link HttpError} with a 5xx status, and {@link ResponseTooLargeError}. A {@link ResponseTooLargeError} shows that the server sends bodies that are too large. For any HTTP status on the response that caused the error, this is a server problem that can open the circuit. In the CLOSED state, all other errors (4xx, abort, {@link ValidationError}, and others) go through, and they do not change the failure counter."
         }
       ],
       "imports": [
@@ -17547,7 +17547,7 @@
         {
           "name": "OAuthError",
           "kind": "class",
-          "line": 131,
+          "line": 134,
           "exported": true,
           "signature": "export class OAuthError extends HttpError",
           "jsdoc": "The SDK throws this error if the token refresh request itself fails.",
@@ -17555,19 +17555,19 @@
             {
               "name": "refreshStatus",
               "kind": "property",
-              "line": 133
+              "line": 136
             },
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 135
+              "line": 138
             }
           ]
         },
         {
           "name": "createOAuthRefreshMiddleware",
           "kind": "function",
-          "line": 161,
+          "line": 164,
           "exported": true,
           "signature": "export function createOAuthRefreshMiddleware(config: OAuthRefreshConfig): Middleware",
           "jsdoc": "Constructs a middleware that refreshes an OAuth 2.0 access token after a 401 response."
@@ -17575,20 +17575,20 @@
         {
           "name": "resolveNonNegFiniteNumber",
           "kind": "function",
-          "line": 269,
+          "line": 272,
           "signature": "function resolveNonNegFiniteNumber( value: number | undefined, dflt: number, fieldName: string, ): number",
           "jsdoc": "Validates a non-negative finite number property of `OAuthRefreshConfig`. The code uses the function for `retryJitterMs` and for `failureCooldownMs`. The function accepts `0`. This value disables the feature, as the documentation says. A negative number, `NaN`, `Infinity`, and a value that is not a number at runtime cause `ValidationError`."
         },
         {
           "name": "sendWithBearerToken",
           "kind": "function",
-          "line": 281,
+          "line": 284,
           "signature": "function sendWithBearerToken( options: RequestOptions, token: string, next: (options: RequestOptions) => Promise<ApiResp…"
         },
         {
           "name": "fetchRefreshedTokens",
           "kind": "function",
-          "line": 304,
+          "line": 307,
           "exported": true,
           "signature": "export async function fetchRefreshedTokens( config: Pick< OAuthRefreshConfig, 'clientId' | 'clientSecret' | 'tokenEndpoi…",
           "jsdoc": "Sends a request to the token endpoint with the refresh token and returns new {@link OAuthTokens}. The module exports this function for direct use, for example for a proactive token refresh."
@@ -17596,52 +17596,52 @@
         {
           "name": "validateTokenEndpoint",
           "kind": "function",
-          "line": 406,
+          "line": 409,
           "signature": "function validateTokenEndpoint( configured: string | undefined, allowedHosts: readonly string[] | undefined, ): string",
           "jsdoc": "Validates a `tokenEndpoint` URL against the host allowlist. It returns the normalized endpoint string for the later `fetch` calls. It throws `ValidationError` for these problems: - a URL that has an incorrect format - a URL scheme that is not HTTPS - a host that is not on the allowlist - embedded userinfo (`https://user:pw@host/…`) - a non-default port (`https://host:8443/…`) - `allowedTokenEndpointHosts` entries that are not correct (empty, with a port, or with whitespace, slashes, control characters, or IPv6 brackets)"
         },
         {
           "name": "validateAllowedTokenEndpointHosts",
           "kind": "function",
-          "line": 481,
+          "line": 484,
           "signature": "function validateAllowedTokenEndpointHosts(hosts: readonly string[]): readonly string[]",
           "jsdoc": "Validates the `allowedTokenEndpointHosts` that the caller supplies. The rules are the same as the rules of `validateAllowedHosts` in config.ts. The array must not be empty. Each string must not be empty. It must not have a port, whitespace, slashes, control characters, or IPv6 brackets. The shared character policy is in `isInvalidBareHostChar` (atlassian-hosts.ts), so that the two validators use the same rules."
         },
         {
           "name": "SECRET_KEY",
           "kind": "variable",
-          "line": 515,
+          "line": 518,
           "signature": "const SECRET_KEY = String.raw`[\\w-]*(?:token|secret)`;"
         },
         {
           "name": "JSON_SECRET_FIELD",
           "kind": "variable",
-          "line": 517,
+          "line": 520,
           "signature": "const JSON_SECRET_FIELD = new RegExp( String.raw`(\"${SECRET_KEY}\"\\s*:\\s*\")(?:[^\"\\\\]|\\\\[\\s\\S])*`, 'gi', );"
         },
         {
           "name": "FORM_SECRET_FIELD",
           "kind": "variable",
-          "line": 523,
+          "line": 526,
           "signature": "const FORM_SECRET_FIELD = new RegExp(String.raw`(?<![\\w-])(${SECRET_KEY}=)[^&\\s\"]*`, 'gi');"
         },
         {
           "name": "OAUTH_ERROR_FIELDS",
           "kind": "variable",
-          "line": 526,
+          "line": 529,
           "signature": "const OAUTH_ERROR_FIELDS: ReadonlySet<string> = new Set([ 'error', 'error_description', 'error_uri', ]);"
         },
         {
           "name": "formatBodySnippet",
           "kind": "function",
-          "line": 543,
+          "line": 546,
           "signature": "function formatBodySnippet(raw: string, body: unknown, secrets: readonly string[]): string",
           "jsdoc": "Builds a short diagnostic snippet of a token-endpoint response body. This makes sure that a credential that the endpoint repeats never goes into an error message or a log."
         },
         {
           "name": "knownSecretPattern",
           "kind": "function",
-          "line": 576,
+          "line": 579,
           "signature": "function knownSecretPattern(secrets: readonly unknown[]): RegExp | undefined",
           "jsdoc": "Returns one case-insensitive pattern for each form of each known secret. The pattern has the longest forms first, so that the caller replaces a secret that contains another secret as a whole. Returns `undefined` if there is no secret that is a string and is not empty (untyped JS callers can pass other values)."
         }
@@ -17875,7 +17875,7 @@
         {
           "name": "paginateOffset",
           "kind": "function",
-          "line": 260,
+          "line": 261,
           "exported": true,
           "signature": "export async function* paginateOffset<T>( transport: Transport, basePath: string, query?: Readonly<Record<string, string…",
           "jsdoc": "An async generator for Jira offset pagination. It yields each item from all the pages."
@@ -17883,7 +17883,7 @@
         {
           "name": "paginateSearch",
           "kind": "function",
-          "line": 368,
+          "line": 369,
           "exported": true,
           "signature": "export async function* paginateSearch<T>( transport: Transport, basePath: string, body: Record<string, unknown>, pageSiz…",
           "jsdoc": "An async generator for Jira search pagination (uses the 'issues' key). It yields each item from all the pages."
@@ -18720,7 +18720,7 @@
         {
           "name": "ApiResponse",
           "kind": "interface",
-          "line": 87,
+          "line": 88,
           "exported": true,
           "signature": "export interface ApiResponse<T> { readonly data: T; readonly status: number; readonly headers: Headers; readonly rateLim…",
           "jsdoc": "Parsed API response."
@@ -18728,7 +18728,7 @@
         {
           "name": "Transport",
           "kind": "interface",
-          "line": 114,
+          "line": 115,
           "exported": true,
           "signature": "export interface Transport { request<T>(options: RequestOptions): Promise<ApiResponse<T>>; }",
           "jsdoc": "The transport interface. This is the only interface that the resources use."
@@ -18736,7 +18736,7 @@
         {
           "name": "BasicAuthConfig",
           "kind": "interface",
-          "line": 130,
+          "line": 131,
           "exported": true,
           "signature": "export interface BasicAuthConfig { readonly type: 'basic'; readonly email: string; readonly apiToken: string; }",
           "jsdoc": "The configuration for basic authentication: an email address and an API token. @example ```ts const config: ClientConfig = { baseUrl: 'https://mycompany.atlassian.net',…"
@@ -18744,7 +18744,7 @@
         {
           "name": "BearerAuthConfig",
           "kind": "interface",
-          "line": 147,
+          "line": 148,
           "exported": true,
           "signature": "export interface BearerAuthConfig { readonly type: 'bearer'; readonly token: string; }",
           "jsdoc": "The configuration for bearer authentication: an OAuth 2.0 access token or a PAT. @example ```ts const config: ClientConfig = { baseUrl: 'https://mycompany.atlassian.net',…"
@@ -18752,7 +18752,7 @@
         {
           "name": "AuthConfig",
           "kind": "type",
-          "line": 164,
+          "line": 165,
           "exported": true,
           "signature": "export type AuthConfig = BasicAuthConfig | BearerAuthConfig;",
           "jsdoc": "A discriminated union of the authentication types that the client can use. @example ```ts // Basic auth const basicAuth: AuthConfig = { type: 'basic', email: 'user@…"
@@ -18760,7 +18760,7 @@
         {
           "name": "ClientConfig",
           "kind": "interface",
-          "line": 182,
+          "line": 183,
           "exported": true,
           "signature": "export interface ClientConfig { readonly baseUrl: string; readonly auth: AuthConfig; readonly timeout?: number; readonly…",
           "jsdoc": "Client configuration. @example ```ts const config: ClientConfig = { baseUrl: 'https://mycompany.atlassian.net',…"
@@ -18768,7 +18768,7 @@
         {
           "name": "ResolvedConfig",
           "kind": "interface",
-          "line": 279,
+          "line": 280,
           "exported": true,
           "signature": "export interface ResolvedConfig { readonly baseUrl: string; readonly auth: AuthConfig; readonly timeout: number; readonl…",
           "jsdoc": "The internal configuration with the defaults applied."
@@ -18776,7 +18776,7 @@
         {
           "name": "RequestIdOptions",
           "kind": "interface",
-          "line": 332,
+          "line": 333,
           "exported": true,
           "signature": "export interface RequestIdOptions { readonly generate?: boolean; readonly header?: string; readonly generator?: () => st…",
           "jsdoc": "The options for the X-Request-Id header (B011). @example ```ts const config: ClientConfig = { baseUrl: 'https://mycompany.atlassian.net',…"
@@ -18784,7 +18784,7 @@
         {
           "name": "RateLimitInfo",
           "kind": "interface",
-          "line": 364,
+          "line": 365,
           "exported": true,
           "signature": "export interface RateLimitInfo { readonly limit?: number; readonly remaining?: number; readonly reset?: string; readonly…",
           "jsdoc": "The rate limit information that the transport parses from the response headers."
@@ -18792,7 +18792,7 @@
         {
           "name": "Logger",
           "kind": "interface",
-          "line": 375,
+          "line": 376,
           "exported": true,
           "signature": "export interface Logger { debug(message: string, context?: Record<string, unknown>): void; info(message: string, context…",
           "jsdoc": "The logger interface for information about requests and responses. It works with console, pino, winston, and all structured loggers."
@@ -18800,7 +18800,7 @@
         {
           "name": "Middleware",
           "kind": "type",
-          "line": 391,
+          "line": 392,
           "exported": true,
           "signature": "export type Middleware = ( options: RequestOptions, next: (options: RequestOptions) => Promise<ApiResponse<unknown>>, ) …",
           "jsdoc": "The type of a middleware function. A middleware operates on a request before the transport sends it. It can examine and change the request. To give control to the next middleware or to the transport, call next(options)."
