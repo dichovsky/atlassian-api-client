@@ -424,8 +424,10 @@ describe('createCircuitBreakerMiddleware — HALF_OPEN state', () => {
     // Start the trial (does NOT await yet)
     const trialCall = mw(makeOpts(), trialNext);
 
-    // Concurrent request while trial is in-flight → CircuitBreakerOpenError
-    await expect(mw(makeOpts(), vi.fn())).rejects.toBeInstanceOf(CircuitBreakerOpenError);
+    // Concurrent request while trial is in-flight → CircuitBreakerOpenError, msUntilHalfOpen 0
+    const concurrent = mw(makeOpts(), vi.fn());
+    await expect(concurrent).rejects.toBeInstanceOf(CircuitBreakerOpenError);
+    await expect(concurrent).rejects.toMatchObject({ msUntilHalfOpen: 0 });
 
     // Resolve the trial
     resolveTrialFn(makeResponse({ trial: true }));
@@ -451,6 +453,24 @@ describe('createCircuitBreakerMiddleware — HALF_OPEN state', () => {
     const successNext = vi.fn().mockResolvedValue(makeResponse({ ok: true }));
     const result = await mw(makeOpts(), successNext);
     expect(result.data).toEqual({ ok: true });
+    expect(successNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('non-qualifying error in HALF_OPEN resets the failure counter to 0', async () => {
+    const mw = createCircuitBreakerMiddleware({ failureThreshold: 2, resetTimeoutMs: 5_000 });
+    const networkErr = new NetworkError('fail');
+    const failNext = vi.fn().mockRejectedValue(networkErr);
+    await expect(mw(makeOpts(), failNext)).rejects.toBe(networkErr);
+    await expect(mw(makeOpts(), failNext)).rejects.toBe(networkErr);
+
+    vi.advanceTimersByTime(5_000); // HALF_OPEN
+    const notFoundErr = new HttpError('not found', 404);
+    await expect(mw(makeOpts(), vi.fn().mockRejectedValue(notFoundErr))).rejects.toBe(notFoundErr);
+
+    // With the counter at 0, one qualifying failure stays below failureThreshold: 2.
+    await expect(mw(makeOpts(), failNext)).rejects.toBe(networkErr);
+    const successNext = vi.fn().mockResolvedValue(makeResponse({ ok: true }));
+    await expect(mw(makeOpts(), successNext)).resolves.toMatchObject({ data: { ok: true } });
     expect(successNext).toHaveBeenCalledTimes(1);
   });
 });
