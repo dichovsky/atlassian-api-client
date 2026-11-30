@@ -29,7 +29,7 @@ export interface ExistsByPropertiesResponse {
 /**
  * The Jira Exists By Properties resource. It sends GET /rest/devinfo/0.10/existsByProperties.
  *
- * @devnotes URL base: `/rest/devinfo/0.10` (not `/rest/api/3`).
+ * @devnotes The URL paths start with `/rest/devinfo/0.10` (not `/rest/api/3`).
  *   This is the Jira Development Information (DevInfo) API.
  *   The resource finds out if there are DevInfo entities for the given property conditions.
  */

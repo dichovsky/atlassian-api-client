@@ -53,7 +53,8 @@ export interface AddonPropertyOperationMessage {
 /**
  * The resource for the properties of Jira Connect addons.
  *
- * **URL base:** `/rest/atlassian-connect/1`. This is the Atlassian Connect API, not `/rest/api/3`.
+ * **URL paths:** The URL paths start with `/rest/atlassian-connect/1`. This is the Atlassian
+ * Connect API, not `/rest/api/3`.
  *
  * The resource methods are for B939-B942:
  * - B939 `GET  /addons/{addonKey}/properties`: gets the property keys

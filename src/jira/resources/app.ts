@@ -274,7 +274,8 @@ export interface ForgeAppPropertyKeys {
 /**
  * The resource for the Jira "app" endpoints of Forge and Atlassian Connect.
  *
- * The resource has three groups of related endpoints. Each group has a different URL base:
+ * The resource has three groups of related endpoints. The URL paths of each group start with a
+ * different value:
  *
  * - **`/rest/api/3/app/...`**: endpoints for the context and the value of app-defined
  *   custom fields (B326-B330). They use the standard `apiBaseUrl`.

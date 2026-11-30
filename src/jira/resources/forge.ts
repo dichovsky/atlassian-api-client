@@ -91,8 +91,9 @@ export interface BulkForgePanelPinStatusResponse {
  * Use `--auth-type bearer --token <OAUTH_TOKEN>` with a token that you get from the Atlassian
  * OAuth 2.0 flow.
  *
- * **URL base:** The resource uses the standard `/rest/api/3` base. It does not use a different
- * Forge tunnel URL. The Forge app must be installed on the site before you use the resource.
+ * **URL paths:** The URL paths of the resource start with the standard `/rest/api/3`. The resource
+ * does not use a different Forge tunnel URL. The Forge app must be installed on the site before you
+ * use the resource.
  */
 export class ForgeResource {
   constructor(

@@ -26,8 +26,8 @@ export type DevopsComponentType =
 /**
  * A Jira DevOps component record.
  *
- * NOTE: The URL base is different from the standard `/rest/api/3/…`. This resource uses
- * `/rest/devopscomponents/1.0/…` (the Jira DevOps Components API).
+ * NOTE: The URL paths of this resource do not start with the standard `/rest/api/3/…`. They
+ * start with `/rest/devopscomponents/1.0/…` (the Jira DevOps Components API).
  *
  * The necessary fields agree with the `DevOpsComponentData` schema in jira-software.json, but the
  * schema version is optional in this type.
@@ -50,7 +50,7 @@ export interface DevopsComponent {
  * The resource for Jira DevOps Components.
  * Its routes are DELETE and GET /rest/devopscomponents/1.0/devopscomponents/{componentId}.
  *
- * @devnotes URL base: `/rest/devopscomponents/1.0` (not `/rest/api/3`).
+ * @devnotes The URL paths start with `/rest/devopscomponents/1.0` (not `/rest/api/3`).
  *   This is the Jira DevOps Components integration API.
  *   Spec: https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-devops/
  */

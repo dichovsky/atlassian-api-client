@@ -45,10 +45,10 @@ export interface BulkWorklogResponse {
 /**
  * The resource for the Jira Latest (internal API): POST /rest/internal/api/latest/worklog/bulk.
  *
- * @devnotes URL base: `/rest/internal/api/latest`. It is an internal Jira API alias for the
- *   version of the API. The operation IS documented in the pinned platform v3 spec
- *   (`getWorklogsByIssueIdAndWorklogId`). There is no other guarantee that it stays stable for a
- *   long time.
+ * @devnotes The URL paths start with `/rest/internal/api/latest`. It is an internal Jira API alias
+ * for the version of the API. The operation IS documented in the pinned platform v3 spec
+ * (`getWorklogsByIssueIdAndWorklogId`). There is no other guarantee that it stays stable for a long
+ * time.
  */
 export class LatestResource {
   constructor(

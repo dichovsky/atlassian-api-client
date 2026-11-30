@@ -73,7 +73,7 @@ export interface RemoteLink {
  * The resource for Jira remote links. It has the resource methods for DELETE and GET
  * /rest/remotelinks/1.0/remotelink/{remoteLinkId}.
  *
- * @devnotes URL base: `/rest/remotelinks/1.0` (not `/rest/api/3`).
+ * @devnotes The URL paths start with `/rest/remotelinks/1.0` (not `/rest/api/3`).
  *   This is the Jira Remote Links integration API. It is different from the
  *   issue remote links at `/rest/api/3/issue/{issueIdOrKey}/remotelink`.
  */

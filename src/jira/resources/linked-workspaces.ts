@@ -65,7 +65,8 @@ export interface BulkCreateSecurityLinkedWorkspacesBody {
  *   DELETE /rest/security/1.0/linkedWorkspaces/bulk
  *   POST   /rest/security/1.0/linkedWorkspaces/bulk
  *
- * @devnotes URL bases: `/rest/operations/1.0` and `/rest/security/1.0` (not `/rest/api/3`).
+ * @devnotes The URL paths start with `/rest/operations/1.0` or `/rest/security/1.0` (not
+ *   `/rest/api/3`).
  *   Operations spec: https://developer.atlassian.com/cloud/jira/software/rest/api-group-operations/
  *   Security spec:   https://developer.atlassian.com/cloud/jira/software/rest/api-group-security-information/
  */
