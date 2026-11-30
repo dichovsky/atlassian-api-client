@@ -2,8 +2,8 @@ import type { Transport } from '../../core/types.js';
 import { encodePathSegment } from '../../core/path.js';
 
 /**
- * Build state values as specified in the Jira Software Builds API schema.
- * Verified against jira-software.json `BuildState` enum.
+ * The build state values that the Jira Software Builds API schema specifies.
+ * These values agree with the `BuildState` enum in jira-software.json.
  */
 export type BuildState =
   | 'pending'
@@ -14,8 +14,8 @@ export type BuildState =
   | 'unknown';
 
 /**
- * Deployment state values as specified in the Jira Software Deployments API schema.
- * Verified against jira-software.json `DeploymentData.state` enum.
+ * The deployment state values that the Jira Software Deployments API schema specifies.
+ * These values agree with the `DeploymentData.state` enum in jira-software.json.
  */
 export type DeploymentState =
   | 'unknown'
@@ -27,8 +27,8 @@ export type DeploymentState =
   | 'successful';
 
 /**
- * Environment type values as specified in the Jira Software Deployments API schema.
- * Verified against jira-software.json `Environment.type` enum.
+ * The environment type values that the Jira Software Deployments API schema specifies.
+ * These values agree with the `Environment.type` enum in jira-software.json.
  */
 export type DeploymentEnvironmentType =
   | 'unmapped'
@@ -38,8 +38,8 @@ export type DeploymentEnvironmentType =
   | 'production';
 
 /**
- * Commit reference for a build entity.
- * Verified against jira-software.json `BuildCommitReference` schema.
+ * A commit reference for a build entity.
+ * This type agrees with the `BuildCommitReference` schema in jira-software.json.
  */
 export interface BuildCommitReference {
   readonly id: string;
@@ -47,8 +47,8 @@ export interface BuildCommitReference {
 }
 
 /**
- * Branch/tag ref reference for a build entity.
- * Verified against jira-software.json `BuildRefReference` schema.
+ * A branch or tag ref reference for a build entity.
+ * This type agrees with the `BuildRefReference` schema in jira-software.json.
  */
 export interface BuildRefReference {
   readonly name: string;
@@ -56,12 +56,12 @@ export interface BuildRefReference {
 }
 
 /**
- * A Jira Software build entity stored via the Builds API.
+ * A Jira Software build entity that the Builds API stores.
  *
- * NOTE: Base URL deviates from the standard `/rest/api/3/…` — this resource
- * uses `/rest/builds/0.1/…` (Jira Software Builds integration API).
+ * NOTE: The URL paths do not start with the standard `/rest/api/3/…`. This resource uses
+ * `/rest/builds/0.1/…` (the Jira Software Builds integration API).
  *
- * Verified required fields against jira-software.json `BuildData` schema.
+ * The necessary fields agree with the `BuildData` schema in jira-software.json.
  */
 export interface Build {
   readonly schemaVersion?: '1.0';
@@ -81,9 +81,9 @@ export interface Build {
 }
 
 /**
- * Association entry for a build entity.
- * Verified against jira-software.json `IssueIdOrKeysAssociation` schema
- * (the type used for build associations).
+ * An association entry for a build entity.
+ * It agrees with the `IssueIdOrKeysAssociation` schema in jira-software.json. Build associations
+ * use this schema.
  */
 export interface BuildAssociation {
   readonly associationType: string;
@@ -91,8 +91,8 @@ export interface BuildAssociation {
 }
 
 /**
- * Test result summary for a build.
- * Verified required fields against jira-software.json `TestInfo` schema.
+ * A summary of the test results of a build.
+ * The necessary fields agree with the `TestInfo` schema in jira-software.json.
  */
 export interface BuildTestInfo {
   readonly totalNumber: number;
@@ -101,49 +101,49 @@ export interface BuildTestInfo {
   readonly numberSkipped?: number;
 }
 
-/** Reference entry (e.g. commit, branch ref) for a build. */
+/** A reference entry for a build, for example a commit or a branch ref. */
 export interface BuildReference {
   readonly commit?: BuildCommitReference;
   readonly ref?: BuildRefReference;
 }
 
 /**
- * Association entry for a deployment entity.
- * Covers IssueIdOrKeysAssociation, ServiceIdOrKeysAssociation (string values),
- * and EntityAssociation (object values: Commit, Repository).
- * Verified against jira-software.json association schemas.
+ * An association entry for a deployment entity.
+ * It includes IssueIdOrKeysAssociation and ServiceIdOrKeysAssociation (string values), and
+ * EntityAssociation (object values: Commit, Repository).
+ * It agrees with the association schemas in jira-software.json.
  */
 export interface DeploymentAssociation {
   readonly associationType: string;
   readonly values: readonly (string | Record<string, string>)[];
 }
 
-/** Pipeline metadata on a deployment. */
+/** The pipeline metadata of a deployment. */
 export interface DeploymentPipeline {
   readonly id: string;
   readonly displayName: string;
   readonly url: string;
 }
 
-/** Environment metadata on a deployment. */
+/** The environment metadata of a deployment. */
 export interface DeploymentEnvironment {
   readonly id: string;
   readonly displayName: string;
   readonly type: DeploymentEnvironmentType;
 }
 
-/** Command associated with a deployment. */
+/** A command that is related to a deployment. */
 export interface DeploymentCommand {
   readonly command?: string;
 }
 
 /**
- * A Jira Software deployment entity stored via the Deployments API.
+ * A Jira Software deployment entity that the Deployments API stores.
  *
- * NOTE: Base URL deviates from the standard `/rest/api/3/…` — this resource
- * uses `/rest/deployments/0.1/…` (Jira Software Deployments integration API).
+ * NOTE: The URL paths do not start with the standard `/rest/api/3/…`. This resource uses
+ * `/rest/deployments/0.1/…` (the Jira Software Deployments integration API).
  *
- * Verified required fields against jira-software.json `DeploymentData` schema.
+ * The necessary fields agree with the `DeploymentData` schema in jira-software.json.
  */
 export interface Deployment {
   readonly deploymentSequenceNumber: number;
@@ -163,7 +163,7 @@ export interface Deployment {
   readonly schemaVersion?: '1.0';
 }
 
-/** A single detail entry in a deployment gating-status response. */
+/** One entry in the details of a deployment gating-status response. */
 export interface DeploymentGatingStatusDetail {
   readonly type: string; // e.g. "issue"
   readonly issueKey: string;
@@ -172,10 +172,10 @@ export interface DeploymentGatingStatusDetail {
 }
 
 /**
- * Gating status for a deployment.
+ * The gating status of a deployment.
  *
- * Verified against the Atlassian Deployments API gating-status schema
- * in jira-software.json (SubmitDeploymentsResponse schema for GET gating-status).
+ * This type agrees with the Atlassian Deployments API gating-status schema in
+ * jira-software.json (the SubmitDeploymentsResponse schema for GET gating-status).
  */
 export interface DeploymentGatingStatus {
   readonly deploymentSequenceNumber?: number;
@@ -187,10 +187,10 @@ export interface DeploymentGatingStatus {
 }
 
 /**
- * Jira Software Pipelines resource — covering builds and deployments at the
- * pipeline/build and pipeline/environment/deployment level.
+ * The Jira Software Pipelines resource. It has the resource methods for builds and deployments at
+ * the pipeline/build and pipeline/environment/deployment level.
  *
- * @devnotes Spans two URL bases:
+ * @devnotes The URL paths of this resource start with one of two values:
  *   - `buildsBaseUrl`: `/rest/builds/0.1`   — B954, B955
  *   - `deploymentsBaseUrl`: `/rest/deployments/0.1` — B958, B959
  *   - `deploymentGatingBaseUrl`: tenant `/rest/deployments/0.1` — B960
@@ -206,7 +206,7 @@ export class PipelinesResource {
   // ── Builds ────────────────────────────────────────────────────────────────
 
   /**
-   * Get a specific build for a pipeline.
+   * Gets the build that has the specified number in a pipeline.
    * GET /rest/builds/0.1/pipelines/{pipelineId}/builds/{buildNumber}
    * B955
    */
@@ -219,7 +219,8 @@ export class PipelinesResource {
   }
 
   /**
-   * Delete a specific build for a pipeline (async — returns 202 Accepted).
+   * Deletes the build that has the specified number in a pipeline. The server returns 202 Accepted
+   * and deletes the build at a later time.
    * DELETE /rest/builds/0.1/pipelines/{pipelineId}/builds/{buildNumber}
    * B954
    */
@@ -233,7 +234,7 @@ export class PipelinesResource {
   // ── Deployments ───────────────────────────────────────────────────────────
 
   /**
-   * Get a specific deployment for a pipeline environment.
+   * Gets the deployment that has the specified sequence number, for a pipeline environment.
    * GET /rest/deployments/0.1/pipelines/{pipelineId}/environments/{environmentId}/deployments/{deploymentSequenceNumber}
    * B959
    */
@@ -250,7 +251,8 @@ export class PipelinesResource {
   }
 
   /**
-   * Delete a specific deployment for a pipeline environment (async — returns 202 Accepted).
+   * Deletes the deployment that has the specified sequence number, for a pipeline environment.
+   * The server returns 202 Accepted and deletes the deployment at a later time.
    * DELETE /rest/deployments/0.1/pipelines/{pipelineId}/environments/{environmentId}/deployments/{deploymentSequenceNumber}
    * B958
    */
@@ -266,7 +268,7 @@ export class PipelinesResource {
   }
 
   /**
-   * Get the gating status of a specific deployment.
+   * Gets the gating status of the specified deployment.
    * GET /rest/deployments/0.1/pipelines/{pipelineId}/environments/{environmentId}/deployments/{deploymentSequenceNumber}/gating-status
    * B960
    */

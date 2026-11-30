@@ -1,11 +1,11 @@
 import type { Transport } from '../../core/types.js';
 
-/** The set of permissions returned for the current user. */
+/** The set of permissions that the server returns for the current user. */
 export interface MyPermissions {
   readonly permissions: Record<string, Permission>;
 }
 
-/** A single permission entry. */
+/** One permission entry. */
 export interface Permission {
   readonly id?: string;
   readonly key?: string;
@@ -16,34 +16,34 @@ export interface Permission {
   readonly deprecatedKey?: boolean;
 }
 
-/** Parameters for getting current user permissions. */
+/** The parameters that get the permissions of the current user. */
 export interface GetMyPermissionsParams {
-  /** Comma-separated list of project IDs to scope permissions to. */
+  /** A comma-separated list of project IDs. The permissions are for these projects. */
   readonly projectId?: string;
-  /** Comma-separated list of project keys to scope permissions to. */
+  /** A comma-separated list of project keys. The permissions are for these projects. */
   readonly projectKey?: string;
-  /** Comma-separated list of issue IDs to scope permissions to. */
+  /** A comma-separated list of issue IDs. The permissions are for these issues. */
   readonly issueId?: string;
-  /** Comma-separated list of issue keys to scope permissions to. */
+  /** A comma-separated list of issue keys. The permissions are for these issues. */
   readonly issueKey?: string;
-  /** Comma-separated list of permission keys to return (e.g. BROWSE_PROJECTS). */
+  /** A comma-separated list of the permission keys to return (for example BROWSE_PROJECTS). */
   readonly permissions?: string;
-  /** Project UUID for Next-gen projects. */
+  /** The project UUID, for Next-gen projects. */
   readonly projectUuid?: string;
-  /** Config context UUID. */
+  /** The config context UUID. */
   readonly projectConfigurationUuid?: string;
-  /** Comment ID for comment-scoped permissions. */
+  /** The comment ID. The permissions are for this comment. */
   readonly commentId?: string;
 }
 
-/** Jira My Permissions resource — GET /rest/api/3/mypermissions. */
+/** The Jira My Permissions resource. It uses GET /rest/api/3/mypermissions. */
 export class MyPermissionsResource {
   constructor(
     private readonly transport: Transport,
     private readonly baseUrl: string,
   ) {}
 
-  /** Get the permissions for the current user. */
+  /** Gets the permissions of the current user. */
   async get(params?: GetMyPermissionsParams): Promise<MyPermissions> {
     const query: Record<string, string | undefined> = {};
     if (params?.projectId !== undefined) query['projectId'] = params.projectId;

@@ -1,14 +1,13 @@
 import type { Transport } from '../../core/types.js';
 import { encodePathSegment } from '../../core/path.js';
 
-/** The content entity targeted by a single redaction. */
+/** The content entity that one redaction targets. */
 export interface ContentItem {
   /**
    * The ID of the content entity.
    *
-   * For an issue field this is the field ID (e.g. `summary`,
-   * `customfield_10000`); for a comment, the comment ID; for a worklog, the
-   * worklog ID.
+   * For an issue field, this is the field ID, for example `summary` or `customfield_10000`.
+   * For a comment, this is the comment ID. For a worklog, this is the worklog ID.
    */
   readonly entityId: string;
   /** The type of the entity to redact. */
@@ -17,48 +16,51 @@ export interface ContentItem {
   readonly id: string;
 }
 
-/** The position of the text to redact within a content item. */
+/** The position of the text to redact in a content item. */
 export interface RedactionPosition {
   /**
-   * ADF pointer indicating the position of the text to redact. Required only
-   * when redacting rich-text (ADF) fields; omit for plain-text fields.
+   * An ADF pointer that gives the position of the text to redact. It is necessary only for a
+   * rich-text (ADF) field. It is not necessary for a plain-text field.
    */
   readonly adfPointer?: string;
-  /** The text to redact, encoded as a SHA-256 hash with Base64 digest. */
+  /** The text to redact, as a SHA-256 hash with a Base64 digest. */
   readonly expectedText: string;
-  /** Start index (inclusive) of the redaction in the content. */
+  /** The start index of the redaction in the content. The redaction includes this index. */
   readonly from: number;
-  /** End index (exclusive) of the redaction in the content. */
+  /** The end index of the redaction in the content. The redaction does not include this index. */
   readonly to: number;
 }
 
-/** A single redaction request item. */
+/** One redaction request item. */
 export interface RedactionItem {
   /** The content entity to redact. */
   readonly contentItem: ContentItem;
-  /** Unique ID for the redaction request; should be a UUID. */
+  /** A unique ID for the redaction request. The ID should be a UUID. */
   readonly externalId: string;
-  /** The reason the content is being redacted. */
+  /** The reason to redact the content. */
   readonly reason: string;
   /** The position of the text to redact. */
   readonly redactionPosition: RedactionPosition;
 }
 
-/** Request body for initiating an issue redaction job. */
+/** The request body to start an issue redaction job. */
 export interface RedactIssueData {
-  /** The list of redactions to perform. */
+  /** The list of redactions to do. */
   readonly redactions: RedactionItem[];
 }
 
-/** Status of a running or completed redaction job. */
+/** The status of a redaction job that is in progress or completed. */
 export interface RedactJobStatus {
-  /** The bulk redaction response payload (shape is admin-async/undocumented). */
+  /** The data of the bulk redaction response. Its shape is admin-async/undocumented. */
   readonly bulkRedactionResponse?: Record<string, unknown>;
-  /** Status of the redaction job. */
+  /** The status of the redaction job. */
   readonly jobStatus?: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
 }
 
-/** Jira Redact resource — POST /rest/api/3/redact and GET /rest/api/3/redact/status/{jobId}. */
+/**
+ * The resource for Jira redaction. It has the resource methods for POST /rest/api/3/redact and
+ * GET /rest/api/3/redact/status/{jobId}.
+ */
 export class RedactResource {
   constructor(
     private readonly transport: Transport,
@@ -66,8 +68,9 @@ export class RedactResource {
   ) {}
 
   /**
-   * Start an asynchronous issue redaction job.
-   * Admin-only endpoint. Returns the job ID (a bare UUID string) for polling.
+   * Starts an asynchronous issue redaction job.
+   * Only an administrator can use this endpoint. This method returns the job ID (a bare UUID
+   * string). The caller can use the job ID to monitor the job.
    */
   async start(data: RedactIssueData): Promise<string> {
     const response = await this.transport.request<string>({
@@ -79,8 +82,8 @@ export class RedactResource {
   }
 
   /**
-   * Get the status of a running or completed redaction job.
-   * Admin-only endpoint.
+   * Gets the status of a redaction job that is in progress or completed.
+   * Only an administrator can use this endpoint.
    */
   async getStatus(jobId: string): Promise<RedactJobStatus> {
     const response = await this.transport.request<RedactJobStatus>({

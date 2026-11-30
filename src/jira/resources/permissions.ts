@@ -1,8 +1,8 @@
 import type { Transport } from '../../core/types.js';
 
 /**
- * A single Jira permission entry returned in the GET /permissions response.
- * Maps to the UserPermission spec schema.
+ * One Jira permission entry in the response of GET /permissions.
+ * It is the TypeScript type of the UserPermission spec schema.
  */
 export interface Permission {
   readonly id?: string;
@@ -14,63 +14,63 @@ export interface Permission {
   readonly deprecatedKey?: boolean;
 }
 
-/** Response envelope for GET /rest/api/3/permissions (B613). */
+/** The response body of GET /rest/api/3/permissions (B613). */
 export interface Permissions {
   readonly permissions?: Record<string, Permission>;
 }
 
-/** Sub-item for BulkPermissionsRequestBean.projectPermissions. */
+/** An item of BulkPermissionsRequestBean.projectPermissions. */
 export interface BulkProjectPermissions {
-  /** List of issue IDs. */
+  /** A list of issue IDs. */
   readonly issues?: number[];
-  /** List of project permissions (required). */
+  /** A list of project permissions. This property is necessary. */
   readonly permissions: string[];
-  /** List of project IDs. */
+  /** A list of project IDs. */
   readonly projects?: number[];
 }
 
-/** Request body for POST /rest/api/3/permissions/check (B614). */
+/** The request body of POST /rest/api/3/permissions/check (B614). */
 export interface BulkPermissionsRequestBean {
   readonly accountId?: string;
   readonly globalPermissions?: string[];
   readonly projectPermissions?: BulkProjectPermissions[];
 }
 
-/** Sub-item for BulkPermissionGrants.projectPermissions. */
+/** An item of BulkPermissionGrants.projectPermissions. */
 export interface BulkProjectPermissionGrants {
   readonly issues: number[];
   readonly permission: string;
   readonly projects: number[];
 }
 
-/** Response for POST /rest/api/3/permissions/check (B614). */
+/** The response of POST /rest/api/3/permissions/check (B614). */
 export interface BulkPermissionGrants {
   readonly globalPermissions: string[];
   readonly projectPermissions: BulkProjectPermissionGrants[];
 }
 
-/** Request body for POST /rest/api/3/permissions/project (B615). */
+/** The request body of POST /rest/api/3/permissions/project (B615). */
 export interface PermissionsKeysBean {
   readonly permissions: string[];
 }
 
-/** A project identifier returned in PermittedProjects. */
+/** A project identifier that the server returns in PermittedProjects. */
 export interface ProjectIdentifierBean {
   readonly id?: number;
   readonly key?: string;
 }
 
-/** Response for POST /rest/api/3/permissions/project (B615). */
+/** The response of POST /rest/api/3/permissions/project (B615). */
 export interface PermittedProjects {
   readonly projects?: ProjectIdentifierBean[];
 }
 
 /**
- * Jira Permissions resource — global `/rest/api/3/permissions` surface (B613-B615).
+ * The Jira Permissions resource for the global `/rest/api/3/permissions` endpoints (B613-B615).
  *
- * Distinct from:
- * - `MyPermissionsResource` (user-scoped `/rest/api/3/mypermissions`)
- * - `PermissionSchemeResource` (scheme management `/rest/api/3/permissionscheme`)
+ * This resource is different from these resources:
+ * - `MyPermissionsResource` (the user-scoped `/rest/api/3/mypermissions`)
+ * - `PermissionSchemeResource` (the scheme management `/rest/api/3/permissionscheme`)
  */
 export class PermissionsResource {
   constructor(
@@ -79,10 +79,11 @@ export class PermissionsResource {
   ) {}
 
   /**
-   * B613: Get all permissions.
+   * B613: Gets all the permissions.
    * GET /rest/api/3/permissions
    *
-   * Returns all global and project permissions, including plugin-provided permissions.
+   * The method returns all global and project permissions. The result also has the permissions that
+   * plugins supply.
    */
   async getAll(): Promise<Permissions> {
     const response = await this.transport.request<Permissions>({
@@ -93,11 +94,13 @@ export class PermissionsResource {
   }
 
   /**
-   * B614: Get bulk permissions (check).
+   * B614: Gets the bulk permissions (check).
    * POST /rest/api/3/permissions/check
    *
-   * Returns granted global permissions and project/issue permissions for a user.
-   * If no accountId is provided, returns permissions for the currently logged-in user.
+   * The method returns the granted global permissions and the project and issue permissions of a
+   * user.
+   * If the caller does not give an accountId, the method returns the permissions of the current
+   * user.
    */
   async check(body: BulkPermissionsRequestBean): Promise<BulkPermissionGrants> {
     const requestBody: Record<string, unknown> = {};
@@ -116,10 +119,10 @@ export class PermissionsResource {
   }
 
   /**
-   * B615: Get permitted projects.
+   * B615: Gets the permitted projects.
    * POST /rest/api/3/permissions/project
    *
-   * Returns all projects where the user has the specified project permissions.
+   * The method returns all projects in which the user has the specified project permissions.
    */
   async getPermittedProjects(body: PermissionsKeysBean): Promise<PermittedProjects> {
     const response = await this.transport.request<PermittedProjects>({

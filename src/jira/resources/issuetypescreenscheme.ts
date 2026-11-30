@@ -6,13 +6,13 @@ import { appendRepeatedParams } from '../../core/query.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-/** A mapping entry that associates an issue type with a screen scheme. */
+/** A mapping entry of an issue type and its screen scheme. */
 export interface IssueTypeScreenSchemeMapping {
   readonly issueTypeId: string;
   readonly screenSchemeId: string;
 }
 
-/** The default mapping used when no specific issue type mapping is configured. */
+/** The default mapping that Jira uses if no mapping is configured for the issue type. */
 export interface IssueTypeScreenSchemeDefaultMapping {
   readonly screenSchemeId: string;
 }
@@ -24,14 +24,16 @@ export interface IssueTypeScreenScheme {
   readonly description?: string;
 }
 
-/** A mapping item returned by GET /issuetypescreenscheme/mapping. */
+/** One mapping item that GET /issuetypescreenscheme/mapping returns. */
 export interface IssueTypeScreenSchemeMappingDetails {
   readonly issueTypeScreenSchemeId: string;
   readonly issueTypeId: string;
   readonly screenSchemeId: string;
 }
 
-/** A project category as returned by the Jira spec's `UpdatedProjectCategory` schema. */
+/**
+ * A project category with the properties of the `UpdatedProjectCategory` schema of the Jira spec.
+ */
 export interface ProjectCategory {
   readonly id?: string;
   readonly name?: string;
@@ -40,8 +42,8 @@ export interface ProjectCategory {
 }
 
 /**
- * A project returned by GET /issuetypescreenscheme/{id}/project (B583).
- * Matches the PageBeanProjectDetails shape from the Jira spec.
+ * One project that GET /issuetypescreenscheme/{id}/project returns (B583).
+ * It has the same structure as PageBeanProjectDetails in the Jira spec.
  */
 export interface ProjectDetails {
   readonly id: string;
@@ -55,86 +57,91 @@ export interface ProjectDetails {
 }
 
 /**
- * A project-to-scheme mapping returned by GET /issuetypescreenscheme/project (B585).
- * Both fields are required per the Jira spec.
+ * One project-to-scheme mapping that GET /issuetypescreenscheme/project returns (B585).
+ * The Jira spec makes the two properties necessary.
  */
 export interface IssueTypeScreenSchemesProjects {
   readonly issueTypeScreenScheme: IssueTypeScreenScheme;
   readonly projectIds: string[];
 }
 
-/** Valid values for the `orderBy` query parameter on GET /rest/api/3/issuetypescreenscheme. */
+/**
+ * The values that the `orderBy` query parameter of GET /rest/api/3/issuetypescreenscheme accepts.
+ */
 export type IssueTypeScreenSchemeOrderBy = 'name' | '-name' | '+name' | 'id' | '-id' | '+id';
 
-/** Query parameters for GET /rest/api/3/issuetypescreenscheme. */
+/** The query parameters of GET /rest/api/3/issuetypescreenscheme. */
 export interface ListIssueTypeScreenSchemesParams {
-  /** Pagination offset (default 0). */
+  /** The pagination offset. The default is 0. */
   readonly startAt?: number;
-  /** Page size (default 50, max 50). */
+  /**
+   * The maximum number of results in one page. The default is 50. The maximum value of this
+   * parameter is 50.
+   */
   readonly maxResults?: number;
-  /** Filter by scheme IDs. */
+  /** The filter for the scheme IDs. */
   readonly id?: number[];
-  /** Filter by name substring. */
+  /** The filter for a substring of the name. */
   readonly queryString?: string;
-  /** Order by field. */
+  /** The field to sort the results by. */
   readonly orderBy?: IssueTypeScreenSchemeOrderBy;
-  /** Expand additional fields in the response. */
+  /** The expand value. It makes the server return more fields in the response. */
   readonly expand?: string;
 }
 
-/** Request body for POST /rest/api/3/issuetypescreenscheme. */
+/** The request body of POST /rest/api/3/issuetypescreenscheme. */
 export interface CreateIssueTypeScreenSchemeData {
   readonly name: string;
   readonly description?: string;
   readonly issueTypeMappings: IssueTypeScreenSchemeMapping[];
 }
 
-/** Request body for PUT /rest/api/3/issuetypescreenscheme/{id}. */
+/** The request body of PUT /rest/api/3/issuetypescreenscheme/{id}. */
 export interface UpdateIssueTypeScreenSchemeData {
   readonly name?: string;
   readonly description?: string;
 }
 
-/** Request body for PUT /rest/api/3/issuetypescreenscheme/{id}/mapping. */
+/** The request body of PUT /rest/api/3/issuetypescreenscheme/{id}/mapping. */
 export interface UpdateIssueTypeScreenSchemeMappingData {
   readonly issueTypeMappings: IssueTypeScreenSchemeMapping[];
 }
 
-/** Request body for PUT /rest/api/3/issuetypescreenscheme/{id}/mapping/default. */
+/** The request body of PUT /rest/api/3/issuetypescreenscheme/{id}/mapping/default. */
 export interface UpdateIssueTypeScreenSchemeDefaultMappingData {
   readonly screenSchemeId: string;
 }
 
-/** Request body for POST /rest/api/3/issuetypescreenscheme/{id}/mapping/remove. */
+/** The request body of POST /rest/api/3/issuetypescreenscheme/{id}/mapping/remove. */
 export interface RemoveIssueTypeScreenSchemeMappingData {
   readonly issueTypeIds: string[];
 }
 
-/** Query parameters for GET /rest/api/3/issuetypescreenscheme/{id}/project. */
+/** The query parameters of GET /rest/api/3/issuetypescreenscheme/{id}/project. */
 export interface ListIssueTypeScreenSchemeProjectsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter by project name substring. */
+  /** The filter for a substring of the project name. */
   readonly query?: string;
 }
 
-/** Query parameters for GET /rest/api/3/issuetypescreenscheme/mapping. */
+/** The query parameters of GET /rest/api/3/issuetypescreenscheme/mapping. */
 export interface ListIssueTypeScreenSchemeMappingParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter by scheme IDs. */
+  /** The filter for the scheme IDs. */
   readonly issueTypeScreenSchemeId?: number[];
 }
 
-/** Query parameters for GET /rest/api/3/issuetypescreenscheme/project. */
+/** The query parameters of GET /rest/api/3/issuetypescreenscheme/project. */
 export interface ListIssueTypeScreenSchemeProjectMappingsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter by project IDs (required by the API). */
+  /** The filter for the project IDs. The API makes this parameter necessary. */
   readonly projectId: string[];
 }
 
-/** Request body for PUT /rest/api/3/issuetypescreenscheme/project. */
+/** The request body of PUT /rest/api/3/issuetypescreenscheme/project. */
 export interface AssignIssueTypeScreenSchemeToProjectData {
   readonly issueTypeScreenSchemeId: string;
   readonly projectId: string;
@@ -143,8 +150,9 @@ export interface AssignIssueTypeScreenSchemeToProjectData {
 // ─── Resource ─────────────────────────────────────────────────────────────────
 
 /**
- * Jira Issue Type Screen Schemes resource — full CRUD plus mapping management
- * and project assignment endpoints (B576-B586).
+ * The resource for Jira issue type screen schemes (B576-B586). It has the resource methods to
+ * create, read, update, and delete the schemes. It also has the resource methods to manage the
+ * mappings and to assign schemes to projects.
  */
 export class IssueTypeScreenSchemeResource {
   constructor(
@@ -153,8 +161,8 @@ export class IssueTypeScreenSchemeResource {
   ) {}
 
   /**
-   * B576: List issue type screen schemes with offset pagination.
-   * GET /rest/api/3/issuetypescreenscheme
+   * B576: Gets one page of issue type screen schemes with offset pagination.
+   * The route is GET /rest/api/3/issuetypescreenscheme.
    */
   async list(
     params?: ListIssueTypeScreenSchemesParams,
@@ -170,7 +178,7 @@ export class IssueTypeScreenSchemeResource {
   }
 
   /**
-   * B576: Iterate every issue type screen scheme. Delegates to
+   * B576: Gets each issue type screen scheme from all the pages. This method uses
    * {@link paginateOffset}.
    */
   async *listAll(
@@ -187,8 +195,8 @@ export class IssueTypeScreenSchemeResource {
   }
 
   /**
-   * B577: Create an issue type screen scheme.
-   * POST /rest/api/3/issuetypescreenscheme
+   * B577: Creates an issue type screen scheme.
+   * The route is POST /rest/api/3/issuetypescreenscheme.
    */
   async create(data: CreateIssueTypeScreenSchemeData): Promise<{ id: string }> {
     const body: Record<string, unknown> = {
@@ -205,8 +213,8 @@ export class IssueTypeScreenSchemeResource {
   }
 
   /**
-   * B579: Update an issue type screen scheme.
-   * PUT /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}
+   * B579: Updates an issue type screen scheme.
+   * The route is PUT /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}.
    */
   async update(schemeId: string, data: UpdateIssueTypeScreenSchemeData): Promise<void> {
     const body: Record<string, unknown> = {};
@@ -220,8 +228,8 @@ export class IssueTypeScreenSchemeResource {
   }
 
   /**
-   * B578: Delete an issue type screen scheme.
-   * DELETE /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}
+   * B578: Deletes an issue type screen scheme.
+   * The route is DELETE /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}.
    */
   async delete(schemeId: string): Promise<void> {
     await this.transport.request<undefined>({
@@ -231,8 +239,8 @@ export class IssueTypeScreenSchemeResource {
   }
 
   /**
-   * B580: Append issue type to screen scheme mappings.
-   * PUT /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/mapping
+   * B580: Adds issue type to screen scheme mappings.
+   * The route is PUT /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/mapping.
    */
   async updateMapping(
     schemeId: string,
@@ -246,8 +254,8 @@ export class IssueTypeScreenSchemeResource {
   }
 
   /**
-   * B581: Update the default screen scheme mapping.
-   * PUT /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/mapping/default
+   * B581: Updates the default screen scheme mapping.
+   * The route is PUT /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/mapping/default.
    */
   async updateDefaultMapping(
     schemeId: string,
@@ -261,8 +269,8 @@ export class IssueTypeScreenSchemeResource {
   }
 
   /**
-   * B582: Remove issue type mappings from an issue type screen scheme.
-   * POST /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/mapping/remove
+   * B582: Removes issue type mappings from an issue type screen scheme.
+   * The route is POST /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/mapping/remove.
    */
   async removeMappings(
     schemeId: string,
@@ -276,8 +284,9 @@ export class IssueTypeScreenSchemeResource {
   }
 
   /**
-   * B583: Get projects using a specific issue type screen scheme. Offset-paginated.
-   * GET /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/project
+   * B583: Gets one page of the projects that use a given issue type screen scheme. The method
+   * uses offset pagination.
+   * The route is GET /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/project.
    */
   async listProject(
     schemeId: string,
@@ -297,7 +306,7 @@ export class IssueTypeScreenSchemeResource {
   }
 
   /**
-   * B583: Iterate every project using a specific issue type screen scheme.
+   * B583: Gets each project that uses a given issue type screen scheme from all the pages.
    */
   async *listProjectAll(
     schemeId: string,
@@ -315,8 +324,9 @@ export class IssueTypeScreenSchemeResource {
   }
 
   /**
-   * B584: List issue type to screen scheme mappings (across schemes). Offset-paginated.
-   * GET /rest/api/3/issuetypescreenscheme/mapping
+   * B584: Gets one page of the issue type to screen scheme mappings (from more than one scheme).
+   * The method uses offset pagination.
+   * The route is GET /rest/api/3/issuetypescreenscheme/mapping.
    */
   async listMapping(
     params?: ListIssueTypeScreenSchemeMappingParams,
@@ -338,7 +348,7 @@ export class IssueTypeScreenSchemeResource {
   }
 
   /**
-   * B584: Iterate every issue type screen scheme mapping.
+   * B584: Gets each issue type screen scheme mapping from all the pages.
    */
   async *listMappingAll(
     params?: Omit<ListIssueTypeScreenSchemeMappingParams, 'startAt'>,
@@ -358,8 +368,9 @@ export class IssueTypeScreenSchemeResource {
   }
 
   /**
-   * B585: Get issue type screen scheme assignments for projects. Offset-paginated.
-   * GET /rest/api/3/issuetypescreenscheme/project
+   * B585: Gets one page of the issue type screen scheme assignments for projects. The method uses
+   * offset pagination.
+   * The route is GET /rest/api/3/issuetypescreenscheme/project.
    */
   async listProjectMappings(
     params: ListIssueTypeScreenSchemeProjectMappingsParams,
@@ -381,7 +392,7 @@ export class IssueTypeScreenSchemeResource {
   }
 
   /**
-   * B585: Iterate every project-to-scheme mapping.
+   * B585: Gets each project-to-scheme mapping from all the pages.
    */
   async *listProjectMappingsAll(
     params: Omit<ListIssueTypeScreenSchemeProjectMappingsParams, 'startAt'>,
@@ -405,8 +416,8 @@ export class IssueTypeScreenSchemeResource {
   }
 
   /**
-   * B586: Assign an issue type screen scheme to a project.
-   * PUT /rest/api/3/issuetypescreenscheme/project
+   * B586: Assigns an issue type screen scheme to a project.
+   * The route is PUT /rest/api/3/issuetypescreenscheme/project.
    */
   async assignToProject(data: AssignIssueTypeScreenSchemeToProjectData): Promise<void> {
     await this.transport.request<undefined>({

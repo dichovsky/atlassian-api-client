@@ -1,17 +1,19 @@
 import type { Transport } from '../../core/types.js';
 import { encodePathSegment } from '../../core/path.js';
 
-/** A holder reference for a permission grant (user, group, role, etc.). */
+/** A holder of a permission grant, for example a user, a group, or a role. */
 export interface PermissionHolder {
   readonly type: string;
   readonly parameter?: string;
   readonly value?: string;
-  /** Expand options that include additional permission holder details in the response. */
+  /**
+   * The expand options. They cause the response to include more data about the permission holder.
+   */
   readonly expand?: string;
 }
 
 /**
- * A permission grant within a permission scheme.
+ * A permission grant in a permission scheme.
  * B621-B624: GET/POST/DELETE /rest/api/3/permissionscheme/{schemeId}/permission
  */
 export interface PermissionGrant {
@@ -21,7 +23,7 @@ export interface PermissionGrant {
   readonly permission?: string;
 }
 
-/** Response envelope for GET /rest/api/3/permissionscheme/{schemeId}/permission. */
+/** The response body of GET /rest/api/3/permissionscheme/{schemeId}/permission. */
 export interface ListPermissionGrantsResponse {
   readonly permissions: PermissionGrant[];
   readonly expand?: string;
@@ -29,7 +31,8 @@ export interface ListPermissionGrantsResponse {
 
 /**
  * A Jira permission scheme.
- * B616-B620: CRUD on /rest/api/3/permissionscheme
+ * B616-B620: The endpoints of /rest/api/3/permissionscheme that create, get, update, and delete
+ * permission schemes.
  */
 export interface PermissionScheme {
   readonly id?: number;
@@ -53,17 +56,17 @@ export interface PermissionScheme {
   };
 }
 
-/** Response envelope for GET /rest/api/3/permissionscheme. */
+/** The response body of GET /rest/api/3/permissionscheme. */
 export interface ListPermissionSchemesResponse {
   readonly permissionSchemes: PermissionScheme[];
 }
 
-/** Query parameters used on list/get endpoints that support `expand`. */
+/** The query parameters of the list and get endpoints that accept `expand`. */
 export interface PermissionSchemeExpandParams {
   readonly expand?: string;
 }
 
-/** Request body for POST /rest/api/3/permissionscheme. */
+/** The request body of POST /rest/api/3/permissionscheme. */
 export interface CreatePermissionSchemeData {
   readonly name: string;
   readonly description?: string;
@@ -71,8 +74,8 @@ export interface CreatePermissionSchemeData {
 }
 
 /**
- * Request body for PUT /rest/api/3/permissionscheme/{schemeId}.
- * Spec: `PermissionScheme` — `name` is required.
+ * The request body of PUT /rest/api/3/permissionscheme/{schemeId}.
+ * Spec: `PermissionScheme`. The spec makes the `name` property necessary.
  */
 export interface UpdatePermissionSchemeData {
   readonly name: string;
@@ -80,21 +83,23 @@ export interface UpdatePermissionSchemeData {
   readonly permissions?: PermissionGrant[];
 }
 
-/** Request body for POST /rest/api/3/permissionscheme/{schemeId}/permission. */
+/** The request body of POST /rest/api/3/permissionscheme/{schemeId}/permission. */
 export interface CreatePermissionGrantData {
   readonly holder?: PermissionHolder;
   readonly permission?: string;
 }
 
 /**
- * Jira Permission Schemes resource.
+ * The Jira Permission Schemes resource.
  *
- * Covers the flat `/rest/api/3/permissionscheme` surface (B616-B624):
- * list, create, get, update, delete; plus the sub-resource
- * `/permissionscheme/{schemeId}/permission` (list grants, create grant,
- * get grant, delete grant).
+ * It has the resource methods for the flat `/rest/api/3/permissionscheme` endpoints (B616-B624).
+ * These methods get all the permission schemes, and create, get, update, and delete one scheme.
+ * The resource also has the resource methods for the sub-resource
+ * `/permissionscheme/{schemeId}/permission`. These methods get all the grants of a scheme, and
+ * create, get, and delete one grant.
  *
- * These endpoints return full arrays (not paginated) per the Jira v3 spec.
+ * These endpoints return full arrays. The responses are not paginated, as the Jira v3 spec
+ * specifies.
  */
 export class PermissionSchemeResource {
   constructor(
@@ -102,7 +107,7 @@ export class PermissionSchemeResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** B616: List all permission schemes. GET /permissionscheme */
+  /** B616: Gets all the permission schemes. GET /permissionscheme */
   async list(params?: PermissionSchemeExpandParams): Promise<ListPermissionSchemesResponse> {
     const query: Record<string, string | undefined> = {};
     if (params?.expand !== undefined) query['expand'] = params.expand;
@@ -114,7 +119,7 @@ export class PermissionSchemeResource {
     return response.data;
   }
 
-  /** B617: Create a permission scheme. POST /permissionscheme */
+  /** B617: Creates a permission scheme. POST /permissionscheme */
   async create(
     data: CreatePermissionSchemeData,
     params?: PermissionSchemeExpandParams,
@@ -133,7 +138,10 @@ export class PermissionSchemeResource {
     return response.data;
   }
 
-  /** B619: Get a permission scheme by ID. GET /permissionscheme/{schemeId} */
+  /**
+   * B619: Gets the permission scheme that has the specified ID.
+   * GET /permissionscheme/{schemeId}
+   */
   async get(schemeId: number, params?: PermissionSchemeExpandParams): Promise<PermissionScheme> {
     const query: Record<string, string | undefined> = {};
     if (params?.expand !== undefined) query['expand'] = params.expand;
@@ -145,7 +153,7 @@ export class PermissionSchemeResource {
     return response.data;
   }
 
-  /** B620: Update a permission scheme. PUT /permissionscheme/{schemeId} */
+  /** B620: Updates a permission scheme. PUT /permissionscheme/{schemeId} */
   async update(
     schemeId: number,
     data: UpdatePermissionSchemeData,
@@ -165,7 +173,7 @@ export class PermissionSchemeResource {
     return response.data;
   }
 
-  /** B618: Delete a permission scheme. DELETE /permissionscheme/{schemeId} */
+  /** B618: Deletes a permission scheme. DELETE /permissionscheme/{schemeId} */
   async delete(schemeId: number): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',
@@ -173,7 +181,10 @@ export class PermissionSchemeResource {
     });
   }
 
-  /** B621: List permission grants for a scheme. GET /permissionscheme/{schemeId}/permission */
+  /**
+   * B621: Gets all the permission grants of a scheme.
+   * GET /permissionscheme/{schemeId}/permission
+   */
   async listPermissions(
     schemeId: number,
     params?: PermissionSchemeExpandParams,
@@ -188,7 +199,7 @@ export class PermissionSchemeResource {
     return response.data;
   }
 
-  /** B622: Create a permission grant. POST /permissionscheme/{schemeId}/permission */
+  /** B622: Creates a permission grant. POST /permissionscheme/{schemeId}/permission */
   async createPermission(
     schemeId: number,
     data: CreatePermissionGrantData,
@@ -208,7 +219,10 @@ export class PermissionSchemeResource {
     return response.data;
   }
 
-  /** B624: Get a single permission grant. GET /permissionscheme/{schemeId}/permission/{permissionId} */
+  /**
+   * B624: Gets one permission grant.
+   * GET /permissionscheme/{schemeId}/permission/{permissionId}
+   */
   async getPermission(
     schemeId: number,
     permissionId: number,
@@ -224,7 +238,10 @@ export class PermissionSchemeResource {
     return response.data;
   }
 
-  /** B623: Delete a permission grant. DELETE /permissionscheme/{schemeId}/permission/{permissionId} */
+  /**
+   * B623: Deletes a permission grant.
+   * DELETE /permissionscheme/{schemeId}/permission/{permissionId}
+   */
   async deletePermission(schemeId: number, permissionId: number): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',

@@ -3,13 +3,13 @@ import { encodePathSegment } from '../../core/path.js';
 import { validatePageSize } from '../../core/pagination.js';
 import { appendRepeatedParams } from '../../core/query.js';
 
-/** Summary of one policy. Spec: `PolicySummary`. */
+/** The summary of one policy. Spec: `PolicySummary`. */
 export interface PolicySummary {
-  /** IDs of the projects the policy is applied to. */
+  /** The IDs of the projects that the policy is applied to. */
   readonly appliedProjectIds?: readonly number[];
   /** The policy ID. */
   readonly id?: string;
-  /** Whether this is the default policy. */
+  /** If true, this policy is the default policy. */
   readonly isDefault?: boolean;
   /** The policy description. */
   readonly policyDescription?: string;
@@ -20,11 +20,11 @@ export interface PolicySummary {
 }
 
 /**
- * Page of policy summaries. Spec: `PolicySummaryResponse`.
+ * One page of policy summaries. Spec: `PolicySummaryResponse`.
  *
  * @remarks
  * In cursor mode, Jira returns null for `startAt` and `total`.
- * Use `nextPageCursor` to request the next page.
+ * To request the next page, use `nextPageCursor`.
  */
 export interface PolicySummaryResponse {
   readonly values?: readonly PolicySummary[];
@@ -32,21 +32,24 @@ export interface PolicySummaryResponse {
   readonly maxResults?: number;
   readonly total?: number | null;
   readonly isLast?: boolean;
-  /** Opaque cursor for the next page (cursor mode). */
+  /** The opaque cursor for the next page (cursor mode). */
   readonly nextPageCursor?: string;
 }
 
-/** One rule of a policy as applied to a project. Spec: `StatePolicyRule`. */
+/** One rule of a policy that is applied to a project. Spec: `StatePolicyRule`. */
 export interface StatePolicyRule {
   readonly description?: string;
   readonly domain?: string;
-  /** Rule configuration; shape depends on `ruleTypeId`. */
+  /** The configuration of the rule. The shape is different for each `ruleTypeId`. */
   readonly properties?: Readonly<Record<string, unknown>>;
   readonly ruleId?: string;
   readonly ruleTypeId?: string;
 }
 
-/** A policy applied to a project, with its rules by domain. Spec: `StatePolicyDocument`. */
+/**
+ * A policy that is applied to a project, with its rules for each domain.
+ * Spec: `StatePolicyDocument`.
+ */
 export interface StatePolicyDocument {
   readonly id?: string;
   readonly isDefault?: boolean;
@@ -57,11 +60,11 @@ export interface StatePolicyDocument {
 }
 
 /**
- * A reason a policy cannot be applied to a project. Spec: `PolicyApplicationViolation`.
+ * A cause for which Jira cannot apply a policy to a project. Spec: `PolicyApplicationViolation`.
  *
  * @remarks
- * Carried in the HTTP 409 `responseBody` of `setProjectPolicies` /
- * `validateProjectPolicies` and in {@link PolicyProjectResult.errors}.
+ * The HTTP 409 `responseBody` of `setProjectPolicies` / `validateProjectPolicies` contains objects
+ * of this type. {@link PolicyProjectResult.errors} also contains objects of this type.
  */
 export interface PolicyApplicationViolation {
   readonly entityId?: string;
@@ -71,51 +74,63 @@ export interface PolicyApplicationViolation {
   readonly ruleTypeId?: string;
 }
 
-/** Per-project outcome of a bulk policy operation. Spec: `ProjectResult`. */
+/** The result of a bulk policy operation for one project. Spec: `ProjectResult`. */
 export interface PolicyProjectResult {
   readonly errors?: readonly PolicyApplicationViolation[];
   readonly message?: string;
   readonly projectId?: number;
 }
 
-/** Result of adding/removing a policy across projects. Spec: `BulkPolicyOperationResponse`. */
+/**
+ * The result of an operation that adds a policy to projects or removes it from projects.
+ * Spec: `BulkPolicyOperationResponse`.
+ */
 export interface BulkPolicyOperationResponse {
   readonly failed?: readonly PolicyProjectResult[];
   readonly successful?: readonly PolicyProjectResult[];
 }
 
-/** Query parameters for GET /rest/api/3/policies. */
+/** The query parameters of GET /rest/api/3/policies. */
 export interface ListPoliciesParams {
-  /** Legacy 0-based offset (default 0); only 0 is accepted in cursor mode. */
+  /** The legacy 0-based offset. The default is 0. In cursor mode, Jira accepts only 0. */
   readonly startAt?: number;
-  /** Maximum items per page (default 50; cursor max 50). */
+  /**
+   * The maximum number of items in one page. The default is 50. In cursor mode, the maximum is 50.
+   */
   readonly maxResults?: number;
-  /** Opaque cursor from the previous page's `nextPageCursor`; omit for the first page. */
+  /**
+   * The opaque cursor from `nextPageCursor` of the previous page. Do not give this property for
+   * the first page.
+   */
   readonly cursor?: string;
 }
 
-/** Request body for PUT /policies/project/{projectIdOrKey}/policies and POST .../validate. */
+/** The request body of PUT /policies/project/{projectIdOrKey}/policies and POST .../validate. */
 export interface PolicyIdsData {
-  /** Policy IDs. For `setProjectPolicies` this is the complete replacement set. */
+  /**
+   * The policy IDs. For `setProjectPolicies`, the IDs are the complete set that replaces the
+   * policies of the project.
+   */
   readonly policyIds: readonly string[];
 }
 
-/** Request body for POST /policies/{policyId}/apply and /remove. */
+/** The request body of POST /policies/{policyId}/apply and /remove. */
 export interface PolicyProjectIdsData {
-  /** Numeric project IDs (int64). */
+  /** The project IDs as numbers (int64). */
   readonly projectIds: readonly number[];
 }
 
 /**
- * Jira policies resource — `/rest/api/3/policies`.
+ * The resource methods for the Jira policies API, `/rest/api/3/policies`.
  *
  * @remarks
- * **EXPERIMENTAL:** Atlassian marks every operation in this group `x-experimental`;
- * shapes and behaviour may change without notice. Mutations require the
- * *Administer Jira* global permission. A 409 from `setProjectPolicies`,
- * `validateProjectPolicies`, `applyToProjects` or `removeFromProjects` is thrown as
- * an `HttpError`; its `responseBody` carries the {@link PolicyApplicationViolation}s
- * (or a {@link BulkPolicyOperationResponse}).
+ * **EXPERIMENTAL:** Atlassian marks all the operations in this group `x-experimental`. Atlassian
+ * can change the shapes and the behavior at any time, and possibly does not tell the callers before
+ * the change. The *Administer Jira* global permission is necessary for the methods that send write
+ * requests. These methods are `setProjectPolicies`, `validateProjectPolicies`, `applyToProjects`,
+ * and `removeFromProjects`. If a request of one of these methods gets a 409 response, the SDK
+ * throws an `HttpError`. The `responseBody` of the error contains the
+ * {@link PolicyApplicationViolation} objects (or a {@link BulkPolicyOperationResponse}).
  */
 export class PoliciesResource {
   constructor(
@@ -124,9 +139,10 @@ export class PoliciesResource {
   ) {}
 
   /**
-   * GET /rest/api/3/policies — list policies one page at a time (`listPolicies`).
-   * Omit `cursor` on the first request. For each subsequent page, pass the previous
-   * response's `nextPageCursor` as `cursor`. The only accepted legacy `startAt` in cursor mode is 0.
+   * GET /rest/api/3/policies — gets one page of policies (`listPolicies`).
+   * Do not give `cursor` in the first request. For each next page, give `cursor` the value of
+   * `nextPageCursor` from the previous response. In cursor mode, the only legacy `startAt` value
+   * that Jira accepts is 0.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -145,7 +161,7 @@ export class PoliciesResource {
   }
 
   /**
-   * GET /rest/api/3/policies/project/{projectIdOrKey} — policies applied to a
+   * GET /rest/api/3/policies/project/{projectIdOrKey} — gets the policies that are applied to a
    * project (`getPolicyState`).
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -159,12 +175,12 @@ export class PoliciesResource {
   }
 
   /**
-   * GET /rest/api/3/policies/project/{projectIdOrKey}/rules — configuration of
-   * the queried rule types that are active on a project (`getProjectRules`).
+   * GET /rest/api/3/policies/project/{projectIdOrKey}/rules — gets the configuration of the rule
+   * types in the query that are active on a project (`getProjectRules`).
    *
    * @remarks
-   * `ruleTypeIds` is a `type: array` query parameter and is sent as repeated
-   * params (`?ruleTypeIds=a&ruleTypeIds=b`). Inactive rules are omitted.
+   * `ruleTypeIds` is a `type: array` query parameter. The SDK sends one query parameter for each
+   * value (`?ruleTypeIds=a&ruleTypeIds=b`). Jira does not return the rules that are not active.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -184,11 +200,12 @@ export class PoliciesResource {
   }
 
   /**
-   * PUT /rest/api/3/policies/project/{projectIdOrKey}/policies — replace the
-   * complete set of policies on a project (`setProjectPolicies`). 200, no body.
+   * PUT /rest/api/3/policies/project/{projectIdOrKey}/policies — replaces the complete set of
+   * policies on a project (`setProjectPolicies`). The response has the status 200 and no response
+   * body.
    *
    * @remarks
-   * A project may have at most one policy. Requires *Administer Jira*.
+   * A project can have at most one policy. The *Administer Jira* permission is necessary.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -201,9 +218,9 @@ export class PoliciesResource {
   }
 
   /**
-   * POST /rest/api/3/policies/project/{projectIdOrKey}/validate — check whether
-   * policies can be applied to a project without applying them
-   * (`validatePolicyApplication`). 200, no body; violations come back as a 409.
+   * POST /rest/api/3/policies/project/{projectIdOrKey}/validate — checks if policies can be
+   * applied to a project, and does not apply them (`validatePolicyApplication`). The response has
+   * the status 200 and no response body. Jira returns the violations in a 409 response.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -216,8 +233,8 @@ export class PoliciesResource {
   }
 
   /**
-   * POST /rest/api/3/policies/{policyId}/apply — add a policy to projects
-   * (`addPolicyToProjects`). Each project is processed independently.
+   * POST /rest/api/3/policies/{policyId}/apply — adds a policy to projects
+   * (`addPolicyToProjects`). Jira does the operation on each project independently.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -234,8 +251,8 @@ export class PoliciesResource {
   }
 
   /**
-   * POST /rest/api/3/policies/{policyId}/remove — remove a policy from projects
-   * (`removePolicyFromProjects`). Each project is processed independently.
+   * POST /rest/api/3/policies/{policyId}/remove — removes a policy from projects
+   * (`removePolicyFromProjects`). Jira does the operation on each project independently.
    *
    * @experimental Atlassian marks this operation as experimental.
    */

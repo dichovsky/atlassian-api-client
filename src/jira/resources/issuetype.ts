@@ -3,34 +3,35 @@ import { ValidationError } from '../../core/errors.js';
 import { encodePathSegment } from '../../core/path.js';
 import type { IssueType } from '../types.js';
 
-/** Request body for creating an issue type (POST /issuetype). */
+/** The request body to create an issue type (POST /issuetype). */
 export interface CreateIssueTypeData {
   readonly name: string;
   readonly description?: string;
   /**
-   * Issue type categorization.
-   * - `subtask`: standard subtask issue type
-   * - `standard`: standard (non-subtask) issue type
+   * The type of the issue type.
+   * - `subtask`: a standard subtask issue type
+   * - `standard`: a standard issue type that is not a subtask
    *
-   * @deprecated by Jira in favor of `hierarchyLevel`; still accepted for backwards compatibility.
+   * @deprecated Jira marks this property as deprecated. Use `hierarchyLevel`. Jira continues to
+   * accept this property, so code that uses it continues to operate.
    */
   readonly type?: 'subtask' | 'standard';
   /**
-   * Hierarchy level. Use `-1` for sub-tasks and `0` for standard.
-   * Custom levels above 0 are reserved for Premium/Enterprise.
+   * The hierarchy level. Use `-1` for sub-tasks and `0` for standard issue types.
+   * The custom levels above 0 are for Premium/Enterprise only.
    */
   readonly hierarchyLevel?: number;
 }
 
-/** Request body for updating an issue type (PUT /issuetype/{id}). */
+/** The request body to update an issue type (PUT /issuetype/{id}). */
 export interface UpdateIssueTypeData {
   readonly name?: string;
   readonly description?: string;
-  /** AvatarId to assign to the issue type. */
+  /** The ID of the avatar to give to the issue type. */
   readonly avatarId?: number;
 }
 
-/** Response from POST /issuetype/{id}/avatar2 — the updated avatar metadata. */
+/** The response of POST /issuetype/{id}/avatar2. It has the updated data about the avatar. */
 export interface IssueTypeAvatar {
   readonly id: string;
   readonly isSystemAvatar: boolean;
@@ -40,43 +41,45 @@ export interface IssueTypeAvatar {
   readonly urls?: Record<string, string>;
 }
 
-/** Query parameters for POST /issuetype/{id}/avatar2 — defines the avatar crop. */
+/** The query parameters of POST /issuetype/{id}/avatar2. They set the crop region of the avatar. */
 export interface LoadIssueTypeAvatarParams {
-  /** X coordinate of the top-left corner of the crop region. */
+  /** The X coordinate of the top-left corner of the crop region. */
   readonly x?: number;
-  /** Y coordinate of the top-left corner of the crop region. */
+  /** The Y coordinate of the top-left corner of the crop region. */
   readonly y?: number;
-  /** Length of each side of the (square) crop region. */
+  /** The length of each side of the crop region. The crop region is a square. */
   readonly size: number;
 }
 
-/** Single property key entry as returned by GET /issuetype/{issueTypeId}/properties. */
+/** One property key entry that GET /issuetype/{issueTypeId}/properties returns. */
 export interface IssueTypePropertyKey {
   readonly self: string;
   readonly key: string;
 }
 
-/** Response from GET /issuetype/{issueTypeId}/properties. */
+/** The response of GET /issuetype/{issueTypeId}/properties. */
 export interface IssueTypePropertyKeys {
   readonly keys: readonly IssueTypePropertyKey[];
 }
 
-/** A single issue type property value retrieved by key. */
+/** One issue type property that a request gets by its key. */
 export interface IssueTypeProperty {
   readonly key: string;
   readonly value: unknown;
 }
 
-/** Mapping of issue types to a single project, as returned by GET /issuetype/project. */
+/** The issue types of one project, as GET /issuetype/project returns them. */
 export type IssueTypesForProject = readonly IssueType[];
 
-/** Query parameters for GET /issuetype/project. */
+/** The query parameters of GET /issuetype/project. */
 export interface ListIssueTypesForProjectParams {
-  /** Hierarchy level filter: `-1` subtask, `0` base, `1` epic. */
+  /**
+   * The hierarchy level filter. The values are `-1` for subtask, `0` for base, and `1` for epic.
+   */
   readonly level?: number;
 }
 
-/** Validate that `value` is a non-empty string; throws `ValidationError` otherwise. */
+/** Makes sure that `value` is a non-empty string. Throws `ValidationError` if it is not. */
 function requireNonEmpty(name: string, value: string): void {
   if (typeof value !== 'string' || value.length === 0) {
     throw new ValidationError(`${name} must be a non-empty string`);
@@ -84,9 +87,10 @@ function requireNonEmpty(name: string, value: string): void {
 }
 
 /**
- * Jira Issue Type singular resource — covers `/rest/api/3/issuetype` mutations and
- * subordinate sub-resources (alternatives, avatar2, properties, project mapping)
- * that are not covered by the bulk-list `IssueTypesResource` (B556-B565).
+ * The singular resource for Jira issue types. It has the resource methods that create, update, and
+ * delete an issue type with `/rest/api/3/issuetype`. It also has the resource methods for the
+ * sub-resources of an issue type: alternatives, avatar2, properties, and the issue types of a
+ * project. The bulk-list `IssueTypesResource` does not have these resource methods (B556-B565).
  */
 export class IssueTypeResource {
   constructor(
@@ -94,7 +98,7 @@ export class IssueTypeResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** Create a new issue type (B556). POST /issuetype. */
+  /** Creates a new issue type (B556). The route is POST /issuetype. */
   async create(data: CreateIssueTypeData): Promise<IssueType> {
     requireNonEmpty('name', data.name);
     const response = await this.transport.request<IssueType>({
@@ -105,7 +109,7 @@ export class IssueTypeResource {
     return response.data;
   }
 
-  /** Delete an issue type (B557). DELETE /issuetype/{id}. */
+  /** Deletes an issue type (B557). The route is DELETE /issuetype/{id}. */
   async delete(id: string, alternativeIssueTypeId?: string): Promise<void> {
     requireNonEmpty('id', id);
     const query: Record<string, string> = {};
@@ -120,7 +124,7 @@ export class IssueTypeResource {
     });
   }
 
-  /** Update an issue type (B558). PUT /issuetype/{id}. */
+  /** Updates an issue type (B558). The route is PUT /issuetype/{id}. */
   async update(id: string, data: UpdateIssueTypeData): Promise<IssueType> {
     requireNonEmpty('id', id);
     const response = await this.transport.request<IssueType>({
@@ -131,7 +135,7 @@ export class IssueTypeResource {
     return response.data;
   }
 
-  /** List valid replacement issue types for the given issue type (B559). */
+  /** Gets the issue types that can replace the given issue type (B559). */
   async listAlternatives(id: string): Promise<IssueType[]> {
     requireNonEmpty('id', id);
     const response = await this.transport.request<IssueType[]>({
@@ -142,13 +146,14 @@ export class IssueTypeResource {
   }
 
   /**
-   * Upload (load) a new avatar for an issue type (B560). POST /issuetype/{id}/avatar2.
+   * Uploads (loads) a new avatar for an issue type (B560). The route is
+   * POST /issuetype/{id}/avatar2.
    *
-   * Spec media type is `*\/*` (raw binary body). The image bytes are sent
-   * directly as the request body; the Blob's `type` determines the
-   * `Content-Type` header. Jira requires `X-Atlassian-Token: no-check` to
-   * bypass XSRF validation. The avatar crop region is supplied via query
-   * params (`x`, `y`, `size`).
+   * The spec gives the media type `*\/*`. The request body is raw binary. The method sends the
+   * image bytes as the request body. The `type` of the Blob sets the `Content-Type` request
+   * header. The request header `X-Atlassian-Token: no-check` is necessary, so that Jira does not do
+   * the XSRF validation. The query parameters `x`, `y`, and `size` give the crop region of the
+   * avatar.
    */
   async loadAvatar(
     id: string,
@@ -183,7 +188,7 @@ export class IssueTypeResource {
     return response.data;
   }
 
-  /** List property keys for an issue type (B561). */
+  /** Gets the property keys of an issue type (B561). */
   async listProperties(issueTypeId: string): Promise<IssueTypePropertyKeys> {
     requireNonEmpty('issueTypeId', issueTypeId);
     const response = await this.transport.request<IssueTypePropertyKeys>({
@@ -193,7 +198,7 @@ export class IssueTypeResource {
     return response.data;
   }
 
-  /** Delete an issue type property (B562). */
+  /** Deletes an issue type property (B562). */
   async deleteProperty(issueTypeId: string, propertyKey: string): Promise<void> {
     requireNonEmpty('issueTypeId', issueTypeId);
     requireNonEmpty('propertyKey', propertyKey);
@@ -203,7 +208,7 @@ export class IssueTypeResource {
     });
   }
 
-  /** Get a single issue type property (B563). */
+  /** Gets one issue type property (B563). */
   async getProperty(issueTypeId: string, propertyKey: string): Promise<IssueTypeProperty> {
     requireNonEmpty('issueTypeId', issueTypeId);
     requireNonEmpty('propertyKey', propertyKey);
@@ -214,7 +219,10 @@ export class IssueTypeResource {
     return response.data;
   }
 
-  /** Set/overwrite an issue type property (B564). Value is arbitrary JSON. */
+  /**
+   * Sets an issue type property (B564). If the property has a value, the request replaces it.
+   * The value can be a JSON object, array, string, number, Boolean, or null.
+   */
   async setProperty(issueTypeId: string, propertyKey: string, value: unknown): Promise<void> {
     requireNonEmpty('issueTypeId', issueTypeId);
     requireNonEmpty('propertyKey', propertyKey);
@@ -226,8 +234,9 @@ export class IssueTypeResource {
   }
 
   /**
-   * List the issue types assigned to a project (B565). GET /issuetype/project.
-   * `params.level` filters by hierarchy level: `-1` subtask, `0` base, `1` epic.
+   * Gets the issue types of a project (B565). The route is GET /issuetype/project.
+   * `params.level` filters the issue types by hierarchy level: `-1` for subtask, `0` for base, and
+   * `1` for epic.
    *
    * @experimental Atlassian marks this operation as experimental.
    */

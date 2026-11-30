@@ -8,8 +8,8 @@ import type { Project, ListProjectsParams } from '../types.js';
 import type { TaskProgressBeanObject } from './workflowscheme.js';
 
 /**
- * Sender email address for a project, returned by `GET /rest/api/3/project/{id}/email`.
- * Spec: `ProjectEmailAddress` (additionalProperties:false). No `projectId` field.
+ * The sender email address of a project. `GET /rest/api/3/project/{id}/email` returns it.
+ * Spec: `ProjectEmailAddress` (additionalProperties:false). This type has no `projectId` field.
  */
 export interface ProjectEmail {
   readonly emailAddress?: string;
@@ -17,11 +17,15 @@ export interface ProjectEmail {
 }
 
 /**
- * One level of the issue type hierarchy for a project.
- * Spec: `ProjectIssueTypesHierarchyLevel` (additionalProperties:false). No `id` or `avatarId` fields.
+ * One level of the issue type hierarchy of a project.
+ * Spec: `ProjectIssueTypesHierarchyLevel` (additionalProperties:false). This type has no `id` field
+ * and no `avatarId` field.
  */
 export interface ProjectHierarchyLevel {
-  /** @deprecated See Atlassian change notice for removing hierarchy level IDs from next-gen APIs. */
+  /**
+   * @deprecated See the Atlassian change notice. Atlassian removes hierarchy level IDs from
+   * next-gen APIs.
+   */
   readonly entityId?: string;
   readonly issueTypes?: unknown[];
   readonly level?: number;
@@ -38,12 +42,15 @@ export interface ProjectHierarchy {
  */
 export interface ProjectAvatar {
   readonly id: string;
-  /** File name of the avatar icon (system avatars only). */
+  /** The file name of the avatar icon (system avatars only). */
   readonly fileName?: string;
   readonly isDeletable?: boolean;
   readonly isSelected?: boolean;
   readonly isSystemAvatar?: boolean;
-  /** Owner of the avatar (null for system avatars; project ID or account ID for others). */
+  /**
+   * The owner of the avatar. For system avatars, the value is null. For other avatars, it is the
+   * project ID or the account ID.
+   */
   readonly owner?: string;
   readonly urls?: Record<string, string>;
 }
@@ -152,13 +159,19 @@ export interface UpdateProjectRoleData {
   readonly categorisedActors?: Record<string, string[]>;
 }
 
-/** Request body for `POST /rest/api/3/project/{projectIdOrKey}/role/{id}` (addActorUsers). Spec: ActorsMap, additionalProperties:false. */
+/**
+ * The request body of `POST /rest/api/3/project/{projectIdOrKey}/role/{id}` (addActorUsers).
+ * Spec: ActorsMap, additionalProperties:false.
+ */
 export interface ActorsMap {
-  /** Account IDs of users to add to the role. */
+  /** The account IDs of the users to add to the role. */
   readonly user?: readonly string[];
-  /** Group names to add (deprecated — prefer groupId). */
+  /**
+   * The names of the groups to add. This property is deprecated, and Atlassian recommends
+   * groupId.
+   */
   readonly group?: readonly string[];
-  /** Group IDs to add (preferred over group). */
+  /** The IDs of the groups to add. Atlassian recommends this property, not group. */
   readonly groupId?: readonly string[];
 }
 
@@ -201,11 +214,11 @@ export interface ListProjectVersionsParams {
   readonly expand?: string;
 }
 
-/** Parameters for `GET /rest/api/3/project/{key}/versions` (flat list). */
+/** The parameters of `GET /rest/api/3/project/{key}/versions` (flat list). */
 export interface ListAllProjectVersionsParams {
   /**
-   * Use expand to include additional information in the response.
-   * Accepts `operations` (actions performable on the version).
+   * Use expand to include more information in the response.
+   * Jira accepts `operations` (the actions that you can do on the version).
    */
   readonly expand?: string;
 }
@@ -241,11 +254,11 @@ export interface UpdateProjectCategoryData {
 // ── Validation ─────────────────────────────────────────────────────────────
 
 /**
- * Result of `GET /rest/api/3/projectvalidate/key` (B707).
+ * The result of `GET /rest/api/3/projectvalidate/key` (B707).
  *
- * Spec: `ErrorCollection`. There is **no** `valid` boolean — a key is valid
- * when `errorMessages` is empty (and `errors` has no entries). `errors` is a
- * parameter→message map, not a string array.
+ * Spec: `ErrorCollection`. There is **no** `valid` Boolean property. A key is correct if
+ * `errorMessages` is empty (and `errors` has no entries). `errors` is a map of parameters to
+ * messages, not a string array.
  */
 export interface ProjectKeyValidation {
   readonly errorMessages?: string[];
@@ -261,20 +274,28 @@ export interface ProjectType {
   readonly icon?: string;
 }
 
-/** Parameters for `GET /rest/api/3/project` (deprecated legacy endpoint, B929). */
+/** The parameters of `GET /rest/api/3/project` (deprecated legacy endpoint, B929). */
 export interface ListLegacyProjectsParams {
-  /** Comma-separated expansions such as `description,issueTypes,lead,projectKeys`. */
+  /**
+   * The expand keys, separated by commas, for example `description,issueTypes,lead,projectKeys`.
+   */
   readonly expand?: string;
-  /** Number of recently accessed projects to prioritize, from 0 through 20. */
+  /** The number of recently accessed projects to prioritize. The range is 0 to 20. */
   readonly recent?: number;
-  /** Project property keys to include, serialized as repeated query parameters. */
+  /**
+   * The keys of the project properties to include. The SDK serializes them as one query
+   * parameter for each key.
+   */
   readonly properties?: readonly string[];
 }
 
 export interface CreateProjectData {
   readonly key: string;
   readonly name: string;
-  /** Required unless `projectTemplateKey` is given; Jira then takes the type from the template. */
+  /**
+   * This property is necessary, unless `projectTemplateKey` is given. If the template key is
+   * given, Jira uses the type of the template.
+   */
   readonly projectTypeKey?: string;
   readonly description?: string;
   readonly leadAccountId?: string;
@@ -288,23 +309,26 @@ export interface CreateProjectData {
   readonly workflowScheme?: number;
   readonly issueTypeScheme?: number;
   readonly issueTypeScreenScheme?: number;
-  /** The ID of the field scheme (preferred over `fieldConfigurationScheme`). */
+  /**
+   * The ID of the field scheme. Atlassian recommends this property, not
+   * `fieldConfigurationScheme`.
+   */
   readonly fieldScheme?: number;
   /**
-   * @deprecated Use `fieldScheme` instead per spec (still accepted for compatibility).
+   * @deprecated Use `fieldScheme`, as in the spec. The property continues to be accepted for
+   * compatibility.
    */
   readonly fieldConfigurationScheme?: number;
-  /** A predefined configuration for a project (must match `projectTypeKey`). */
+  /** A predefined configuration for a project. It must agree with `projectTypeKey`. */
   readonly projectTemplateKey?: string;
 }
 
 /**
- * Identifiers for a newly created project, returned by `POST /rest/api/3/project`
- * (B652). Spec: `ProjectIdentifiers` (201, additionalProperties:false).
+ * The identifiers of a new project. `POST /rest/api/3/project` (B652) returns them.
+ * Spec: `ProjectIdentifiers` (201, additionalProperties:false).
  *
- * Note: `id` is an integer per spec, not the string used elsewhere for project
- * IDs. This is **not** the full {@link Project} object — only the three
- * identifier fields are returned.
+ * Note: In the spec, `id` is an integer. It is not the string that other project IDs use. This
+ * type is **not** the full {@link Project} object. Jira returns only the three identifier fields.
  */
 export interface ProjectIdentifiers {
   /** The ID of the created project. */
@@ -327,7 +351,7 @@ export interface UpdateProjectData {
   readonly permissionScheme?: number;
   readonly notificationScheme?: number;
   readonly categoryId?: number;
-  /** Previous project keys to release from the current project (unique items). */
+  /** The previous project keys to release from the project (unique items). */
   readonly releasedProjectKeys?: readonly string[];
 }
 
@@ -337,41 +361,59 @@ export interface DeleteProjectParams {
 
 export interface RecentProjectsParams {
   /**
-   * @deprecated The spec documents no `maxResults` on `GET /project/recent`
-   * (it returns up to 20 projects), so the value is not sent. Slice the
-   * result to get fewer.
+   * @deprecated The spec has no `maxResults` for `GET /project/recent` (the endpoint returns up
+   * to 20 projects), so the SDK does not send the value. To get a smaller number of projects,
+   * slice the result.
    */
   readonly maxResults?: number;
   readonly expand?: string[];
-  /** Project property keys to include, sent as repeated `properties` params. */
+  /**
+   * The keys of the project properties to include. The SDK sends one `properties` query parameter
+   * for each key.
+   */
   readonly properties?: readonly string[];
 }
 
-/** Query parameters for `GET /rest/api/3/project/{projectIdOrKey}`. */
+/** The query parameters of `GET /rest/api/3/project/{projectIdOrKey}`. */
 export interface GetProjectParams {
-  /** Expansions such as `description`, `issueTypes`, `lead`, `projectKeys`, `issueTypeHierarchy` (sent as CSV). */
+  /**
+   * The expand keys, for example `description`, `issueTypes`, `lead`, `projectKeys`, and
+   * `issueTypeHierarchy`. The SDK sends them as CSV.
+   */
   readonly expand?: string[];
-  /** Project property keys to return in `properties`, sent as repeated params. */
+  /**
+   * The keys of the project properties to return in `properties`. The SDK sends one query
+   * parameter for each key.
+   */
   readonly properties?: readonly string[];
 }
 
-/** Crop region for {@link ProjectsResource.loadAvatar}; each value defaults to 0. */
+/** The crop region for {@link ProjectsResource.loadAvatar}. The default of each value is 0. */
 export interface LoadProjectAvatarParams {
-  /** X coordinate of the top-left corner of the crop region. */
+  /** The X coordinate of the top-left corner of the crop region. */
   readonly x?: number;
-  /** Y coordinate of the top-left corner of the crop region. */
+  /** The Y coordinate of the top-left corner of the crop region. */
   readonly y?: number;
-  /** Length of each side of the crop region. */
+  /** The length of each side of the crop region. */
   readonly size?: number;
 }
 
-/** Parameters for `GET /rest/api/3/projects/fields` (B706). */
+/** The parameters of `GET /rest/api/3/projects/fields` (B706). */
 export interface GetProjectsFieldsParams {
-  /** IDs of the projects to return fields for (at least one); sent as repeated `projectId`. */
+  /**
+   * The IDs of the projects to return fields for. A minimum of one ID is necessary. The SDK sends
+   * one `projectId` query parameter for each ID.
+   */
   readonly projectId: readonly (number | string)[];
-  /** IDs of the work types (issue types) to return fields for (at least one); sent as repeated `workTypeId`. */
+  /**
+   * The IDs of the work types (issue types) to return fields for. A minimum of one ID is
+   * necessary. The SDK sends one `workTypeId` query parameter for each ID.
+   */
   readonly workTypeId: readonly (number | string)[];
-  /** IDs of the fields to return; all fields when omitted. Sent as repeated `fieldId`. */
+  /**
+   * The IDs of the fields to return. If you do not give this property, the response has all the
+   * fields. The SDK sends one `fieldId` query parameter for each ID.
+   */
   readonly fieldId?: readonly string[];
   readonly startAt?: number;
   readonly maxResults?: number;
@@ -387,8 +429,8 @@ export interface ProjectFieldBean {
 }
 
 /**
- * Path segment for a project role ID; rejects anything but a positive decimal
- * integer. Untyped callers may still pass the ID as a decimal string, as 4.0.0 allowed.
+ * The URL path segment for a project role ID. It rejects all the values that are not a positive
+ * decimal integer. Untyped callers can continue to give the ID as a decimal string, as in 4.0.0.
  */
 function roleIdSegment(roleId: number): string {
   const id = String(roleId);
@@ -399,9 +441,9 @@ function roleIdSegment(roleId: number): string {
 }
 
 /**
- * Realm-independent Blob check: a Blob from another realm or a polyfill fails
- * `instanceof Blob`. Native fetch sends such an object as the text
- * "[object File]", so callers must copy it into a native Blob before sending.
+ * A Blob check that works in all realms. A Blob from a different realm or from a polyfill fails
+ * `instanceof Blob`. Native fetch sends such an object as the text "[object File]". Because of
+ * this, callers must copy it into a native Blob before they send it.
  */
 function isBlobLike(value: unknown): value is Pick<Blob, 'arrayBuffer' | 'type'> {
   return (
@@ -419,7 +461,7 @@ export class ProjectsResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** List projects with optional filtering. */
+  /** Gets one page of projects, with optional filters. */
   async list(params?: ListProjectsParams): Promise<OffsetPaginatedResponse<Project>> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
     const query: Record<string, string | number | boolean | undefined> = {};
@@ -450,8 +492,8 @@ export class ProjectsResource {
   }
 
   /**
-   * Get a project by ID or key. The second argument is either the `expand`
-   * list (original form) or {@link GetProjectParams}.
+   * Gets the project that has the specified ID or key. The second parameter is the `expand` list
+   * (the parameter type that the method had at first) or {@link GetProjectParams}.
    */
   async get(projectIdOrKey: string, params?: string[] | GetProjectParams): Promise<Project> {
     const opts: GetProjectParams | undefined = Array.isArray(params) ? { expand: params } : params;
@@ -471,7 +513,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Iterate over all projects across all result pages. */
+  /** Gets each project from all the pages. */
   async *listAll(params?: Omit<ListProjectsParams, 'startAt'>): AsyncGenerator<Project> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params) {
@@ -496,8 +538,8 @@ export class ProjectsResource {
   }
 
   /**
-   * List projects using the legacy endpoint (B929).
-   * @deprecated Atlassian marks GET `/rest/api/3/project` deprecated; use {@link list}.
+   * Gets projects from the legacy endpoint (B929).
+   * @deprecated Atlassian marks GET `/rest/api/3/project` as deprecated. Use {@link list}.
    */
   async listLegacy(params?: ListLegacyProjectsParams): Promise<Project[]> {
     const query: Record<string, string | number | boolean | undefined> = {};
@@ -522,11 +564,11 @@ export class ProjectsResource {
   }
 
   /**
-   * Create a new project (B652).
+   * Creates a new project (B652).
    *
-   * Returns the project identifiers (`id`, `key`, `self`) per spec — **not** the
-   * full {@link Project} object. Fetch the full project with {@link get} using
-   * the returned `key`.
+   * Returns the project identifiers (`id`, `key`, `self`), as in the spec. It does **not**
+   * return the full {@link Project} object. To get the full project, use {@link get} with the
+   * returned `key`.
    */
   async create(data: CreateProjectData): Promise<ProjectIdentifiers> {
     const body: Record<string, unknown> = {
@@ -561,7 +603,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Delete a project (B661). */
+  /** Deletes a project (B661). */
   async delete(projectIdOrKey: string, params?: DeleteProjectParams): Promise<void> {
     const query: Record<string, string | boolean | undefined> = {};
     if (params?.enableUndo !== undefined) query['enableUndo'] = params.enableUndo;
@@ -573,7 +615,10 @@ export class ProjectsResource {
     });
   }
 
-  /** Update a project (B662). `params.expand` shapes the returned project (sent as CSV). */
+  /**
+   * Updates a project (B662). `params.expand` gives the expand keys for the returned project. The
+   * SDK sends it as CSV.
+   */
   async update(
     projectIdOrKey: string,
     data: UpdateProjectData,
@@ -608,7 +653,7 @@ export class ProjectsResource {
   }
 
   /**
-   * List recently viewed projects (B696); Jira returns up to 20.
+   * Gets the recently viewed projects (B696). Jira returns up to 20.
    * GET /rest/api/3/project/recent
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -630,7 +675,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** List all project types (B697). */
+  /** Gets all the project types (B697). */
   async listTypes(): Promise<ProjectType[]> {
     const response = await this.transport.request<ProjectType[]>({
       method: 'GET',
@@ -639,7 +684,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Get a project type by key (B698). */
+  /** Gets the project type that has the specified key (B698). */
   async getType(typeKey: string): Promise<ProjectType> {
     const response = await this.transport.request<ProjectType>({
       method: 'GET',
@@ -648,7 +693,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Get an accessible project type by key (B699). */
+  /** Gets the accessible project type that has the specified key (B699). */
   async getAccessibleType(typeKey: string): Promise<ProjectType> {
     const response = await this.transport.request<ProjectType>({
       method: 'GET',
@@ -657,7 +702,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** List accessible project types (B700). */
+  /** Gets the accessible project types (B700). */
   async listAccessibleTypes(): Promise<ProjectType[]> {
     const response = await this.transport.request<ProjectType[]>({
       method: 'GET',
@@ -666,7 +711,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Get project email (B658). */
+  /** Gets the sender email address of a project (B658). */
   async getEmail(projectId: string): Promise<ProjectEmail> {
     const response = await this.transport.request<ProjectEmail>({
       method: 'GET',
@@ -675,7 +720,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Set project email (B659). */
+  /** Sets the sender email address of a project (B659). */
   async setEmail(projectId: string, data: { emailAddress?: string }): Promise<void> {
     const body: Record<string, unknown> = {};
     if (data.emailAddress !== undefined) body['emailAddress'] = data.emailAddress;
@@ -686,7 +731,7 @@ export class ProjectsResource {
     });
   }
 
-  /** Get project hierarchy (B660). */
+  /** Gets the hierarchy of a project (B660). */
   async getHierarchy(projectId: string): Promise<ProjectHierarchy> {
     const response = await this.transport.request<ProjectHierarchy>({
       method: 'GET',
@@ -695,7 +740,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Archive a project (B663). */
+  /** Archives a project (B663). */
   async archive(projectIdOrKey: string): Promise<void> {
     await this.transport.request<unknown>({
       method: 'POST',
@@ -703,7 +748,7 @@ export class ProjectsResource {
     });
   }
 
-  /** Set project avatar (B664). */
+  /** Sets the avatar of a project (B664). */
   async setAvatar(projectIdOrKey: string, data: { id: string }): Promise<void> {
     await this.transport.request<unknown>({
       method: 'PUT',
@@ -712,7 +757,7 @@ export class ProjectsResource {
     });
   }
 
-  /** Delete a project avatar (B665). */
+  /** Deletes a project avatar (B665). */
   async deleteAvatar(projectIdOrKey: string, avatarId: string): Promise<void> {
     await this.transport.request<unknown>({
       method: 'DELETE',
@@ -724,14 +769,13 @@ export class ProjectsResource {
   // accepts a Blob, so declared first it would mark every Blob call deprecated.
   // `Parameters<>` therefore keeps the 4.0.0 `(string, unknown, …)` shape.
   /**
-   * Upload a custom project avatar (B666).
+   * Uploads a custom project avatar (B666).
    *
-   * `content` is the raw JPEG, GIF or PNG image; its Blob `type` (e.g.
-   * `image/png`) becomes the `Content-Type`. Set it to `image/jpeg`,
-   * `image/gif` or `image/png`: this method does not check it, and Jira
-   * rejects an upload with any other type or none. Jira also requires
-   * `X-Atlassian-Token: no-check`, which this method sends. The crop region is
-   * defined by the `x`, `y`, `size` query params.
+   * `content` is the raw JPEG, GIF, or PNG image. Its Blob `type` (for example `image/png`) is the
+   * `Content-Type` of the request. Set it to `image/jpeg`, `image/gif`, or `image/png`. This method
+   * does not check it, and Jira rejects an upload that has a different type or no type. Jira also
+   * makes `X-Atlassian-Token: no-check` necessary, and this method sends it. The `x`, `y`, and
+   * `size` query parameters give the crop region.
    */
   loadAvatar(
     projectIdOrKey: string,
@@ -739,8 +783,8 @@ export class ProjectsResource {
     params?: LoadProjectAvatarParams,
   ): Promise<ProjectAvatar>;
   /**
-   * @deprecated Jira needs the raw image bytes: pass a `Blob`. Any other body
-   * throws a {@link ValidationError} before a request is sent.
+   * @deprecated The raw image bytes are necessary for Jira. Give a `Blob`. For all other bodies,
+   * the method throws a {@link ValidationError} and does not send a request.
    */
   loadAvatar(
     projectIdOrKey: string,
@@ -774,7 +818,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Get all project avatars (B667). */
+  /** Gets all the project avatars (B667). */
   async getAvatars(projectIdOrKey: string): Promise<ProjectAvatars> {
     const response = await this.transport.request<ProjectAvatars>({
       method: 'GET',
@@ -786,7 +830,8 @@ export class ProjectsResource {
   // ── B681-B695: roles, statuses, versions, schemes ────────────────────────
 
   /**
-   * Restore a deleted project (B681). Returns the restored project (200 Project) per spec.
+   * Restores a deleted project (B681). Returns the restored project (200 Project), as in the
+   * spec.
    * POST /rest/api/3/project/{projectIdOrKey}/restore
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -799,7 +844,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Get all project roles for a project as a name→URL map (B682). */
+  /** Gets all the project roles of a project as a map of names to URLs (B682). */
   async listRoles(projectIdOrKey: string): Promise<Record<string, string>> {
     const response = await this.transport.request<Record<string, string>>({
       method: 'GET',
@@ -809,7 +854,7 @@ export class ProjectsResource {
   }
 
   /**
-   * Get project classification config (B668).
+   * Gets the classification configuration of a project (B668).
    * GET /rest/api/3/project/{projectIdOrKey}/classification-config
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -823,7 +868,7 @@ export class ProjectsResource {
   }
 
   /**
-   * Delete the default classification level for a project (B669).
+   * Deletes the default classification level of a project (B669).
    * DELETE /rest/api/3/project/{projectIdOrKey}/classification-level/default
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -836,7 +881,7 @@ export class ProjectsResource {
   }
 
   /**
-   * Get the default classification level for a project (B670).
+   * Gets the default classification level of a project (B670).
    * GET /rest/api/3/project/{projectIdOrKey}/classification-level/default
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -850,7 +895,7 @@ export class ProjectsResource {
   }
 
   /**
-   * Set the default classification level for a project (B671).
+   * Sets the default classification level of a project (B671).
    * PUT /rest/api/3/project/{projectIdOrKey}/classification-level/default
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -865,7 +910,7 @@ export class ProjectsResource {
     });
   }
 
-  /** List project components with pagination (B672). */
+  /** Gets one page of the components of a project (B672). */
   async listComponents(
     projectIdOrKey: string,
     params?: ListComponentsParams,
@@ -885,7 +930,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Delete actors from a project role (B683). */
+  /** Deletes actors from a project role (B683). */
   async deleteRoleActors(
     projectIdOrKey: string,
     roleId: number,
@@ -903,7 +948,7 @@ export class ProjectsResource {
     });
   }
 
-  /** Get a project role for a project (B684). */
+  /** Gets a project role of a project (B684). */
   async getRole(
     projectIdOrKey: string,
     roleId: number,
@@ -922,9 +967,9 @@ export class ProjectsResource {
   }
 
   /**
-   * List all project components without pagination (B673). `componentSource`
-   * is `jira` (Jira's default), `compass`, or `auto` (Compass components when
-   * the project uses Compass, otherwise Jira components).
+   * Gets all the components of a project, without pagination (B673). `componentSource` can be
+   * `jira` (the default of Jira), `compass`, or `auto` (Compass components if the project uses
+   * Compass, and Jira components if it does not).
    */
   async listAllComponents(
     projectIdOrKey: string,
@@ -941,7 +986,8 @@ export class ProjectsResource {
   }
 
   /**
-   * Asynchronously delete a project (B674). Returns task progress per spec (303 TaskProgressBeanObject).
+   * Deletes a project (B674). The server does the delete asynchronously. Returns the task
+   * progress, as in the spec (303 TaskProgressBeanObject).
    * POST /rest/api/3/project/{projectIdOrKey}/delete
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -954,7 +1000,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Get project features (B675). */
+  /** Gets the features of a project (B675). */
   async getFeatures(projectIdOrKey: string): Promise<ProjectFeatures> {
     const response = await this.transport.request<ProjectFeatures>({
       method: 'GET',
@@ -963,7 +1009,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Set a project feature state (B676). */
+  /** Sets the state of a project feature (B676). */
   async setFeatureState(
     projectIdOrKey: string,
     featureKey: string,
@@ -977,7 +1023,10 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Add actors to a project role (B685). Body is flat ActorsMap per spec addActorUsers. */
+  /**
+   * Adds actors to a project role (B685). The request body is a flat ActorsMap, as in the spec for
+   * addActorUsers.
+   */
   async addRoleActors(
     projectIdOrKey: string,
     roleId: number,
@@ -995,7 +1044,10 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Set actors for a project role, replacing current actors (B686). */
+  /**
+   * Sets the actors for a project role (B686). The new actors replace the previous actors of the
+   * role.
+   */
   async setRoleActors(
     projectIdOrKey: string,
     roleId: number,
@@ -1009,7 +1061,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** List project property keys (B677). */
+  /** Gets the property keys of a project (B677). */
   async listProperties(projectIdOrKey: string): Promise<{ keys: { self: string; key: string }[] }> {
     const response = await this.transport.request<{ keys: { self: string; key: string }[] }>({
       method: 'GET',
@@ -1018,13 +1070,16 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Get project role details for a project (B687). */
+  /** Gets the project role details of a project (B687). */
   async getRoleDetails(
     projectIdOrKey: string,
     params?: {
       currentMember?: boolean;
       excludeConnectAddons?: boolean;
-      /** Do not return the default JSM company-managed space from CSM spaces, or the default CSM roles from JSM spaces. */
+      /**
+       * If true, Jira does not return the default JSM company-managed space from CSM spaces, or
+       * the default CSM roles from JSM spaces.
+       */
       excludeOtherServiceRoles?: boolean;
     },
   ): Promise<ProjectRoleDetails[]> {
@@ -1043,7 +1098,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Delete a project property (B678). */
+  /** Deletes a project property (B678). */
   async deleteProperty(projectIdOrKey: string, propertyKey: string): Promise<void> {
     await this.transport.request<unknown>({
       method: 'DELETE',
@@ -1051,7 +1106,7 @@ export class ProjectsResource {
     });
   }
 
-  /** Get a project property (B679). */
+  /** Gets a project property (B679). */
   async getProperty(
     projectIdOrKey: string,
     propertyKey: string,
@@ -1063,7 +1118,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Get the issue types and statuses for a project (B688). */
+  /** Gets the issue types and statuses of a project (B688). */
   async getStatuses(projectIdOrKey: string): Promise<ProjectIssueTypeWithStatuses[]> {
     const response = await this.transport.request<ProjectIssueTypeWithStatuses[]>({
       method: 'GET',
@@ -1072,7 +1127,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Get project versions (paginated) (B689). */
+  /** Gets one page of the versions of a project (B689). */
   async listVersions(
     projectIdOrKey: string,
     params?: ListProjectVersionsParams,
@@ -1093,7 +1148,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Get all project versions as a flat array (B690). */
+  /** Gets all the versions of a project as a flat array (B690). */
   async listAllVersions(
     projectIdOrKey: string,
     params?: ListAllProjectVersionsParams,
@@ -1109,7 +1164,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Get the issue security level scheme for a project (B691). */
+  /** Gets the issue security level scheme of a project (B691). */
   async getIssueSecurityScheme(projectKeyOrId: string): Promise<Record<string, unknown>> {
     const response = await this.transport.request<Record<string, unknown>>({
       method: 'GET',
@@ -1118,7 +1173,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Get the notification scheme for a project (B692). */
+  /** Gets the notification scheme of a project (B692). */
   async getNotificationScheme(
     projectKeyOrId: string,
     params?: { expand?: string },
@@ -1134,7 +1189,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Get the permission scheme for a project (B693). */
+  /** Gets the permission scheme of a project (B693). */
   async getPermissionScheme(
     projectKeyOrId: string,
     params?: { expand?: string },
@@ -1150,7 +1205,10 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Assign a permission scheme to a project (B694). `params.expand` (CSV) shapes the returned scheme. */
+  /**
+   * Assigns a permission scheme to a project (B694). `params.expand` (CSV) gives the expand keys
+   * for the returned scheme.
+   */
   async setPermissionScheme(
     projectKeyOrId: string,
     data: { id: number },
@@ -1167,7 +1225,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Get security levels for a project (B695). */
+  /** Gets the security levels of a project (B695). */
   async getSecurityLevels(projectKeyOrId: string): Promise<{ levels: ProjectSecurityLevel[] }> {
     const response = await this.transport.request<{ levels: ProjectSecurityLevel[] }>({
       method: 'GET',
@@ -1178,7 +1236,7 @@ export class ProjectsResource {
 
   // ── B701-B705: project categories ─────────────────────────────────────────
 
-  /** List all project categories (B701). */
+  /** Gets all the project categories (B701). */
   async listCategories(): Promise<ProjectCategory[]> {
     const response = await this.transport.request<ProjectCategory[]>({
       method: 'GET',
@@ -1187,7 +1245,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Create a project category (B702). */
+  /** Creates a project category (B702). */
   async createCategory(data: CreateProjectCategoryData): Promise<ProjectCategory> {
     const body: Record<string, unknown> = { name: data.name };
     if (data.description !== undefined) body['description'] = data.description;
@@ -1200,7 +1258,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Delete a project category (B703). */
+  /** Deletes a project category (B703). */
   async deleteCategory(categoryId: string): Promise<void> {
     await this.transport.request<unknown>({
       method: 'DELETE',
@@ -1208,7 +1266,7 @@ export class ProjectsResource {
     });
   }
 
-  /** Get a project category (B704). */
+  /** Gets a project category (B704). */
   async getCategory(categoryId: string): Promise<ProjectCategory> {
     const response = await this.transport.request<ProjectCategory>({
       method: 'GET',
@@ -1217,7 +1275,7 @@ export class ProjectsResource {
     return response.data;
   }
 
-  /** Set a project property (B680). */
+  /** Sets a project property (B680). */
   async setProperty(projectIdOrKey: string, propertyKey: string, value: unknown): Promise<void> {
     await this.transport.request<unknown>({
       method: 'PUT',
@@ -1226,7 +1284,7 @@ export class ProjectsResource {
     });
   }
 
-  /** Update a project category (B705). */
+  /** Updates a project category (B705). */
   async updateCategory(
     categoryId: string,
     data: UpdateProjectCategoryData,
@@ -1247,14 +1305,14 @@ export class ProjectsResource {
 
   // The supported form is declared last so ReturnType/Parameters infer it.
   /**
-   * @deprecated Jira requires `projectId` and `workTypeId`; this form throws a
-   * {@link ValidationError} before a request is sent.
+   * @deprecated Jira makes `projectId` and `workTypeId` necessary. This overload throws a
+   * {@link ValidationError} and does not send a request.
    * @experimental Atlassian marks this operation as experimental.
    */
   getProjectsFields(): Promise<unknown[]>;
   /**
-   * Get the fields of the given work types (issue types) in the given
-   * projects, one page at a time (B706).
+   * Gets one page of the fields of the specified work types (issue types) in the specified
+   * projects (B706).
    * GET /rest/api/3/projects/fields
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -1290,11 +1348,11 @@ export class ProjectsResource {
   // ── B707-B709: project validation ─────────────────────────────────────────
 
   /**
-   * Validate a project key (B707).
+   * Validates a project key (B707).
    *
-   * Returns an `ErrorCollection` per spec. The key is valid when
-   * `errorMessages` is empty (and `errors` has no entries); otherwise the
-   * messages explain why it was rejected.
+   * Returns an `ErrorCollection`, as in the spec. The key is correct if `errorMessages` is empty
+   * (and `errors` has no entries). If the key is not correct, the messages give the cause for
+   * which Jira rejected it.
    */
   async validateProjectKey(key: string): Promise<ProjectKeyValidation> {
     const response = await this.transport.request<ProjectKeyValidation>({
@@ -1306,9 +1364,9 @@ export class ProjectsResource {
   }
 
   /**
-   * Get a valid project key from a supplied one (B708).
+   * Gets a correct project key from a key that the caller gives (B708).
    *
-   * The spec returns a bare string (the validated/adjusted key), not an object.
+   * The spec returns a bare string (the validated or adjusted key), not an object.
    */
   async getValidProjectKey(key: string): Promise<string> {
     const response = await this.transport.request<string>({
@@ -1320,9 +1378,9 @@ export class ProjectsResource {
   }
 
   /**
-   * Get a valid project name from a supplied one (B709).
+   * Gets a correct project name from a name that the caller gives (B709).
    *
-   * The spec returns a bare string (the validated/adjusted name), not an object.
+   * The spec returns a bare string (the validated or adjusted name), not an object.
    */
   async getValidProjectName(name: string): Promise<string> {
     const response = await this.transport.request<string>({

@@ -3,8 +3,8 @@ import type { JiraLabel, ListLabelsParams } from '../types.js';
 import { paginateOffset, validatePageSize } from '../../core/pagination.js';
 
 /**
- * Paginated response for Jira labels.
- * Spec: `PageBeanString` — includes `nextPage` and `self` URL fields.
+ * The paginated response for Jira labels.
+ * Spec: `PageBeanString`. It has the `nextPage` and `self` URL properties.
  */
 export interface LabelsResponse {
   readonly values: JiraLabel[];
@@ -12,13 +12,16 @@ export interface LabelsResponse {
   readonly maxResults: number;
   readonly total: number;
   readonly isLast?: boolean;
-  /** URL of the next page of results, if any. */
+  /** The URL of the next page of results, if there is a next page. */
   readonly nextPage?: string;
-  /** URL of this page. */
+  /** The URL of this page. */
   readonly self?: string;
 }
 
-/** The `query`/`scope` filters of `getAllLabels`, with only the defined keys present. */
+/**
+ * The `query` and `scope` filters of `getAllLabels`. The object has only the keys for which the
+ * caller gives a value.
+ */
 function labelFilterQuery(params?: Pick<ListLabelsParams, 'query' | 'scope'>): {
   query?: string;
   scope?: string;
@@ -29,7 +32,7 @@ function labelFilterQuery(params?: Pick<ListLabelsParams, 'query' | 'scope'>): {
   };
 }
 
-/** Jira Labels resource — list all labels defined in the Jira instance. */
+/** The resource for Jira labels. It gets all the labels in the Jira instance. */
 export class LabelsResource {
   constructor(
     private readonly transport: Transport,
@@ -37,8 +40,9 @@ export class LabelsResource {
   ) {}
 
   /**
-   * GET /rest/api/3/label — list all labels with optional pagination.
-   * Spec: `getAllLabels`. Returns a `PageBeanString` envelope.
+   * Gets one page of the labels. The pagination parameters are optional. The route is
+   * GET /rest/api/3/label.
+   * Spec: `getAllLabels`. This method returns a `PageBeanString` object.
    */
   async list(params?: ListLabelsParams): Promise<LabelsResponse> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
@@ -56,11 +60,12 @@ export class LabelsResource {
   }
 
   /**
-   * Iterate every label in the Jira instance using offset pagination.
-   * Delegates to {@link paginateOffset}.
+   * Gets each label in the Jira instance from all the pages, with offset pagination.
+   * This method uses {@link paginateOffset}.
    *
-   * @param params.maxResults Page size hint (passed as `maxResults`).
-   * @param params.query Case-insensitive label prefix filter.
+   * @param params.maxResults A hint for the number of labels in one page. The method sends it as
+   *   `maxResults`.
+   * @param params.query A case-insensitive filter for the prefix of the label.
    * @param params.scope `RECENT_PROJECTS` or `ALL_BROWSEABLE_PROJECTS`.
    */
   async *listAll(params?: Omit<ListLabelsParams, 'startAt'>): AsyncGenerator<JiraLabel> {

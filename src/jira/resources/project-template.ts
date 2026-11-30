@@ -2,13 +2,13 @@ import type { Transport } from '../../core/types.js';
 
 // ─── Shared sub-types ────────────────────────────────────────────────────────
 
-/** Key/UUID pair identifying a custom project template. */
+/** A pair of a key and a UUID that identifies a custom project template. */
 export interface ProjectTemplateKey {
   readonly key?: string;
   readonly uuid?: string;
 }
 
-/** Archetype (type + style) of a project template. */
+/** The archetype (type and style) of a project template. */
 export interface ProjectArchetype {
   readonly realType?:
     | 'BUSINESS'
@@ -28,8 +28,9 @@ export interface ProjectArchetype {
 }
 
 /**
- * Options controlling delegated-admin support when generating a template.
- * Used by edit-template, save-template and live-template responses.
+ * The options that enable or disable delegated admin for screens and workflows when Jira generates
+ * a template.
+ * The edit-template and save-template request bodies and the live-template response use them.
  */
 export interface CustomTemplateOptions {
   readonly enableScreenDelegatedAdminSupport?: boolean;
@@ -38,17 +39,17 @@ export interface CustomTemplateOptions {
 
 // ─── Create (B653) ───────────────────────────────────────────────────────────
 
-/** Access level for a team-managed project. */
+/** The access level for a team-managed project. */
 export type ProjectAccessLevel = 'open' | 'limited' | 'private' | 'free';
 
-/** Default assignee mode for a project. */
+/** The default assignee mode for a project. */
 export type ProjectAssigneeType =
   | 'PROJECT_DEFAULT'
   | 'COMPONENT_LEAD'
   | 'PROJECT_LEAD'
   | 'UNASSIGNED';
 
-/** Scalar project details passed in the create-with-custom-template body. */
+/** The scalar project data that the caller gives in the create-with-custom-template body. */
 export interface CustomTemplatesProjectDetails {
   readonly name?: string;
   readonly key?: string;
@@ -63,11 +64,11 @@ export interface CustomTemplatesProjectDetails {
   readonly leadAccountId?: string;
   readonly url?: string;
   readonly enableComponents?: boolean;
-  /** Additional project properties (string→string map). */
+  /** More project properties (a map of strings to strings). */
   readonly additionalProperties?: Record<string, string>;
 }
 
-/** Identifier/reference used by custom project-template capability payloads. */
+/** An identifier or a reference in the capability payloads of a custom project template. */
 export interface ProjectCreateResourceIdentifier {
   readonly anID?: boolean;
   readonly areference?: boolean;
@@ -77,7 +78,7 @@ export interface ProjectCreateResourceIdentifier {
   readonly type?: 'id' | 'ref';
 }
 
-/** Project role created as part of a custom project template. */
+/** A project role that Jira creates as part of a custom project template. */
 export interface RolePayload {
   readonly defaultActors?: readonly ProjectCreateResourceIdentifier[];
   readonly description?: string;
@@ -87,7 +88,7 @@ export interface RolePayload {
   readonly type?: 'HIDDEN' | 'VIEWABLE' | 'AI_AGENT' | 'EDITABLE' | 'GUEST';
 }
 
-/** Role capability section of a custom project-template request. */
+/** The role capability section of a custom project-template request. */
 export interface RolesCapabilityPayload {
   readonly roleToProjectActors?: Readonly<
     Record<string, readonly ProjectCreateResourceIdentifier[]>
@@ -96,11 +97,11 @@ export interface RolesCapabilityPayload {
 }
 
 /**
- * The deeply-nested capability object for creating a project with a custom
- * template. Each field corresponds to one project capability (board, workflow,
- * permissions, etc.). The `role` capability is typed explicitly; the other ten
- * nested payload refs remain `Record<string, unknown>` pass-throughs to avoid an
- * explosion of rarely-used intermediate types.
+ * The deeply-nested capability object of the request that creates a project with a custom
+ * template. Each field is for one project capability (board, workflow, permissions, and so on).
+ * The `role` capability has an explicit type. The other ten nested payload references stay
+ * `Record<string, unknown>` pass-through values. This avoids a large number of nested types that
+ * the callers rarely use.
  */
 export interface CustomTemplateRequestDTO {
   readonly boardFeatures?: Record<string, unknown>;
@@ -116,7 +117,7 @@ export interface CustomTemplateRequestDTO {
   readonly workflow?: Record<string, unknown>;
 }
 
-/** Full body for B653 POST /rest/api/3/project-template. */
+/** The full request body of B653 POST /rest/api/3/project-template. */
 export interface ProjectCustomTemplateCreateRequestDTO {
   readonly details?: CustomTemplatesProjectDetails;
   readonly template?: CustomTemplateRequestDTO;
@@ -124,7 +125,7 @@ export interface ProjectCustomTemplateCreateRequestDTO {
 
 // ─── Edit (B654) ─────────────────────────────────────────────────────────────
 
-/** Body for B654 PUT /rest/api/3/project-template/edit-template. */
+/** The request body of B654 PUT /rest/api/3/project-template/edit-template. */
 export interface EditTemplateRequest {
   readonly templateKey?: string;
   readonly templateName?: string;
@@ -134,13 +135,13 @@ export interface EditTemplateRequest {
 
 // ─── Live template (B655) ────────────────────────────────────────────────────
 
-/** Query params for B655 GET /rest/api/3/project-template/live-template. */
+/** The query parameters of B655 GET /rest/api/3/project-template/live-template. */
 export interface GetLiveTemplateParams {
   readonly projectId?: string;
   readonly templateKey?: string;
 }
 
-/** Response model for B655. */
+/** The response model of B655. */
 export interface ProjectTemplateModel {
   readonly archetype?: ProjectArchetype;
   readonly defaultBoardView?: string;
@@ -156,10 +157,10 @@ export interface ProjectTemplateModel {
 
 // ─── Save (B657) ─────────────────────────────────────────────────────────────
 
-/** Template type for save-template. */
+/** The template type for save-template. */
 export type SaveTemplateType = 'LIVE' | 'SNAPSHOT';
 
-/** Details for generating a template from an existing project. */
+/** The data for a template that Jira generates from a project that exists. */
 export interface SaveProjectTemplateRequest {
   /** int64 */
   readonly projectId?: number;
@@ -167,14 +168,14 @@ export interface SaveProjectTemplateRequest {
   readonly templateType?: SaveTemplateType;
 }
 
-/** Body for B657 POST /rest/api/3/project-template/save-template. */
+/** The request body of B657 POST /rest/api/3/project-template/save-template. */
 export interface SaveTemplateRequest {
   readonly templateName?: string;
   readonly templateDescription?: string;
   readonly templateFromProjectRequest?: SaveProjectTemplateRequest;
 }
 
-/** Response for B657. */
+/** The response of B657. */
 export interface SaveTemplateResponse {
   readonly projectTemplateKey?: ProjectTemplateKey;
 }
@@ -189,16 +190,17 @@ export class ProjectTemplateResource {
 
   /**
    * B653 POST /rest/api/3/project-template
-   * Creates a project based on a custom template (async — returns 303 redirect).
+   * Creates a project from a custom template (asynchronous: the server returns a 303 redirect).
    *
-   * The server responds with 303 and a `Location` header pointing to the task.
-   * Resolves that task URL: the `Location` header when the 303 reaches the
-   * caller, or the `self` link of the task once the redirect has been followed
-   * (the default HTTP transport follows it to `GET /rest/api/3/task/{taskId}`).
-   * Poll it with `GET /rest/api/3/task/{taskId}`. Resolves `undefined` when
-   * neither is present.
+   * The server sends a 303 response that has a `Location` header. The header points to the task.
+   * The promise resolves to the URL of that task. This URL is the `Location` header when the
+   * caller gets the 303 response. Or it is the `self` URL of the task after the transport follows
+   * the redirect (the default HTTP transport follows it to `GET /rest/api/3/task/{taskId}`).
+   * Monitor the task with `GET /rest/api/3/task/{taskId}`. The promise resolves to `undefined` if
+   * the response gives no task URL.
    *
-   * @throws {HttpError} The default transport exposes Jira's HTTP 422 limit details in `responseBody`.
+   * @throws {HttpError} If Jira sends an HTTP 422 response about a limit, the default transport
+   *   puts the data about the limit in `responseBody`.
    */
   async createWithCustomTemplate(
     data: ProjectCustomTemplateCreateRequestDTO,
@@ -213,7 +215,7 @@ export class ProjectTemplateResource {
 
   /**
    * B654 PUT /rest/api/3/project-template/edit-template
-   * Edits an existing custom template. Returns 200 with no JSON body.
+   * Edits a custom template that exists. The response has the status 200 and no JSON body.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -227,7 +229,7 @@ export class ProjectTemplateResource {
 
   /**
    * B655 GET /rest/api/3/project-template/live-template
-   * Retrieves a live custom project template by templateKey or projectId.
+   * Gets the live custom project template that has the specified templateKey or projectId.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -245,7 +247,8 @@ export class ProjectTemplateResource {
 
   /**
    * B656 DELETE /rest/api/3/project-template/remove-template
-   * Removes a custom template by templateKey (required). Returns 200 no body.
+   * Removes the custom template that has the specified templateKey. The templateKey is necessary.
+   * The response has the status 200 and no response body.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
