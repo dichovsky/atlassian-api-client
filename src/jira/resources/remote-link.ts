@@ -85,7 +85,7 @@ export class RemoteLinkResource {
 
   /**
    * Gets a remote link by ID.
-   * The route is GET /rest/remotelinks/1.0/remotelink/{remoteLinkId}.
+   * GET /rest/remotelinks/1.0/remotelink/{remoteLinkId}
    */
   async get(remoteLinkId: string): Promise<RemoteLink> {
     const response = await this.transport.request<RemoteLink>({
@@ -97,7 +97,7 @@ export class RemoteLinkResource {
 
   /**
    * Deletes a remote link by ID.
-   * The route is DELETE /rest/remotelinks/1.0/remotelink/{remoteLinkId}.
+   * DELETE /rest/remotelinks/1.0/remotelink/{remoteLinkId}
    *
    * @param remoteLinkId - The ID of the Remote Link to delete.
    * @param updateSequenceNumber - Deprecated. In the spec, this guard is "no longer

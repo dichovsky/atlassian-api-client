@@ -162,7 +162,7 @@ export class IssueTypeScreenSchemeResource {
 
   /**
    * B576: Gets one page of issue type screen schemes with offset pagination.
-   * The route is GET /rest/api/3/issuetypescreenscheme.
+   * GET /rest/api/3/issuetypescreenscheme
    */
   async list(
     params?: ListIssueTypeScreenSchemesParams,
@@ -196,7 +196,7 @@ export class IssueTypeScreenSchemeResource {
 
   /**
    * B577: Creates an issue type screen scheme.
-   * The route is POST /rest/api/3/issuetypescreenscheme.
+   * POST /rest/api/3/issuetypescreenscheme
    */
   async create(data: CreateIssueTypeScreenSchemeData): Promise<{ id: string }> {
     const body: Record<string, unknown> = {
@@ -214,7 +214,7 @@ export class IssueTypeScreenSchemeResource {
 
   /**
    * B579: Updates an issue type screen scheme.
-   * The route is PUT /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}.
+   * PUT /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}
    */
   async update(schemeId: string, data: UpdateIssueTypeScreenSchemeData): Promise<void> {
     const body: Record<string, unknown> = {};
@@ -229,7 +229,7 @@ export class IssueTypeScreenSchemeResource {
 
   /**
    * B578: Deletes an issue type screen scheme.
-   * The route is DELETE /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}.
+   * DELETE /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}
    */
   async delete(schemeId: string): Promise<void> {
     await this.transport.request<undefined>({
@@ -240,7 +240,7 @@ export class IssueTypeScreenSchemeResource {
 
   /**
    * B580: Adds issue type to screen scheme mappings.
-   * The route is PUT /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/mapping.
+   * PUT /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/mapping
    */
   async updateMapping(
     schemeId: string,
@@ -255,7 +255,7 @@ export class IssueTypeScreenSchemeResource {
 
   /**
    * B581: Updates the default screen scheme mapping.
-   * The route is PUT /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/mapping/default.
+   * PUT /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/mapping/default
    */
   async updateDefaultMapping(
     schemeId: string,
@@ -270,7 +270,7 @@ export class IssueTypeScreenSchemeResource {
 
   /**
    * B582: Removes issue type mappings from an issue type screen scheme.
-   * The route is POST /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/mapping/remove.
+   * POST /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/mapping/remove
    */
   async removeMappings(
     schemeId: string,
@@ -286,7 +286,7 @@ export class IssueTypeScreenSchemeResource {
   /**
    * B583: Gets one page of the projects that use a given issue type screen scheme. The method
    * uses offset pagination.
-   * The route is GET /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/project.
+   * GET /rest/api/3/issuetypescreenscheme/{issueTypeScreenSchemeId}/project
    */
   async listProject(
     schemeId: string,
@@ -326,7 +326,7 @@ export class IssueTypeScreenSchemeResource {
   /**
    * B584: Gets one page of the issue type to screen scheme mappings (from more than one scheme).
    * The method uses offset pagination.
-   * The route is GET /rest/api/3/issuetypescreenscheme/mapping.
+   * GET /rest/api/3/issuetypescreenscheme/mapping
    */
   async listMapping(
     params?: ListIssueTypeScreenSchemeMappingParams,
@@ -370,7 +370,7 @@ export class IssueTypeScreenSchemeResource {
   /**
    * B585: Gets one page of the issue type screen scheme assignments for projects. The method uses
    * offset pagination.
-   * The route is GET /rest/api/3/issuetypescreenscheme/project.
+   * GET /rest/api/3/issuetypescreenscheme/project
    */
   async listProjectMappings(
     params: ListIssueTypeScreenSchemeProjectMappingsParams,
@@ -417,7 +417,7 @@ export class IssueTypeScreenSchemeResource {
 
   /**
    * B586: Assigns an issue type screen scheme to a project.
-   * The route is PUT /rest/api/3/issuetypescreenscheme/project.
+   * PUT /rest/api/3/issuetypescreenscheme/project
    */
   async assignToProject(data: AssignIssueTypeScreenSchemeToProjectData): Promise<void> {
     await this.transport.request<undefined>({

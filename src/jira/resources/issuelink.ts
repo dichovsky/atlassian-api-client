@@ -119,7 +119,7 @@ export class IssueLinkResource {
 
   /**
    * B530: Creates an issue link.
-   * The route is POST /rest/api/3/issueLink.
+   * POST /rest/api/3/issueLink
    *
    * Returns void. The 201 response in the spec has an empty body. To get the ID of the created
    * link, read the `issuelinks` field of the linked issue.
@@ -142,7 +142,7 @@ export class IssueLinkResource {
 
   /**
    * B532: Gets the issue link that has the specified ID.
-   * The route is GET /rest/api/3/issueLink/{linkId}.
+   * GET /rest/api/3/issueLink/{linkId}
    */
   async get(linkId: string): Promise<IssueLink> {
     const response = await this.transport.request<IssueLink>({
@@ -154,7 +154,7 @@ export class IssueLinkResource {
 
   /**
    * B531: Deletes an issue link.
-   * The route is DELETE /rest/api/3/issueLink/{linkId}.
+   * DELETE /rest/api/3/issueLink/{linkId}
    *
    * Returns void. On success, the server returns 204 No Content.
    */

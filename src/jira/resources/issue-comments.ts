@@ -228,7 +228,7 @@ export class IssueCommentsResource {
   }
 
   /**
-   * Gets many comments with one request, by their IDs (B360). The route is POST /comment/list.
+   * Gets many comments with one request, by their IDs (B360). POST /comment/list
    *
    * Returns a `PageBeanComment` page (`values`, `startAt`, `maxResults`, `total`, `isLast`).
    * The maximum is 1000 IDs for each request.

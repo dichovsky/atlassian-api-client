@@ -361,7 +361,7 @@ export class JqlResource {
   }
 
   /**
-   * Sanitizes JQL queries. The route is POST /rest/api/3/jql/sanitize.
+   * Sanitizes JQL queries. POST /rest/api/3/jql/sanitize
    *
    * @experimental Atlassian marks this operation as experimental.
    */

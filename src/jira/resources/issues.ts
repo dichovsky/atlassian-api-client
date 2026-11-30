@@ -816,7 +816,7 @@ export class IssuesResource {
 
   /**
    * Gets the agile view of an issue (B265).
-   * The route is GET /rest/agile/1.0/issue/{issueIdOrKey}.
+   * GET /rest/agile/1.0/issue/{issueIdOrKey}
    */
   async getAgile(issueIdOrKey: string, params?: GetAgileIssueParams): Promise<AgileIssue> {
     const base = this.requireAgileBaseUrl();
@@ -838,7 +838,7 @@ export class IssuesResource {
 
   /**
    * Gets the estimation of an issue on a board (B266).
-   * The route is GET /rest/agile/1.0/issue/{issueIdOrKey}/estimation.
+   * GET /rest/agile/1.0/issue/{issueIdOrKey}/estimation
    */
   async getEstimation(
     issueIdOrKey: string,
@@ -856,7 +856,7 @@ export class IssuesResource {
 
   /**
    * Sets the estimation of an issue on a board (B267).
-   * The route is PUT /rest/agile/1.0/issue/{issueIdOrKey}/estimation.
+   * PUT /rest/agile/1.0/issue/{issueIdOrKey}/estimation
    */
   async setEstimation(
     issueIdOrKey: string,
@@ -876,7 +876,7 @@ export class IssuesResource {
 
   /**
    * Ranks issues (B268).
-   * The route is PUT /rest/agile/1.0/issue/rank.
+   * PUT /rest/agile/1.0/issue/rank
    */
   async rank(data: RankIssuesData): Promise<void> {
     const base = this.requireAgileBaseUrl();
@@ -902,7 +902,7 @@ export class IssuesResource {
 
   /**
    * Assigns an issue to a user (B478).
-   * The route is PUT /rest/api/3/issue/{issueIdOrKey}/assignee.
+   * PUT /rest/api/3/issue/{issueIdOrKey}/assignee
    * To unassign the issue, give `accountId: null`.
    */
   async assign(issueIdOrKey: string, data: AssignIssueData): Promise<void> {
@@ -915,7 +915,7 @@ export class IssuesResource {
 
   /**
    * Gets one page of the changelog of an issue (B480).
-   * The route is GET /rest/api/3/issue/{issueIdOrKey}/changelog.
+   * GET /rest/api/3/issue/{issueIdOrKey}/changelog
    */
   async getChangelog(issueIdOrKey: string, params?: ListChangelogParams): Promise<IssueChangelog> {
     const query: Record<string, number | undefined> = {};
@@ -931,7 +931,7 @@ export class IssuesResource {
 
   /**
    * Filters the changelog entries by their IDs (B481).
-   * The route is POST /rest/api/3/issue/{issueIdOrKey}/changelog/list.
+   * POST /rest/api/3/issue/{issueIdOrKey}/changelog/list
    * Spec: the response is PageOfChangelogs — it uses `histories[]`, and not `values[]`.
    */
   async filterChangelog(issueIdOrKey: string, ids: number[]): Promise<PageOfChangelogs> {
@@ -945,7 +945,7 @@ export class IssuesResource {
 
   /**
    * Gets the edit metadata of an issue (B487).
-   * The route is GET /rest/api/3/issue/{issueIdOrKey}/editmeta.
+   * GET /rest/api/3/issue/{issueIdOrKey}/editmeta
    */
   async getEditMeta(
     issueIdOrKey: string,
@@ -966,7 +966,7 @@ export class IssuesResource {
 
   /**
    * Sends a notification for an issue (B488).
-   * The route is POST /rest/api/3/issue/{issueIdOrKey}/notify.
+   * POST /rest/api/3/issue/{issueIdOrKey}/notify
    */
   async notify(issueIdOrKey: string, data: IssueNotifyData): Promise<void> {
     await this.transport.request<undefined>({
@@ -978,7 +978,7 @@ export class IssuesResource {
 
   /**
    * Gets all the property keys of an issue (B489).
-   * The route is GET /rest/api/3/issue/{issueIdOrKey}/properties.
+   * GET /rest/api/3/issue/{issueIdOrKey}/properties
    */
   async listProperties(issueIdOrKey: string): Promise<IssuePropertyKeys> {
     const response = await this.transport.request<IssuePropertyKeys>({
@@ -990,7 +990,7 @@ export class IssuesResource {
 
   /**
    * Deletes an issue property (B490).
-   * The route is DELETE /rest/api/3/issue/{issueIdOrKey}/properties/{propertyKey}.
+   * DELETE /rest/api/3/issue/{issueIdOrKey}/properties/{propertyKey}
    */
   async deleteProperty(issueIdOrKey: string, propertyKey: string): Promise<void> {
     if (typeof propertyKey !== 'string' || propertyKey.length === 0) {
@@ -1004,7 +1004,7 @@ export class IssuesResource {
 
   /**
    * Gets an issue property (B491).
-   * The route is GET /rest/api/3/issue/{issueIdOrKey}/properties/{propertyKey}.
+   * GET /rest/api/3/issue/{issueIdOrKey}/properties/{propertyKey}
    */
   async getProperty(issueIdOrKey: string, propertyKey: string): Promise<IssueProperty> {
     if (typeof propertyKey !== 'string' || propertyKey.length === 0) {
@@ -1019,7 +1019,7 @@ export class IssuesResource {
 
   /**
    * Sets an issue property (B492).
-   * The route is PUT /rest/api/3/issue/{issueIdOrKey}/properties/{propertyKey}.
+   * PUT /rest/api/3/issue/{issueIdOrKey}/properties/{propertyKey}
    */
   async setProperty(issueIdOrKey: string, propertyKey: string, value: unknown): Promise<void> {
     if (typeof propertyKey !== 'string' || propertyKey.length === 0) {
@@ -1056,7 +1056,7 @@ export class IssuesResource {
 
   /**
    * Gets all the remote links of an issue (B494).
-   * The route is GET /rest/api/3/issue/{issueIdOrKey}/remotelink.
+   * GET /rest/api/3/issue/{issueIdOrKey}/remotelink
    */
   async listRemoteLinks(
     issueIdOrKey: string,
@@ -1074,7 +1074,7 @@ export class IssuesResource {
 
   /**
    * Creates a remote link for an issue (B495).
-   * The route is POST /rest/api/3/issue/{issueIdOrKey}/remotelink.
+   * POST /rest/api/3/issue/{issueIdOrKey}/remotelink
    */
   async createRemoteLink(
     issueIdOrKey: string,
@@ -1090,7 +1090,7 @@ export class IssuesResource {
 
   /**
    * Deletes the remote link that has the specified ID (B496).
-   * The route is DELETE /rest/api/3/issue/{issueIdOrKey}/remotelink/{linkId}.
+   * DELETE /rest/api/3/issue/{issueIdOrKey}/remotelink/{linkId}
    */
   async deleteRemoteLink(issueIdOrKey: string, linkId: string): Promise<void> {
     await this.transport.request<undefined>({
@@ -1101,7 +1101,7 @@ export class IssuesResource {
 
   /**
    * Gets the remote link that has the specified ID (B497).
-   * The route is GET /rest/api/3/issue/{issueIdOrKey}/remotelink/{linkId}.
+   * GET /rest/api/3/issue/{issueIdOrKey}/remotelink/{linkId}
    */
   async getRemoteLink(issueIdOrKey: string, linkId: string): Promise<RemoteIssueLink> {
     const response = await this.transport.request<RemoteIssueLink>({
@@ -1113,7 +1113,7 @@ export class IssuesResource {
 
   /**
    * Updates the remote link that has the specified ID (B498).
-   * The route is PUT /rest/api/3/issue/{issueIdOrKey}/remotelink/{linkId}.
+   * PUT /rest/api/3/issue/{issueIdOrKey}/remotelink/{linkId}
    */
   async updateRemoteLink(
     issueIdOrKey: string,
@@ -1129,7 +1129,7 @@ export class IssuesResource {
 
   /**
    * Removes the vote of the current user from an issue (B499).
-   * The route is DELETE /rest/api/3/issue/{issueIdOrKey}/votes.
+   * DELETE /rest/api/3/issue/{issueIdOrKey}/votes
    */
   async removeVote(issueIdOrKey: string): Promise<void> {
     await this.transport.request<undefined>({
@@ -1140,7 +1140,7 @@ export class IssuesResource {
 
   /**
    * Gets the vote information of an issue (B500).
-   * The route is GET /rest/api/3/issue/{issueIdOrKey}/votes.
+   * GET /rest/api/3/issue/{issueIdOrKey}/votes
    */
   async getVotes(issueIdOrKey: string): Promise<IssueVotes> {
     const response = await this.transport.request<IssueVotes>({
@@ -1152,7 +1152,7 @@ export class IssuesResource {
 
   /**
    * Adds the vote of the current user to an issue (B501).
-   * The route is POST /rest/api/3/issue/{issueIdOrKey}/votes.
+   * POST /rest/api/3/issue/{issueIdOrKey}/votes
    * Spec: no requestBody — this method sends the request without a request body.
    */
   async addVote(issueIdOrKey: string): Promise<void> {
@@ -1164,7 +1164,7 @@ export class IssuesResource {
 
   /**
    * Removes a watcher from an issue (B502).
-   * The route is DELETE /rest/api/3/issue/{issueIdOrKey}/watchers.
+   * DELETE /rest/api/3/issue/{issueIdOrKey}/watchers
    *
    * The spec makes `accountId` necessary (Jira returns 400 without it). If it is missing or empty,
    * this method throws `ValidationError` before it sends a request. To remove the current user as
@@ -1184,7 +1184,7 @@ export class IssuesResource {
 
   /**
    * Gets the watchers of an issue (B503).
-   * The route is GET /rest/api/3/issue/{issueIdOrKey}/watchers.
+   * GET /rest/api/3/issue/{issueIdOrKey}/watchers
    */
   async getWatchers(issueIdOrKey: string): Promise<IssueWatchers> {
     const response = await this.transport.request<IssueWatchers>({
@@ -1196,7 +1196,7 @@ export class IssuesResource {
 
   /**
    * Adds a watcher to an issue (B504).
-   * The route is POST /rest/api/3/issue/{issueIdOrKey}/watchers.
+   * POST /rest/api/3/issue/{issueIdOrKey}/watchers
    * The request body is a raw JSON string of the accountId (the quoted string only).
    */
   async addWatcher(issueIdOrKey: string, accountId: string): Promise<void> {
@@ -1211,7 +1211,7 @@ export class IssuesResource {
 
   /**
    * Deletes the worklogs of an issue in bulk (B505).
-   * The route is DELETE /rest/api/3/issue/{issueIdOrKey}/worklog.
+   * DELETE /rest/api/3/issue/{issueIdOrKey}/worklog
    * Spec: operationId bulkDeleteWorklogs — the request body WorklogIdsRequestBean { ids } is
    * necessary (#204).
    * Jira returns 204 (all the worklogs deleted) or 200 (partial success with a message). To tell
@@ -1262,7 +1262,7 @@ export class IssuesResource {
 
   /**
    * Gets one page of the worklogs of an issue (B506).
-   * The route is GET /rest/api/3/issue/{issueIdOrKey}/worklog.
+   * GET /rest/api/3/issue/{issueIdOrKey}/worklog
    */
   async listWorklogs(issueIdOrKey: string, params?: ListWorklogsParams): Promise<WorklogList> {
     const query: Record<string, string | number | undefined> = {};
@@ -1281,7 +1281,7 @@ export class IssuesResource {
 
   /**
    * Adds a worklog to an issue (B507).
-   * The route is POST /rest/api/3/issue/{issueIdOrKey}/worklog.
+   * POST /rest/api/3/issue/{issueIdOrKey}/worklog
    */
   async addWorklog(
     issueIdOrKey: string,
@@ -1307,7 +1307,7 @@ export class IssuesResource {
 
   /**
    * Deletes one worklog from an issue (B508).
-   * The route is DELETE /rest/api/3/issue/{issueIdOrKey}/worklog/{id}.
+   * DELETE /rest/api/3/issue/{issueIdOrKey}/worklog/{id}
    */
   async deleteWorklog(
     issueIdOrKey: string,
@@ -1330,7 +1330,7 @@ export class IssuesResource {
 
   /**
    * Gets one worklog from an issue (B509).
-   * The route is GET /rest/api/3/issue/{issueIdOrKey}/worklog/{id}.
+   * GET /rest/api/3/issue/{issueIdOrKey}/worklog/{id}
    */
   async getWorklog(
     issueIdOrKey: string,
@@ -1349,7 +1349,7 @@ export class IssuesResource {
 
   /**
    * Updates one worklog on an issue (B510).
-   * The route is PUT /rest/api/3/issue/{issueIdOrKey}/worklog/{id}.
+   * PUT /rest/api/3/issue/{issueIdOrKey}/worklog/{id}
    */
   async updateWorklog(
     issueIdOrKey: string,
@@ -1375,7 +1375,7 @@ export class IssuesResource {
 
   /**
    * Gets the property keys of a worklog (B511).
-   * The route is GET /rest/api/3/issue/{issueIdOrKey}/worklog/{worklogId}/properties.
+   * GET /rest/api/3/issue/{issueIdOrKey}/worklog/{worklogId}/properties
    */
   async listWorklogProperties(
     issueIdOrKey: string,
@@ -1441,7 +1441,7 @@ export class IssuesResource {
 
   /**
    * Moves a worklog (B515).
-   * The route is POST /rest/api/3/issue/{issueIdOrKey}/worklog/move.
+   * POST /rest/api/3/issue/{issueIdOrKey}/worklog/move
    * The parameter issueIdOrKey is the SOURCE issue (in the URL path). The property
    * data.issueIdOrKey is the DESTINATION issue (in the request body).
    * Jira returns 204 (all the worklogs moved) or 200 (partial success, spec bulkMoveWorklogs). To
@@ -1496,7 +1496,7 @@ export class IssuesResource {
 
   /**
    * Archives issues by IDs (B516). The request is synchronous.
-   * The route is PUT /rest/api/3/issue/archive.
+   * PUT /rest/api/3/issue/archive
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -1511,7 +1511,7 @@ export class IssuesResource {
 
   /**
    * Archives issues by JQL (B517). The request is asynchronous.
-   * The route is POST /rest/api/3/issue/archive.
+   * POST /rest/api/3/issue/archive
    * Spec: operationId archiveIssuesAsync — returns 202 with a status-URL string, and not
    * IssueArchiveResult (#206).
    * The returned string is the URL to monitor the status of the archive task.
@@ -1529,7 +1529,7 @@ export class IssuesResource {
 
   /**
    * Unarchives issues (B528).
-   * The route is PUT /rest/api/3/issue/unarchive.
+   * PUT /rest/api/3/issue/unarchive
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -1546,7 +1546,7 @@ export class IssuesResource {
 
   /**
    * Gets many issues with one request (B519).
-   * The route is POST /rest/api/3/issue/bulkfetch.
+   * POST /rest/api/3/issue/bulkfetch
    */
   async bulkFetch(data: BulkFetchData): Promise<BulkFetchResult> {
     const response = await this.transport.request<BulkFetchResult>({
@@ -1561,7 +1561,7 @@ export class IssuesResource {
 
   /**
    * Gets the issue create metadata (B924).
-   * The route is GET /rest/api/3/issue/createmeta.
+   * GET /rest/api/3/issue/createmeta
    *
    * @deprecated Atlassian deprecated this endpoint (CHANGE-1304). Use
    * {@link IssuesResource.getCreateMetaIssueTypes} and
@@ -1588,7 +1588,7 @@ export class IssuesResource {
 
   /**
    * Gets one page of the issue types for the create metadata (B520).
-   * The route is GET /rest/api/3/issue/createmeta/{projectIdOrKey}/issuetypes.
+   * GET /rest/api/3/issue/createmeta/{projectIdOrKey}/issuetypes
    */
   async getCreateMetaIssueTypes(
     projectIdOrKey: string,
@@ -1607,7 +1607,7 @@ export class IssuesResource {
 
   /**
    * Gets one page of the fields of an issue type in the create metadata (B521).
-   * The route is GET /rest/api/3/issue/createmeta/{projectIdOrKey}/issuetypes/{issueTypeId}.
+   * GET /rest/api/3/issue/createmeta/{projectIdOrKey}/issuetypes/{issueTypeId}
    */
   async getCreateMetaIssueType(
     projectIdOrKey: string,
@@ -1629,7 +1629,7 @@ export class IssuesResource {
 
   /**
    * Gets the issue limit report (B522).
-   * The route is GET /rest/api/3/issue/limit/report.
+   * GET /rest/api/3/issue/limit/report
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -1648,7 +1648,7 @@ export class IssuesResource {
 
   /**
    * Gets the issues with rich-text fields that breach the universal ADF byte-size limit.
-   * The route is GET /rest/api/3/issue/limit/adf/report.
+   * GET /rest/api/3/issue/limit/adf/report
    *
    * @experimental Atlassian currently marks this operation as experimental.
    */
@@ -1673,7 +1673,7 @@ export class IssuesResource {
 
   /**
    * Gets the issue suggestions for a picker (B523).
-   * The route is GET /rest/api/3/issue/picker.
+   * GET /rest/api/3/issue/picker
    */
   async picker(params?: IssuePickerParams): Promise<IssuePickerResult> {
     const query: Record<string, string | boolean | undefined> = {};
@@ -1696,7 +1696,7 @@ export class IssuesResource {
 
   /**
    * Sets issue properties by entity IDs (B524).
-   * The route is POST /rest/api/3/issue/properties.
+   * POST /rest/api/3/issue/properties
    */
   async setPropertiesByEntityIds(data: SetIssuePropertiesData): Promise<void> {
     const body: Record<string, unknown> = {};
@@ -1711,7 +1711,7 @@ export class IssuesResource {
 
   /**
    * Sets issue properties for many issues (B527).
-   * The route is POST /rest/api/3/issue/properties/multi.
+   * POST /rest/api/3/issue/properties/multi
    */
   async setPropertiesMulti(data: MultiIssueProperties): Promise<void> {
     await this.transport.request<undefined>({
@@ -1725,7 +1725,7 @@ export class IssuesResource {
 
   /**
    * Starts to watch many issues in one bulk request (B529).
-   * The route is POST /rest/api/3/bulk/issues/watch.
+   * POST /rest/api/3/bulk/issues/watch
    * Spec: operationId submitBulkWatch — a write endpoint. The request body
    * { selectedIssueIdsOrKeys } is necessary (#207).
    * The earlier code sent requests to /issue/watching (getIsWatchingIssueBulk). This is a read-only

@@ -81,7 +81,7 @@ export class LinkedWorkspacesResource {
 
   /**
    * Gets the linked workspaces from the Operations API.
-   * The route is GET /rest/operations/1.0/linkedWorkspaces.
+   * GET /rest/operations/1.0/linkedWorkspaces
    */
   async listOperations(): Promise<OperationsLinkedWorkspacesResponse> {
     const response = await this.transport.request<OperationsLinkedWorkspacesResponse>({
@@ -93,7 +93,7 @@ export class LinkedWorkspacesResource {
 
   /**
    * Deletes linked workspaces in bulk with the Operations API.
-   * The route is DELETE /rest/operations/1.0/linkedWorkspaces/bulk.
+   * DELETE /rest/operations/1.0/linkedWorkspaces/bulk
    *
    * @param workspaceIds - The workspace IDs to delete, as a comma-separated string.
    */
@@ -110,7 +110,7 @@ export class LinkedWorkspacesResource {
 
   /**
    * Creates (links) workspaces in bulk with the Operations API.
-   * The route is POST /rest/operations/1.0/linkedWorkspaces/bulk.
+   * POST /rest/operations/1.0/linkedWorkspaces/bulk
    */
   async bulkCreateOperations(
     body: BulkCreateOperationsLinkedWorkspacesBody,
@@ -130,7 +130,7 @@ export class LinkedWorkspacesResource {
 
   /**
    * Gets the linked workspaces from the Security API.
-   * The route is GET /rest/security/1.0/linkedWorkspaces.
+   * GET /rest/security/1.0/linkedWorkspaces
    */
   async listSecurity(): Promise<SecurityLinkedWorkspacesResponse> {
     const response = await this.transport.request<SecurityLinkedWorkspacesResponse>({
@@ -142,7 +142,7 @@ export class LinkedWorkspacesResource {
 
   /**
    * Gets one linked workspace by ID from the Security API.
-   * The route is GET /rest/security/1.0/linkedWorkspaces/{workspaceId}.
+   * GET /rest/security/1.0/linkedWorkspaces/{workspaceId}
    */
   async getSecurity(workspaceId: string): Promise<SecurityLinkedWorkspace> {
     const response = await this.transport.request<SecurityLinkedWorkspace>({
@@ -154,7 +154,7 @@ export class LinkedWorkspacesResource {
 
   /**
    * Deletes linked workspaces in bulk with the Security API.
-   * The route is DELETE /rest/security/1.0/linkedWorkspaces/bulk.
+   * DELETE /rest/security/1.0/linkedWorkspaces/bulk
    *
    * @param workspaceIds - The workspace IDs to delete, as a comma-separated string.
    */
@@ -171,7 +171,7 @@ export class LinkedWorkspacesResource {
 
   /**
    * Creates (links) workspaces in bulk with the Security API.
-   * The route is POST /rest/security/1.0/linkedWorkspaces/bulk.
+   * POST /rest/security/1.0/linkedWorkspaces/bulk
    */
   async bulkCreateSecurity(body: BulkCreateSecurityLinkedWorkspacesBody): Promise<void> {
     if (!body.workspaceIds || body.workspaceIds.length === 0) {

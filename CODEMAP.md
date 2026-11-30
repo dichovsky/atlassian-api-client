@@ -10,7 +10,7 @@
     "name": "atlassian-api-client",
     "version": "5.0.0"
   },
-  "sourceHash": "dad804150c13b5b0c83271ad4f460cbc22870ee462f47a213d9a0cc3517770d3",
+  "sourceHash": "f96df1ac40ee31c99271bcad3122ae99fa2aa06e17777f21f2fd6022b429340e",
   "entrypoints": [
     "src/index.ts"
   ],

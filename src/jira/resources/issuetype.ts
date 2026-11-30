@@ -98,7 +98,7 @@ export class IssueTypeResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** Creates a new issue type (B556). The route is POST /issuetype. */
+  /** Creates a new issue type (B556). POST /issuetype */
   async create(data: CreateIssueTypeData): Promise<IssueType> {
     requireNonEmpty('name', data.name);
     const response = await this.transport.request<IssueType>({
@@ -109,7 +109,7 @@ export class IssueTypeResource {
     return response.data;
   }
 
-  /** Deletes an issue type (B557). The route is DELETE /issuetype/{id}. */
+  /** Deletes an issue type (B557). DELETE /issuetype/{id} */
   async delete(id: string, alternativeIssueTypeId?: string): Promise<void> {
     requireNonEmpty('id', id);
     const query: Record<string, string> = {};
@@ -124,7 +124,7 @@ export class IssueTypeResource {
     });
   }
 
-  /** Updates an issue type (B558). The route is PUT /issuetype/{id}. */
+  /** Updates an issue type (B558). PUT /issuetype/{id} */
   async update(id: string, data: UpdateIssueTypeData): Promise<IssueType> {
     requireNonEmpty('id', id);
     const response = await this.transport.request<IssueType>({
@@ -234,7 +234,7 @@ export class IssueTypeResource {
   }
 
   /**
-   * Gets the issue types of a project (B565). The route is GET /issuetype/project.
+   * Gets the issue types of a project (B565). GET /issuetype/project
    * `params.level` filters the issue types by hierarchy level: `-1` for subtask, `0` for base, and
    * `1` for epic.
    *

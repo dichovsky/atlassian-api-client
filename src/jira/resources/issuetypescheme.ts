@@ -131,7 +131,7 @@ export class IssueTypeSchemeResource {
 
   /**
    * B566: Gets one page of issue type schemes with offset pagination.
-   * The route is GET /rest/api/3/issuetypescheme.
+   * GET /rest/api/3/issuetypescheme
    */
   async list(
     params?: ListIssueTypeSchemesParams,
@@ -164,7 +164,7 @@ export class IssueTypeSchemeResource {
 
   /**
    * B567: Creates a new issue type scheme.
-   * The route is POST /rest/api/3/issuetypescheme.
+   * POST /rest/api/3/issuetypescheme
    */
   async create(data: CreateIssueTypeSchemeData): Promise<CreatedIssueTypeScheme> {
     const body: Record<string, unknown> = { name: data.name, issueTypeIds: data.issueTypeIds };
@@ -180,7 +180,7 @@ export class IssueTypeSchemeResource {
 
   /**
    * B568: Deletes an issue type scheme.
-   * The route is DELETE /rest/api/3/issuetypescheme/{issueTypeSchemeId}.
+   * DELETE /rest/api/3/issuetypescheme/{issueTypeSchemeId}
    */
   async delete(issueTypeSchemeId: string): Promise<void> {
     await this.transport.request<undefined>({
@@ -191,7 +191,7 @@ export class IssueTypeSchemeResource {
 
   /**
    * B569: Updates an issue type scheme. This method returns void (204 No Content).
-   * The route is PUT /rest/api/3/issuetypescheme/{issueTypeSchemeId}.
+   * PUT /rest/api/3/issuetypescheme/{issueTypeSchemeId}
    */
   async update(issueTypeSchemeId: string, data: UpdateIssueTypeSchemeData): Promise<void> {
     const body: Record<string, unknown> = {};
@@ -207,7 +207,7 @@ export class IssueTypeSchemeResource {
 
   /**
    * B570: Adds issue types to an issue type scheme.
-   * The route is PUT /rest/api/3/issuetypescheme/{issueTypeSchemeId}/issuetype.
+   * PUT /rest/api/3/issuetypescheme/{issueTypeSchemeId}/issuetype
    */
   async addIssueTypes(issueTypeSchemeId: string, data: AddIssueTypesToSchemeData): Promise<void> {
     await this.transport.request<undefined>({
@@ -219,7 +219,7 @@ export class IssueTypeSchemeResource {
 
   /**
    * B571: Removes an issue type from an issue type scheme.
-   * The route is DELETE /rest/api/3/issuetypescheme/{issueTypeSchemeId}/issuetype/{issueTypeId}.
+   * DELETE /rest/api/3/issuetypescheme/{issueTypeSchemeId}/issuetype/{issueTypeId}
    */
   async removeIssueType(issueTypeSchemeId: string, issueTypeId: string): Promise<void> {
     await this.transport.request<undefined>({
@@ -230,7 +230,7 @@ export class IssueTypeSchemeResource {
 
   /**
    * B572: Moves issue types in an issue type scheme.
-   * The route is PUT /rest/api/3/issuetypescheme/{issueTypeSchemeId}/issuetype/move.
+   * PUT /rest/api/3/issuetypescheme/{issueTypeSchemeId}/issuetype/move
    */
   async moveIssueTypes(issueTypeSchemeId: string, data: MoveIssueTypesData): Promise<void> {
     const body: Record<string, unknown> = { issueTypeIds: data.issueTypeIds };
@@ -245,7 +245,7 @@ export class IssueTypeSchemeResource {
 
   /**
    * B573: Gets one page of issue type scheme mappings (scheme → issue type).
-   * The route is GET /rest/api/3/issuetypescheme/mapping.
+   * GET /rest/api/3/issuetypescheme/mapping
    */
   async listMapping(
     params?: ListIssueTypeSchemeMappingsParams,
@@ -286,7 +286,7 @@ export class IssueTypeSchemeResource {
 
   /**
    * B574: Gets one page of issue type schemes with their projects.
-   * The route is GET /rest/api/3/issuetypescheme/project.
+   * GET /rest/api/3/issuetypescheme/project
    *
    * The Jira API makes `projectId` necessary.
    */
@@ -334,7 +334,7 @@ export class IssueTypeSchemeResource {
 
   /**
    * B575: Assigns an issue type scheme to a project.
-   * The route is PUT /rest/api/3/issuetypescheme/project.
+   * PUT /rest/api/3/issuetypescheme/project
    */
   async assignToProject(data: AssignIssueTypeSchemeToProjectData): Promise<void> {
     await this.transport.request<undefined>({

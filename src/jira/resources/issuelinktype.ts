@@ -51,7 +51,7 @@ export class IssueLinkTypeResource {
 
   /**
    * B533: Gets all the issue link types.
-   * The route is GET /rest/api/3/issueLinkType.
+   * GET /rest/api/3/issueLinkType
    *
    * Returns the array without the envelope (the `issueLinkTypes` property of the response
    * envelope). This is the same pattern as the other list endpoints that do not use pagination
@@ -68,7 +68,7 @@ export class IssueLinkTypeResource {
 
   /**
    * B534: Creates an issue link type.
-   * The route is POST /rest/api/3/issueLinkType.
+   * POST /rest/api/3/issueLinkType
    *
    * The server assigns `id` and `self`. The request body must NOT contain them, and this method
    * does not send them.
@@ -88,7 +88,7 @@ export class IssueLinkTypeResource {
 
   /**
    * B536: Gets the issue link type that has the specified ID.
-   * The route is GET /rest/api/3/issueLinkType/{issueLinkTypeId}.
+   * GET /rest/api/3/issueLinkType/{issueLinkTypeId}
    */
   async get(issueLinkTypeId: string): Promise<IssueLinkType> {
     const response = await this.transport.request<IssueLinkType>({
@@ -100,7 +100,7 @@ export class IssueLinkTypeResource {
 
   /**
    * B537: Updates an issue link type.
-   * The route is PUT /rest/api/3/issueLinkType/{issueLinkTypeId}.
+   * PUT /rest/api/3/issueLinkType/{issueLinkTypeId}
    *
    * All the fields are optional in the spec `IssueLinkType` schema. The schema has no `required`
    * array.
@@ -121,7 +121,7 @@ export class IssueLinkTypeResource {
 
   /**
    * B535: Deletes an issue link type.
-   * The route is DELETE /rest/api/3/issueLinkType/{issueLinkTypeId}.
+   * DELETE /rest/api/3/issueLinkType/{issueLinkTypeId}
    */
   async delete(issueLinkTypeId: string): Promise<void> {
     await this.transport.request<undefined>({
