@@ -10,7 +10,7 @@
     "name": "atlassian-api-client",
     "version": "5.0.0"
   },
-  "sourceHash": "f96df1ac40ee31c99271bcad3122ae99fa2aa06e17777f21f2fd6022b429340e",
+  "sourceHash": "39d686461f0d8912b91382a13a0631aefa5ab9f8c3dbbb5df40d5d2d1d86ee3e",
   "entrypoints": [
     "src/index.ts"
   ],
@@ -11707,7 +11707,7 @@
           "kind": "type",
           "line": 20,
           "signature": "type Query = Record<string, string | number | boolean | undefined>;",
-          "jsdoc": "The query object that the transport accepts. Each value is a scalar."
+          "jsdoc": "Query shape accepted by the underlying transport. Scalars only."
         },
         {
           "name": "PathAndQuery",
@@ -12282,7 +12282,7 @@
           "kind": "type",
           "line": 38,
           "signature": "type Query = Record<string, string | number | boolean | undefined>;",
-          "jsdoc": "The query object that the transport accepts. Each value is a scalar."
+          "jsdoc": "Query shape accepted by the underlying transport. Scalars only."
         },
         {
           "name": "PathAndQuery",
@@ -36491,20 +36491,20 @@
         {
           "name": "buildListPath",
           "kind": "function",
-          "line": 380,
+          "line": 377,
           "signature": "function buildListPath( basePath: string, params: ListNotificationSchemesParams | undefined, ): string",
-          "jsdoc": "Appends the `id` and `projectId` (`type: array`) parameters to a scheme-list path. The function adds one query parameter for each value."
+          "jsdoc": "Append the repeated `id` and `projectId` (`type: array`) params to a scheme-list path."
         },
         {
           "name": "buildProjectQuery",
           "kind": "function",
-          "line": 389,
+          "line": 386,
           "signature": "function buildProjectQuery( params: ListNotificationSchemeProjectsParams | undefined, ): Record<string, string | number …"
         },
         {
           "name": "buildProjectPath",
           "kind": "function",
-          "line": 404,
+          "line": 401,
           "signature": "function buildProjectPath( basePath: string, params: ListNotificationSchemeProjectsParams | undefined, ): string",
           "jsdoc": "Appends the `notificationSchemeId` and `projectId` (`type: array`) parameters to the project-list path. The function adds one query parameter for each value."
         }

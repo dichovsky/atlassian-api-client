@@ -373,10 +373,7 @@ function buildListQuery(
   return query;
 }
 
-/**
- * Appends the `id` and `projectId` (`type: array`) parameters to a scheme-list path. The function
- * adds one query parameter for each value.
- */
+/** Append the repeated `id` and `projectId` (`type: array`) params to a scheme-list path. */
 function buildListPath(
   basePath: string,
   params: ListNotificationSchemesParams | undefined,

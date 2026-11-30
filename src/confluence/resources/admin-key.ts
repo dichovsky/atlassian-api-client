@@ -18,7 +18,7 @@ export class AdminKeyResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** Gets the data about the active admin key. */
+  /** Fetch metadata for the currently active admin key. */
   async get(): Promise<AdminKey> {
     const response = await this.transport.request<AdminKey>({
       method: 'GET',

@@ -34,7 +34,7 @@ import type {
   UpdateSpaceDefaultClassificationLevelData,
 } from '../types/spaces.js';
 
-/** The query object that the transport accepts. Each value is a scalar. */
+/** Query shape accepted by the underlying transport. Scalars only. */
 type Query = Record<string, string | number | boolean | undefined>;
 
 /**

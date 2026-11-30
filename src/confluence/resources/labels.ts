@@ -16,7 +16,7 @@ import type {
 } from '../types/labels.js';
 import type { Page } from '../types/pages.js';
 
-/** The query object that the transport accepts. Each value is a scalar. */
+/** Query shape accepted by the underlying transport. Scalars only. */
 type Query = Record<string, string | number | boolean | undefined>;
 
 /**
