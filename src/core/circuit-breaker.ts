@@ -37,7 +37,7 @@ type State = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
  * ```
  * CLOSED ──(failureThreshold consecutive failures)──► OPEN
  *   ▲                                                    │
- *   │ trial success                          resetTimeoutMs elapses
+ *   │ trial success or non-qualifying error  resetTimeoutMs elapses
  *   │                                                    │
  *   └──────────────── HALF_OPEN ◄──────────────────────-┘
  *                         │
@@ -57,9 +57,11 @@ type State = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
  * trial.
  *
  * **HALF_OPEN**: exactly one trial request is admitted. Concurrent requests
- * that arrive while the trial is in flight receive {@link CircuitBreakerOpenError}.
- * A successful trial transitions back to CLOSED (counter reset). A failing
- * trial (qualifying failure) transitions back to OPEN (timer reset).
+ * that arrive while the trial is in flight receive {@link CircuitBreakerOpenError}
+ * with `msUntilHalfOpen: 0`. A successful trial transitions back to CLOSED
+ * (counter reset). A failing trial (qualifying failure) transitions back to OPEN
+ * (timer reset). A non-qualifying error from the trial (4xx, aborts, etc.) also
+ * transitions back to CLOSED (counter reset) and is re-thrown.
  *
  * ## Failure classification
  *
@@ -72,7 +74,9 @@ type State = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
  *   is misbehaving and should trip the breaker
  *
  * 4xx errors (including 429), {@link ValidationError}, abort errors, and all
- * other thrown values are re-thrown as-is with **no state change**.
+ * other thrown values are re-thrown as-is and never increment the counter. In
+ * CLOSED they cause **no state change**. As the HALF_OPEN trial result they
+ * close the circuit (see HALF_OPEN above).
  *
  * ## Per-baseUrl semantics
  *

@@ -10,7 +10,7 @@
     "name": "atlassian-api-client",
     "version": "5.0.0"
   },
-  "sourceHash": "09c71cceacebe6d55eed684e5ff3416d5ceffcc2b8848c9bb8956389e97905c4",
+  "sourceHash": "355ed2838570312d14a30279be0fdefd41cab8189b0adc0c5d3039a6cd7f50d9",
   "entrypoints": [
     "src/index.ts"
   ],
@@ -4822,7 +4822,7 @@
       "name": "createCircuitBreakerMiddleware",
       "kind": "function",
       "file": "src/core/circuit-breaker.ts",
-      "line": 120,
+      "line": 124,
       "signature": "export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions): Middleware",
       "jsdoc": "Creates an opt-in circuit breaker middleware."
     },
@@ -16363,7 +16363,7 @@
         {
           "name": "createCircuitBreakerMiddleware",
           "kind": "function",
-          "line": 120,
+          "line": 124,
           "exported": true,
           "signature": "export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions): Middleware",
           "jsdoc": "Creates an opt-in circuit breaker middleware."
@@ -16371,7 +16371,7 @@
         {
           "name": "isQualifyingFailure",
           "kind": "function",
-          "line": 216,
+          "line": 220,
           "signature": "function isQualifyingFailure(error: unknown): boolean",
           "jsdoc": "Returns `true` when the caught error counts as a circuit-breaker failure: {@link NetworkError}, {@link TimeoutError}, {@link HttpError} with a 5xx status, or {@link ResponseTooLargeError}. A {@link ResponseTooLargeError} signals that the upstream is blasting oversized payloads — regardless of the HTTP status on the originating response, this is upstream misbehaviour worth tripping the breaker. Everything else (4xx, abort, {@link ValidationError}, etc.) is a pass-through that does not affect the failure counter."
         }
