@@ -10,7 +10,7 @@
     "name": "atlassian-api-client",
     "version": "5.0.0"
   },
-  "sourceHash": "355ed2838570312d14a30279be0fdefd41cab8189b0adc0c5d3039a6cd7f50d9",
+  "sourceHash": "c3c7d0bd73c30efc5f2b6667e6ff0747f9b7d557450a8e8391c6dadfbe4819da",
   "entrypoints": [
     "src/index.ts"
   ],
@@ -584,7 +584,7 @@
       "name": "CircuitBreakerOpenError",
       "kind": "class",
       "file": "src/core/errors.ts",
-      "line": 306,
+      "line": 307,
       "signature": "export class CircuitBreakerOpenError extends AtlassianError",
       "jsdoc": "Circuit breaker open error. @example ```ts try { await transport.request({ method: 'GET', path: '/issue/AC-1' }); } c…"
     },
@@ -3767,7 +3767,7 @@
       "name": "RateLimiterExhaustedError",
       "kind": "class",
       "file": "src/core/errors.ts",
-      "line": 350,
+      "line": 351,
       "signature": "export class RateLimiterExhaustedError extends AtlassianError",
       "jsdoc": "Client-side token-bucket rate limiter exhausted error (B017). @example ```ts try { await client.issues.get('AC-1'); } catch (error) { if (error instanc…"
     },
@@ -4822,7 +4822,7 @@
       "name": "createCircuitBreakerMiddleware",
       "kind": "function",
       "file": "src/core/circuit-breaker.ts",
-      "line": 124,
+      "line": 125,
       "signature": "export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions): Middleware",
       "jsdoc": "Creates an opt-in circuit breaker middleware."
     },
@@ -16357,13 +16357,13 @@
         {
           "name": "State",
           "kind": "type",
-          "line": 30,
+          "line": 31,
           "signature": "type State = 'CLOSED' | 'OPEN' | 'HALF_OPEN';"
         },
         {
           "name": "createCircuitBreakerMiddleware",
           "kind": "function",
-          "line": 124,
+          "line": 125,
           "exported": true,
           "signature": "export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions): Middleware",
           "jsdoc": "Creates an opt-in circuit breaker middleware."
@@ -16371,9 +16371,9 @@
         {
           "name": "isQualifyingFailure",
           "kind": "function",
-          "line": 220,
+          "line": 222,
           "signature": "function isQualifyingFailure(error: unknown): boolean",
-          "jsdoc": "Returns `true` when the caught error counts as a circuit-breaker failure: {@link NetworkError}, {@link TimeoutError}, {@link HttpError} with a 5xx status, or {@link ResponseTooLargeError}. A {@link ResponseTooLargeError} signals that the upstream is blasting oversized payloads — regardless of the HTTP status on the originating response, this is upstream misbehaviour worth tripping the breaker. Everything else (4xx, abort, {@link ValidationError}, etc.) is a pass-through that does not affect the failure counter."
+          "jsdoc": "Returns `true` when the caught error counts as a circuit-breaker failure: {@link NetworkError}, {@link TimeoutError}, {@link HttpError} with a 5xx status, or {@link ResponseTooLargeError}. A {@link ResponseTooLargeError} signals that the upstream is blasting oversized payloads — regardless of the HTTP status on the originating response, this is upstream misbehaviour worth tripping the breaker. Everything else (4xx, abort, {@link ValidationError}, etc.) is a pass-through that never increments the failure counter (as the HALF_OPEN trial result it closes the circuit and resets the counter to 0)."
         }
       ],
       "imports": [
@@ -16880,7 +16880,7 @@
         {
           "name": "CircuitBreakerOpenError",
           "kind": "class",
-          "line": 306,
+          "line": 307,
           "exported": true,
           "signature": "export class CircuitBreakerOpenError extends AtlassianError",
           "jsdoc": "Circuit breaker open error. @example ```ts try { await transport.request({ method: 'GET', path: '/issue/AC-1' }); } c…",
@@ -16888,19 +16888,19 @@
             {
               "name": "msUntilHalfOpen",
               "kind": "property",
-              "line": 312
+              "line": 313
             },
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 314
+              "line": 315
             }
           ]
         },
         {
           "name": "RateLimiterExhaustedError",
           "kind": "class",
-          "line": 350,
+          "line": 351,
           "exported": true,
           "signature": "export class RateLimiterExhaustedError extends AtlassianError",
           "jsdoc": "Client-side token-bucket rate limiter exhausted error (B017). @example ```ts try { await client.issues.get('AC-1'); } catch (error) { if (error instanc…",
@@ -16908,14 +16908,14 @@
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 351
+              "line": 352
             }
           ]
         },
         {
           "name": "createHttpError",
           "kind": "function",
-          "line": 374,
+          "line": 375,
           "exported": true,
           "signature": "export function createHttpError( status: number, body?: unknown, retryAfterSeconds?: number, requestId?: string, ): Http…",
           "jsdoc": "Create the appropriate {@link HttpError} subclass from an HTTP status code."
@@ -16923,58 +16923,58 @@
         {
           "name": "MAX_ERROR_MESSAGE_LENGTH",
           "kind": "variable",
-          "line": 408,
+          "line": 409,
           "signature": "const MAX_ERROR_MESSAGE_LENGTH = 1024;",
           "jsdoc": "Hard cap on the size of the assembled error message. Bounds the heap impact of a hostile error response that returns thousands of `errorMessages` (B032) and ensures the message remains usable in a single terminal scroll."
         },
         {
           "name": "SEPARATOR",
           "kind": "variable",
-          "line": 409,
+          "line": 410,
           "signature": "const SEPARATOR = '; ';"
         },
         {
           "name": "CappedString",
           "kind": "interface",
-          "line": 411,
+          "line": 412,
           "signature": "interface CappedString { readonly value: string; readonly truncated: boolean; }"
         },
         {
           "name": "extractErrorMessage",
           "kind": "function",
-          "line": 416,
+          "line": 417,
           "signature": "function extractErrorMessage(body: unknown): string | undefined"
         },
         {
           "name": "extractErrorMessageRaw",
           "kind": "function",
-          "line": 435,
+          "line": 436,
           "signature": "function extractErrorMessageRaw(body: unknown): CappedString | undefined"
         },
         {
           "name": "jiraErrorParts",
           "kind": "function",
-          "line": 472,
+          "line": 473,
           "signature": "function* jiraErrorParts(body: Record<string, unknown>): Generator<string>",
           "jsdoc": "Lazily yield every message an `ErrorCollection` body carries, in the order Jira documents them: the top-level `errorMessages`, then the field-level `errors` map rendered as `field: message`."
         },
         {
           "name": "joinWithCap",
           "kind": "function",
-          "line": 506,
+          "line": 507,
           "signature": "function joinWithCap(messages: Iterable<string>): CappedString | undefined",
           "jsdoc": "Join string entries with `'; '` while enforcing a running length cap, so a hostile response with thousands of `errorMessages` cannot allocate a multi-megabyte intermediate before truncation (PR-review hardening of B032). The returned `truncated` flag drives the outer `extractErrorMessage` ellipsis so callers can still see at a glance that content was elided."
         },
         {
           "name": "capLength",
           "kind": "function",
-          "line": 546,
+          "line": 547,
           "signature": "function capLength(value: string): CappedString"
         },
         {
           "name": "isPlainObject",
           "kind": "function",
-          "line": 553,
+          "line": 554,
           "signature": "function isPlainObject(value: unknown): value is Record<string, unknown>"
         }
       ]

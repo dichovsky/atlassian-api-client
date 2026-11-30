@@ -5,7 +5,7 @@ This directory contains documentation for `atlassian-api-client`. This file also
 ## Living references
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — the system architecture: transport, authentication, retry, error taxonomy, middleware composition, pagination, and the CLI shape. The maintainer updates this file when the code changes.
-- [`spec/README.md`](../spec/README.md) and [`CHANGELOG.md`](../CHANGELOG.md) — the pinned OpenAPI snapshots (SHA-256, contract fingerprints, path and operation counts), the procedure to re-pin them, and the API changes of the re-pins.
+- [`spec/README.md`](../spec/README.md) and [`CHANGELOG.md`](../CHANGELOG.md) — the pinned OpenAPI snapshots (SHA-256, contract fingerprints, path and operation counts), the procedure to re-pin them, and the API changes in the re-pinned snapshots.
 - [RELEASING.md](RELEASING.md) — the release-readiness gates, trusted publication, post-release checks, and the rollback procedure.
 - [WRITING.md](WRITING.md) — the writing guide: the ASD-STE100 rules, the terminology table, and the exceptions for the project documentation.
 
@@ -15,7 +15,7 @@ This directory contains documentation for `atlassian-api-client`. This file also
 
 ## Other docs
 
-- [ATLASSIAN-API-REFRESH-2026-08-30.md](ATLASSIAN-API-REFRESH-2026-08-30.md) — the historical report of the 4.0.0 re-pin from the live specs. Later re-pins replaced some of its snapshots. For the date, the SHA-256 hash, and the counts of each snapshot, refer to the [current spec pins](../spec/README.md).
+- [ATLASSIAN-API-REFRESH-2026-08-30.md](ATLASSIAN-API-REFRESH-2026-08-30.md) — the historical report of the 4.0.0 re-pin from the live specs. After 4.0.0, the maintainer re-pinned some of its snapshots. For the date, the SHA-256 hash, and the counts of each snapshot, refer to the [current spec pins](../spec/README.md).
 - The backlog and its history are in the repository root: [`BACKLOG.md`](../BACKLOG.md) (work that is not complete) and [`BACKLOG-ARCHIVE.md`](../BACKLOG-ARCHIVE.md) (completed work).
 - The bundled Claude Code skill: [`skill/SKILL.md`](../skill/SKILL.md) and `skill/reference/**/*.md` (`confluence.md`, the `jira.md` index, and the `jira/<domain>.md` file for each domain).
 

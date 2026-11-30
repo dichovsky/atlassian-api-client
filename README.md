@@ -550,7 +550,7 @@ try {
 
 The circuit breaker prevents cascading failures when a server that the client uses does not operate correctly. If a request passes, the circuit breaker sets the failure counter to 0. If the counter gets to `failureThreshold`, the circuit breaker opens. Then each subsequent request fails immediately with `CircuitBreakerOpenError`, and the transport does not send it.
 
-After `resetTimeoutMs`, the circuit breaker does not change to half-open immediately. The change occurs **only** at the next request after the `resetTimeoutMs` interval, not with a background timer. That request is the only half-open trial. While the half-open trial is in progress, each other request fails immediately with `CircuitBreakerOpenError`, and `msUntilHalfOpen` is 0. The result of the half-open trial sets the next state:
+After `resetTimeoutMs`, the circuit breaker does not change to half-open immediately. The change occurs **only** at the next request after the `resetTimeoutMs` interval, not with a background timer. That request is the only half-open trial. While the half-open trial is in progress, all other requests fail immediately with `CircuitBreakerOpenError`, and `msUntilHalfOpen` is 0. The result of the half-open trial sets the next state:
 
 - If the half-open trial passes, the circuit breaker changes to closed and sets the failure counter to 0.
 - If the half-open trial fails with an error that the circuit breaker counts, the circuit breaker opens again and starts a new `resetTimeoutMs` interval.

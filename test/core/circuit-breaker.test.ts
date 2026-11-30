@@ -424,7 +424,8 @@ describe('createCircuitBreakerMiddleware — HALF_OPEN state', () => {
     // Start the trial (does NOT await yet)
     const trialCall = mw(makeOpts(), trialNext);
 
-    // Concurrent request while trial is in-flight → CircuitBreakerOpenError, msUntilHalfOpen 0
+    // Concurrent request 1 s into the in-flight trial → CircuitBreakerOpenError, msUntilHalfOpen 0
+    vi.advanceTimersByTime(1_000);
     const concurrent = mw(makeOpts(), vi.fn());
     await expect(concurrent).rejects.toBeInstanceOf(CircuitBreakerOpenError);
     await expect(concurrent).rejects.toMatchObject({ msUntilHalfOpen: 0 });
@@ -453,6 +454,25 @@ describe('createCircuitBreakerMiddleware — HALF_OPEN state', () => {
     const successNext = vi.fn().mockResolvedValue(makeResponse({ ok: true }));
     const result = await mw(makeOpts(), successNext);
     expect(result.data).toEqual({ ok: true });
+    expect(successNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('trial success in HALF_OPEN resets the failure counter to 0', async () => {
+    const mw = createCircuitBreakerMiddleware({ failureThreshold: 2, resetTimeoutMs: 5_000 });
+    const networkErr = new NetworkError('fail');
+    const failNext = vi.fn().mockRejectedValue(networkErr);
+    await expect(mw(makeOpts(), failNext)).rejects.toBe(networkErr);
+    await expect(mw(makeOpts(), failNext)).rejects.toBe(networkErr);
+
+    vi.advanceTimersByTime(5_000); // HALF_OPEN
+    await expect(
+      mw(makeOpts(), vi.fn().mockResolvedValue(makeResponse({}))),
+    ).resolves.toBeDefined();
+
+    // With the counter at 0, one qualifying failure stays below failureThreshold: 2.
+    await expect(mw(makeOpts(), failNext)).rejects.toBe(networkErr);
+    const successNext = vi.fn().mockResolvedValue(makeResponse({ ok: true }));
+    await expect(mw(makeOpts(), successNext)).resolves.toMatchObject({ data: { ok: true } });
     expect(successNext).toHaveBeenCalledTimes(1);
   });
 

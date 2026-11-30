@@ -15,7 +15,8 @@ export interface CircuitBreakerOptions {
    * Qualifying failures are: {@link NetworkError}, {@link TimeoutError},
    * {@link HttpError} with a 5xx status, and {@link ResponseTooLargeError}.
    * Non-qualifying errors (4xx, abort, {@link ValidationError}, etc.) pass
-   * through without changing the counter.
+   * through and never increment the counter. As the HALF_OPEN trial result
+   * they close the circuit and reset the counter to 0.
    * @default 5
    */
   readonly failureThreshold?: number;
@@ -215,7 +216,8 @@ export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions):
  * signals that the upstream is blasting oversized payloads — regardless of the
  * HTTP status on the originating response, this is upstream misbehaviour worth
  * tripping the breaker. Everything else (4xx, abort, {@link ValidationError},
- * etc.) is a pass-through that does not affect the failure counter.
+ * etc.) is a pass-through that never increments the failure counter (as the
+ * HALF_OPEN trial result it closes the circuit and resets the counter to 0).
  */
 function isQualifyingFailure(error: unknown): boolean {
   if (error instanceof NetworkError) return true;
