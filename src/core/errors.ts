@@ -283,9 +283,10 @@ export class ResponseTooLargeError extends AtlassianError {
  * Thrown by {@link createCircuitBreakerMiddleware} when a request is rejected
  * because (a) the breaker is in the OPEN state and the reset timeout has not
  * yet elapsed, or (b) a concurrent request arrives while a HALF_OPEN trial is
- * already in flight. The `msUntilHalfOpen` field gives an approximate wait
- * time — after that the breaker will transition to HALF_OPEN and admit a
- * single trial request.
+ * already in flight. In case (a), the `msUntilHalfOpen` field gives an
+ * approximate wait time — after that the breaker will transition to HALF_OPEN
+ * and admit a single trial request. In case (b), `msUntilHalfOpen` is `0`, and
+ * the breaker admits no new request until the trial settles.
  *
  * This error is intentionally NOT retried by {@link executeWithRetry} for two
  * reasons: (a) burning through retry attempts wastes quota before surfacing the
@@ -306,8 +307,8 @@ export class ResponseTooLargeError extends AtlassianError {
 export class CircuitBreakerOpenError extends AtlassianError {
   /**
    * Approximate milliseconds until the breaker may transition to HALF_OPEN and
-   * admit a trial request. `0` once the reset timeout has elapsed but the
-   * breaker has not yet been probed.
+   * admit a trial request. `0` when a HALF_OPEN trial is in flight: the breaker
+   * rejects new requests until that trial settles.
    */
   readonly msUntilHalfOpen: number;
 
@@ -315,7 +316,7 @@ export class CircuitBreakerOpenError extends AtlassianError {
     const approx =
       msUntilHalfOpen > 0
         ? ` Circuit may half-open in ~${msUntilHalfOpen}ms.`
-        : ' Circuit may half-open on the next request.';
+        : ' A half-open trial request is in flight; new requests are rejected until it settles.';
     super(
       `Circuit breaker is OPEN — request rejected without calling the transport.${approx}`,
       'CIRCUIT_BREAKER_OPEN',
