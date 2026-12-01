@@ -76,7 +76,7 @@ export interface UiModificationDetails {
   readonly contexts?: readonly UiModificationContextDetails[];
 }
 
-/** The response from POST /rest/api/3/uiModifications. It has only {id, self}. */
+/** The response from POST /rest/api/3/uiModifications has only {id, self}. */
 export interface UiModificationIdentifiers {
   /** The ID of the UI modification. */
   readonly id: string;

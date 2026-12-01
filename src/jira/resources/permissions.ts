@@ -1,7 +1,7 @@
 import type { Transport } from '../../core/types.js';
 
 /**
- * One Jira permission entry in the response of GET /permissions.
+ * One Jira permission entry in the GET /permissions response.
  * It is the TypeScript type of the UserPermission spec schema.
  */
 export interface Permission {

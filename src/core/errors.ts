@@ -317,8 +317,8 @@ export class ResponseTooLargeError extends AtlassianError {
 export class CircuitBreakerOpenError extends AtlassianError {
   /**
    * The approximate time in milliseconds until the circuit breaker can change to the HALF_OPEN
-   * state and accept a half-open trial. The value is `0` if the reset timeout is complete and
-   * no half-open trial started.
+   * state and accept a half-open trial. The value is `0` if the reset timeout is complete and a
+   * half-open trial is in progress.
    */
   readonly msUntilHalfOpen: number;
 

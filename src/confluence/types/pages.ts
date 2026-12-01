@@ -24,7 +24,7 @@ export type PageContentStatus =
   | 'deleted'
   | 'any';
 
-/** The status filters that `GET /pages/{id}` accepts. They are for this endpoint only. */
+/** The status filters that `GET /pages/{id}` accepts. */
 export type PageLookupStatus =
   | 'current'
   | 'archived'
@@ -199,8 +199,8 @@ export interface CreatePageParams {
   /** If true, only the creator can access the new page. */
   readonly private?: boolean;
   /**
-   * If true, the server creates the page outside the homepage tree of the space. This property
-   * and `parentId` cannot be in the same request.
+   * If true, the server creates the page at the root level of the space, outside the homepage tree
+   * of the space. In that case, do not give `parentId`.
    */
   readonly 'root-level'?: boolean;
 }

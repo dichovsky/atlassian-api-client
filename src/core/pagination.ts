@@ -248,10 +248,13 @@ export async function* paginateCursor<T>(
  * **Server-value hardening:** The generator moves forward by `values.length` (the rows that the
  * server delivered), and never by the `maxResults` that the server returns. Jira can limit
  * `maxResults` to a value below the requested `pageSize`, or it can return a different value. If
- * the generator uses this value to move forward, it skips or duplicates rows. The generator uses
- * the `maxResults` of the server only to find a short page. A short page ends the iteration only if
- * the response does not set `isLast` to false and has no `total`. If `isLast` is false, or if
- * `total` shows that more rows remain, the generator requests the next page.
+ * the generator uses this value to move forward, it skips or duplicates rows.
+ *
+ * **Stop conditions:** After a page that has rows, the generator stops if `isLast` is true, or if
+ * the number of rows that it received is equal to or more than `total`. If neither condition
+ * stops it, the generator uses the `maxResults` of the server only to find a short page. A short
+ * page ends the iteration only if the response does not set `isLast` to false and has no `total`.
+ * In all other cases, the generator requests the next page.
  *
  * **Forward-progress guard:** The generator throws {@link PaginationError} if the server returns an
  * empty page and the response also signals more data (`isLast === false` or `total > startAt`).

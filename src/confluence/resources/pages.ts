@@ -149,8 +149,8 @@ export class PagesResource {
   }
 
   /**
-   * Deletes a page. If you set the purge parameter for a page that is in the trash, the server
-   * deletes the page, and you cannot restore it.
+   * Deletes a page. If you set the purge parameter to true for a page that is in the trash, the
+   * server deletes the page. You cannot restore it.
    */
   async delete(id: string, params?: DeletePageParams): Promise<void> {
     await this.transport.request<undefined>({

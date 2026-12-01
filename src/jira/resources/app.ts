@@ -396,7 +396,7 @@ export class AppResource {
   }
 
   /**
-   * Updates the values of more than one app-defined custom field in one bulk request.
+   * Updates the values of one or more app-defined custom fields in one bulk request.
    * POST /rest/api/3/app/field/value
    */
   async bulkUpdateFieldValue(

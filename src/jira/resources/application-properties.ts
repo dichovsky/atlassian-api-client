@@ -72,8 +72,9 @@ export class ApplicationPropertiesResource {
   ) {}
 
   /**
-   * Gets the application properties with GET /rest/api/3/application-properties. The caller can
-   * filter the result with `key`, `permissionLevel`, or a `keyFilter` regular expression.
+   * Gets the application properties. The caller can filter the result with `key`,
+   * `permissionLevel`, or a `keyFilter` regular expression.
+   * GET /rest/api/3/application-properties
    *
    * The method always returns an array. The 200 schema in the spec is an array. But the
    * description in the spec states that a request with `key` returns the one property as an
@@ -101,8 +102,8 @@ export class ApplicationPropertiesResource {
   }
 
   /**
-   * Updates the value of an application property with PUT
-   * /rest/api/3/application-properties/{id}. Returns the updated `ApplicationProperty`.
+   * Updates the value of an application property. Returns the updated `ApplicationProperty`.
+   * PUT /rest/api/3/application-properties/{id}
    */
   async update(id: string, data: UpdateApplicationPropertyData): Promise<ApplicationProperty> {
     const response = await this.transport.request<ApplicationProperty>({
@@ -114,9 +115,9 @@ export class ApplicationPropertiesResource {
   }
 
   /**
-   * Gets the application properties that are for administrators only, with GET
-   * /rest/api/3/application-properties/advanced-settings. The "advanced settings" sub-page of the
-   * Jira administration UI shows these properties.
+   * Gets the application properties that are for administrators only. The "advanced settings"
+   * sub-page of the Jira administration UI shows these properties.
+   * GET /rest/api/3/application-properties/advanced-settings
    */
   async listAdvancedSettings(): Promise<readonly ApplicationProperty[]> {
     const response = await this.transport.request<readonly ApplicationProperty[]>({

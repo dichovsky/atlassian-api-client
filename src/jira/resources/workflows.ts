@@ -903,7 +903,7 @@ export interface WorkflowHistoryReadRequest {
 }
 
 /**
- * A status entry in the response of POST /workflow/history.
+ * A status entry in the POST /workflow/history response.
  * It has the same shape as spec WorkflowDocumentStatusDTO.
  */
 export interface WorkflowDocumentStatus {
@@ -916,7 +916,7 @@ export interface WorkflowDocumentStatus {
 }
 
 /**
- * A workflow document in the response of POST /workflow/history. It has the same shape as spec
+ * A workflow document in the POST /workflow/history response. It has the same shape as spec
  * WorkflowDocumentDTO. The layouts use WorkflowLayout (format:double x/y in the spec).
  */
 export interface WorkflowDocument {

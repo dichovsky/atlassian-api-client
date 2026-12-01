@@ -128,8 +128,8 @@ export class ConfluenceClient {
    */
   readonly spaceRoles: SpaceRolesResource;
   /**
-   * The resource for the access of a single user. Its methods check the access of a user and
-   * invite a user. Each method uses an email address.
+   * The resource for the access of users to the site. Its methods check the access of users and
+   * invite users. Each method uses a list of email addresses.
    */
   readonly users: UsersResource;
   /** The resource for the bulk lookup of users. */

@@ -75,8 +75,8 @@ export interface DeleteRepositoryParams {
 }
 
 /**
- * The Jira DevInfo Repository resource for GET and DELETE
- * /rest/devinfo/0.10/repository/{repositoryId} and for DELETE
+ * The Jira DevInfo Repository resource. It sends GET and DELETE requests to
+ * /rest/devinfo/0.10/repository/{repositoryId}, and DELETE requests to
  * /rest/devinfo/0.10/repository/{repositoryId}/{entityType}/{entityId}.
  *
  * @devnotes The URL path starts with `/rest/devinfo/0.10`, not `/rest/api/3`.

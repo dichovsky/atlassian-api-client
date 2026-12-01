@@ -35,7 +35,8 @@ export interface IssueCommentProperty {
 }
 
 /**
- * The request body for POST /comment/list. It gets many comments with one request, by their IDs.
+ * The request body to get many comments with one request, by their IDs.
+ * POST /comment/list
  */
 export interface BulkFetchIssueCommentsData {
   /** The IDs of the comments to get. The maximum is 1000. The Jira API accepts only int64 IDs. */

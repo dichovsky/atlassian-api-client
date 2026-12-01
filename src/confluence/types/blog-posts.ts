@@ -88,7 +88,10 @@ export interface CreateBlogPostParams {
 
 /** The query parameters of `DELETE /blogposts/{id}`, which deletes a Confluence blog post. */
 export interface DeleteBlogPostParams {
-  /** If `true`, the server deletes the blog post permanently and does not use the trash. */
+  /**
+   * If `true`, the server deletes the blog post permanently. The blog post must be in the trash. If
+   * not set, the server moves the blog post to the trash.
+   */
   readonly purge?: boolean;
   /** If `true`, the server deletes the draft version and not the published version. */
   readonly draft?: boolean;

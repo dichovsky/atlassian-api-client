@@ -91,8 +91,8 @@ export interface UpdateScreenSchemeDetails {
 // ─── Query param interfaces ───────────────────────────────────────────────
 
 /**
- * The values that sort the results of GET /rest/api/3/screenscheme.
- * The v3 spec has a closed enum.
+ * The values that sort the results of GET /rest/api/3/screenscheme are a closed enum in the v3
+ * spec.
  */
 export type ScreenSchemeOrderBy = 'name' | '-name' | '+name' | 'id' | '-id' | '+id';
 

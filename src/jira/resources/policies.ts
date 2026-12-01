@@ -126,11 +126,11 @@ export interface PolicyProjectIdsData {
  * @remarks
  * **EXPERIMENTAL:** Atlassian marks all the operations in this group `x-experimental`. Atlassian
  * can change the shapes and the behavior at any time, and possibly does not tell the callers before
- * the change. The *Administer Jira* global permission is necessary for the methods that send write
- * requests. These methods are `setProjectPolicies`, `validateProjectPolicies`, `applyToProjects`,
- * and `removeFromProjects`. If a request of one of these methods gets a 409 response, the SDK
- * throws an `HttpError`. The `responseBody` of the error contains the
- * {@link PolicyApplicationViolation} objects (or a {@link BulkPolicyOperationResponse}).
+ * the change. The *Administer Jira* global permission is necessary for `setProjectPolicies`,
+ * `validateProjectPolicies`, `applyToProjects`, and `removeFromProjects`. If a request of one of
+ * these methods gets a 409 response, the SDK throws an `HttpError`. The `responseBody` of the error
+ * contains the {@link PolicyApplicationViolation} objects (or a
+ * {@link BulkPolicyOperationResponse}).
  */
 export class PoliciesResource {
   constructor(

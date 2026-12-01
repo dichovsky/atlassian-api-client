@@ -295,7 +295,7 @@ export class GroupsResource {
   }
 
   /**
-   * B468: Deletes a group. The caller gives `groupname`, `groupId`, or the two. The optional
+   * B468: Deletes a group. The caller gives `groupname` or `groupId`. The optional
    * `swapGroup` / `swapGroupId` parameter assigns the restrictions of the deleted group to the
    * swap target.
    * DELETE /rest/api/3/group

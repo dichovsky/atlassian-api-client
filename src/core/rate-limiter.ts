@@ -49,11 +49,12 @@ function parseIntHeader(headers: Headers, name: string): number | undefined {
 /**
  * The options for the proactive token-bucket rate limiter middleware (B017).
  *
- * The bucket refills continuously at `tokensPerInterval` tokens for each `intervalMs`
- * milliseconds. The bucket starts full (capacity = `tokensPerInterval`). Each request uses one
- * token. When the bucket is empty, the middleware **waits** until the next full token is
- * available. Then the request continues. This smooths the outbound traffic. It does not reject the
- * requests that are more than the limit.
+ * The bucket refills continuously at `tokensPerInterval` tokens for each `intervalMs` milliseconds.
+ * The bucket starts full (capacity = `tokensPerInterval`). Each request uses one token. When the
+ * bucket is empty, the middleware **waits** until the next full token is available. Then the
+ * request continues. This smooths the outbound traffic. It does not reject the requests that are
+ * more than the limit. But if `maxWaitMs` is set and the necessary wait is longer than `maxWaitMs`,
+ * the middleware throws {@link RateLimiterExhaustedError} and does not wait.
  *
  * @example
  * ```ts

@@ -103,8 +103,8 @@ export interface ListCustomContentParams {
 /**
  * The parameters for `GET /custom-content/{id}`. Each `include-*` flag adds its sub-resource to the
  * response envelope. By default, the request does not contain these flags. The `include-version`
- * flag (singular) includes one version object. It is different from `include-versions`, which
- * includes the full list of versions.
+ * flag (singular) includes the current version object. The server includes it by default. It is
+ * different from `include-versions`, which includes at most 50 versions.
  */
 export interface GetCustomContentParams {
   readonly 'body-format'?: CustomContentBodyRepresentationSingle;

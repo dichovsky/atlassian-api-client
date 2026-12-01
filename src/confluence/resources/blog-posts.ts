@@ -104,9 +104,10 @@ export class BlogPostsResource {
    * Gets the blog post that has the specified ID.
    *
    * Each `include-*` flag in `params` tells the server to put the items of one more sub-resource in
-   * the response. For each flag, the server returns at most 50 items and a `_links.next` pointer to
-   * the full list. If you do not set the flags, the response body is as small as possible. To set
-   * the primary body representation that the server returns, give `body-format`.
+   * the response. For a flag that adds a list, the server returns at most 50 items and a
+   * `_links.next` pointer to the full list. If you do not set the flags, the response has the
+   * current version and no other sub-resource. The server includes the current version by default.
+   * To set the primary body representation that the server returns, give `body-format`.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-blog-post/#api-blogposts-id-get
    */

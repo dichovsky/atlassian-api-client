@@ -418,7 +418,7 @@ export function buildHeaders(
 /**
  * The result of {@link buildFetchBody}.
  *
- * `body` is the value that the function passes to `fetch`. `withJsonBody` shows if the caller is
+ * `body` is the value that the caller passes to `fetch`. `withJsonBody` shows if the caller is
  * to set `Content-Type: application/json` with {@link buildHeaders}. The function sets
  * `binaryContentType` if the body is a raw `Blob`, so that {@link buildHeaders} can apply the
  * correct `Content-Type`.

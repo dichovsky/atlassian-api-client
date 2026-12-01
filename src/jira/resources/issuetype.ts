@@ -31,7 +31,7 @@ export interface UpdateIssueTypeData {
   readonly avatarId?: number;
 }
 
-/** The response of POST /issuetype/{id}/avatar2. It has the updated data about the avatar. */
+/** The response of POST /issuetype/{id}/avatar2 has the updated data about the avatar. */
 export interface IssueTypeAvatar {
   readonly id: string;
   readonly isSystemAvatar: boolean;
@@ -41,7 +41,7 @@ export interface IssueTypeAvatar {
   readonly urls?: Record<string, string>;
 }
 
-/** The query parameters of POST /issuetype/{id}/avatar2. They set the crop region of the avatar. */
+/** The query parameters of POST /issuetype/{id}/avatar2 set the crop region of the avatar. */
 export interface LoadIssueTypeAvatarParams {
   /** The X coordinate of the top-left corner of the crop region. */
   readonly x?: number;

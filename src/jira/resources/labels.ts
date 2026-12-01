@@ -40,8 +40,8 @@ export class LabelsResource {
   ) {}
 
   /**
-   * Gets one page of the labels. The pagination parameters are optional. The route is
-   * GET /rest/api/3/label.
+   * Gets one page of the labels. The pagination parameters are optional.
+   * GET /rest/api/3/label
    * Spec: `getAllLabels`. This method returns a `PageBeanString` object.
    */
   async list(params?: ListLabelsParams): Promise<LabelsResponse> {

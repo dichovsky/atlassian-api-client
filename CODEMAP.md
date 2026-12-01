@@ -10,7 +10,7 @@
     "name": "atlassian-api-client",
     "version": "5.0.0"
   },
-  "sourceHash": "cfc52a6150aded33b865ad15d37b990093c40e3f69aa11d6fe60e02657527244",
+  "sourceHash": "e5aa2ee34b2c88ab743bb456c69d1f671add9c627545b37ef7f122f347852d67",
   "entrypoints": [
     "src/index.ts"
   ],
@@ -233,7 +233,7 @@
       "name": "BlogPostBodyRepresentation",
       "kind": "type",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 140,
+      "line": 143,
       "signature": "export type BlogPostBodyRepresentation = | 'storage' | 'atlas_doc_format' | 'view' | 'export_view' | 'anonymous_export_v…",
       "jsdoc": "The primary body representation that `GET /blogposts/{id}` accepts. The type has the same values as the `PrimaryBodyRepresentationSingle` enum in the spec.",
       "typeOnly": true
@@ -242,7 +242,7 @@
       "name": "BlogPostLikeUser",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 254,
+      "line": 257,
       "signature": "export interface BlogPostLikeUser { readonly accountId?: string; }",
       "jsdoc": "An entry that `GET /blogposts/{id}/likes/users` returns (Atlassian `Like` schema).",
       "typeOnly": true
@@ -251,7 +251,7 @@
       "name": "BlogPostLikesCount",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 249,
+      "line": 252,
       "signature": "export interface BlogPostLikesCount { readonly count?: number; }",
       "jsdoc": "The response shape for `GET /blogposts/{id}/likes/count`.",
       "typeOnly": true
@@ -260,7 +260,7 @@
       "name": "BlogPostLookupStatus",
       "kind": "type",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 153,
+      "line": 156,
       "signature": "export type BlogPostLookupStatus = 'current' | 'trashed' | 'deleted' | 'historical' | 'draft';",
       "jsdoc": "The status filter that `GET /blogposts/{id}` accepts. The type has the same values as the `ContentStatus` array values in the spec for the requests that get one blog post.",
       "typeOnly": true
@@ -269,7 +269,7 @@
       "name": "BlogPostOperation",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 259,
+      "line": 262,
       "signature": "export interface BlogPostOperation { readonly operation?: string; readonly targetType?: string; }",
       "jsdoc": "An entry for a permitted operation. `GET /blogposts/{id}/operations` returns it.",
       "typeOnly": true
@@ -278,7 +278,7 @@
       "name": "BlogPostOperationsResponse",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 265,
+      "line": 268,
       "signature": "export interface BlogPostOperationsResponse { readonly operations?: readonly BlogPostOperation[]; }",
       "jsdoc": "The response shape for `GET /blogposts/{id}/operations`.",
       "typeOnly": true
@@ -884,7 +884,7 @@
       "name": "CreateBlogPostData",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 98,
+      "line": 101,
       "signature": "export interface CreateBlogPostData { readonly spaceId: string; readonly title: string; readonly status?: 'current' | 'd…",
       "jsdoc": "The request body of `POST /blogposts`, which creates a Confluence blog post.",
       "typeOnly": true
@@ -2116,7 +2116,7 @@
       "name": "GetBlogPostClassificationLevelParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 244,
+      "line": 247,
       "signature": "export interface GetBlogPostClassificationLevelParams { readonly status?: 'current' | 'draft' | 'archived'; }",
       "jsdoc": "The parameters for `GET /blogposts/{id}/classification-level`.",
       "typeOnly": true
@@ -2125,7 +2125,7 @@
       "name": "GetBlogPostParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 162,
+      "line": 165,
       "signature": "export interface GetBlogPostParams { readonly 'body-format'?: BlogPostBodyRepresentation; readonly 'get-draft'?: boolean…",
       "jsdoc": "The parameters for `GET /blogposts/{id}`. They agree with `getBlogPostById` in the v2 OpenAPI spec. Each `include-*` query parameter tells the server to put one more sub-resource in the response. The server returns at most 50 entries for each sub-resource, with a `_links.next` pointer for the full collection. If you do not set these parameters, the response body is the smallest possible.",
       "typeOnly": true
@@ -2136,7 +2136,7 @@
       "file": "src/confluence/types/custom-content.ts",
       "line": 109,
       "signature": "export interface GetCustomContentParams { readonly 'body-format'?: CustomContentBodyRepresentationSingle; readonly versi…",
-      "jsdoc": "The parameters for `GET /custom-content/{id}`. Each `include-*` flag adds its sub-resource to the response envelope. By default, the request does not contain these flags. The `include-version` flag (singular) includes one version object. It is different from `include-versions`, which includes the full list of versions.",
+      "jsdoc": "The parameters for `GET /custom-content/{id}`. Each `include-*` flag adds its sub-resource to the response envelope. By default, the request does not contain these flags. The `include-version` flag (singular) includes the current version object. The server includes it by default. It is different from `include-versions`, which includes at most 50 versions.",
       "typeOnly": true
     },
     {
@@ -2411,7 +2411,7 @@
       "name": "IssueCommentExpandParams",
       "kind": "interface",
       "file": "src/jira/resources/issue-comments.ts",
-      "line": 52,
+      "line": 53,
       "signature": "export interface IssueCommentExpandParams { readonly expand?: string; }",
       "jsdoc": "The query parameters for GET and POST /issue/{issueIdOrKey}/comment[/{id}].",
       "typeOnly": true
@@ -2665,7 +2665,7 @@
       "name": "ListBlogPostAttachmentsParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 179,
+      "line": 182,
       "signature": "export interface ListBlogPostAttachmentsParams { readonly sort?: AttachmentSortOrder; readonly cursor?: string; readonly…",
       "jsdoc": "The parameters for `GET /blogposts/{id}/attachments`.",
       "typeOnly": true
@@ -2674,7 +2674,7 @@
       "name": "ListBlogPostCustomContentParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 221,
+      "line": 224,
       "signature": "export interface ListBlogPostCustomContentParams { readonly type: string; readonly sort?: CustomContentSortOrder; readon…",
       "jsdoc": "The parameters for `GET /blogposts/{id}/custom-content`. The server makes the `type` filter necessary.",
       "typeOnly": true
@@ -2683,7 +2683,7 @@
       "name": "ListBlogPostFooterCommentsParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 189,
+      "line": 192,
       "signature": "export interface ListBlogPostFooterCommentsParams { readonly 'body-format'?: 'storage' | 'atlas_doc_format'; readonly st…",
       "jsdoc": "The parameters for `GET /blogposts/{id}/footer-comments`.",
       "typeOnly": true
@@ -2692,7 +2692,7 @@
       "name": "ListBlogPostInlineCommentsParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 198,
+      "line": 201,
       "signature": "export interface ListBlogPostInlineCommentsParams { readonly 'body-format'?: 'storage' | 'atlas_doc_format'; readonly st…",
       "jsdoc": "The parameters for `GET /blogposts/{id}/inline-comments`.",
       "typeOnly": true
@@ -2701,7 +2701,7 @@
       "name": "ListBlogPostLabelsParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 210,
+      "line": 213,
       "signature": "export interface ListBlogPostLabelsParams { readonly prefix?: 'my' | 'team' | 'global' | 'system'; readonly sort?: Label…",
       "jsdoc": "The parameters for `GET /blogposts/{id}/labels`.",
       "typeOnly": true
@@ -2710,7 +2710,7 @@
       "name": "ListBlogPostLikeUsersParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 230,
+      "line": 233,
       "signature": "export interface ListBlogPostLikeUsersParams { readonly cursor?: string; readonly limit?: number; }",
       "jsdoc": "The parameters for `GET /blogposts/{id}/likes/users`.",
       "typeOnly": true
@@ -2719,7 +2719,7 @@
       "name": "ListBlogPostVersionsParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 236,
+      "line": 239,
       "signature": "export interface ListBlogPostVersionsParams { readonly 'body-format'?: 'storage' | 'atlas_doc_format'; readonly sort?: V…",
       "jsdoc": "The parameters for `GET /blogposts/{id}/versions`.",
       "typeOnly": true
@@ -3600,7 +3600,7 @@
       "file": "src/confluence/types/pages.ts",
       "line": 28,
       "signature": "export type PageLookupStatus = | 'current' | 'archived' | 'trashed' | 'deleted' | 'historical' | 'draft';",
-      "jsdoc": "The status filters that `GET /pages/{id}` accepts. They are for this endpoint only.",
+      "jsdoc": "The status filters that `GET /pages/{id}` accepts.",
       "typeOnly": true
     },
     {
@@ -3775,7 +3775,7 @@
       "name": "RateLimiterOptions",
       "kind": "interface",
       "file": "src/core/rate-limiter.ts",
-      "line": 69,
+      "line": 70,
       "signature": "export interface RateLimiterOptions { readonly tokensPerInterval: number; readonly intervalMs: number; readonly maxWaitM…",
       "jsdoc": "The options for the proactive token-bucket rate limiter middleware (B017). @example ```ts // Allow 10 requests per second, wait up to 5 s before giving up. const rl…",
       "typeOnly": true
@@ -3901,7 +3901,7 @@
       "name": "ResetBlogPostClassificationLevelData",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 286,
+      "line": 289,
       "signature": "export interface ResetBlogPostClassificationLevelData { readonly status: 'current' | 'draft'; }",
       "jsdoc": "The request body of `POST /blogposts/{id}/classification-level/reset`. The `status` property accepts `\"current\"` or `\"draft\"`, as specified in the `ContentClassificationLevelDeleteRequest` spec schema.",
       "typeOnly": true
@@ -4385,7 +4385,7 @@
       "name": "UpdateBlogPostClassificationLevelData",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 276,
+      "line": 279,
       "signature": "export interface UpdateBlogPostClassificationLevelData { readonly id: string; readonly status: 'current' | 'draft'; }",
       "jsdoc": "The request body of `PUT /blogposts/{id}/classification-level`.",
       "typeOnly": true
@@ -4394,7 +4394,7 @@
       "name": "UpdateBlogPostData",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 115,
+      "line": 118,
       "signature": "export interface UpdateBlogPostData { readonly id: string; readonly title: string; readonly status: 'current' | 'draft';…",
       "jsdoc": "The request body of `PUT /blogposts/{id}`, which updates a Confluence blog post. The spec makes the `body` property necessary. The `required` array of the `BlogPostUpdateRequest` schema lists `id`, `status`, `title`, `body`, `version`.",
       "typeOnly": true
@@ -4493,7 +4493,7 @@
       "name": "UpdateIssueCommentParams",
       "kind": "interface",
       "file": "src/jira/resources/issue-comments.ts",
-      "line": 58,
+      "line": 59,
       "signature": "export interface UpdateIssueCommentParams extends IssueCommentExpandParams { readonly notifyUsers?: boolean; readonly ov…",
       "jsdoc": "The query parameters for PUT /issue/{issueIdOrKey}/comment/{id}.",
       "typeOnly": true
@@ -4854,7 +4854,7 @@
       "name": "createRateLimiterMiddleware",
       "kind": "function",
       "file": "src/core/rate-limiter.ts",
-      "line": 135,
+      "line": 136,
       "signature": "export function createRateLimiterMiddleware(options: RateLimiterOptions): Middleware",
       "jsdoc": "Constructs a proactive token-bucket rate limiter middleware (B017). @example ```ts import { JiraClient, createRateLimiterMiddleware } from 'atlassian-api-cli…"
     },
@@ -4918,7 +4918,7 @@
       "name": "paginateOffset",
       "kind": "function",
       "file": "src/core/pagination.ts",
-      "line": 261,
+      "line": 264,
       "signature": "export async function* paginateOffset<T>( transport: Transport, basePath: string, query?: Readonly<Record<string, string…",
       "jsdoc": "An async generator for Jira offset pagination. It yields each item from all the pages."
     },
@@ -4926,7 +4926,7 @@
       "name": "paginateSearch",
       "kind": "function",
       "file": "src/core/pagination.ts",
-      "line": 369,
+      "line": 372,
       "signature": "export async function* paginateSearch<T>( transport: Transport, basePath: string, body: Record<string, unknown>, pageSiz…",
       "jsdoc": "An async generator for Jira search pagination (uses the 'issues' key). It yields each item from all the pages."
     },
@@ -7258,7 +7258,7 @@
           "kind": "variable",
           "line": 9635,
           "signature": "const REPOSITORY_ENTITY_TYPES = ['commit', 'branch', 'pull_request'] as const;",
-          "jsdoc": "The enum values for the entityType path parameter of DELETE /rest/devinfo/0.10/repository/{repositoryId}/{entityType}/{entityId}."
+          "jsdoc": "The enum values for the entityType path parameter of this route: DELETE /rest/devinfo/0.10/repository/{repositoryId}/{entityType}/{entityId}"
         },
         {
           "name": "executeRepository",
@@ -10337,212 +10337,212 @@
             {
               "name": "get",
               "kind": "method",
-              "line": 113
+              "line": 114
             },
             {
               "name": "create",
               "kind": "method",
-              "line": 162
+              "line": 163
             },
             {
               "name": "update",
               "kind": "method",
-              "line": 183
+              "line": 184
             },
             {
               "name": "delete",
               "kind": "method",
-              "line": 193
+              "line": 194
             },
             {
               "name": "listAll",
               "kind": "method",
-              "line": 205
+              "line": 206
             },
             {
               "name": "listProperties",
               "kind": "method",
-              "line": 232
+              "line": 233
             },
             {
               "name": "listPropertiesAll",
               "kind": "method",
-              "line": 256
+              "line": 257
             },
             {
               "name": "createProperty",
               "kind": "method",
-              "line": 277
+              "line": 278
             },
             {
               "name": "getProperty",
               "kind": "method",
-              "line": 294
+              "line": 295
             },
             {
               "name": "updateProperty",
               "kind": "method",
-              "line": 310
+              "line": 311
             },
             {
               "name": "deleteProperty",
               "kind": "method",
-              "line": 328
+              "line": 329
             },
             {
               "name": "listAttachments",
               "kind": "method",
-              "line": 342
+              "line": 343
             },
             {
               "name": "listAttachmentsAll",
               "kind": "method",
-              "line": 364
+              "line": 365
             },
             {
               "name": "getClassificationLevel",
               "kind": "method",
-              "line": 383
+              "line": 384
             },
             {
               "name": "updateClassificationLevel",
               "kind": "method",
-              "line": 405
+              "line": 406
             },
             {
               "name": "resetClassificationLevel",
               "kind": "method",
-              "line": 424
+              "line": 425
             },
             {
               "name": "listCustomContent",
               "kind": "method",
-              "line": 443
+              "line": 444
             },
             {
               "name": "listCustomContentAll",
               "kind": "method",
-              "line": 462
+              "line": 463
             },
             {
               "name": "listFooterComments",
               "kind": "method",
-              "line": 482
+              "line": 483
             },
             {
               "name": "listFooterCommentsAll",
               "kind": "method",
-              "line": 504
+              "line": 505
             },
             {
               "name": "listInlineComments",
               "kind": "method",
-              "line": 523
+              "line": 524
             },
             {
               "name": "listInlineCommentsAll",
               "kind": "method",
-              "line": 545
+              "line": 546
             },
             {
               "name": "getLikeCount",
               "kind": "method",
-              "line": 567
+              "line": 568
             },
             {
               "name": "listLikeUsers",
               "kind": "method",
-              "line": 583
+              "line": 584
             },
             {
               "name": "listLikeUsersAll",
               "kind": "method",
-              "line": 609
+              "line": 610
             },
             {
               "name": "getOperations",
               "kind": "method",
-              "line": 630
+              "line": 631
             },
             {
               "name": "redact",
               "kind": "method",
-              "line": 650
+              "line": 651
             },
             {
               "name": "listLabels",
               "kind": "method",
-              "line": 671
+              "line": 672
             },
             {
               "name": "listLabelsAll",
               "kind": "method",
-              "line": 694
+              "line": 695
             },
             {
               "name": "listVersions",
               "kind": "method",
-              "line": 721
+              "line": 722
             },
             {
               "name": "listVersionsAll",
               "kind": "method",
-              "line": 744
+              "line": 745
             },
             {
               "name": "getRestrictionState",
               "kind": "method",
-              "line": 766
+              "line": 767
             },
             {
               "name": "setRestrictionState",
               "kind": "method",
-              "line": 781
+              "line": 782
             },
             {
               "name": "listPermissions",
               "kind": "method",
-              "line": 799
+              "line": 800
             },
             {
               "name": "listPermissionsAll",
               "kind": "method",
-              "line": 814
+              "line": 815
             },
             {
               "name": "addPermissions",
               "kind": "method",
-              "line": 830
+              "line": 831
             },
             {
               "name": "setPermissions",
               "kind": "method",
-              "line": 848
+              "line": 849
             },
             {
               "name": "deletePermissions",
               "kind": "method",
-              "line": 869
+              "line": 870
             },
             {
               "name": "buildAttachments",
               "kind": "method",
-              "line": 884
+              "line": 885
             },
             {
               "name": "buildComments",
               "kind": "method",
-              "line": 903
+              "line": 904
             },
             {
               "name": "buildInlineComments",
               "kind": "method",
-              "line": 922
+              "line": 923
             },
             {
               "name": "buildCustomContentQuery",
               "kind": "method",
-              "line": 938
+              "line": 939
             }
           ]
         }
@@ -13127,7 +13127,7 @@
         {
           "name": "CreateBlogPostData",
           "kind": "interface",
-          "line": 98,
+          "line": 101,
           "exported": true,
           "signature": "export interface CreateBlogPostData { readonly spaceId: string; readonly title: string; readonly status?: 'current' | 'd…",
           "jsdoc": "The request body of `POST /blogposts`, which creates a Confluence blog post."
@@ -13135,7 +13135,7 @@
         {
           "name": "UpdateBlogPostData",
           "kind": "interface",
-          "line": 115,
+          "line": 118,
           "exported": true,
           "signature": "export interface UpdateBlogPostData { readonly id: string; readonly title: string; readonly status: 'current' | 'draft';…",
           "jsdoc": "The request body of `PUT /blogposts/{id}`, which updates a Confluence blog post. The spec makes the `body` property necessary. The `required` array of the `BlogPostUpdateRequest` schema lists `id`, `status`, `title`, `body`, `version`."
@@ -13143,7 +13143,7 @@
         {
           "name": "BlogPostBodyRepresentation",
           "kind": "type",
-          "line": 140,
+          "line": 143,
           "exported": true,
           "signature": "export type BlogPostBodyRepresentation = | 'storage' | 'atlas_doc_format' | 'view' | 'export_view' | 'anonymous_export_v…",
           "jsdoc": "The primary body representation that `GET /blogposts/{id}` accepts. The type has the same values as the `PrimaryBodyRepresentationSingle` enum in the spec."
@@ -13151,7 +13151,7 @@
         {
           "name": "BlogPostLookupStatus",
           "kind": "type",
-          "line": 153,
+          "line": 156,
           "exported": true,
           "signature": "export type BlogPostLookupStatus = 'current' | 'trashed' | 'deleted' | 'historical' | 'draft';",
           "jsdoc": "The status filter that `GET /blogposts/{id}` accepts. The type has the same values as the `ContentStatus` array values in the spec for the requests that get one blog post."
@@ -13159,7 +13159,7 @@
         {
           "name": "GetBlogPostParams",
           "kind": "interface",
-          "line": 162,
+          "line": 165,
           "exported": true,
           "signature": "export interface GetBlogPostParams { readonly 'body-format'?: BlogPostBodyRepresentation; readonly 'get-draft'?: boolean…",
           "jsdoc": "The parameters for `GET /blogposts/{id}`. They agree with `getBlogPostById` in the v2 OpenAPI spec. Each `include-*` query parameter tells the server to put one more sub-resource in the response. The server returns at most 50 entries for each sub-resource, with a `_links.next` pointer for the full collection. If you do not set these parameters, the response body is the smallest possible."
@@ -13167,7 +13167,7 @@
         {
           "name": "ListBlogPostAttachmentsParams",
           "kind": "interface",
-          "line": 179,
+          "line": 182,
           "exported": true,
           "signature": "export interface ListBlogPostAttachmentsParams { readonly sort?: AttachmentSortOrder; readonly cursor?: string; readonly…",
           "jsdoc": "The parameters for `GET /blogposts/{id}/attachments`."
@@ -13175,7 +13175,7 @@
         {
           "name": "ListBlogPostFooterCommentsParams",
           "kind": "interface",
-          "line": 189,
+          "line": 192,
           "exported": true,
           "signature": "export interface ListBlogPostFooterCommentsParams { readonly 'body-format'?: 'storage' | 'atlas_doc_format'; readonly st…",
           "jsdoc": "The parameters for `GET /blogposts/{id}/footer-comments`."
@@ -13183,7 +13183,7 @@
         {
           "name": "ListBlogPostInlineCommentsParams",
           "kind": "interface",
-          "line": 198,
+          "line": 201,
           "exported": true,
           "signature": "export interface ListBlogPostInlineCommentsParams { readonly 'body-format'?: 'storage' | 'atlas_doc_format'; readonly st…",
           "jsdoc": "The parameters for `GET /blogposts/{id}/inline-comments`."
@@ -13191,7 +13191,7 @@
         {
           "name": "ListBlogPostLabelsParams",
           "kind": "interface",
-          "line": 210,
+          "line": 213,
           "exported": true,
           "signature": "export interface ListBlogPostLabelsParams { readonly prefix?: 'my' | 'team' | 'global' | 'system'; readonly sort?: Label…",
           "jsdoc": "The parameters for `GET /blogposts/{id}/labels`."
@@ -13199,7 +13199,7 @@
         {
           "name": "ListBlogPostCustomContentParams",
           "kind": "interface",
-          "line": 221,
+          "line": 224,
           "exported": true,
           "signature": "export interface ListBlogPostCustomContentParams { readonly type: string; readonly sort?: CustomContentSortOrder; readon…",
           "jsdoc": "The parameters for `GET /blogposts/{id}/custom-content`. The server makes the `type` filter necessary."
@@ -13207,7 +13207,7 @@
         {
           "name": "ListBlogPostLikeUsersParams",
           "kind": "interface",
-          "line": 230,
+          "line": 233,
           "exported": true,
           "signature": "export interface ListBlogPostLikeUsersParams { readonly cursor?: string; readonly limit?: number; }",
           "jsdoc": "The parameters for `GET /blogposts/{id}/likes/users`."
@@ -13215,7 +13215,7 @@
         {
           "name": "ListBlogPostVersionsParams",
           "kind": "interface",
-          "line": 236,
+          "line": 239,
           "exported": true,
           "signature": "export interface ListBlogPostVersionsParams { readonly 'body-format'?: 'storage' | 'atlas_doc_format'; readonly sort?: V…",
           "jsdoc": "The parameters for `GET /blogposts/{id}/versions`."
@@ -13223,7 +13223,7 @@
         {
           "name": "GetBlogPostClassificationLevelParams",
           "kind": "interface",
-          "line": 244,
+          "line": 247,
           "exported": true,
           "signature": "export interface GetBlogPostClassificationLevelParams { readonly status?: 'current' | 'draft' | 'archived'; }",
           "jsdoc": "The parameters for `GET /blogposts/{id}/classification-level`."
@@ -13231,7 +13231,7 @@
         {
           "name": "BlogPostLikesCount",
           "kind": "interface",
-          "line": 249,
+          "line": 252,
           "exported": true,
           "signature": "export interface BlogPostLikesCount { readonly count?: number; }",
           "jsdoc": "The response shape for `GET /blogposts/{id}/likes/count`."
@@ -13239,7 +13239,7 @@
         {
           "name": "BlogPostLikeUser",
           "kind": "interface",
-          "line": 254,
+          "line": 257,
           "exported": true,
           "signature": "export interface BlogPostLikeUser { readonly accountId?: string; }",
           "jsdoc": "An entry that `GET /blogposts/{id}/likes/users` returns (Atlassian `Like` schema)."
@@ -13247,7 +13247,7 @@
         {
           "name": "BlogPostOperation",
           "kind": "interface",
-          "line": 259,
+          "line": 262,
           "exported": true,
           "signature": "export interface BlogPostOperation { readonly operation?: string; readonly targetType?: string; }",
           "jsdoc": "An entry for a permitted operation. `GET /blogposts/{id}/operations` returns it."
@@ -13255,7 +13255,7 @@
         {
           "name": "BlogPostOperationsResponse",
           "kind": "interface",
-          "line": 265,
+          "line": 268,
           "exported": true,
           "signature": "export interface BlogPostOperationsResponse { readonly operations?: readonly BlogPostOperation[]; }",
           "jsdoc": "The response shape for `GET /blogposts/{id}/operations`."
@@ -13263,7 +13263,7 @@
         {
           "name": "UpdateBlogPostClassificationLevelData",
           "kind": "interface",
-          "line": 276,
+          "line": 279,
           "exported": true,
           "signature": "export interface UpdateBlogPostClassificationLevelData { readonly id: string; readonly status: 'current' | 'draft'; }",
           "jsdoc": "The request body of `PUT /blogposts/{id}/classification-level`."
@@ -13271,7 +13271,7 @@
         {
           "name": "ResetBlogPostClassificationLevelData",
           "kind": "interface",
-          "line": 286,
+          "line": 289,
           "exported": true,
           "signature": "export interface ResetBlogPostClassificationLevelData { readonly status: 'current' | 'draft'; }",
           "jsdoc": "The request body of `POST /blogposts/{id}/classification-level/reset`. The `status` property accepts `\"current\"` or `\"draft\"`, as specified in the `ContentClassificationLevelDeleteRequest` spec schema."
@@ -14022,7 +14022,7 @@
           "line": 109,
           "exported": true,
           "signature": "export interface GetCustomContentParams { readonly 'body-format'?: CustomContentBodyRepresentationSingle; readonly versi…",
-          "jsdoc": "The parameters for `GET /custom-content/{id}`. Each `include-*` flag adds its sub-resource to the response envelope. By default, the request does not contain these flags. The `include-version` flag (singular) includes one version object. It is different from `include-versions`, which includes the full list of versions."
+          "jsdoc": "The parameters for `GET /custom-content/{id}`. Each `include-*` flag adds its sub-resource to the response envelope. By default, the request does not contain these flags. The `include-version` flag (singular) includes the current version object. The server includes it by default. It is different from `include-versions`, which includes at most 50 versions."
         },
         {
           "name": "DeleteCustomContentParams",
@@ -15016,7 +15016,7 @@
           "line": 28,
           "exported": true,
           "signature": "export type PageLookupStatus = | 'current' | 'archived' | 'trashed' | 'deleted' | 'historical' | 'draft';",
-          "jsdoc": "The status filters that `GET /pages/{id}` accepts. They are for this endpoint only."
+          "jsdoc": "The status filters that `GET /pages/{id}` accepts."
         },
         {
           "name": "ListPagesSortOrder",
@@ -17875,7 +17875,7 @@
         {
           "name": "paginateOffset",
           "kind": "function",
-          "line": 261,
+          "line": 264,
           "exported": true,
           "signature": "export async function* paginateOffset<T>( transport: Transport, basePath: string, query?: Readonly<Record<string, string…",
           "jsdoc": "An async generator for Jira offset pagination. It yields each item from all the pages."
@@ -17883,7 +17883,7 @@
         {
           "name": "paginateSearch",
           "kind": "function",
-          "line": 369,
+          "line": 372,
           "exported": true,
           "signature": "export async function* paginateSearch<T>( transport: Transport, basePath: string, body: Record<string, unknown>, pageSiz…",
           "jsdoc": "An async generator for Jira search pagination (uses the 'issues' key). It yields each item from all the pages."
@@ -17996,7 +17996,7 @@
         {
           "name": "RateLimiterOptions",
           "kind": "interface",
-          "line": 69,
+          "line": 70,
           "exported": true,
           "signature": "export interface RateLimiterOptions { readonly tokensPerInterval: number; readonly intervalMs: number; readonly maxWaitM…",
           "jsdoc": "The options for the proactive token-bucket rate limiter middleware (B017). @example ```ts // Allow 10 requests per second, wait up to 5 s before giving up. const rl…"
@@ -18004,7 +18004,7 @@
         {
           "name": "createRateLimiterMiddleware",
           "kind": "function",
-          "line": 135,
+          "line": 136,
           "exported": true,
           "signature": "export function createRateLimiterMiddleware(options: RateLimiterOptions): Middleware",
           "jsdoc": "Constructs a proactive token-bucket rate limiter middleware (B017). @example ```ts import { JiraClient, createRateLimiterMiddleware } from 'atlassian-api-cli…"
@@ -28095,17 +28095,17 @@
             {
               "name": "list",
               "kind": "method",
-              "line": 83
+              "line": 84
             },
             {
               "name": "update",
               "kind": "method",
-              "line": 107
+              "line": 108
             },
             {
               "name": "listAdvancedSettings",
               "kind": "method",
-              "line": 121
+              "line": 122
             }
           ]
         }
@@ -33205,15 +33205,15 @@
         {
           "name": "BulkFetchIssueCommentsData",
           "kind": "interface",
-          "line": 40,
+          "line": 41,
           "exported": true,
           "signature": "export interface BulkFetchIssueCommentsData { readonly ids: readonly number[]; }",
-          "jsdoc": "The request body for POST /comment/list. It gets many comments with one request, by their IDs."
+          "jsdoc": "The request body to get many comments with one request, by their IDs. POST /comment/list"
         },
         {
           "name": "BulkFetchIssueCommentsParams",
           "kind": "interface",
-          "line": 46,
+          "line": 47,
           "exported": true,
           "signature": "export interface BulkFetchIssueCommentsParams { readonly expand?: string; }",
           "jsdoc": "The query parameters for POST /comment/list."
@@ -33221,7 +33221,7 @@
         {
           "name": "IssueCommentExpandParams",
           "kind": "interface",
-          "line": 52,
+          "line": 53,
           "exported": true,
           "signature": "export interface IssueCommentExpandParams { readonly expand?: string; }",
           "jsdoc": "The query parameters for GET and POST /issue/{issueIdOrKey}/comment[/{id}]."
@@ -33229,7 +33229,7 @@
         {
           "name": "UpdateIssueCommentParams",
           "kind": "interface",
-          "line": 58,
+          "line": 59,
           "exported": true,
           "signature": "export interface UpdateIssueCommentParams extends IssueCommentExpandParams { readonly notifyUsers?: boolean; readonly ov…",
           "jsdoc": "The query parameters for PUT /issue/{issueIdOrKey}/comment/{id}."
@@ -33237,7 +33237,7 @@
         {
           "name": "BulkFetchIssueCommentsResponse",
           "kind": "interface",
-          "line": 69,
+          "line": 70,
           "exported": true,
           "signature": "export interface BulkFetchIssueCommentsResponse { readonly values: readonly IssueComment[]; readonly startAt: number; re…",
           "jsdoc": "The paginated response of POST /comment/list (`PageBeanComment`)."
@@ -33245,14 +33245,14 @@
         {
           "name": "requireNonEmpty",
           "kind": "function",
-          "line": 83,
+          "line": 84,
           "signature": "function requireNonEmpty(name: string, value: string): void",
           "jsdoc": "Validates that `value` is a non-empty string. If the value is not a non-empty string, the function throws `ValidationError`."
         },
         {
           "name": "IssueCommentsResource",
           "kind": "class",
-          "line": 92,
+          "line": 93,
           "exported": true,
           "signature": "export class IssueCommentsResource",
           "jsdoc": "The Jira Issue Comments resource. It gets, creates, updates, and deletes the comments on issues.",
@@ -33260,57 +33260,57 @@
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 93
+              "line": 94
             },
             {
               "name": "list",
               "kind": "method",
-              "line": 99
+              "line": 100
             },
             {
               "name": "get",
               "kind": "method",
-              "line": 120
+              "line": 121
             },
             {
               "name": "create",
               "kind": "method",
-              "line": 134
+              "line": 135
             },
             {
               "name": "update",
               "kind": "method",
-              "line": 149
+              "line": 150
             },
             {
               "name": "delete",
               "kind": "method",
-              "line": 169
+              "line": 170
             },
             {
               "name": "listProperties",
               "kind": "method",
-              "line": 180
+              "line": 181
             },
             {
               "name": "getProperty",
               "kind": "method",
-              "line": 193
+              "line": 194
             },
             {
               "name": "setProperty",
               "kind": "method",
-              "line": 207
+              "line": 208
             },
             {
               "name": "deleteProperty",
               "kind": "method",
-              "line": 221
+              "line": 222
             },
             {
               "name": "bulkFetch",
               "kind": "method",
-              "line": 236
+              "line": 237
             }
           ]
         }
@@ -34232,107 +34232,107 @@
             {
               "name": "deleteWorklogProperty",
               "kind": "method",
-              "line": 1396
+              "line": 1395
             },
             {
               "name": "getWorklogProperty",
               "kind": "method",
-              "line": 1412
+              "line": 1410
             },
             {
               "name": "setWorklogProperty",
               "kind": "method",
-              "line": 1429
+              "line": 1426
             },
             {
               "name": "moveWorklog",
               "kind": "method",
-              "line": 1459
+              "line": 1456
             },
             {
               "name": "moveWorklog",
               "kind": "method",
-              "line": 1470
+              "line": 1467
             },
             {
               "name": "moveWorklog",
               "kind": "method",
-              "line": 1475
+              "line": 1472
             },
             {
               "name": "archiveIssues",
               "kind": "method",
-              "line": 1503
+              "line": 1500
             },
             {
               "name": "archiveIssuesByJql",
               "kind": "method",
-              "line": 1521
+              "line": 1518
             },
             {
               "name": "unarchiveIssues",
               "kind": "method",
-              "line": 1536
+              "line": 1533
             },
             {
               "name": "bulkFetch",
               "kind": "method",
-              "line": 1551
+              "line": 1548
             },
             {
               "name": "getCreateMeta",
               "kind": "method",
-              "line": 1570
+              "line": 1567
             },
             {
               "name": "getCreateMetaIssueTypes",
               "kind": "method",
-              "line": 1593
+              "line": 1590
             },
             {
               "name": "getCreateMetaIssueType",
               "kind": "method",
-              "line": 1612
+              "line": 1609
             },
             {
               "name": "getLimitReport",
               "kind": "method",
-              "line": 1636
+              "line": 1633
             },
             {
               "name": "getAdfLimitReport",
               "kind": "method",
-              "line": 1655
+              "line": 1652
             },
             {
               "name": "picker",
               "kind": "method",
-              "line": 1678
+              "line": 1675
             },
             {
               "name": "setPropertiesByEntityIds",
               "kind": "method",
-              "line": 1701
+              "line": 1698
             },
             {
               "name": "setPropertiesMulti",
               "kind": "method",
-              "line": 1716
+              "line": 1713
             },
             {
               "name": "watchIssuesBulk",
               "kind": "method",
-              "line": 1734
+              "line": 1731
             },
             {
               "name": "isWatchingIssuesBulk",
               "kind": "method",
-              "line": 1752
+              "line": 1749
             },
             {
               "name": "exportArchivedIssues",
               "kind": "method",
-              "line": 1771
+              "line": 1768
             }
           ]
         }
@@ -34378,7 +34378,7 @@
           "line": 36,
           "exported": true,
           "signature": "export interface CreatedIssueSecurityScheme { readonly id: string; }",
-          "jsdoc": "The response of POST /rest/api/3/issuesecurityschemes. It has only the ID of the new scheme."
+          "jsdoc": "The response of POST /rest/api/3/issuesecurityschemes has only the ID of the new scheme."
         },
         {
           "name": "IssueSecurityLevel",
@@ -34816,7 +34816,7 @@
           "line": 35,
           "exported": true,
           "signature": "export interface IssueTypeAvatar { readonly id: string; readonly isSystemAvatar: boolean; readonly isSelected: boolean; …",
-          "jsdoc": "The response of POST /issuetype/{id}/avatar2. It has the updated data about the avatar."
+          "jsdoc": "The response of POST /issuetype/{id}/avatar2 has the updated data about the avatar."
         },
         {
           "name": "LoadIssueTypeAvatarParams",
@@ -34824,7 +34824,7 @@
           "line": 45,
           "exported": true,
           "signature": "export interface LoadIssueTypeAvatarParams { readonly x?: number; readonly y?: number; readonly size: number; }",
-          "jsdoc": "The query parameters of POST /issuetype/{id}/avatar2. They set the crop region of the avatar."
+          "jsdoc": "The query parameters of POST /issuetype/{id}/avatar2 set the crop region of the avatar."
         },
         {
           "name": "IssueTypePropertyKey",
@@ -36525,7 +36525,7 @@
           "line": 7,
           "exported": true,
           "signature": "export interface Permission { readonly id?: string; readonly key?: string; readonly name?: string; readonly type?: 'GLOB…",
-          "jsdoc": "One Jira permission entry in the response of GET /permissions. It is the TypeScript type of the UserPermission spec schema."
+          "jsdoc": "One Jira permission entry in the GET /permissions response. It is the TypeScript type of the UserPermission spec schema."
         },
         {
           "name": "Permissions",
@@ -38991,7 +38991,7 @@
           "line": 86,
           "exported": true,
           "signature": "export class RepositoryResource",
-          "jsdoc": "The Jira DevInfo Repository resource for GET and DELETE /rest/devinfo/0.10/repository/{repositoryId} and for DELETE /rest/devinfo/0.10/repository/{repositoryId}/{entityType}/{entityId}.",
+          "jsdoc": "The Jira DevInfo Repository resource. It sends GET and DELETE requests to /rest/devinfo/0.10/repository/{repositoryId}, and DELETE requests to /rest/devinfo/0.10/repository/{repositoryId}/{entityType}/{entityId}.",
           "members": [
             {
               "name": "constructor",
@@ -39416,7 +39416,7 @@
           "line": 96,
           "exported": true,
           "signature": "export type ScreensOrderBy = 'name' | '-name' | '+name' | 'id' | '-id' | '+id';",
-          "jsdoc": "The values that sort the results of GET /rest/api/3/screens. The v3 spec has a closed enum."
+          "jsdoc": "The values that sort the results of GET /rest/api/3/screens are a closed enum in the v3 spec."
         },
         {
           "name": "ListScreensParams",
@@ -39638,7 +39638,7 @@
           "line": 97,
           "exported": true,
           "signature": "export type ScreenSchemeOrderBy = 'name' | '-name' | '+name' | 'id' | '-id' | '+id';",
-          "jsdoc": "The values that sort the results of GET /rest/api/3/screenscheme. The v3 spec has a closed enum."
+          "jsdoc": "The values that sort the results of GET /rest/api/3/screenscheme are a closed enum in the v3 spec."
         },
         {
           "name": "ListScreenSchemesParams",
@@ -40290,7 +40290,7 @@
           "line": 55,
           "exported": true,
           "signature": "export interface UpdateStatusData { readonly id: string; readonly name: string; readonly description?: string; readonly …",
-          "jsdoc": "A status entry in the request body of a bulk update request. Spec: `StatusUpdate`. The spec makes `name` and `statusCategory` necessary."
+          "jsdoc": "A status entry in the request body of a bulk update request. Spec: `StatusUpdate`. The spec makes the ID, `name`, and `statusCategory` necessary."
         },
         {
           "name": "STATUS_UPDATE_CATEGORIES",
@@ -40533,7 +40533,7 @@
           "line": 80,
           "exported": true,
           "signature": "export interface UiModificationIdentifiers { readonly id: string; readonly self: string; }",
-          "jsdoc": "The response from POST /rest/api/3/uiModifications. It has only {id, self}."
+          "jsdoc": "The response from POST /rest/api/3/uiModifications has only {id, self}."
         },
         {
           "name": "CreateUiModificationDetails",
@@ -41876,7 +41876,7 @@
           "line": 909,
           "exported": true,
           "signature": "export interface WorkflowDocumentStatus { readonly description?: string; readonly id?: string; readonly name?: string; r…",
-          "jsdoc": "A status entry in the response of POST /workflow/history. It has the same shape as spec WorkflowDocumentStatusDTO."
+          "jsdoc": "A status entry in the POST /workflow/history response. It has the same shape as spec WorkflowDocumentStatusDTO."
         },
         {
           "name": "WorkflowDocument",
@@ -41884,7 +41884,7 @@
           "line": 922,
           "exported": true,
           "signature": "export interface WorkflowDocument { readonly created?: string; readonly description?: string; readonly id?: string; read…",
-          "jsdoc": "A workflow document in the response of POST /workflow/history. It has the same shape as spec WorkflowDocumentDTO. The layouts use WorkflowLayout (format:double x/y in the spec)."
+          "jsdoc": "A workflow document in the POST /workflow/history response. It has the same shape as spec WorkflowDocumentDTO. The layouts use WorkflowLayout (format:double x/y in the spec)."
         },
         {
           "name": "WorkflowHistoryReadResponse",
@@ -43092,7 +43092,7 @@
           "line": 331,
           "exported": true,
           "signature": "export interface Visibility { readonly type?: 'group' | 'role'; readonly value?: string; readonly identifier?: string | …",
-          "jsdoc": "The limit on who can see a comment or an issue (spec: Visibility). The limit is a group or a role."
+          "jsdoc": "The limit on who can see an issue comment (spec: Visibility). The limit is a group or a role. It applies only to the comment. The issue keeps its own permissions."
         },
         {
           "name": "IssueComment",
@@ -43164,7 +43164,7 @@
           "line": 444,
           "exported": true,
           "signature": "export interface AssignableMultiProjectSearchParams { readonly query?: string; readonly username?: string; readonly acco…",
-          "jsdoc": "The parameters to find assignable users in more than one project (B799)."
+          "jsdoc": "The parameters to find assignable users in one or more projects (B799)."
         },
         {
           "name": "AssignableSearchParams",

@@ -9,10 +9,10 @@ export interface GlobalOptions {
   readonly token: string;
   readonly format: OutputFormat;
   /**
-   * An optional opt-in for self-hosted deployments and proxy deployments. The value is a
-   * comma-separated list of bare hostnames. The CLI passes it to `ClientConfig.allowedHosts`. Then
-   * users that have a tenant outside the default Atlassian suffix allowlist can send requests to
-   * the tenant. PR review (round 3).
+   * An optional opt-in for self-hosted deployments and proxy deployments. The value is a list of
+   * bare hostnames, which the CLI gets from a comma-separated flag or environment variable. The CLI
+   * passes it to `ClientConfig.allowedHosts`. Then users that have a tenant outside the default
+   * Atlassian suffix allowlist can send requests to the tenant. PR review (round 3).
    */
   readonly allowedHosts?: readonly string[];
   /**

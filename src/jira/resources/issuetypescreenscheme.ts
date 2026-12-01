@@ -324,8 +324,8 @@ export class IssueTypeScreenSchemeResource {
   }
 
   /**
-   * B584: Gets one page of the issue type to screen scheme mappings (from more than one scheme).
-   * The method uses offset pagination.
+   * B584: Gets one page of the issue type to screen scheme mappings, for all the schemes or only
+   * for the schemes in the filter. The method uses offset pagination.
    * GET /rest/api/3/issuetypescreenscheme/mapping
    */
   async listMapping(

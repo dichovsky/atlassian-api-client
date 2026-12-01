@@ -325,15 +325,15 @@ export interface EntityProperty {
 }
 
 /**
- * The limit on who can see a comment or an issue (spec: Visibility). The limit is a group or a
- * role.
+ * The limit on who can see an issue comment (spec: Visibility). The limit is a group or a role. It
+ * applies only to the comment. The issue keeps its own permissions.
  */
 export interface Visibility {
   readonly type?: 'group' | 'role';
   readonly value?: string;
   /**
-   * The ID of the group or the name of the role. Only this group or role can see the comment or
-   * issue.
+   * The ID of the group or the name of the role. Only this group or role can see the comment. This
+   * limit does not apply to the issue.
    */
   readonly identifier?: string | null;
 }
@@ -440,7 +440,7 @@ export interface CreateUserData {
   readonly products?: string[];
 }
 
-/** The parameters to find assignable users in more than one project (B799). */
+/** The parameters to find assignable users in one or more projects (B799). */
 export interface AssignableMultiProjectSearchParams {
   readonly query?: string;
   /** @deprecated No longer available (spec, user-privacy migration). Use `query` or `accountId`. */
@@ -677,13 +677,13 @@ export interface ListAllUsersParams {
 /** The parameters for GET /rest/api/3/users/search (B819). */
 export interface SearchAllUsersParams {
   /**
-   * @deprecated The spec does not declare this property for GET /users/search. Jira does not use it
-   * as a filter.
+   * @deprecated The GET /users/search spec does not declare this property. Jira does not use it as
+   * a filter.
    */
   readonly query?: string;
   /**
-   * @deprecated The spec does not declare this property for GET /users/search. Jira does not use it
-   * as a filter.
+   * @deprecated The GET /users/search spec does not declare this property. Jira does not use it as
+   * a filter.
    */
   readonly username?: string;
   readonly startAt?: number;

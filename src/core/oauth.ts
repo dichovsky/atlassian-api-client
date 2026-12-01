@@ -62,10 +62,10 @@ export interface OAuthRefreshConfig {
    * REPLACES (does not add to) the default `['auth.atlassian.com']`. `ClientConfig.allowedHosts`
    * replaces its default in the same way, so the result is easy to know.
    *
-   * Each entry must be a bare host (lowercase, no port, no path, no whitespace or control
-   * characters). An entry that has a port, a path, whitespace, or a control character causes an
-   * error when the caller constructs the middleware. The host comparison ignores the difference
-   * between uppercase and lowercase letters.
+   * Each entry must be a bare host (no port, no path, no whitespace or control characters). An
+   * entry that has a port, a path, whitespace, or a control character causes an error when the
+   * caller constructs the middleware. The host comparison ignores the difference between uppercase
+   * and lowercase letters.
    */
   readonly allowedTokenEndpointHosts?: readonly string[];
   /**

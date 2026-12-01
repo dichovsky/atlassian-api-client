@@ -92,7 +92,7 @@ export interface MoveFieldData {
 
 // ─── Query param interfaces ───────────────────────────────────────────────
 
-/** The values that sort the results of GET /rest/api/3/screens. The v3 spec has a closed enum. */
+/** The values that sort the results of GET /rest/api/3/screens are a closed enum in the v3 spec. */
 export type ScreensOrderBy = 'name' | '-name' | '+name' | 'id' | '-id' | '+id';
 
 /** Query parameters for GET /rest/api/3/screens. */

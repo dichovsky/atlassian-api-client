@@ -263,8 +263,8 @@ export class PrioritiesResource {
   }
 
   /**
-   * B928: Gets each priority from all the pages of GET /rest/api/3/priority/search. The method
-   * calls {@link paginateOffset}.
+   * B928: Gets each priority from all the pages of the search endpoint. The method calls
+   * {@link paginateOffset}.
    */
   async *searchAll(params?: Omit<SearchPrioritiesParams, 'startAt'>): AsyncGenerator<Priority> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');

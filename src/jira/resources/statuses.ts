@@ -50,7 +50,7 @@ export interface StatusScope {
 
 /**
  * A status entry in the request body of a bulk update request.
- * Spec: `StatusUpdate`. The spec makes `name` and `statusCategory` necessary.
+ * Spec: `StatusUpdate`. The spec makes the ID, `name`, and `statusCategory` necessary.
  */
 export interface UpdateStatusData {
   readonly id: string;

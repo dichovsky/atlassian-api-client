@@ -1390,8 +1390,7 @@ export class IssuesResource {
 
   /**
    * Deletes a worklog property (B512).
-   * The route is
-   * DELETE /rest/api/3/issue/{issueIdOrKey}/worklog/{worklogId}/properties/{propertyKey}.
+   * DELETE /rest/api/3/issue/{issueIdOrKey}/worklog/{worklogId}/properties/{propertyKey}
    */
   async deleteWorklogProperty(
     issueIdOrKey: string,
@@ -1406,8 +1405,7 @@ export class IssuesResource {
 
   /**
    * Gets a worklog property (B513).
-   * The route is
-   * GET /rest/api/3/issue/{issueIdOrKey}/worklog/{worklogId}/properties/{propertyKey}.
+   * GET /rest/api/3/issue/{issueIdOrKey}/worklog/{worklogId}/properties/{propertyKey}
    */
   async getWorklogProperty(
     issueIdOrKey: string,
@@ -1423,8 +1421,7 @@ export class IssuesResource {
 
   /**
    * Sets a worklog property (B514).
-   * The route is
-   * PUT /rest/api/3/issue/{issueIdOrKey}/worklog/{worklogId}/properties/{propertyKey}.
+   * PUT /rest/api/3/issue/{issueIdOrKey}/worklog/{worklogId}/properties/{propertyKey}
    */
   async setWorklogProperty(
     issueIdOrKey: string,

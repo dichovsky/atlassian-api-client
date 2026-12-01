@@ -32,7 +32,7 @@ export interface SecuritySchemesResponse {
   readonly issueSecuritySchemes?: IssueSecurityScheme[];
 }
 
-/** The response of POST /rest/api/3/issuesecurityschemes. It has only the ID of the new scheme. */
+/** The response of POST /rest/api/3/issuesecurityschemes has only the ID of the new scheme. */
 export interface CreatedIssueSecurityScheme {
   readonly id: string;
 }

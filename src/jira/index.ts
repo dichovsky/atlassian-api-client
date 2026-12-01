@@ -1286,7 +1286,7 @@ export type {
   UiModificationContextInput,
   /** A Jira UI modification that the server returns for GET /rest/api/3/uiModifications. */
   UiModificationDetails,
-  /** The response from POST /rest/api/3/uiModifications. It has only {id, self}. */
+  /** The response from POST /rest/api/3/uiModifications has only {id, self}. */
   UiModificationIdentifiers,
   /** The request body for POST /rest/api/3/uiModifications. */
   CreateUiModificationDetails,

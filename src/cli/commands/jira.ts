@@ -9629,8 +9629,8 @@ async function executePermissions(client: JiraClient, cmd: ParsedCommand): Promi
 // ── repository (B964-B966) ───────────────────────────────────────────────────
 
 /**
- * The enum values for the entityType path parameter of
- * DELETE /rest/devinfo/0.10/repository/{repositoryId}/{entityType}/{entityId}.
+ * The enum values for the entityType path parameter of this route:
+ * DELETE /rest/devinfo/0.10/repository/{repositoryId}/{entityType}/{entityId}
  */
 const REPOSITORY_ENTITY_TYPES = ['commit', 'branch', 'pull_request'] as const;
 
