@@ -10,7 +10,7 @@
     "name": "atlassian-api-client",
     "version": "5.0.0"
   },
-  "sourceHash": "c4fd497fb97a090ec3a11373f2de40ebc1759609fab4f9f7e2c3934cbf8df2ef",
+  "sourceHash": "f0191d210522c8b341a5f2d8614535963b5fca6b67d778a3d436ca322628caab",
   "entrypoints": [
     "src/index.ts"
   ],
@@ -4822,7 +4822,7 @@
       "name": "createCircuitBreakerMiddleware",
       "kind": "function",
       "file": "src/core/circuit-breaker.ts",
-      "line": 120,
+      "line": 127,
       "signature": "export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions): Middleware",
       "jsdoc": "Creates an opt-in circuit breaker middleware."
     },
@@ -16357,13 +16357,13 @@
         {
           "name": "State",
           "kind": "type",
-          "line": 30,
+          "line": 31,
           "signature": "type State = 'CLOSED' | 'OPEN' | 'HALF_OPEN';"
         },
         {
           "name": "createCircuitBreakerMiddleware",
           "kind": "function",
-          "line": 120,
+          "line": 127,
           "exported": true,
           "signature": "export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions): Middleware",
           "jsdoc": "Creates an opt-in circuit breaker middleware."
@@ -16371,9 +16371,9 @@
         {
           "name": "isQualifyingFailure",
           "kind": "function",
-          "line": 216,
+          "line": 227,
           "signature": "function isQualifyingFailure(error: unknown): boolean",
-          "jsdoc": "Returns `true` when the caught error counts as a circuit-breaker failure: {@link NetworkError}, {@link TimeoutError}, {@link HttpError} with a 5xx status, or {@link ResponseTooLargeError}. A {@link ResponseTooLargeError} signals that the upstream is blasting oversized payloads — regardless of the HTTP status on the originating response, this is upstream misbehaviour worth tripping the breaker. Everything else (4xx, abort, {@link ValidationError}, etc.) is a pass-through that does not affect the failure counter."
+          "jsdoc": "Returns `true` when the caught error counts as a circuit-breaker failure: {@link NetworkError}, {@link TimeoutError}, {@link HttpError} with a 5xx status, or {@link ResponseTooLargeError}. A {@link ResponseTooLargeError} signals that the upstream is blasting oversized payloads — regardless of the HTTP status on the originating response, this is upstream misbehaviour worth tripping the breaker. Everything else (4xx, abort, {@link ValidationError}, etc.) is a pass-through that never increments the failure counter (as the HALF_OPEN trial result it closes the circuit and resets the counter to 0)."
         }
       ],
       "imports": [

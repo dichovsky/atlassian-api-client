@@ -15,7 +15,8 @@ export interface CircuitBreakerOptions {
    * Qualifying failures are: {@link NetworkError}, {@link TimeoutError},
    * {@link HttpError} with a 5xx status, and {@link ResponseTooLargeError}.
    * Non-qualifying errors (4xx, abort, {@link ValidationError}, etc.) pass
-   * through without changing the counter.
+   * through and never increment the counter. As the HALF_OPEN trial result
+   * they close the circuit and reset the counter to 0.
    * @default 5
    */
   readonly failureThreshold?: number;
@@ -37,7 +38,7 @@ type State = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
  * ```
  * CLOSED ──(failureThreshold consecutive failures)──► OPEN
  *   ▲                                                    │
- *   │ trial success                          resetTimeoutMs elapses
+ *   │ trial success or non-qualifying error  resetTimeoutMs elapses
  *   │                                                    │
  *   └──────────────── HALF_OPEN ◄──────────────────────-┘
  *                         │
@@ -49,7 +50,9 @@ type State = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
  * **CLOSED**: all requests are forwarded to `next`. Successful responses reset
  * the failure counter to 0. Qualifying failures (see below) increment the
  * counter; when it reaches `failureThreshold` the circuit opens. Non-qualifying
- * errors (4xx, aborts, etc.) are re-thrown without changing the counter.
+ * errors (4xx, aborts, etc.) are re-thrown without changing the counter. A
+ * request admitted before the circuit last opened changes neither the counter
+ * nor the state when it settles.
  *
  * **OPEN**: requests are rejected with {@link CircuitBreakerOpenError}
  * immediately, without calling `next`. After `resetTimeoutMs` has elapsed the
@@ -57,9 +60,11 @@ type State = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
  * trial.
  *
  * **HALF_OPEN**: exactly one trial request is admitted. Concurrent requests
- * that arrive while the trial is in flight receive {@link CircuitBreakerOpenError}.
- * A successful trial transitions back to CLOSED (counter reset). A failing
- * trial (qualifying failure) transitions back to OPEN (timer reset).
+ * that arrive while the trial is in flight receive {@link CircuitBreakerOpenError}
+ * with `msUntilHalfOpen: 0`. A successful trial transitions back to CLOSED
+ * (counter reset). A failing trial (qualifying failure) transitions back to OPEN
+ * (timer reset). A non-qualifying error from the trial (4xx, aborts, etc.) also
+ * transitions back to CLOSED (counter reset) and is re-thrown.
  *
  * ## Failure classification
  *
@@ -72,7 +77,9 @@ type State = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
  *   is misbehaving and should trip the breaker
  *
  * 4xx errors (including 429), {@link ValidationError}, abort errors, and all
- * other thrown values are re-thrown as-is with **no state change**.
+ * other thrown values are re-thrown as-is and never increment the counter. In
+ * CLOSED they cause **no state change**. As the HALF_OPEN trial result they
+ * close the circuit (see HALF_OPEN above).
  *
  * ## Per-baseUrl semantics
  *
@@ -138,6 +145,9 @@ export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions):
   let failureCount = 0;
   let openedAt = 0;
   let trialInFlight = false;
+  // Incremented at each CLOSED → OPEN transition. A request admitted in an earlier
+  // CLOSED period does not change the counter or the state when it settles.
+  let closedPeriod = 0;
 
   return async (opts, next) => {
     if (state === 'OPEN') {
@@ -154,9 +164,7 @@ export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions):
     if (state === 'HALF_OPEN') {
       if (trialInFlight) {
         // A trial is already in progress; reject concurrent requests.
-        const elapsed = Date.now() - openedAt;
-        const remaining = Math.max(0, resetTimeoutMs - elapsed);
-        throw new CircuitBreakerOpenError(remaining);
+        throw new CircuitBreakerOpenError(0);
       }
       trialInFlight = true;
 
@@ -186,17 +194,19 @@ export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions):
     }
 
     // state === 'CLOSED'
+    const admittedIn = closedPeriod;
     try {
       const response = await next(opts);
       // Success: reset failure counter
-      failureCount = 0;
+      if (admittedIn === closedPeriod) failureCount = 0;
       return response;
     } catch (error) {
-      if (isQualifyingFailure(error)) {
+      if (admittedIn === closedPeriod && isQualifyingFailure(error)) {
         failureCount++;
         if (failureCount >= failureThreshold) {
           state = 'OPEN';
           openedAt = Date.now();
+          closedPeriod++;
         }
       }
       throw error;
@@ -211,7 +221,8 @@ export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions):
  * signals that the upstream is blasting oversized payloads — regardless of the
  * HTTP status on the originating response, this is upstream misbehaviour worth
  * tripping the breaker. Everything else (4xx, abort, {@link ValidationError},
- * etc.) is a pass-through that does not affect the failure counter.
+ * etc.) is a pass-through that never increments the failure counter (as the
+ * HALF_OPEN trial result it closes the circuit and resets the counter to 0).
  */
 function isQualifyingFailure(error: unknown): boolean {
   if (error instanceof NetworkError) return true;

@@ -2,6 +2,7 @@
 
 ## [Unreleased](https://github.com/dichovsky/atlassian-api-client/compare/v5.0.0...HEAD)
 
+- The circuit breaker now ignores the result of a request that started before the circuit opened. Before, if such a request failed with an error that the circuit breaker counts during a half-open trial, the circuit opened again and the `resetTimeoutMs` interval started again. After that interval, a second half-open trial started while the first trial was still in progress. A late success from such a request also set the failure counter to 0 after the circuit closed again. During a half-open trial, `msUntilHalfOpen` is now always 0, also when the system clock moves back.
 - Cache and batch middleware now fetch a separate response body for every `responseType: 'stream'` request. Reading or cancelling one download leaves the others readable.
 - Buffered reads with an `AbortSignal` can use a cache hit and run independently on a miss. Cache and batch middleware give each caller its own array buffer, so mutating or transferring it leaves other callers’ bytes intact. Treat shared JSON results as read-only.
 - The built-in `HttpTransport`, its Basic and Bearer auth providers, and Jira and Confluence clients using that transport keep credentials and cached authorization headers private during JSON serialization and Node.js object inspection.
