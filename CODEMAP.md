@@ -10,7 +10,7 @@
     "name": "atlassian-api-client",
     "version": "5.0.0"
   },
-  "sourceHash": "b8bf5cb7acf7c90deaec176156e58e13a366bb59dfa5907dfa333bed62851bc9",
+  "sourceHash": "1b597ae416d845780a87e2dd7c5c03da0e452fe78374bc69b7817729fe6ff7d4",
   "entrypoints": [
     "src/index.ts"
   ],
@@ -584,7 +584,7 @@
       "name": "CircuitBreakerOpenError",
       "kind": "class",
       "file": "src/core/errors.ts",
-      "line": 317,
+      "line": 319,
       "signature": "export class CircuitBreakerOpenError extends AtlassianError",
       "jsdoc": "The circuit breaker open error. @example ```ts try { await transport.request({ method: 'GET', path: '/issue/AC-1' }); } c…"
     },
@@ -3767,7 +3767,7 @@
       "name": "RateLimiterExhaustedError",
       "kind": "class",
       "file": "src/core/errors.ts",
-      "line": 360,
+      "line": 362,
       "signature": "export class RateLimiterExhaustedError extends AtlassianError",
       "jsdoc": "The error for an exhausted client-side token-bucket rate limiter (B017). @example ```ts try { await client.issues.get('AC-1'); } catch (error) { if (error instanc…"
     },
@@ -4822,7 +4822,7 @@
       "name": "createCircuitBreakerMiddleware",
       "kind": "function",
       "file": "src/core/circuit-breaker.ts",
-      "line": 121,
+      "line": 126,
       "signature": "export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions): Middleware",
       "jsdoc": "Constructs an opt-in circuit breaker middleware."
     },
@@ -16357,13 +16357,13 @@
         {
           "name": "State",
           "kind": "type",
-          "line": 31,
+          "line": 32,
           "signature": "type State = 'CLOSED' | 'OPEN' | 'HALF_OPEN';"
         },
         {
           "name": "createCircuitBreakerMiddleware",
           "kind": "function",
-          "line": 121,
+          "line": 126,
           "exported": true,
           "signature": "export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions): Middleware",
           "jsdoc": "Constructs an opt-in circuit breaker middleware."
@@ -16371,9 +16371,9 @@
         {
           "name": "isQualifyingFailure",
           "kind": "function",
-          "line": 217,
+          "line": 225,
           "signature": "function isQualifyingFailure(error: unknown): boolean",
-          "jsdoc": "Returns `true` if the caught error counts as a circuit breaker failure. The errors are {@link NetworkError}, {@link TimeoutError}, {@link HttpError} with a 5xx status, and {@link ResponseTooLargeError}. A {@link ResponseTooLargeError} shows that the server sends bodies that are too large. For any HTTP status on the response that caused the error, this is a server problem that can open the circuit. In the CLOSED state, all other errors (4xx, abort, {@link ValidationError}, and others) go through, and they do not change the failure counter."
+          "jsdoc": "Returns `true` if the caught error counts as a circuit breaker failure. The errors are {@link NetworkError}, {@link TimeoutError}, {@link HttpError} with a 5xx status, and {@link ResponseTooLargeError}. A {@link ResponseTooLargeError} shows that the server sends bodies that are too large. For any HTTP status on the response that caused the error, this is a server problem that can open the circuit. All other errors (4xx, abort, {@link ValidationError}, and others) go through and never increase the failure counter. If one of these errors is the result of the half-open trial, the middleware closes the circuit and sets the counter to 0."
         }
       ],
       "imports": [
@@ -16880,7 +16880,7 @@
         {
           "name": "CircuitBreakerOpenError",
           "kind": "class",
-          "line": 317,
+          "line": 319,
           "exported": true,
           "signature": "export class CircuitBreakerOpenError extends AtlassianError",
           "jsdoc": "The circuit breaker open error. @example ```ts try { await transport.request({ method: 'GET', path: '/issue/AC-1' }); } c…",
@@ -16888,19 +16888,19 @@
             {
               "name": "msUntilHalfOpen",
               "kind": "property",
-              "line": 323
+              "line": 325
             },
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 325
+              "line": 327
             }
           ]
         },
         {
           "name": "RateLimiterExhaustedError",
           "kind": "class",
-          "line": 360,
+          "line": 362,
           "exported": true,
           "signature": "export class RateLimiterExhaustedError extends AtlassianError",
           "jsdoc": "The error for an exhausted client-side token-bucket rate limiter (B017). @example ```ts try { await client.issues.get('AC-1'); } catch (error) { if (error instanc…",
@@ -16908,14 +16908,14 @@
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 361
+              "line": 363
             }
           ]
         },
         {
           "name": "createHttpError",
           "kind": "function",
-          "line": 388,
+          "line": 390,
           "exported": true,
           "signature": "export function createHttpError( status: number, body?: unknown, retryAfterSeconds?: number, requestId?: string, ): Http…",
           "jsdoc": "Constructs an error of the correct {@link HttpError} subclass for an HTTP status code."
@@ -16923,58 +16923,58 @@
         {
           "name": "MAX_ERROR_MESSAGE_LENGTH",
           "kind": "variable",
-          "line": 422,
+          "line": 424,
           "signature": "const MAX_ERROR_MESSAGE_LENGTH = 1024;",
           "jsdoc": "The hard limit on the length of the assembled error message. It limits the effect on the heap of a hostile error response that returns thousands of `errorMessages` (B032). It also makes sure that the message is usable in one terminal scroll."
         },
         {
           "name": "SEPARATOR",
           "kind": "variable",
-          "line": 423,
+          "line": 425,
           "signature": "const SEPARATOR = '; ';"
         },
         {
           "name": "CappedString",
           "kind": "interface",
-          "line": 425,
+          "line": 427,
           "signature": "interface CappedString { readonly value: string; readonly truncated: boolean; }"
         },
         {
           "name": "extractErrorMessage",
           "kind": "function",
-          "line": 430,
+          "line": 432,
           "signature": "function extractErrorMessage(body: unknown): string | undefined"
         },
         {
           "name": "extractErrorMessageRaw",
           "kind": "function",
-          "line": 449,
+          "line": 451,
           "signature": "function extractErrorMessageRaw(body: unknown): CappedString | undefined"
         },
         {
           "name": "jiraErrorParts",
           "kind": "function",
-          "line": 485,
+          "line": 487,
           "signature": "function* jiraErrorParts(body: Record<string, unknown>): Generator<string>",
           "jsdoc": "Lazily yields each message that an `ErrorCollection` body has. The messages are in the sequence that the Jira documentation gives: first the top-level `errorMessages`, then the field-level `errors` map written as `field: message`."
         },
         {
           "name": "joinWithCap",
           "kind": "function",
-          "line": 519,
+          "line": 521,
           "signature": "function joinWithCap(messages: Iterable<string>): CappedString | undefined",
           "jsdoc": "Joins string entries with `'; '` and limits the length of the result while it joins. Thus a hostile response with thousands of `errorMessages` cannot use many megabytes of memory for a string before the function truncates it (PR-review hardening of B032). The `truncated` flag that the function returns controls the ellipsis in the outer `extractErrorMessage`. Thus callers can see that content was removed."
         },
         {
           "name": "capLength",
           "kind": "function",
-          "line": 559,
+          "line": 561,
           "signature": "function capLength(value: string): CappedString"
         },
         {
           "name": "isPlainObject",
           "kind": "function",
-          "line": 566,
+          "line": 568,
           "signature": "function isPlainObject(value: unknown): value is Record<string, unknown>"
         }
       ]

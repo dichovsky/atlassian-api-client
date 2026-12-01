@@ -14,8 +14,9 @@ export interface CircuitBreakerOptions {
    * The number of qualifying failures, one after the other, that opens the circuit.
    * These errors are qualifying failures: {@link NetworkError}, {@link TimeoutError},
    * {@link HttpError} with a 5xx status, and {@link ResponseTooLargeError}.
-   * In the CLOSED state, non-qualifying errors (4xx, abort, {@link ValidationError}, and others)
-   * go through and do not change the counter.
+   * Non-qualifying errors (4xx, abort, {@link ValidationError}, and others) go through and never
+   * increase the counter. If a non-qualifying error is the result of the half-open trial, the
+   * middleware closes the circuit and sets the counter to 0.
    * @default 5
    */
   readonly failureThreshold?: number;
@@ -38,7 +39,7 @@ type State = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
  * ```
  * CLOSED ──(failureThreshold consecutive failures)──► OPEN
  *   ▲                                                    │
- *   │ trial success                          resetTimeoutMs elapses
+ *   │ trial success or non-qualifying error  resetTimeoutMs elapses
  *   │                                                    │
  *   └──────────────── HALF_OPEN ◄──────────────────────-┘
  *                         │
@@ -50,7 +51,9 @@ type State = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
  * **CLOSED**: The middleware passes all requests to `next`. A response without an error sets the
  * failure counter to 0. A qualifying failure (see below) increases the counter. When the counter
  * gets to `failureThreshold`, the circuit opens. The middleware throws a non-qualifying error
- * (4xx, abort, and others) again and does not change the counter.
+ * (4xx, abort, and others) again and does not change the counter. A request that the middleware
+ * let through before the circuit last opened does not change the counter or the state when it
+ * completes.
  *
  * **OPEN**: The middleware rejects requests immediately with {@link CircuitBreakerOpenError}. It
  * does not call `next`. After `resetTimeoutMs` passes, the circuit changes to HALF_OPEN, and the
@@ -58,10 +61,11 @@ type State = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
  *
  * **HALF_OPEN**: The middleware lets only one request through as the half-open trial. Each other
  * request that the middleware receives while the trial is in progress gets
- * {@link CircuitBreakerOpenError}. If the trial passes, the circuit changes back to CLOSED (the
- * counter is set to 0). If the trial fails with a qualifying failure, the circuit changes back to
- * OPEN (the timer starts again). If the trial fails with a different error, the circuit changes
- * back to CLOSED (the counter is set to 0).
+ * {@link CircuitBreakerOpenError} with `msUntilHalfOpen: 0`. If the trial passes, the circuit
+ * changes back to CLOSED (the counter is set to 0). If the trial fails with a qualifying failure,
+ * the circuit changes back to OPEN (the timer starts again). If the trial fails with a
+ * non-qualifying error (4xx, abort, and others), the circuit also changes back to CLOSED (the
+ * counter is set to 0). Then the middleware throws the error again.
  *
  * ## Failure classification
  *
@@ -73,9 +77,10 @@ type State = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
  *   body limit. For any HTTP status, this shows that the server does not operate correctly. Thus
  *   this failure can open the circuit.
  *
- * In the CLOSED state, the middleware makes **no state change** for these errors. It throws them
- * again without a change. The errors are 4xx errors (429 too), {@link ValidationError}, abort
- * errors, and all other thrown values.
+ * The middleware throws these errors again without a change: 4xx errors (429 too),
+ * {@link ValidationError}, abort errors, and all other thrown values. These errors never increase
+ * the counter. In the CLOSED state, they cause **no state change**. If one of these errors is the
+ * result of the half-open trial, the circuit closes (see HALF_OPEN above).
  *
  * ## Per-baseUrl semantics
  *
@@ -139,6 +144,9 @@ export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions):
   let failureCount = 0;
   let openedAt = 0;
   let trialInFlight = false;
+  // Incremented at each CLOSED → OPEN transition. A request admitted in an earlier
+  // CLOSED period does not change the counter or the state when it settles.
+  let closedPeriod = 0;
 
   return async (opts, next) => {
     if (state === 'OPEN') {
@@ -155,9 +163,7 @@ export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions):
     if (state === 'HALF_OPEN') {
       if (trialInFlight) {
         // A trial is already in progress; reject concurrent requests.
-        const elapsed = Date.now() - openedAt;
-        const remaining = Math.max(0, resetTimeoutMs - elapsed);
-        throw new CircuitBreakerOpenError(remaining);
+        throw new CircuitBreakerOpenError(0);
       }
       trialInFlight = true;
 
@@ -187,17 +193,19 @@ export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions):
     }
 
     // state === 'CLOSED'
+    const admittedIn = closedPeriod;
     try {
       const response = await next(opts);
       // Success: reset failure counter
-      failureCount = 0;
+      if (admittedIn === closedPeriod) failureCount = 0;
       return response;
     } catch (error) {
-      if (isQualifyingFailure(error)) {
+      if (admittedIn === closedPeriod && isQualifyingFailure(error)) {
         failureCount++;
         if (failureCount >= failureThreshold) {
           state = 'OPEN';
           openedAt = Date.now();
+          closedPeriod++;
         }
       }
       throw error;
@@ -210,9 +218,9 @@ export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions):
  * {@link NetworkError}, {@link TimeoutError}, {@link HttpError} with a 5xx status, and
  * {@link ResponseTooLargeError}. A {@link ResponseTooLargeError} shows that the server sends bodies
  * that are too large. For any HTTP status on the response that caused the error, this is a server
- * problem that can open the circuit. In the CLOSED state, all other errors
- * (4xx, abort, {@link ValidationError}, and others) go through, and they do not change the failure
- * counter.
+ * problem that can open the circuit. All other errors (4xx, abort, {@link ValidationError}, and
+ * others) go through and never increase the failure counter. If one of these errors is the result
+ * of the half-open trial, the middleware closes the circuit and sets the counter to 0.
  */
 function isQualifyingFailure(error: unknown): boolean {
   if (error instanceof NetworkError) return true;

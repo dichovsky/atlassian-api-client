@@ -294,8 +294,10 @@ export class ResponseTooLargeError extends AtlassianError {
  * - (a) The circuit breaker is in the OPEN state, and the reset timeout is not complete.
  * - (b) A concurrent request arrives while a half-open trial is in progress.
  *
- * The `msUntilHalfOpen` field gives an approximate wait time. After that time, the circuit breaker
- * changes to the HALF_OPEN state and accepts one half-open trial.
+ * In case (a), the `msUntilHalfOpen` field gives an approximate wait time. After that time, the
+ * circuit breaker changes to the HALF_OPEN state and accepts one half-open trial. In case (b),
+ * `msUntilHalfOpen` is `0`, and the circuit breaker accepts no new request until the trial
+ * completes.
  *
  * {@link executeWithRetry} intentionally does NOT retry this error, for 2 reasons:
  * - (a) If it retries, it uses the retry attempts and wastes quota before the caller sees the open
@@ -317,8 +319,8 @@ export class ResponseTooLargeError extends AtlassianError {
 export class CircuitBreakerOpenError extends AtlassianError {
   /**
    * The approximate time in milliseconds until the circuit breaker can change to the HALF_OPEN
-   * state and accept a half-open trial. The value is `0` if the reset timeout is complete and a
-   * half-open trial is in progress.
+   * state and accept a half-open trial. The value is `0` while a half-open trial is in progress.
+   * Until that trial completes, the circuit breaker rejects new requests.
    */
   readonly msUntilHalfOpen: number;
 
