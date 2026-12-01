@@ -10,7 +10,7 @@
     "name": "atlassian-api-client",
     "version": "5.0.0"
   },
-  "sourceHash": "1b597ae416d845780a87e2dd7c5c03da0e452fe78374bc69b7817729fe6ff7d4",
+  "sourceHash": "3086d993d9d4d1d14268fc172deb6ac84626186b2eb2ca450911f1690e2f5547",
   "entrypoints": [
     "src/index.ts"
   ],
@@ -584,7 +584,7 @@
       "name": "CircuitBreakerOpenError",
       "kind": "class",
       "file": "src/core/errors.ts",
-      "line": 319,
+      "line": 321,
       "signature": "export class CircuitBreakerOpenError extends AtlassianError",
       "jsdoc": "The circuit breaker open error. @example ```ts try { await transport.request({ method: 'GET', path: '/issue/AC-1' }); } c…"
     },
@@ -16880,7 +16880,7 @@
         {
           "name": "CircuitBreakerOpenError",
           "kind": "class",
-          "line": 319,
+          "line": 321,
           "exported": true,
           "signature": "export class CircuitBreakerOpenError extends AtlassianError",
           "jsdoc": "The circuit breaker open error. @example ```ts try { await transport.request({ method: 'GET', path: '/issue/AC-1' }); } c…",
@@ -16888,12 +16888,12 @@
             {
               "name": "msUntilHalfOpen",
               "kind": "property",
-              "line": 325
+              "line": 327
             },
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 327
+              "line": 329
             }
           ]
         },
