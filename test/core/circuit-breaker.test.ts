@@ -659,6 +659,8 @@ describe('createCircuitBreakerMiddleware — CircuitBreakerOpenError message', (
     await expect(mw(makeOpts(), vi.fn().mockRejectedValue(networkErr))).rejects.toBe(networkErr);
 
     const openErr = await mw(makeOpts(), vi.fn()).catch((e: unknown) => e);
+    expect(openErr).toBeInstanceOf(CircuitBreakerOpenError);
+    expect(openErr).toMatchObject({ msUntilHalfOpen: 5_000 });
     expect((openErr as CircuitBreakerOpenError).message).toBe(
       'Circuit breaker is OPEN — request rejected without calling the transport. ' +
         'Circuit may half-open in ~5000ms.',
@@ -670,15 +672,18 @@ describe('createCircuitBreakerMiddleware — CircuitBreakerOpenError message', (
       makeOpts(),
       vi.fn().mockReturnValue(new Promise<ApiResponse<unknown>>((res) => (resolveTrial = res))),
     );
-
-    const trialErr = await mw(makeOpts(), vi.fn()).catch((e: unknown) => e);
-    expect(trialErr).toMatchObject({ msUntilHalfOpen: 0 });
-    expect((trialErr as CircuitBreakerOpenError).message).toBe(
-      'Circuit breaker is OPEN — request rejected without calling the transport. ' +
-        'A half-open trial request is in flight; new requests are rejected until it settles.',
-    );
-
-    resolveTrial(makeResponse({ trial: true }));
-    await trialCall;
+    try {
+      vi.advanceTimersByTime(1_000); // past resetTimeoutMs, with the trial still in flight
+      const trialErr = await mw(makeOpts(), vi.fn()).catch((e: unknown) => e);
+      expect(trialErr).toBeInstanceOf(CircuitBreakerOpenError);
+      expect(trialErr).toMatchObject({ msUntilHalfOpen: 0 });
+      expect((trialErr as CircuitBreakerOpenError).message).toBe(
+        'Circuit breaker is HALF_OPEN — request rejected without calling the transport. ' +
+          'A trial request is in flight; new requests are rejected until it settles.',
+      );
+    } finally {
+      resolveTrial(makeResponse({ trial: true }));
+      await trialCall;
+    }
   });
 });

@@ -299,7 +299,9 @@ export class ResponseTooLargeError extends AtlassianError {
  *   await transport.request({ method: 'GET', path: '/issue/AC-1' });
  * } catch (error) {
  *   if (error instanceof CircuitBreakerOpenError) {
- *     console.warn(`Circuit open; retry after ~${error.msUntilHalfOpen}ms`);
+ *     // msUntilHalfOpen is 0 while a half-open trial is in flight.
+ *     const wait = error.msUntilHalfOpen > 0 ? `~${error.msUntilHalfOpen}ms` : 'the trial settles';
+ *     console.warn(`Circuit breaker rejected the request; retry after ${wait}`);
  *   }
  * }
  * ```
@@ -313,12 +315,10 @@ export class CircuitBreakerOpenError extends AtlassianError {
   readonly msUntilHalfOpen: number;
 
   constructor(msUntilHalfOpen: number, options?: ErrorOptions) {
-    const approx =
-      msUntilHalfOpen > 0
-        ? ` Circuit may half-open in ~${msUntilHalfOpen}ms.`
-        : ' A half-open trial request is in flight; new requests are rejected until it settles.';
     super(
-      `Circuit breaker is OPEN — request rejected without calling the transport.${approx}`,
+      msUntilHalfOpen > 0
+        ? `Circuit breaker is OPEN — request rejected without calling the transport. Circuit may half-open in ~${msUntilHalfOpen}ms.`
+        : 'Circuit breaker is HALF_OPEN — request rejected without calling the transport. A trial request is in flight; new requests are rejected until it settles.',
       'CIRCUIT_BREAKER_OPEN',
       options,
     );
