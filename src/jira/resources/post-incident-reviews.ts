@@ -51,7 +51,7 @@ export interface PostIncidentReview {
 }
 
 /**
- * The resource methods for Jira post-incident reviews: DELETE and GET
+ * The resource methods for Jira post-incident reviews. They send DELETE and GET requests to
  * /rest/operations/1.0/post-incident-reviews/{reviewId}.
  *
  * @devnotes The URL paths start with `/rest/operations/1.0` (not `/rest/api/3`).

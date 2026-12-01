@@ -70,7 +70,7 @@ export interface RemoteLink {
 }
 
 /**
- * The resource for Jira remote links. It has the resource methods for DELETE and GET
+ * The resource for Jira remote links. Its methods send DELETE and GET requests to
  * /rest/remotelinks/1.0/remotelink/{remoteLinkId}.
  *
  * @devnotes The URL paths start with `/rest/remotelinks/1.0` (not `/rest/api/3`).

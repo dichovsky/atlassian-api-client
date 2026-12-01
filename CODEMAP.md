@@ -10,7 +10,7 @@
     "name": "atlassian-api-client",
     "version": "5.0.0"
   },
-  "sourceHash": "e5aa2ee34b2c88ab743bb456c69d1f671add9c627545b37ef7f122f347852d67",
+  "sourceHash": "b8bf5cb7acf7c90deaec176156e58e13a366bb59dfa5907dfa333bed62851bc9",
   "entrypoints": [
     "src/index.ts"
   ],
@@ -233,7 +233,7 @@
       "name": "BlogPostBodyRepresentation",
       "kind": "type",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 143,
+      "line": 144,
       "signature": "export type BlogPostBodyRepresentation = | 'storage' | 'atlas_doc_format' | 'view' | 'export_view' | 'anonymous_export_v…",
       "jsdoc": "The primary body representation that `GET /blogposts/{id}` accepts. The type has the same values as the `PrimaryBodyRepresentationSingle` enum in the spec.",
       "typeOnly": true
@@ -242,7 +242,7 @@
       "name": "BlogPostLikeUser",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 257,
+      "line": 259,
       "signature": "export interface BlogPostLikeUser { readonly accountId?: string; }",
       "jsdoc": "An entry that `GET /blogposts/{id}/likes/users` returns (Atlassian `Like` schema).",
       "typeOnly": true
@@ -251,7 +251,7 @@
       "name": "BlogPostLikesCount",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 252,
+      "line": 254,
       "signature": "export interface BlogPostLikesCount { readonly count?: number; }",
       "jsdoc": "The response shape for `GET /blogposts/{id}/likes/count`.",
       "typeOnly": true
@@ -260,7 +260,7 @@
       "name": "BlogPostLookupStatus",
       "kind": "type",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 156,
+      "line": 157,
       "signature": "export type BlogPostLookupStatus = 'current' | 'trashed' | 'deleted' | 'historical' | 'draft';",
       "jsdoc": "The status filter that `GET /blogposts/{id}` accepts. The type has the same values as the `ContentStatus` array values in the spec for the requests that get one blog post.",
       "typeOnly": true
@@ -269,7 +269,7 @@
       "name": "BlogPostOperation",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 262,
+      "line": 264,
       "signature": "export interface BlogPostOperation { readonly operation?: string; readonly targetType?: string; }",
       "jsdoc": "An entry for a permitted operation. `GET /blogposts/{id}/operations` returns it.",
       "typeOnly": true
@@ -278,7 +278,7 @@
       "name": "BlogPostOperationsResponse",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 268,
+      "line": 270,
       "signature": "export interface BlogPostOperationsResponse { readonly operations?: readonly BlogPostOperation[]; }",
       "jsdoc": "The response shape for `GET /blogposts/{id}/operations`.",
       "typeOnly": true
@@ -884,7 +884,7 @@
       "name": "CreateBlogPostData",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 101,
+      "line": 102,
       "signature": "export interface CreateBlogPostData { readonly spaceId: string; readonly title: string; readonly status?: 'current' | 'd…",
       "jsdoc": "The request body of `POST /blogposts`, which creates a Confluence blog post.",
       "typeOnly": true
@@ -2116,7 +2116,7 @@
       "name": "GetBlogPostClassificationLevelParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 247,
+      "line": 249,
       "signature": "export interface GetBlogPostClassificationLevelParams { readonly status?: 'current' | 'draft' | 'archived'; }",
       "jsdoc": "The parameters for `GET /blogposts/{id}/classification-level`.",
       "typeOnly": true
@@ -2125,9 +2125,9 @@
       "name": "GetBlogPostParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 165,
+      "line": 167,
       "signature": "export interface GetBlogPostParams { readonly 'body-format'?: BlogPostBodyRepresentation; readonly 'get-draft'?: boolean…",
-      "jsdoc": "The parameters for `GET /blogposts/{id}`. They agree with `getBlogPostById` in the v2 OpenAPI spec. Each `include-*` query parameter tells the server to put one more sub-resource in the response. The server returns at most 50 entries for each sub-resource, with a `_links.next` pointer for the full collection. If you do not set these parameters, the response body is the smallest possible.",
+      "jsdoc": "The parameters for `GET /blogposts/{id}`. They agree with `getBlogPostById` in the v2 OpenAPI spec. Each `include-*` query parameter tells the server to put one more sub-resource in the response. For a parameter that adds a list, the server returns at most 50 entries, with a `_links.next` pointer for the full collection. If you do not set these parameters, the response has the current version and no other sub-resource. The server includes the current version by default.",
       "typeOnly": true
     },
     {
@@ -2665,7 +2665,7 @@
       "name": "ListBlogPostAttachmentsParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 182,
+      "line": 184,
       "signature": "export interface ListBlogPostAttachmentsParams { readonly sort?: AttachmentSortOrder; readonly cursor?: string; readonly…",
       "jsdoc": "The parameters for `GET /blogposts/{id}/attachments`.",
       "typeOnly": true
@@ -2674,7 +2674,7 @@
       "name": "ListBlogPostCustomContentParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 224,
+      "line": 226,
       "signature": "export interface ListBlogPostCustomContentParams { readonly type: string; readonly sort?: CustomContentSortOrder; readon…",
       "jsdoc": "The parameters for `GET /blogposts/{id}/custom-content`. The server makes the `type` filter necessary.",
       "typeOnly": true
@@ -2683,7 +2683,7 @@
       "name": "ListBlogPostFooterCommentsParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 192,
+      "line": 194,
       "signature": "export interface ListBlogPostFooterCommentsParams { readonly 'body-format'?: 'storage' | 'atlas_doc_format'; readonly st…",
       "jsdoc": "The parameters for `GET /blogposts/{id}/footer-comments`.",
       "typeOnly": true
@@ -2692,7 +2692,7 @@
       "name": "ListBlogPostInlineCommentsParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 201,
+      "line": 203,
       "signature": "export interface ListBlogPostInlineCommentsParams { readonly 'body-format'?: 'storage' | 'atlas_doc_format'; readonly st…",
       "jsdoc": "The parameters for `GET /blogposts/{id}/inline-comments`.",
       "typeOnly": true
@@ -2701,7 +2701,7 @@
       "name": "ListBlogPostLabelsParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 213,
+      "line": 215,
       "signature": "export interface ListBlogPostLabelsParams { readonly prefix?: 'my' | 'team' | 'global' | 'system'; readonly sort?: Label…",
       "jsdoc": "The parameters for `GET /blogposts/{id}/labels`.",
       "typeOnly": true
@@ -2710,7 +2710,7 @@
       "name": "ListBlogPostLikeUsersParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 233,
+      "line": 235,
       "signature": "export interface ListBlogPostLikeUsersParams { readonly cursor?: string; readonly limit?: number; }",
       "jsdoc": "The parameters for `GET /blogposts/{id}/likes/users`.",
       "typeOnly": true
@@ -2719,7 +2719,7 @@
       "name": "ListBlogPostVersionsParams",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 239,
+      "line": 241,
       "signature": "export interface ListBlogPostVersionsParams { readonly 'body-format'?: 'storage' | 'atlas_doc_format'; readonly sort?: V…",
       "jsdoc": "The parameters for `GET /blogposts/{id}/versions`.",
       "typeOnly": true
@@ -3901,7 +3901,7 @@
       "name": "ResetBlogPostClassificationLevelData",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 289,
+      "line": 291,
       "signature": "export interface ResetBlogPostClassificationLevelData { readonly status: 'current' | 'draft'; }",
       "jsdoc": "The request body of `POST /blogposts/{id}/classification-level/reset`. The `status` property accepts `\"current\"` or `\"draft\"`, as specified in the `ContentClassificationLevelDeleteRequest` spec schema.",
       "typeOnly": true
@@ -4385,7 +4385,7 @@
       "name": "UpdateBlogPostClassificationLevelData",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 279,
+      "line": 281,
       "signature": "export interface UpdateBlogPostClassificationLevelData { readonly id: string; readonly status: 'current' | 'draft'; }",
       "jsdoc": "The request body of `PUT /blogposts/{id}/classification-level`.",
       "typeOnly": true
@@ -4394,7 +4394,7 @@
       "name": "UpdateBlogPostData",
       "kind": "interface",
       "file": "src/confluence/types/blog-posts.ts",
-      "line": 118,
+      "line": 119,
       "signature": "export interface UpdateBlogPostData { readonly id: string; readonly title: string; readonly status: 'current' | 'draft';…",
       "jsdoc": "The request body of `PUT /blogposts/{id}`, which updates a Confluence blog post. The spec makes the `body` property necessary. The `required` array of the `BlogPostUpdateRequest` schema lists `id`, `status`, `title`, `body`, `version`.",
       "typeOnly": true
@@ -13127,7 +13127,7 @@
         {
           "name": "CreateBlogPostData",
           "kind": "interface",
-          "line": 101,
+          "line": 102,
           "exported": true,
           "signature": "export interface CreateBlogPostData { readonly spaceId: string; readonly title: string; readonly status?: 'current' | 'd…",
           "jsdoc": "The request body of `POST /blogposts`, which creates a Confluence blog post."
@@ -13135,7 +13135,7 @@
         {
           "name": "UpdateBlogPostData",
           "kind": "interface",
-          "line": 118,
+          "line": 119,
           "exported": true,
           "signature": "export interface UpdateBlogPostData { readonly id: string; readonly title: string; readonly status: 'current' | 'draft';…",
           "jsdoc": "The request body of `PUT /blogposts/{id}`, which updates a Confluence blog post. The spec makes the `body` property necessary. The `required` array of the `BlogPostUpdateRequest` schema lists `id`, `status`, `title`, `body`, `version`."
@@ -13143,7 +13143,7 @@
         {
           "name": "BlogPostBodyRepresentation",
           "kind": "type",
-          "line": 143,
+          "line": 144,
           "exported": true,
           "signature": "export type BlogPostBodyRepresentation = | 'storage' | 'atlas_doc_format' | 'view' | 'export_view' | 'anonymous_export_v…",
           "jsdoc": "The primary body representation that `GET /blogposts/{id}` accepts. The type has the same values as the `PrimaryBodyRepresentationSingle` enum in the spec."
@@ -13151,7 +13151,7 @@
         {
           "name": "BlogPostLookupStatus",
           "kind": "type",
-          "line": 156,
+          "line": 157,
           "exported": true,
           "signature": "export type BlogPostLookupStatus = 'current' | 'trashed' | 'deleted' | 'historical' | 'draft';",
           "jsdoc": "The status filter that `GET /blogposts/{id}` accepts. The type has the same values as the `ContentStatus` array values in the spec for the requests that get one blog post."
@@ -13159,15 +13159,15 @@
         {
           "name": "GetBlogPostParams",
           "kind": "interface",
-          "line": 165,
+          "line": 167,
           "exported": true,
           "signature": "export interface GetBlogPostParams { readonly 'body-format'?: BlogPostBodyRepresentation; readonly 'get-draft'?: boolean…",
-          "jsdoc": "The parameters for `GET /blogposts/{id}`. They agree with `getBlogPostById` in the v2 OpenAPI spec. Each `include-*` query parameter tells the server to put one more sub-resource in the response. The server returns at most 50 entries for each sub-resource, with a `_links.next` pointer for the full collection. If you do not set these parameters, the response body is the smallest possible."
+          "jsdoc": "The parameters for `GET /blogposts/{id}`. They agree with `getBlogPostById` in the v2 OpenAPI spec. Each `include-*` query parameter tells the server to put one more sub-resource in the response. For a parameter that adds a list, the server returns at most 50 entries, with a `_links.next` pointer for the full collection. If you do not set these parameters, the response has the current version and no other sub-resource. The server includes the current version by default."
         },
         {
           "name": "ListBlogPostAttachmentsParams",
           "kind": "interface",
-          "line": 182,
+          "line": 184,
           "exported": true,
           "signature": "export interface ListBlogPostAttachmentsParams { readonly sort?: AttachmentSortOrder; readonly cursor?: string; readonly…",
           "jsdoc": "The parameters for `GET /blogposts/{id}/attachments`."
@@ -13175,7 +13175,7 @@
         {
           "name": "ListBlogPostFooterCommentsParams",
           "kind": "interface",
-          "line": 192,
+          "line": 194,
           "exported": true,
           "signature": "export interface ListBlogPostFooterCommentsParams { readonly 'body-format'?: 'storage' | 'atlas_doc_format'; readonly st…",
           "jsdoc": "The parameters for `GET /blogposts/{id}/footer-comments`."
@@ -13183,7 +13183,7 @@
         {
           "name": "ListBlogPostInlineCommentsParams",
           "kind": "interface",
-          "line": 201,
+          "line": 203,
           "exported": true,
           "signature": "export interface ListBlogPostInlineCommentsParams { readonly 'body-format'?: 'storage' | 'atlas_doc_format'; readonly st…",
           "jsdoc": "The parameters for `GET /blogposts/{id}/inline-comments`."
@@ -13191,7 +13191,7 @@
         {
           "name": "ListBlogPostLabelsParams",
           "kind": "interface",
-          "line": 213,
+          "line": 215,
           "exported": true,
           "signature": "export interface ListBlogPostLabelsParams { readonly prefix?: 'my' | 'team' | 'global' | 'system'; readonly sort?: Label…",
           "jsdoc": "The parameters for `GET /blogposts/{id}/labels`."
@@ -13199,7 +13199,7 @@
         {
           "name": "ListBlogPostCustomContentParams",
           "kind": "interface",
-          "line": 224,
+          "line": 226,
           "exported": true,
           "signature": "export interface ListBlogPostCustomContentParams { readonly type: string; readonly sort?: CustomContentSortOrder; readon…",
           "jsdoc": "The parameters for `GET /blogposts/{id}/custom-content`. The server makes the `type` filter necessary."
@@ -13207,7 +13207,7 @@
         {
           "name": "ListBlogPostLikeUsersParams",
           "kind": "interface",
-          "line": 233,
+          "line": 235,
           "exported": true,
           "signature": "export interface ListBlogPostLikeUsersParams { readonly cursor?: string; readonly limit?: number; }",
           "jsdoc": "The parameters for `GET /blogposts/{id}/likes/users`."
@@ -13215,7 +13215,7 @@
         {
           "name": "ListBlogPostVersionsParams",
           "kind": "interface",
-          "line": 239,
+          "line": 241,
           "exported": true,
           "signature": "export interface ListBlogPostVersionsParams { readonly 'body-format'?: 'storage' | 'atlas_doc_format'; readonly sort?: V…",
           "jsdoc": "The parameters for `GET /blogposts/{id}/versions`."
@@ -13223,7 +13223,7 @@
         {
           "name": "GetBlogPostClassificationLevelParams",
           "kind": "interface",
-          "line": 247,
+          "line": 249,
           "exported": true,
           "signature": "export interface GetBlogPostClassificationLevelParams { readonly status?: 'current' | 'draft' | 'archived'; }",
           "jsdoc": "The parameters for `GET /blogposts/{id}/classification-level`."
@@ -13231,7 +13231,7 @@
         {
           "name": "BlogPostLikesCount",
           "kind": "interface",
-          "line": 252,
+          "line": 254,
           "exported": true,
           "signature": "export interface BlogPostLikesCount { readonly count?: number; }",
           "jsdoc": "The response shape for `GET /blogposts/{id}/likes/count`."
@@ -13239,7 +13239,7 @@
         {
           "name": "BlogPostLikeUser",
           "kind": "interface",
-          "line": 257,
+          "line": 259,
           "exported": true,
           "signature": "export interface BlogPostLikeUser { readonly accountId?: string; }",
           "jsdoc": "An entry that `GET /blogposts/{id}/likes/users` returns (Atlassian `Like` schema)."
@@ -13247,7 +13247,7 @@
         {
           "name": "BlogPostOperation",
           "kind": "interface",
-          "line": 262,
+          "line": 264,
           "exported": true,
           "signature": "export interface BlogPostOperation { readonly operation?: string; readonly targetType?: string; }",
           "jsdoc": "An entry for a permitted operation. `GET /blogposts/{id}/operations` returns it."
@@ -13255,7 +13255,7 @@
         {
           "name": "BlogPostOperationsResponse",
           "kind": "interface",
-          "line": 268,
+          "line": 270,
           "exported": true,
           "signature": "export interface BlogPostOperationsResponse { readonly operations?: readonly BlogPostOperation[]; }",
           "jsdoc": "The response shape for `GET /blogposts/{id}/operations`."
@@ -13263,7 +13263,7 @@
         {
           "name": "UpdateBlogPostClassificationLevelData",
           "kind": "interface",
-          "line": 279,
+          "line": 281,
           "exported": true,
           "signature": "export interface UpdateBlogPostClassificationLevelData { readonly id: string; readonly status: 'current' | 'draft'; }",
           "jsdoc": "The request body of `PUT /blogposts/{id}/classification-level`."
@@ -13271,7 +13271,7 @@
         {
           "name": "ResetBlogPostClassificationLevelData",
           "kind": "interface",
-          "line": 289,
+          "line": 291,
           "exported": true,
           "signature": "export interface ResetBlogPostClassificationLevelData { readonly status: 'current' | 'draft'; }",
           "jsdoc": "The request body of `POST /blogposts/{id}/classification-level/reset`. The `status` property accepts `\"current\"` or `\"draft\"`, as specified in the `ContentClassificationLevelDeleteRequest` spec schema."
@@ -37567,7 +37567,7 @@
           "line": 62,
           "exported": true,
           "signature": "export class PostIncidentReviewsResource",
-          "jsdoc": "The resource methods for Jira post-incident reviews: DELETE and GET /rest/operations/1.0/post-incident-reviews/{reviewId}.",
+          "jsdoc": "The resource methods for Jira post-incident reviews. They send DELETE and GET requests to /rest/operations/1.0/post-incident-reviews/{reviewId}.",
           "members": [
             {
               "name": "constructor",
@@ -38917,7 +38917,7 @@
           "line": 80,
           "exported": true,
           "signature": "export class RemoteLinkResource",
-          "jsdoc": "The resource for Jira remote links. It has the resource methods for DELETE and GET /rest/remotelinks/1.0/remotelink/{remoteLinkId}.",
+          "jsdoc": "The resource for Jira remote links. Its methods send DELETE and GET requests to /rest/remotelinks/1.0/remotelink/{remoteLinkId}.",
           "members": [
             {
               "name": "constructor",
@@ -41187,7 +41187,7 @@
           "line": 86,
           "exported": true,
           "signature": "export class VulnerabilityResource",
-          "jsdoc": "The Jira Vulnerability resource. It has the endpoints DELETE and GET /rest/security/1.0/vulnerability/{vulnerabilityId}.",
+          "jsdoc": "The Jira Vulnerability resource. Its methods send DELETE and GET requests to /rest/security/1.0/vulnerability/{vulnerabilityId}.",
           "members": [
             {
               "name": "constructor",

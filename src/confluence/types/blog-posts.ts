@@ -90,7 +90,8 @@ export interface CreateBlogPostParams {
 export interface DeleteBlogPostParams {
   /**
    * If `true`, the server deletes the blog post permanently. The blog post must be in the trash. If
-   * not set, the server moves the blog post to the trash.
+   * not set, the server moves a blog post that is not a draft to the trash. The server deletes a
+   * draft permanently.
    */
   readonly purge?: boolean;
   /** If `true`, the server deletes the draft version and not the published version. */
@@ -158,9 +159,10 @@ export type BlogPostLookupStatus = 'current' | 'trashed' | 'deleted' | 'historic
 /**
  * The parameters for `GET /blogposts/{id}`. They agree with `getBlogPostById` in the v2 OpenAPI
  * spec. Each `include-*` query parameter tells the server to put one more sub-resource in the
- * response. The server returns at most 50 entries for each sub-resource, with a `_links.next`
- * pointer for the full collection. If you do not set these parameters, the response body is the
- * smallest possible.
+ * response. For a parameter that adds a list, the server returns at most 50 entries, with a
+ * `_links.next` pointer for the full collection. If you do not set these parameters, the response
+ * has the current version and no other sub-resource. The server includes the current version by
+ * default.
  */
 export interface GetBlogPostParams {
   readonly 'body-format'?: BlogPostBodyRepresentation;
