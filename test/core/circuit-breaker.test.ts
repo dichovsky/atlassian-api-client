@@ -560,6 +560,49 @@ describe('createCircuitBreakerMiddleware — HALF_OPEN state', () => {
     await expect(mw(makeOpts(), blockedNext)).rejects.toBeInstanceOf(CircuitBreakerOpenError);
     expect(blockedNext).not.toHaveBeenCalled();
   });
+
+  it('a late failure from a request admitted before the circuit opened does not reopen it after it closes again', async () => {
+    const mw = createCircuitBreakerMiddleware({ failureThreshold: 1, resetTimeoutMs: 5_000 });
+    const networkErr = new NetworkError('fail');
+    let rejectStale!: (e: unknown) => void;
+    const stale = mw(
+      makeOpts(),
+      vi.fn().mockReturnValue(new Promise((_, rej) => (rejectStale = rej))),
+    );
+    await expect(mw(makeOpts(), vi.fn().mockRejectedValue(networkErr))).rejects.toBe(networkErr); // OPEN
+
+    vi.advanceTimersByTime(5_000); // HALF_OPEN
+    await expect(
+      mw(makeOpts(), vi.fn().mockResolvedValue(makeResponse({}))),
+    ).resolves.toBeDefined(); // CLOSED
+
+    rejectStale(networkErr);
+    await expect(stale).rejects.toBe(networkErr);
+
+    const successNext = vi.fn().mockResolvedValue(makeResponse({ ok: true }));
+    await expect(mw(makeOpts(), successNext)).resolves.toMatchObject({ data: { ok: true } });
+    expect(successNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('a late failure from a request admitted before the circuit opened does not restart the OPEN timer', async () => {
+    const mw = createCircuitBreakerMiddleware({ failureThreshold: 1, resetTimeoutMs: 5_000 });
+    const networkErr = new NetworkError('fail');
+    let rejectStale!: (e: unknown) => void;
+    const stale = mw(
+      makeOpts(),
+      vi.fn().mockReturnValue(new Promise((_, rej) => (rejectStale = rej))),
+    );
+    await expect(mw(makeOpts(), vi.fn().mockRejectedValue(networkErr))).rejects.toBe(networkErr); // OPEN
+
+    vi.advanceTimersByTime(4_000);
+    rejectStale(networkErr);
+    await expect(stale).rejects.toBe(networkErr);
+
+    vi.advanceTimersByTime(1_000); // resetTimeoutMs since the circuit opened → HALF_OPEN
+    const trialNext = vi.fn().mockResolvedValue(makeResponse({ trial: true }));
+    await expect(mw(makeOpts(), trialNext)).resolves.toMatchObject({ data: { trial: true } });
+    expect(trialNext).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('createCircuitBreakerMiddleware — default values', () => {
