@@ -8,17 +8,17 @@ import type { IssueTypeScreenScheme } from './issuetypescreenscheme.js';
 // ─── Response types ────────────────────────────────────────────────────────
 
 /**
- * Screen types mapping for a screen scheme.
+ * The map of screen types for a screen scheme.
  * Each value is the ID of the screen to use for that operation.
  */
 export interface ScreenTypes {
-  /** Screen used for viewing an issue. */
+  /** The screen that Jira uses when a user views an issue. */
   readonly view?: number;
-  /** Screen used for editing an issue. */
+  /** The screen that Jira uses when a user edits an issue. */
   readonly edit?: number;
-  /** Screen used for creating an issue. */
+  /** The screen that Jira uses when a user creates an issue. */
   readonly create?: number;
-  /** Default screen used when no operation-specific screen is set. */
+  /** The default screen that Jira uses when no screen is set for the operation. */
   readonly default: number;
 }
 
@@ -29,8 +29,9 @@ export interface ScreenScheme {
   readonly description?: string;
   readonly screens?: ScreenTypes;
   /**
-   * Details of the issue type screen schemes associated with the screen scheme.
-   * Spec: `PageBeanIssueTypeScreenScheme` (a paginated list of issue type screen schemes).
+   * The details of the issue type screen schemes that are related to the screen scheme.
+   * In the spec, this is `PageBeanIssueTypeScreenScheme` (a paginated list of issue type
+   * screen schemes).
    */
   readonly issueTypeScreenSchemes?: OffsetPaginatedResponse<IssueTypeScreenScheme>;
 }
@@ -42,32 +43,45 @@ export interface ScreenSchemeId {
 
 // ─── Request body types ───────────────────────────────────────────────────
 
-/** Body for POST /rest/api/3/screenscheme (create screen scheme). */
+/** Request body for POST /rest/api/3/screenscheme (create screen scheme). */
 export interface ScreenSchemeDetails {
-  /** Required name. */
+  /** The name of the screen scheme. This property is necessary. */
   readonly name: string;
   readonly description?: string;
-  /** Required screen type mapping. */
+  /** The map of screen types. This property is necessary. */
   readonly screens: ScreenTypes;
 }
 
 /**
- * Update-specific screen types mapping for PUT /rest/api/3/screenscheme/{id}.
- * All properties are optional strings (quoted screen IDs per the v3 spec's
- * `UpdateScreenTypes` schema). Pass `null` to remove a non-default screen association.
+ * The map of screen types for PUT /rest/api/3/screenscheme/{id}. Only updates use this map.
+ * All properties are optional strings (screen IDs in quotation marks, as the `UpdateScreenTypes`
+ * schema of the v3 spec shows them). Use `null` to remove the connection to a screen that is
+ * not the default screen.
  */
 export interface UpdateScreenTypes {
-  /** Default screen ID as a string. When specified, must include a valid screen ID. */
+  /**
+   * The default screen ID as a string.
+   * If you give a value, it must include a correct screen ID.
+   */
   readonly default?: string;
-  /** Screen ID string for creating an issue. Pass `null` to remove the association. */
+  /**
+   * The screen ID string to use when a user creates an issue.
+   * Use `null` to remove the connection.
+   */
   readonly create?: string | null;
-  /** Screen ID string for editing an issue. Pass `null` to remove the association. */
+  /**
+   * The screen ID string to use when a user edits an issue.
+   * Use `null` to remove the connection.
+   */
   readonly edit?: string | null;
-  /** Screen ID string for viewing an issue. Pass `null` to remove the association. */
+  /**
+   * The screen ID string to use when a user views an issue.
+   * Use `null` to remove the connection.
+   */
   readonly view?: string | null;
 }
 
-/** Body for PUT /rest/api/3/screenscheme/{screenSchemeId} (update screen scheme). */
+/** Request body for PUT /rest/api/3/screenscheme/{screenSchemeId} (update screen scheme). */
 export interface UpdateScreenSchemeDetails {
   readonly name?: string;
   readonly description?: string;
@@ -76,14 +90,17 @@ export interface UpdateScreenSchemeDetails {
 
 // ─── Query param interfaces ───────────────────────────────────────────────
 
-/** Ordering for GET /rest/api/3/screenscheme (closed enum per the v3 spec). */
+/**
+ * The values that sort the results of GET /rest/api/3/screenscheme are a closed enum in the v3
+ * spec.
+ */
 export type ScreenSchemeOrderBy = 'name' | '-name' | '+name' | 'id' | '-id' | '+id';
 
 /** Query parameters for GET /rest/api/3/screenscheme. */
 export interface ListScreenSchemesParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter by screen scheme IDs. */
+  /** The screen scheme IDs to filter by. */
   readonly id?: number[];
   readonly expand?: string;
   readonly queryString?: string;
@@ -93,9 +110,9 @@ export interface ListScreenSchemesParams {
 // ─── Resource class ───────────────────────────────────────────────────────
 
 /**
- * Jira Screen Schemes resource — B762-B765.
+ * The Jira Screen Schemes resource for B762-B765.
  *
- * Covers the `/rest/api/3/screenscheme` surface: paginated listing,
+ * It has the methods for the endpoints of `/rest/api/3/screenscheme`: paginated lists,
  * create, update, and delete.
  */
 export class ScreenSchemeResource {
@@ -105,7 +122,7 @@ export class ScreenSchemeResource {
   ) {}
 
   /**
-   * B762: List screen schemes with offset pagination.
+   * B762: Gets one page of screen schemes. The method uses offset pagination.
    * GET /rest/api/3/screenscheme
    */
   async list(params?: ListScreenSchemesParams): Promise<OffsetPaginatedResponse<ScreenScheme>> {
@@ -120,7 +137,8 @@ export class ScreenSchemeResource {
   }
 
   /**
-   * B762: Iterate every screen scheme. Delegates to {@link paginateOffset}.
+   * B762: Gets each screen scheme from all the pages. It uses {@link paginateOffset} to get the
+   * pages.
    */
   async *listAll(params?: Omit<ListScreenSchemesParams, 'startAt'>): AsyncGenerator<ScreenScheme> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
@@ -134,7 +152,7 @@ export class ScreenSchemeResource {
   }
 
   /**
-   * B763: Create a screen scheme.
+   * B763: Creates a screen scheme.
    * POST /rest/api/3/screenscheme
    */
   async create(data: ScreenSchemeDetails): Promise<ScreenSchemeId> {
@@ -160,7 +178,7 @@ export class ScreenSchemeResource {
   }
 
   /**
-   * B765: Update a screen scheme. Returns void (204 No Content).
+   * B765: Updates a screen scheme. Returns void (204 No Content).
    * PUT /rest/api/3/screenscheme/{screenSchemeId}
    */
   async update(screenSchemeId: string, data: UpdateScreenSchemeDetails): Promise<void> {
@@ -185,7 +203,7 @@ export class ScreenSchemeResource {
   }
 
   /**
-   * B764: Delete a screen scheme.
+   * B764: Deletes a screen scheme.
    * DELETE /rest/api/3/screenscheme/{screenSchemeId}
    */
   async delete(screenSchemeId: string): Promise<void> {

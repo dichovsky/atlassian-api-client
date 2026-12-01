@@ -1,62 +1,61 @@
 import type { BoardIssue } from './boards.js';
 
 /**
- * A single page of issues returned by the Jira Software "enhanced" (JSIS)
- * issue-search endpoints (e.g. board backlog / board issues).
+ * One page of issues that the Jira Software "enhanced" (JSIS) issue-search endpoints return, for
+ * example the board backlog and the board issues.
  *
- * Unlike the deprecated agile (`/rest/agile/1.0`) board listings, these
- * endpoints use opaque token pagination rather than offset pagination: each
- * call returns one page plus a `nextPageToken`. Pass that token back as
- * `nextPageToken` on the next call to retrieve the following page; `isLast`
- * (or an absent token) indicates the final page.
+ * The deprecated agile (`/rest/agile/1.0`) board listings use offset pagination. These endpoints
+ * use opaque cursor pagination. Each request returns one page and a `nextPageToken`. To get the
+ * next page, send that cursor as `nextPageToken` in the next request. If `isLast` is true or the
+ * cursor is missing, the page is the last page.
  */
 export interface SoftwareIssueResults {
-  /** The issues found on this page. */
+  /** The issues on this page. */
   readonly issues: readonly BoardIssue[];
   /**
-   * Continuation token for the next page. Absent (or `null` server-side) when
-   * this is the last or only page.
+   * The cursor for the next page. If the page is the last page or the only page, the cursor is
+   * missing, or the server sends `null`.
    */
   readonly nextPageToken?: string;
-  /** Indicates whether this is the last page of the paginated response. */
+  /** If true, this page is the last page. */
   readonly isLast?: boolean;
-  /** Expand options that produced additional detail in the response. */
+  /** The expand options that gave more information in the response. */
   readonly expand?: string;
-  /** The ID and name of each field present in the search results. */
+  /** The ID and the name of each field in the search results. */
   readonly names?: Record<string, string>;
-  /** The schema describing the field types in the search results. */
+  /** The schema that gives the field types in the search results. */
   readonly schema?: Record<string, unknown>;
-  /** Any warnings related to the JQL query. */
+  /** The warning messages about the JQL query. */
   readonly warningMessages?: readonly string[];
 }
 
 /**
- * Query parameters shared by the Jira Software "enhanced" (JSIS)
- * token-paginated issue-search endpoints.
+ * The query parameters of the Jira Software "enhanced" (JSIS) issue-search endpoints. These
+ * endpoints use cursor pagination and the same query parameters.
  *
- * Generic across the board backlog/issue/epic/sprint listings (and reused by
- * future software endpoints) — it carries no path-specific fields.
+ * The board backlog, board issue, epic, and sprint listings all use this type. It is also for use
+ * by future software endpoints. It has no property that only one path uses.
  */
 export interface ListSoftwareIssuesParams {
-  /** Opaque token returned by the previous page response. */
+  /** The opaque cursor that the response for the previous page returned. */
   readonly nextPageToken?: string;
-  /** Maximum number of issues to return per page. */
+  /** The maximum number of issues that the server returns for each page. */
   readonly maxResults?: number;
-  /** JQL fragment to further filter the issues. */
+  /** A JQL fragment that adds a filter on the issues. */
   readonly jql?: string;
   /**
-   * Field names to include on each returned issue. The `/rest/software/1.0`
-   * issue endpoints declare `fields` as `type: array`, so it is serialized as
-   * repeated `fields=a&fields=b` query parameters (not comma-joined) — B1049.
+   * The names of the fields to include in each issue that the server returns. In the spec,
+   * `fields` is `type: array` for the `/rest/software/1.0` issue endpoints. The SDK sends one
+   * query parameter for each value, `fields=a&fields=b`. It does not send one CSV value (B1049).
    */
   readonly fields?: readonly string[];
   /**
-   * IDs of issues to strongly reconcile (force fresh indexing for) before the
-   * search runs. Serialized as repeated `reconcileIssues` query parameters.
+   * The IDs of the issues to reconcile strongly before the search runs. This forces Jira to make a
+   * new index of these issues. The SDK sends one `reconcileIssues` query parameter for each ID.
    */
   readonly reconcileIssues?: readonly number[];
-  /** Expand options for additional issue detail. */
+  /** The expand options that add more information to the issues. */
   readonly expand?: string;
-  /** When false, disables server-side JQL query validation. */
+  /** If false, the server does not validate the JQL query. */
   readonly validateQuery?: boolean;
 }

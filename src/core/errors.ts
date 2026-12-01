@@ -1,6 +1,6 @@
-/** Base error for all Atlassian API client errors. */
+/** The base class for all the error classes of the SDK. */
 export class AtlassianError extends Error {
-  /** Machine-readable error code (e.g. 'HTTP_ERROR', 'TIMEOUT_ERROR'). */
+  /** The machine-readable error code (for example 'HTTP_ERROR' or 'TIMEOUT_ERROR'). */
   readonly code: string;
 
   constructor(message: string, code: string, options?: ErrorOptions) {
@@ -12,15 +12,14 @@ export class AtlassianError extends Error {
 
 /** HTTP error for non-2xx responses. */
 export class HttpError extends AtlassianError {
-  /** HTTP status code (e.g. 400, 500). */
+  /** The HTTP status code (for example 400 or 500). */
   readonly status: number;
-  /** Parsed response body, if any. */
+  /** The parsed response body, if there is one. */
   readonly responseBody?: unknown;
   /**
-   * Server-assigned request identifier captured from the error response
-   * headers (B011). Matches the value of `ApiResponse.requestId` that would
-   * have been set had the request succeeded. `undefined` when the server did
-   * not return a matching header.
+   * The request identifier that the server sends in a header of the error response (B011). It is
+   * the same as the value that `ApiResponse.requestId` has when the request succeeds. The value is
+   * `undefined` if the server did not return a matching header.
    */
   readonly requestId?: string;
 
@@ -40,10 +39,10 @@ export class HttpError extends AtlassianError {
   }
 
   /**
-   * Safe serialisation — omits `responseBody` to prevent raw API payloads
-   * (which may include internal tenant identifiers or auth details) from
-   * being sent to log aggregators via `JSON.stringify(error)`.
-   * `requestId` is included as it is non-secret and useful for log correlation.
+   * Serializes the error for safety: the result does not include `responseBody`. This prevents raw
+   * response bodies from going to log aggregators when a caller uses `JSON.stringify(error)`. Such
+   * a body can include internal tenant identifiers or authentication details. The result includes
+   * `requestId`, because it is not secret and it helps to find the logs of one request.
    */
   toJSON(): Record<string, unknown> {
     return {
@@ -57,9 +56,10 @@ export class HttpError extends AtlassianError {
 }
 
 /**
- * 401 Unauthorized error.
+ * The 401 Unauthorized error.
  *
- * Thrown when the API returns a 401 status code, indicating invalid or missing authentication credentials.
+ * The SDK throws this error when the API returns a 401 status code. This status code shows that the
+ * authentication credentials are incorrect or missing.
  *
  * @example
  * ```ts
@@ -92,9 +92,10 @@ export class AuthenticationError extends HttpError {
 }
 
 /**
- * 403 Forbidden error.
+ * The 403 Forbidden error.
  *
- * Thrown when the API returns a 403 status code, indicating the authenticated user lacks permissions for the requested resource.
+ * The SDK throws this error when the API returns a 403 status code. This status code shows that the
+ * authenticated user does not have permission for the requested item.
  */
 export class ForbiddenError extends HttpError {
   constructor(
@@ -109,9 +110,10 @@ export class ForbiddenError extends HttpError {
 }
 
 /**
- * 404 Not Found error.
+ * The 404 Not Found error.
  *
- * Thrown when the API returns a 404 status code, indicating the requested resource does not exist.
+ * The SDK throws this error when the API returns a 404 status code. This status code shows that the
+ * server cannot find the requested item.
  */
 export class NotFoundError extends HttpError {
   constructor(
@@ -133,13 +135,15 @@ export class NotFoundError extends HttpError {
 }
 
 /**
- * 429 Too Many Requests error.
+ * The 429 Too Many Requests error.
  *
- * Thrown when the API returns a 429 status code. The {@link retryAfter} field contains
- * the recommended wait time in seconds (from the Retry-After header).
+ * The SDK throws this error when the API returns a 429 status code. The {@link retryAfter} field
+ * has the recommended wait time in seconds, from the Retry-After header.
  */
 export class RateLimitError extends HttpError {
-  /** Seconds to wait before retrying, from the Retry-After header. */
+  /**
+   * The number of seconds to wait before you send the request again, from the Retry-After header.
+   */
   readonly retryAfter?: number;
 
   constructor(
@@ -163,12 +167,13 @@ export class RateLimitError extends HttpError {
 }
 
 /**
- * Timeout error (AbortController).
+ * The timeout error (AbortController).
  *
- * Thrown when a request exceeds the configured {@link ClientConfig.timeout}.
+ * The SDK throws this error when a request takes more time than the configured
+ * {@link ClientConfig.timeout}.
  */
 export class TimeoutError extends AtlassianError {
-  /** The configured timeout in milliseconds that was exceeded. */
+  /** The configured timeout in milliseconds. The request took more time than this. */
   readonly timeoutMs: number;
 
   constructor(timeoutMs: number, options?: ErrorOptions) {
@@ -179,18 +184,23 @@ export class TimeoutError extends AtlassianError {
 }
 
 /**
- * Network-level error (DNS failure, connection refused, etc.).
+ * The network error (for example a DNS lookup that fails, or a connection that the server refuses).
  *
- * Thrown when the underlying `fetch` call fails due to a network issue rather than an HTTP response.
+ * The SDK throws this error when the underlying `fetch` call fails because of a network problem,
+ * and not because of an HTTP response.
  */
 export class NetworkError extends AtlassianError {
   /**
-   * Whether {@link executeWithRetry} may send the request again. `false` when
-   * a retry cannot help (an expired TLS certificate, a closed dispatcher) or
-   * could duplicate a write (the socket died after the server had already
-   * answered a non-GET request with a success status, a non-GET request was
-   * sent in full and its response headers timed out, or the GET a non-GET was
-   * redirected to failed). Defaults to `true`.
+   * This property tells {@link executeWithRetry} if it can send the request again. The value is
+   * `false` if a retry cannot help or can duplicate a write request. A retry cannot help in these
+   * examples: an expired TLS certificate and a closed dispatcher. A retry can duplicate a write
+   * request in these examples:
+   * - The socket failed after the server answered a non-GET request with a success status.
+   * - The transport sent a non-GET request in full, and the transport did not receive the response
+   *   headers before the timeout.
+   * - The GET request after a redirect of a non-GET request failed.
+   *
+   * The default is `true`.
    */
   readonly retryable: boolean;
 
@@ -202,9 +212,10 @@ export class NetworkError extends AtlassianError {
 }
 
 /**
- * Validation error for invalid config or parameters.
+ * The validation error for an incorrect config or incorrect parameters.
  *
- * Thrown when config validation or resource methods receive invalid input.
+ * The SDK throws this error when the config validation finds incorrect input, or when a resource
+ * method gets incorrect input.
  */
 export class ValidationError extends AtlassianError {
   constructor(message: string, options?: ErrorOptions) {
@@ -214,11 +225,10 @@ export class ValidationError extends AtlassianError {
 }
 
 /**
- * Pagination safety error.
+ * The pagination safety error.
  *
- * Thrown by {@link paginateCursor} when the server returns the same `cursor`
- * value on consecutive responses, which would otherwise cause an infinite
- * request loop.
+ * {@link paginateCursor} throws this error when the server returns the same `cursor` value in
+ * responses that follow each other. Without this error, the requests go in an infinite loop.
  */
 export class PaginationError extends AtlassianError {
   constructor(message: string, options?: ErrorOptions) {
@@ -228,39 +238,38 @@ export class PaginationError extends AtlassianError {
 }
 
 /**
- * Response-too-large error (B026).
+ * The response-too-large error (B026).
  *
- * Thrown by the transport when a buffered response body exceeds the
- * configured {@link ClientConfig.maxResponseBytes}. Detection happens in two
- * places, both before the body is fully materialised in memory:
- * - a fast-fail on `content-length` when the header is present and exceeds
- *   the cap (no body bytes are read);
- * - a running stream-read tally that aborts mid-read when the byte total
- *   crosses the cap (handles chunked transfers, missing headers, and
- *   servers that lie about `content-length`).
+ * The SDK throws this error when a buffered response body is larger than the configured
+ * {@link ClientConfig.maxResponseBytes}. The transport finds this in 2 places, before the full body
+ * is in memory:
+ * - A fast-fail on `content-length`. If the header is there and is larger than the limit, the
+ *   transport does not read the body.
+ * - A count of the bytes while the transport reads the stream. The transport stops the read when
+ *   the total is larger than the limit. This works for chunked transfers, for missing headers, and
+ *   for servers that give an incorrect `content-length`.
  *
- * Applies to buffered response modes (`'json'`, `'arrayBuffer'`) on the
- * success path AND to the error path (`safeParseBody`), so a hostile or
- * misconfigured upstream that returns a multi-gigabyte 5xx body cannot
- * exhaust the Node heap. `responseType: 'stream'` is exempt — the caller
- * owns drain/abort, and applying the cap would defeat the purpose of
- * streaming.
+ * The limit applies to the buffered response modes (`'json'`, `'arrayBuffer'`) for a success
+ * response AND to the error response (`safeParseBody`). Thus a hostile or misconfigured upstream
+ * server that returns a 5xx body of many gigabytes cannot fill the Node heap. The limit does not
+ * apply to `responseType: 'stream'`. The caller owns the drain or the abort, and a limit is against
+ * the purpose of streaming.
  *
- * The {@link status} field carries the HTTP status of the response whose
- * body exceeded the cap. The transport always populates it (on both the
- * success and error paths) so callers can classify the originating
- * response — most usefully on the error path, where the alternative would
- * have been an `HttpError` with that status. It is typed as optional
- * because direct constructor callers may omit it.
+ * The {@link status} field has the HTTP status of the response. The body of this response is larger
+ * than the limit. The transport always sets it, for a success response and for an error response.
+ * Thus callers can find the response that caused the error. This is most useful for an error
+ * response. Without the limit, the transport throws an `HttpError` with that status for such a
+ * response. The type of the field is optional, because a caller that constructs this error directly
+ * does not have to give the status.
  */
 export class ResponseTooLargeError extends AtlassianError {
-  /** Configured cap in bytes that was exceeded. */
+  /** The configured limit in bytes. The response body was larger than this value. */
   readonly limitBytes: number;
   /**
-   * HTTP status of the response whose body exceeded the cap. The transport
-   * always sets this (success and error paths alike) by capturing
-   * `response.status` before reading any bytes. Typed as optional only so
-   * direct constructor callers (rare) may omit it.
+   * The HTTP status of the response. The body of this response is larger than the limit. The
+   * transport always sets it, for a success response and for an error response. It gets
+   * `response.status` before it reads the body. The type is optional only so that a caller that
+   * constructs this error directly (rare) does not have to give it.
    */
   readonly status?: number;
 
@@ -278,20 +287,23 @@ export class ResponseTooLargeError extends AtlassianError {
 }
 
 /**
- * Circuit breaker open error.
+ * The circuit breaker open error.
  *
- * Thrown by {@link createCircuitBreakerMiddleware} when a request is rejected
- * because (a) the breaker is in the OPEN state and the reset timeout has not
- * yet elapsed, or (b) a concurrent request arrives while a HALF_OPEN trial is
- * already in flight. In case (a), the `msUntilHalfOpen` field gives an
- * approximate wait time — after that the breaker will transition to HALF_OPEN
- * and admit a single trial request. In case (b), `msUntilHalfOpen` is `0`, and
- * the breaker admits no new request until the trial settles.
+ * {@link createCircuitBreakerMiddleware} throws this error when it rejects a request for one of
+ * these causes:
+ * - (a) The circuit breaker is in the OPEN state, and the reset timeout is not complete.
+ * - (b) A concurrent request arrives while a half-open trial is in progress.
  *
- * This error is intentionally NOT retried by {@link executeWithRetry} for two
- * reasons: (a) burning through retry attempts wastes quota before surfacing the
- * open state to the caller, and (b) if the reset timer elapses mid-retry-loop,
- * the first retry after timeout would consume the single HALF_OPEN trial.
+ * In case (a), the `msUntilHalfOpen` field gives an approximate wait time. After that time, the
+ * circuit breaker changes to the HALF_OPEN state and accepts one half-open trial. In case (b),
+ * `msUntilHalfOpen` is `0`, and the circuit breaker accepts no new request until the trial
+ * completes.
+ *
+ * {@link executeWithRetry} intentionally does NOT retry this error, for 2 reasons:
+ * - (a) If it retries, it uses the retry attempts and wastes quota before the caller sees the open
+ *   state.
+ * - (b) If the reset timer ends during the retry loop, the first retry attempt after the timeout
+ *   uses the one half-open trial.
  *
  * @example
  * ```ts
@@ -306,9 +318,9 @@ export class ResponseTooLargeError extends AtlassianError {
  */
 export class CircuitBreakerOpenError extends AtlassianError {
   /**
-   * Approximate milliseconds until the breaker may transition to HALF_OPEN and
-   * admit a trial request. `0` when a HALF_OPEN trial is in flight: the breaker
-   * rejects new requests until that trial settles.
+   * The approximate time in milliseconds until the circuit breaker can change to the HALF_OPEN
+   * state and accept a half-open trial. The value is `0` while a half-open trial is in progress.
+   * Until that trial completes, the circuit breaker rejects new requests.
    */
   readonly msUntilHalfOpen: number;
 
@@ -328,14 +340,13 @@ export class CircuitBreakerOpenError extends AtlassianError {
 }
 
 /**
- * Client-side token-bucket rate limiter exhausted error (B017).
+ * The error for an exhausted client-side token-bucket rate limiter (B017).
  *
- * Thrown by {@link createRateLimiterMiddleware} when `maxWaitMs` is configured
- * and the wait required to acquire the next available token would exceed that
- * limit. `maxWaitMs` bounds the per-acquisition wait, not an aggregate across
- * multiple requests. This is a **client-side** guard — it is entirely distinct from the
- * server-side {@link RateLimitError} (HTTP 429), which indicates the remote
- * Atlassian API rejected a request after it was dispatched.
+ * {@link createRateLimiterMiddleware} throws this error if `maxWaitMs` is configured and the wait
+ * to get the next available token is longer than that limit. `maxWaitMs` limits the wait for one
+ * token. It does not limit the total wait for many requests. This is a **client-side** protection.
+ * It is different from the server-side {@link RateLimitError} (HTTP 429). That error means that the
+ * remote Atlassian API rejected a request after the client sent it.
  *
  * @example
  * ```ts
@@ -360,17 +371,21 @@ export class RateLimiterExhaustedError extends AtlassianError {
 }
 
 /**
- * Create the appropriate {@link HttpError} subclass from an HTTP status code.
+ * Constructs an error of the correct {@link HttpError} subclass for an HTTP status code.
  *
- * Maps status codes to specific error classes: 401 → {@link AuthenticationError},
- * 403 → {@link ForbiddenError}, 404 → {@link NotFoundError}, 429 → {@link RateLimitError},
- * and all others → {@link HttpError}.
+ * The function maps status codes to error classes:
+ * - 401 → {@link AuthenticationError}
+ * - 403 → {@link ForbiddenError}
+ * - 404 → {@link NotFoundError}
+ * - 429 → {@link RateLimitError}
+ * - all other status codes → {@link HttpError}
  *
- * @param status - HTTP status code.
- * @param body - Parsed response body (used to extract error message).
- * @param retryAfterSeconds - Retry-After header value in seconds (for 429 responses).
- * @param requestId - Server-assigned request id captured from the error response headers (B011).
- * @returns An {@link HttpError} instance with the appropriate subclass for the status code.
+ * @param status - The HTTP status code.
+ * @param body - The parsed response body (the function gets the error message from it).
+ * @param retryAfterSeconds - The value of the Retry-After header in seconds (for 429 responses).
+ * @param requestId - The request identifier that the server sent in the headers of the error
+ *   response (B011).
+ * @returns An {@link HttpError} object of the correct subclass for the status code.
  */
 export function createHttpError(
   status: number,
@@ -402,9 +417,9 @@ export function createHttpError(
 }
 
 /**
- * Hard cap on the size of the assembled error message. Bounds the heap impact
- * of a hostile error response that returns thousands of `errorMessages` (B032)
- * and ensures the message remains usable in a single terminal scroll.
+ * The hard limit on the length of the assembled error message. It limits the effect on the heap of
+ * a hostile error response that returns thousands of `errorMessages` (B032). It also makes sure
+ * that the message is usable in one terminal scroll.
  */
 const MAX_ERROR_MESSAGE_LENGTH = 1024;
 const SEPARATOR = '; ';
@@ -456,19 +471,18 @@ function extractErrorMessageRaw(body: unknown): CappedString | undefined {
 }
 
 /**
- * Lazily yield every message an `ErrorCollection` body carries, in the order
- * Jira documents them: the top-level `errorMessages`, then the field-level
- * `errors` map rendered as `field: message`.
+ * Lazily yields each message that an `ErrorCollection` body has. The messages are in the sequence
+ * that the Jira documentation gives: first the top-level `errorMessages`, then the field-level
+ * `errors` map written as `field: message`.
  *
- * Non-string AND blank (whitespace-only) entries are skipped here, so a mixed
- * array like `['', 'Real error']` cannot assemble as "; Real error" with a
- * separator dangling off the blank entry.
+ * The function skips entries that are not strings, and entries that have only whitespace
+ * characters. Thus a mixed array such as `['', 'Real error']` does not give "; Real error", which
+ * has a separator for the empty entry.
  *
- * A GENERATOR rather than an array so `joinWithCap` can stop reading as soon as
- * its cap is reached. Materialising `Object.entries(...).map(...)` up front
- * would rebuild the very allocation pattern the cap exists to prevent (B032):
- * a hostile body with thousands of field errors would be fully expanded into
- * `field: message` strings before a single byte was capped.
+ * This is a GENERATOR and not an array, so that `joinWithCap` can stop when it reaches its limit.
+ * If the function built `Object.entries(...).map(...)` first, it repeats the memory allocation
+ * pattern that the limit must prevent (B032). A hostile body with thousands of field errors is then
+ * fully expanded into `field: message` strings before the limit applies.
  */
 function* jiraErrorParts(body: Record<string, unknown>): Generator<string> {
   if (Array.isArray(body.errorMessages)) {
@@ -491,18 +505,18 @@ function* jiraErrorParts(body: Record<string, unknown>): Generator<string> {
 }
 
 /**
- * Join string entries with `'; '` while enforcing a running length cap, so a
- * hostile response with thousands of `errorMessages` cannot allocate a
- * multi-megabyte intermediate before truncation (PR-review hardening of B032).
- * The returned `truncated` flag drives the outer `extractErrorMessage`
- * ellipsis so callers can still see at a glance that content was elided.
+ * Joins string entries with `'; '` and limits the length of the result while it joins. Thus a
+ * hostile response with thousands of `errorMessages` cannot use many megabytes of memory for a
+ * string before the function truncates it (PR-review hardening of B032). The `truncated` flag that
+ * the function returns controls the ellipsis in the outer `extractErrorMessage`. Thus callers can
+ * see that content was removed.
  *
- * Accepts an iterable so a generator can feed it lazily — the loop breaks as
- * soon as the cap is hit, so entries beyond it are never even produced.
+ * The function accepts an iterable, so a generator can give the entries lazily. The loop stops when
+ * the limit is reached. Thus the iterable never produces the entries after the limit.
  *
- * Entries are already narrowed to strings by {@link jiraErrorParts}, which is
- * where non-string values in a hostile body are dropped. Returns `undefined`
- * when the iterable yields nothing.
+ * {@link jiraErrorParts} narrows the entries to strings before this function gets them, and it
+ * drops the values that are not strings from a hostile body. The function returns `undefined` if
+ * the iterable yields nothing.
  */
 function joinWithCap(messages: Iterable<string>): CappedString | undefined {
   // Pull with an explicit iterator so the cap can PREEMPT the next `next()`

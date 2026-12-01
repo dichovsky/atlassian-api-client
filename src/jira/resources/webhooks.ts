@@ -3,9 +3,11 @@ import type { OffsetPaginatedResponse } from '../../core/pagination.js';
 import { validatePageSize } from '../../core/pagination.js';
 
 /**
- * A Jira webhook event name as defined in the spec (`Webhook.events` and `WebhookDetails.events`).
+ * The name of a Jira webhook event that the spec defines (`Webhook.events` and
+ * `WebhookDetails.events`).
  *
- * Spec enum values for both the `Webhook` response schema and the `WebhookDetails` request schema.
+ * The spec enum values for the `Webhook` response schema and for the `WebhookDetails` request
+ * schema.
  */
 export type WebhookEvent =
   | 'jira:issue_created'
@@ -30,35 +32,43 @@ export type WebhookEvent =
   | 'jira:version_deleted';
 
 /**
- * A page of failed webhook deliveries returned by `GET /rest/api/3/webhook/failed`.
+ * One page of failed webhook deliveries. `GET /rest/api/3/webhook/failed` returns it.
  *
- * Spec: `FailedWebhooks`. Cursor pagination via `next` (a full URL to the next
- * page); there is no `startAt`/`isLast`/`total`. `maxResults` is the page size.
+ * Spec: `FailedWebhooks`. The page uses cursor pagination with `next` (a full URL to the next
+ * page) as the cursor. There is no `startAt`, `isLast`, or `total`. `maxResults` is the page size.
  */
 export interface FailedWebhooks {
   readonly maxResults: number;
-  /** URL to the next page of results. Present only if the request returned at least one result. */
+  /**
+   * The URL to the next page of results. The response has this property only if the request
+   * returned one or more results.
+   */
   readonly next?: string;
   readonly values: FailedWebhook[];
 }
 
-/** A registered Jira webhook that fires on matching events. Spec: `Webhook`. */
+/** A registered Jira webhook that a matching event triggers. Spec: `Webhook`. */
 export interface Webhook {
   readonly id: number;
   readonly jqlFilter: string;
-  /** The URL that specifies where the webhooks are sent. Required per spec. */
+  /**
+   * The URL that specifies where Jira sends the webhooks. The spec makes this property necessary.
+   */
   readonly url: string;
   readonly fieldIdsFilter?: string[];
   readonly issuePropertyKeysFilter?: string[];
-  /** Jira events that trigger the webhook. Spec enum values enforced via `WebhookEvent`. */
+  /**
+   * The Jira events that trigger the webhook. The `WebhookEvent` type accepts only the spec enum
+   * values.
+   */
   readonly events: WebhookEvent[];
-  /** The date after which the webhook is no longer sent (milliseconds since epoch, int64). */
+  /** The date after which Jira no longer sends the webhook (milliseconds since epoch, int64). */
   readonly expirationDate?: number;
 }
 
 /**
- * Response returned by `PUT /rest/api/3/webhook/refresh`.
- * Contains the new expiration timestamp for the refreshed webhooks.
+ * The response of `PUT /rest/api/3/webhook/refresh`.
+ * It contains the new expiration timestamp for the refreshed webhooks.
  *
  * Spec: `WebhooksExpirationDate`.
  */
@@ -71,37 +81,40 @@ export interface WebhookRegistration {
   readonly jqlFilter: string;
   readonly fieldIdsFilter?: string[];
   readonly issuePropertyKeysFilter?: string[];
-  /** Jira events that trigger the webhook. Spec enum values enforced via `WebhookEvent`. */
+  /**
+   * The Jira events that trigger the webhook. The `WebhookEvent` type accepts only the spec enum
+   * values.
+   */
   readonly events: WebhookEvent[];
 }
 
 /**
- * Result of one webhook registration (spec `RegisteredWebhook`): the new
- * webhook's ID, or the errors explaining why it was not registered.
+ * The result of one webhook registration (spec `RegisteredWebhook`). It contains the ID of the new
+ * webhook, or the errors that give the reasons why the webhook was not registered.
  */
 export interface WebhookRegistrationResult {
   readonly createdWebhookId?: number;
   readonly errors?: string[];
 }
 
-/** Request body for registering one or more Jira webhooks at a URL. */
+/** The request body to register one or more Jira webhooks at a URL. */
 export interface RegisterWebhookData {
   readonly url: string;
   readonly webhooks: WebhookRegistration[];
 }
 
-/** Response returned after registering webhooks, listing per-registration results. */
+/** The response to a request that registers webhooks. It lists the result of each registration. */
 export interface RegisteredWebhooks {
   readonly webhookRegistrationResult: WebhookRegistrationResult[];
 }
 
-/** Query parameters for listing registered Jira webhooks. */
+/** The query parameters to get one page of the registered Jira webhooks. */
 export interface ListWebhooksParams {
   readonly startAt?: number;
   readonly maxResults?: number;
 }
 
-/** A single failed webhook delivery as returned by GET /rest/api/3/webhook/failed. */
+/** One failed webhook delivery. GET /rest/api/3/webhook/failed returns it. */
 export interface FailedWebhook {
   /** The webhook ID. */
   readonly id: string;
@@ -109,13 +122,18 @@ export interface FailedWebhook {
   readonly body?: string;
   /** The URL of the webhook. */
   readonly url: string;
-  /** The time the webhook was added to the list of failed webhooks (milliseconds since epoch). */
+  /**
+   * The time when the webhook was added to the list of failed webhooks (milliseconds since epoch).
+   */
   readonly failureTime: number;
 }
 
 export interface ListFailedWebhooksParams {
   readonly maxResults?: number;
-  /** Only webhooks with a failure time after this timestamp (milliseconds since epoch) are returned. */
+  /**
+   * The server returns only the webhooks that have a failure time after this timestamp
+   * (milliseconds since epoch).
+   */
   readonly after?: number;
 }
 
@@ -125,7 +143,7 @@ export class WebhooksResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** List registered webhooks (paginated). */
+  /** Gets one page of the registered webhooks. This method uses offset pagination. */
   async list(params?: ListWebhooksParams): Promise<OffsetPaginatedResponse<Webhook>> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
     const query: Record<string, string | number | boolean | undefined> = {};
@@ -142,7 +160,7 @@ export class WebhooksResource {
     return response.data;
   }
 
-  /** Register dynamic webhooks. */
+  /** Registers dynamic webhooks. */
   async register(data: RegisterWebhookData): Promise<RegisteredWebhooks> {
     const response = await this.transport.request<RegisteredWebhooks>({
       method: 'POST',
@@ -152,7 +170,7 @@ export class WebhooksResource {
     return response.data;
   }
 
-  /** Delete webhooks by IDs. */
+  /** Deletes the webhooks that have the specified IDs. */
   async delete(webhookIds: number[]): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',
@@ -161,7 +179,10 @@ export class WebhooksResource {
     });
   }
 
-  /** Extend the life of webhooks by refreshing them. Returns the new expiration date. */
+  /**
+   * Refreshes the specified webhooks to extend their life. The method returns the new expiration
+   * date.
+   */
   async refresh(webhookIds: number[]): Promise<WebhooksExpirationDate> {
     const response = await this.transport.request<WebhooksExpirationDate>({
       method: 'PUT',
@@ -172,7 +193,7 @@ export class WebhooksResource {
   }
 
   /**
-   * List failed webhook deliveries (paginated by timestamp cursor).
+   * Gets one page of the failed webhook deliveries. The cursor is a timestamp.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -191,11 +212,13 @@ export class WebhooksResource {
   }
 
   /**
-   * Iterate over all failed webhook deliveries, optionally filtering by timestamp.
+   * Gets each failed webhook delivery from all the pages. You can filter the deliveries by
+   * timestamp.
    *
-   * Pagination uses Atlassian's `after` filter (strictly greater than `failureTime`).
-   * If multiple failures share the same `failureTime` across a page boundary, the
-   * second occurrence may be skipped — this is server-side semantics, not a client bug.
+   * Pagination uses the `after` filter of Atlassian. The filter returns only the webhooks that have
+   * a `failureTime` after the value of the filter. If the last failure on a page and the next
+   * failure have the same `failureTime`, the generator possibly does not return the next failure.
+   * The filter of the server causes this. It is not a bug in the client.
    *
    * @experimental Atlassian marks this operation as experimental.
    */

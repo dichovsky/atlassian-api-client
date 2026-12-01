@@ -1,14 +1,17 @@
 import type { Transport } from '../../core/types.js';
 import { validatePageSize } from '../../core/pagination.js';
 
-/** A single field change within an audit record. Spec: `ChangedValueBean` (no required array). */
+/** One field change in an audit record. Spec: `ChangedValueBean` (it has no required array). */
 export interface AuditRecordChangedValue {
   readonly fieldName?: string;
   readonly changedFrom?: string;
   readonly changedTo?: string;
 }
 
-/** Object associated with an audit record (e.g. the affected issue or project). Spec: `AssociatedItemBean` (no required array). */
+/**
+ * An object that is related to an audit record, for example the affected issue or project. Spec:
+ * `AssociatedItemBean` (it has no required array).
+ */
 export interface AuditRecordAssociatedItem {
   readonly id?: string;
   readonly name?: string;
@@ -17,7 +20,7 @@ export interface AuditRecordAssociatedItem {
   readonly parentName?: string;
 }
 
-/** A single Jira audit log record. Spec: `AuditRecordBean` (no required array). */
+/** One Jira audit log record. Spec: `AuditRecordBean` (it has no required array). */
 export interface AuditRecord {
   readonly id?: number;
   readonly summary?: string;
@@ -32,7 +35,7 @@ export interface AuditRecord {
   readonly associatedItems?: AuditRecordAssociatedItem[];
 }
 
-/** Paginated response shape from GET /rest/api/3/auditing/record. */
+/** The paginated response of GET /rest/api/3/auditing/record. */
 export interface AuditRecordsResponse {
   readonly offset: number;
   readonly limit: number;
@@ -40,28 +43,34 @@ export interface AuditRecordsResponse {
   readonly records: AuditRecord[];
 }
 
-/** Parameters for listing audit records. */
+/** The parameters to get a list of audit records. */
 export interface ListAuditRecordsParams {
-  /** Pagination offset. */
+  /** The offset for pagination. */
   readonly offset?: number;
-  /** Maximum records to return per page (1–1000). */
+  /** The maximum number of records that the server returns on each page (1–1000). */
   readonly limit?: number;
-  /** Filter by text (matched against summary, description, category, and other audit fields). */
+  /**
+   * A text filter. The server matches the text against the summary, the description, the
+   * category, and other audit fields.
+   */
   readonly filter?: string;
-  /** ISO-8601 datetime — return records created from this date. */
+  /** An ISO-8601 datetime. The server returns the records that were created from this date. */
   readonly from?: string;
-  /** ISO-8601 datetime — return records created until this date. */
+  /** An ISO-8601 datetime. The server returns the records that were created until this date. */
   readonly to?: string;
 }
 
-/** Jira Auditing resource — GET /rest/api/3/auditing/record. */
+/** The Jira Auditing resource. It uses GET /rest/api/3/auditing/record. */
 export class AuditingResource {
   constructor(
     private readonly transport: Transport,
     private readonly baseUrl: string,
   ) {}
 
-  /** List audit records with optional filtering and offset-based pagination. */
+  /**
+   * Gets one page of the audit records. The caller can use optional filters. The method uses offset
+   * pagination.
+   */
   async list(params?: ListAuditRecordsParams): Promise<AuditRecordsResponse> {
     if (params?.limit !== undefined) validatePageSize(params.limit, 'limit');
 
@@ -80,7 +89,7 @@ export class AuditingResource {
     return response.data;
   }
 
-  /** Iterate over all audit records, fetching pages automatically. */
+  /** Gets each audit record from all the pages. The generator gets the pages automatically. */
   async *listAll(params?: Omit<ListAuditRecordsParams, 'offset'>): AsyncGenerator<AuditRecord> {
     const pageSize = params?.limit ?? 1000;
     validatePageSize(pageSize, 'limit');

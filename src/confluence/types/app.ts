@@ -1,25 +1,25 @@
 /**
- * Confluence app property. Returned by the v2 `/app/properties` endpoints.
- * `value` is whatever JSON the app stored — could be a string, number, boolean,
- * array, or arbitrary object.
+ * A Confluence app property. The v2 `/app/properties` endpoints return it.
+ * The `value` is the JSON that the app put in the property. It can be a string, a number,
+ * a Boolean, an array, or an object.
  */
 export interface AppProperty {
   readonly key: string;
   readonly value: unknown;
 }
 
-/** Parameters for listing app properties (cursor-paginated). */
+/** The parameters of the request that gets one page of app properties (cursor pagination). */
 export interface ListAppPropertiesParams {
   readonly limit?: number;
   readonly cursor?: string;
 }
 
 /**
- * Body for creating or updating an app property.
+ * The body of a request that creates or updates an app property.
  *
- * The Confluence v2 PUT endpoint accepts the raw JSON value as the request
- * body; we wrap it in `{ value }` so the resource API stays self-documenting
- * (the caller knows the wrapper is local, not on the wire).
+ * The Confluence v2 PUT endpoint accepts the raw JSON value as the request body.
+ * This type puts the value in `{ value }`, so that the resource API describes itself.
+ * The wrapper is local. The request body does not contain it.
  */
 export interface UpsertAppPropertyData {
   readonly value: unknown;

@@ -8,12 +8,18 @@ export interface BulkIssueUpdate {
   readonly update?: Record<string, unknown[]>;
 }
 
-/** Spec: CreatedIssue — id/key/self plus optional transition/watchers nested responses. */
+/**
+ * Spec: CreatedIssue. The properties are id, key, and self, and the optional nested responses
+ * transition and watchers.
+ */
 export interface BulkCreatedIssue {
   readonly id: string;
   readonly key: string;
   readonly self: string;
-  /** Response code and messages related to any requested transition (spec: NestedResponse). */
+  /**
+   * The response code and the messages for a transition that the caller requested (spec:
+   * NestedResponse).
+   */
   readonly transition?: {
     readonly status?: number;
     readonly errorCollection?: {
@@ -21,7 +27,10 @@ export interface BulkCreatedIssue {
       readonly errors?: Record<string, string>;
     };
   };
-  /** Response code and messages related to any requested watchers (spec: NestedResponse). */
+  /**
+   * The response code and the messages for watchers that the caller requested (spec:
+   * NestedResponse).
+   */
   readonly watchers?: {
     readonly status?: number;
     readonly errorCollection?: {
@@ -45,27 +54,30 @@ export interface BulkIssueError {
   readonly failedElementNumber?: number;
 }
 
-/** Request body for bulk-creating multiple Jira issues in a single call. */
+/** The request body to create multiple Jira issues in bulk with one request. */
 export interface BulkCreateIssueData {
   readonly issueUpdates: BulkIssueUpdate[];
 }
 
-/** Response from the bulk issue creation endpoint listing created issues and any per-issue errors. */
+/**
+ * The response of the bulk issue creation endpoint. It lists the created issues and the errors
+ * of each issue, if there are errors.
+ */
 export interface BulkCreatedIssues {
   readonly issues: BulkCreatedIssue[];
   readonly errors?: BulkIssueError[];
 }
 
 /**
- * Request body for bulk-setting a property value on multiple Jira issues.
+ * The request body to set a property value on multiple Jira issues in bulk.
  * Spec: BulkIssuePropertyUpdateRequest
  */
 export interface BulkSetIssuePropertyData {
   readonly value: unknown;
-  /** EXPERIMENTAL. Jira expression to calculate the value of the property. */
+  /** EXPERIMENTAL. A Jira expression that calculates the value of the property. */
   readonly expression?: string;
   readonly filter?: {
-    /** List of issues to perform the bulk operation on (spec: int64). */
+    /** The list of issues that the bulk operation applies to (spec: int64). */
     readonly entityIds?: number[];
     readonly currentValue?: unknown;
     readonly hasProperty?: boolean;
@@ -73,15 +85,21 @@ export interface BulkSetIssuePropertyData {
 }
 
 /**
- * Filter for bulk-deleting a property from multiple Jira issues. The request
- * body IS this filter (spec: IssueFilterForBulkPropertyDelete, top-level
- * `entityIds` / `currentValue` only). Both criteria are ANDed; with neither,
- * every issue the caller can edit loses the property.
+ * The filter to delete a property from multiple Jira issues in bulk. The request body IS this
+ * filter (spec: IssueFilterForBulkPropertyDelete, with only the top-level `entityIds` and
+ * `currentValue`). Jira combines the two criteria with AND. If the caller gives no criterion, Jira
+ * deletes the property from all the issues that the caller can edit.
  */
 export interface BulkDeleteIssuePropertyData {
-  /** Only these issues are eligible (numeric issue IDs; spec: int64). */
+  /**
+   * Jira deletes the property only from these issues. The values are numeric issue IDs (spec:
+   * int64).
+   */
   readonly entityIds?: number[];
-  /** Only issues whose property currently has this value are eligible. */
+  /**
+   * Jira deletes the property only from the issues in which the property has this value at this
+   * time.
+   */
   readonly currentValue?: unknown;
   /**
    * @deprecated The 4.0.0 shape. Jira does not accept a nested `filter`, so
@@ -89,24 +107,26 @@ export interface BulkDeleteIssuePropertyData {
    * `currentValue` directly; combining `filter` with them is rejected.
    */
   readonly filter?: {
-    /** List of issues to perform the bulk delete operation on (spec: int64). */
+    /** The list of issues that the bulk delete operation applies to (spec: int64). */
     readonly entityIds?: number[];
     readonly currentValue?: unknown;
   };
 }
 
-/** Options for {@link BulkResource.setPropertyBulk} and {@link BulkResource.deletePropertyBulk}. */
+/**
+ * The options for {@link BulkResource.setPropertyBulk} and
+ * {@link BulkResource.deletePropertyBulk}.
+ */
 export interface BulkIssuePropertyOptions {
-  /** Resolve the async task's progress instead of discarding it. */
+  /** If true, the method returns the progress of the asynchronous task and does not discard it. */
   readonly returnTask?: boolean;
 }
 
 /**
- * Async task identifier returned by every bulk POST endpoint (B345, B347,
- * B348, B350, B351, B352). Callers poll
- * `GET /rest/api/3/bulk/queue/{taskId}` (B353) until `status` is COMPLETE
- * or FAILED — polling is intentionally NOT auto-driven inside the POST
- * methods so the caller controls the cadence/timeout.
+ * The ID of the asynchronous task that all the bulk POST endpoints return (B345, B347, B348, B350,
+ * B351, B352). Callers send `GET /rest/api/3/bulk/queue/{taskId}` (B353) again and again until
+ * `status` is COMPLETE or FAILED. The POST methods do NOT do this automatically, so that the
+ * caller can control the interval and the timeout.
  */
 export interface SubmittedBulkOperation {
   readonly taskId: string;
@@ -136,7 +156,9 @@ export interface BulkEditableField {
   readonly description?: string;
   readonly isRequired?: boolean;
   readonly searchUrl?: string;
-  /** Supported actions on multi-select fields. Spec enum: ADD | REMOVE | REPLACE | REMOVE_ALL */
+  /**
+   * The supported actions for multi-select fields. Spec enum: ADD | REMOVE | REPLACE | REMOVE_ALL
+   */
   readonly multiSelectFieldOptions?: ('ADD' | 'REMOVE' | 'REPLACE' | 'REMOVE_ALL')[];
   readonly fieldOptions?: unknown[];
   readonly unavailableMessage?: string;
@@ -145,9 +167,9 @@ export interface BulkEditableField {
 /** Spec: BulkEditGetFields */
 export interface BulkEditableFieldsResponse {
   readonly fields: BulkEditableField[];
-  /** Cursor for the end of this page (use as endingBefore for the previous page). */
+  /** The cursor for the end of this page. Use it as endingBefore for the previous page. */
   readonly endingBefore?: string;
-  /** Cursor for the start of the next page (use as startingAfter). */
+  /** The cursor for the start of the next page. Use it as startingAfter. */
   readonly startingAfter?: string;
 }
 
@@ -174,9 +196,9 @@ export interface BulkMoveIssuesInput {
 
 export interface BulkGetTransitionsParams {
   readonly issueIdsOrKeys: string;
-  /** Cursor for backward pagination. */
+  /** The cursor for pagination back to the previous pages. */
   readonly endingBefore?: string;
-  /** Cursor for forward pagination. */
+  /** The cursor for forward pagination. */
   readonly startingAfter?: string;
 }
 
@@ -205,9 +227,9 @@ export interface BulkAvailableTransitionsForIssues {
 /** Spec: BulkTransitionGetAvailableTransitions */
 export interface BulkAvailableTransitionsResponse {
   readonly availableTransitions: BulkAvailableTransitionsForIssues[];
-  /** Cursor for the end of this page. */
+  /** The cursor for the end of this page. */
   readonly endingBefore?: string;
-  /** Cursor for the start of the next page. */
+  /** The cursor for the start of the next page. */
   readonly startingAfter?: string;
 }
 
@@ -231,7 +253,7 @@ export interface BulkWatchIssuesInput {
 
 // ── B353: GET /rest/api/3/bulk/queue/{taskId} ──────────────────────────────
 
-/** Spec: BulkOperationProgress — submittedBy references the full User schema. */
+/** Spec: BulkOperationProgress. The submittedBy property refers to the full User schema. */
 export interface BulkOperationSubmittedBy {
   readonly accountId?: string;
   readonly accountType?: string;
@@ -256,24 +278,27 @@ export interface BulkOperationProgress {
     | 'CANCELLED'
     | 'DEAD'
     | string;
-  /** Progress of the task as a percentage (spec: int64). */
+  /** The progress of the task as a percentage (spec: int64). */
   readonly progressPercent: number;
-  /** The number of issues that the bulk operation was attempted on (spec: int32). */
+  /**
+   * The number of issues for which the server made an attempt at the bulk operation (spec: int32).
+   */
   readonly totalIssueCount: number;
-  /** The number of issues that are either invalid or inaccessible (spec: int32). */
+  /** The number of issues that are invalid or cannot be accessed (spec: int32). */
   readonly invalidOrInaccessibleIssueCount: number;
-  /** Issue IDs for which the operation was successful (spec: int64 items). */
+  /** The IDs of the issues for which the operation was successful (spec: int64 items). */
   readonly processedAccessibleIssues: number[];
   /**
-   * Map of issue IDs for which the operation failed to their error reason strings.
+   * A map. Each key is the ID of an issue for which the operation failed. Each value is an
+   * array of strings that give the cause of the error for that issue.
    * Spec: additionalProperties: { type: array, items: { type: string } }
    */
   readonly failedAccessibleIssues?: Record<string, string[]>;
-  /** Timestamp of when the task was submitted (spec: date-time string). */
+  /** The time when the task was submitted (spec: date-time string). */
   readonly created: string;
-  /** Timestamp of when the task was started (spec: date-time string). */
+  /** The time when the task started (spec: date-time string). */
   readonly started: string;
-  /** Timestamp of when the task progress was last updated (spec: date-time string). */
+  /** The time when the server last updated the progress of the task (spec: date-time string). */
   readonly updated: string;
   readonly submittedBy: BulkOperationSubmittedBy;
 }
@@ -282,7 +307,7 @@ export interface BulkOperationProgress {
 // Each DevOps integration API returns a different envelope shape; we model
 // them individually per spec (B952, B956, B961, B967, B971, B980, B989, B993).
 
-/** Shared error message shape used across DevOps bulk responses. */
+/** The error message shape that different DevOps bulk responses use. */
 export interface DevopsBulkErrorMessage {
   readonly message: string;
   readonly errorTraceId?: string;
@@ -340,12 +365,14 @@ export interface DevopsDevinfoEntityIds {
 
 export interface SubmitDevInfoResponse {
   /**
-   * IDs of devinfo entities accepted, grouped by repository ID.
+   * The IDs of the devinfo entities that the server accepted. The keys of the map are repository
+   * IDs.
    * Spec: object map of { repositoryId → EntityIds }
    */
   readonly acceptedDevinfoEntities?: Record<string, DevopsDevinfoEntityIds>;
   /**
-   * IDs of devinfo entities that failed submission, grouped by repository ID.
+   * The IDs of the devinfo entities for which the submission failed. The keys of the map are
+   * repository IDs.
    * Spec: object map of { repositoryId → RepositoryErrors }
    */
   readonly failedDevinfoEntities?: Record<string, unknown>;
@@ -423,11 +450,11 @@ export interface DevopsBulkSubmitResponse {
 }
 
 /**
- * Extra base URLs accepted alongside the v3 `baseUrl`. Each maps 1:1 to
- * one of the DevOps integration APIs that exposes a POST `/bulk` ingest
- * endpoint (B952, B956, B961, B967, B971, B980, B989, B993). They're
- * injected from `JiraClient` so the resource stays transport-agnostic
- * and the prefixes live in a single place.
+ * More base URLs that the resource accepts together with the v3 `baseUrl`. There is a 1:1
+ * relation between these URLs and the DevOps integration APIs that have a POST `/bulk` endpoint
+ * that receives data (B952, B956, B961, B967, B971, B980, B989, B993). `JiraClient` gives these
+ * URLs to the resource, so the resource stays transport-agnostic, and all the prefixes are in one
+ * location.
  */
 export interface BulkResourceBaseUrls {
   readonly builds: string;
@@ -447,7 +474,7 @@ export class BulkResource {
     private readonly devopsBaseUrls?: BulkResourceBaseUrls,
   ) {}
 
-  /** Bulk create issues. */
+  /** Creates issues in bulk. */
   async createBulk(data: BulkCreateIssueData): Promise<BulkCreatedIssues> {
     const response = await this.transport.request<BulkCreatedIssues>({
       method: 'POST',
@@ -457,20 +484,21 @@ export class BulkResource {
     return response.data;
   }
 
-  /** Set a property on a bulk set of issues. */
+  /** Sets a property on a set of issues in bulk. */
   setPropertyBulk(
     propertyKey: string,
     data: BulkSetIssuePropertyData,
     options?: BulkIssuePropertyOptions & { readonly returnTask?: false },
   ): Promise<void>;
   /**
-   * Set a property on a bulk set of issues. Jira runs this as an async task
-   * and answers `303 See Other` to `GET /rest/api/3/task/{taskId}`, which the
-   * transport follows; with `returnTask: true` this resolves that task's
-   * progress (poll it with `TaskResource.get`), otherwise `undefined`. If Jira
-   * answers without a body (the spec declares only the 303) the call resolves
-   * `undefined` even with `returnTask: true`. An empty `filter.entityIds` is
-   * refused with a `ValidationError` before the request.
+   * Sets a property on a set of issues in bulk. Jira runs this request as an asynchronous task.
+   * Jira sends the response `303 See Other`. This response redirects to
+   * `GET /rest/api/3/task/{taskId}`, and the transport follows the redirect. The method returns
+   * the progress of that task only with `returnTask: true`. The caller can monitor the task with
+   * `TaskResource.get`. In all other cases the method returns `undefined`. If Jira sends a
+   * response that has no response body (the spec has only the 303), the method returns
+   * `undefined` also with `returnTask: true`. The method throws a `ValidationError` before it
+   * sends the request if `filter.entityIds` is empty.
    */
   setPropertyBulk(
     propertyKey: string,
@@ -495,18 +523,18 @@ export class BulkResource {
     return options?.returnTask === true ? response.data : undefined;
   }
 
-  /** Delete a property from a bulk set of issues. */
+  /** Deletes a property from a set of issues in bulk. */
   deletePropertyBulk(
     propertyKey: string,
     data: BulkDeleteIssuePropertyData,
     options?: BulkIssuePropertyOptions & { readonly returnTask?: false },
   ): Promise<void>;
   /**
-   * Delete a property from a bulk set of issues. Async like
-   * {@link setPropertyBulk}: `returnTask: true` resolves the task progress
-   * (`undefined` if Jira answers without a body). An empty `entityIds` is
-   * refused with a `ValidationError` before the request.
-   * Spec: requestBody.required = true — body is required (not optional).
+   * Deletes a property from a set of issues in bulk. Jira runs this request as an asynchronous
+   * task, as it does for {@link setPropertyBulk}. With `returnTask: true`, the method returns the
+   * progress of the task, or `undefined` if Jira sends a response that has no response body. The
+   * method throws a `ValidationError` before it sends the request if `entityIds` is empty.
+   * Spec: requestBody.required = true — the body is required (not optional).
    */
   deletePropertyBulk(
     propertyKey: string,
@@ -544,9 +572,9 @@ export class BulkResource {
   // ── B345 ────────────────────────────────────────────────────────────────
 
   /**
-   * Submit a bulk issue delete request.
+   * Submits a bulk issue delete request.
    * POST /rest/api/3/bulk/issues/delete
-   * Returns a `taskId`; poll with `getBulkOperationStatus(taskId)`.
+   * Returns a `taskId`. The caller can monitor the task with `getBulkOperationStatus(taskId)`.
    */
   async deleteIssuesBulk(data: BulkDeleteIssuesInput): Promise<SubmittedBulkOperation> {
     const response = await this.transport.request<SubmittedBulkOperation>({
@@ -560,7 +588,7 @@ export class BulkResource {
   // ── B346 ────────────────────────────────────────────────────────────────
 
   /**
-   * List fields available for bulk edit, given a set of issues.
+   * Gets one page of the fields that are available for bulk edit of a set of issues.
    * GET /rest/api/3/bulk/issues/fields
    */
   async getIssueFieldsBulk(params: BulkGetIssueFieldsParams): Promise<BulkEditableFieldsResponse> {
@@ -579,9 +607,9 @@ export class BulkResource {
   // ── B347 ────────────────────────────────────────────────────────────────
 
   /**
-   * Submit a bulk issue field-edit request.
+   * Submits a bulk issue field-edit request.
    * POST /rest/api/3/bulk/issues/fields
-   * Returns a `taskId`; poll with `getBulkOperationStatus(taskId)`.
+   * Returns a `taskId`. The caller can monitor the task with `getBulkOperationStatus(taskId)`.
    */
   async editIssueFieldsBulk(data: BulkEditIssueFieldsInput): Promise<SubmittedBulkOperation> {
     const response = await this.transport.request<SubmittedBulkOperation>({
@@ -595,9 +623,9 @@ export class BulkResource {
   // ── B348 ────────────────────────────────────────────────────────────────
 
   /**
-   * Submit a bulk issue move request.
+   * Submits a bulk issue move request.
    * POST /rest/api/3/bulk/issues/move
-   * Returns a `taskId`; poll with `getBulkOperationStatus(taskId)`.
+   * Returns a `taskId`. The caller can monitor the task with `getBulkOperationStatus(taskId)`.
    */
   async moveIssuesBulk(data: BulkMoveIssuesInput): Promise<SubmittedBulkOperation> {
     const response = await this.transport.request<SubmittedBulkOperation>({
@@ -611,7 +639,7 @@ export class BulkResource {
   // ── B349 ────────────────────────────────────────────────────────────────
 
   /**
-   * List available transitions for a bulk set of issues.
+   * Gets one page of the transitions that are available for a set of issues in bulk.
    * GET /rest/api/3/bulk/issues/transition
    */
   async getAvailableTransitionsBulk(
@@ -631,9 +659,9 @@ export class BulkResource {
   // ── B350 ────────────────────────────────────────────────────────────────
 
   /**
-   * Submit a bulk issue status transition request.
+   * Submits a bulk issue status transition request.
    * POST /rest/api/3/bulk/issues/transition
-   * Returns a `taskId`; poll with `getBulkOperationStatus(taskId)`.
+   * Returns a `taskId`. The caller can monitor the task with `getBulkOperationStatus(taskId)`.
    */
   async transitionIssuesBulk(data: BulkTransitionIssuesInput): Promise<SubmittedBulkOperation> {
     const response = await this.transport.request<SubmittedBulkOperation>({
@@ -647,9 +675,9 @@ export class BulkResource {
   // ── B351 ────────────────────────────────────────────────────────────────
 
   /**
-   * Submit a bulk issue unwatch request.
+   * Submits a bulk issue unwatch request.
    * POST /rest/api/3/bulk/issues/unwatch
-   * Returns a `taskId`; poll with `getBulkOperationStatus(taskId)`.
+   * Returns a `taskId`. The caller can monitor the task with `getBulkOperationStatus(taskId)`.
    */
   async unwatchIssuesBulk(data: BulkWatchIssuesInput): Promise<SubmittedBulkOperation> {
     const response = await this.transport.request<SubmittedBulkOperation>({
@@ -663,9 +691,9 @@ export class BulkResource {
   // ── B352 ────────────────────────────────────────────────────────────────
 
   /**
-   * Submit a bulk issue watch request.
+   * Submits a bulk issue watch request.
    * POST /rest/api/3/bulk/issues/watch
-   * Returns a `taskId`; poll with `getBulkOperationStatus(taskId)`.
+   * Returns a `taskId`. The caller can monitor the task with `getBulkOperationStatus(taskId)`.
    */
   async watchIssuesBulk(data: BulkWatchIssuesInput): Promise<SubmittedBulkOperation> {
     const response = await this.transport.request<SubmittedBulkOperation>({
@@ -679,7 +707,7 @@ export class BulkResource {
   // ── B353 ────────────────────────────────────────────────────────────────
 
   /**
-   * Get the progress of a previously submitted bulk operation.
+   * Gets the progress of a bulk operation that the caller submitted before.
    * GET /rest/api/3/bulk/queue/{taskId}
    */
   async getBulkOperationStatus(taskId: string): Promise<BulkOperationProgress> {
@@ -697,7 +725,7 @@ export class BulkResource {
 
   // ── B952 ────────────────────────────────────────────────────────────────
 
-  /** Submit builds in bulk. POST /rest/builds/0.1/bulk */
+  /** Submits builds in bulk. POST /rest/builds/0.1/bulk */
   async submitBuilds(data: unknown): Promise<SubmitBuildsResponse> {
     const response = await this.transport.request<SubmitBuildsResponse>({
       method: 'POST',
@@ -709,7 +737,7 @@ export class BulkResource {
 
   // ── B956 ────────────────────────────────────────────────────────────────
 
-  /** Submit deployments in bulk. POST /rest/deployments/0.1/bulk */
+  /** Submits deployments in bulk. POST /rest/deployments/0.1/bulk */
   async submitDeployments(data: unknown): Promise<SubmitDeploymentsResponse> {
     const response = await this.transport.request<SubmitDeploymentsResponse>({
       method: 'POST',
@@ -721,7 +749,7 @@ export class BulkResource {
 
   // ── B961 ────────────────────────────────────────────────────────────────
 
-  /** Submit development information in bulk. POST /rest/devinfo/0.10/bulk */
+  /** Submits development information in bulk. POST /rest/devinfo/0.10/bulk */
   async submitDevInfo(data: unknown): Promise<SubmitDevInfoResponse> {
     const response = await this.transport.request<SubmitDevInfoResponse>({
       method: 'POST',
@@ -733,7 +761,7 @@ export class BulkResource {
 
   // ── B967 ────────────────────────────────────────────────────────────────
 
-  /** Submit DevOps components in bulk. POST /rest/devopscomponents/1.0/bulk */
+  /** Submits DevOps components in bulk. POST /rest/devopscomponents/1.0/bulk */
   async submitDevopsComponents(data: unknown): Promise<SubmitDevopsComponentsResponse> {
     const response = await this.transport.request<SubmitDevopsComponentsResponse>({
       method: 'POST',
@@ -746,9 +774,9 @@ export class BulkResource {
   // ── B971 ────────────────────────────────────────────────────────────────
 
   /**
-   * Submit feature flags in bulk. Uses the tenant
-   * `/rest/featureflags/0.1/bulk` route, or the system-to-system OAuth proxy
-   * `/jira/featureflags/0.1/cloud/{cloudId}/bulk` route when configured.
+   * Submits feature flags in bulk. The method uses the tenant route `/rest/featureflags/0.1/bulk`,
+   * or the route `/jira/featureflags/0.1/cloud/{cloudId}/bulk` of the system-to-system OAuth proxy
+   * if the client has this proxy configuration.
    */
   async submitFeatureFlags(data: unknown): Promise<SubmitFeatureFlagsResponse> {
     const response = await this.transport.request<SubmitFeatureFlagsResponse>({
@@ -761,7 +789,7 @@ export class BulkResource {
 
   // ── B980 ────────────────────────────────────────────────────────────────
 
-  /** Submit operations entities in bulk. POST /rest/operations/1.0/bulk */
+  /** Submits operations entities in bulk. POST /rest/operations/1.0/bulk */
   async submitOperations(data: unknown): Promise<SubmitOperationsResponse> {
     const response = await this.transport.request<SubmitOperationsResponse>({
       method: 'POST',
@@ -773,7 +801,7 @@ export class BulkResource {
 
   // ── B989 ────────────────────────────────────────────────────────────────
 
-  /** Submit remote links in bulk. POST /rest/remotelinks/1.0/bulk */
+  /** Submits remote links in bulk. POST /rest/remotelinks/1.0/bulk */
   async submitRemoteLinks(data: unknown): Promise<SubmitRemoteLinksResponse> {
     const response = await this.transport.request<SubmitRemoteLinksResponse>({
       method: 'POST',
@@ -785,7 +813,7 @@ export class BulkResource {
 
   // ── B993 ────────────────────────────────────────────────────────────────
 
-  /** Submit security findings in bulk. POST /rest/security/1.0/bulk */
+  /** Submits security findings in bulk. POST /rest/security/1.0/bulk */
   async submitSecurity(data: unknown): Promise<SubmitSecurityResponse> {
     const response = await this.transport.request<SubmitSecurityResponse>({
       method: 'POST',

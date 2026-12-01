@@ -4,7 +4,7 @@ import { validateInt32 } from '../../core/query.js';
 
 // ── GET /invalid-jqls-access-log (experimental) ──────────────────────────────
 
-/** Avatar URLs of the user in an invalid-JQL audit entry. Spec: `AuditUserAvatarUrls`. */
+/** The avatar URLs of the user in an invalid-JQL audit entry. Spec: `AuditUserAvatarUrls`. */
 export interface InvalidJqlAuditUserAvatarUrls {
   readonly '16x16'?: string;
   readonly '24x24'?: string;
@@ -27,7 +27,7 @@ export interface InvalidJqlAuditUser {
 export interface InvalidJqlAuditEntry {
   readonly caller?: string;
   readonly createdAt?: string;
-  /** Saved filter ID, when the JQL came from a filter. */
+  /** The ID of the saved filter, if the JQL came from a filter. */
   readonly filterId?: string;
   readonly jql?: string;
   readonly requestUrl?: string;
@@ -36,7 +36,7 @@ export interface InvalidJqlAuditEntry {
   readonly validationMessage?: string;
 }
 
-/** Token-paginated page of invalid-JQL audit entries. Spec: `AuditPage`. */
+/** A page of invalid-JQL audit entries with cursor pagination. Spec: `AuditPage`. */
 export interface InvalidJqlAuditPage {
   readonly entries?: readonly InvalidJqlAuditEntry[];
   readonly isLast?: boolean;
@@ -44,13 +44,15 @@ export interface InvalidJqlAuditPage {
   readonly nextPageURL?: string;
 }
 
-/** Query parameters for GET /rest/api/3/invalid-jqls-access-log. */
+/** The query parameters of GET /rest/api/3/invalid-jqls-access-log. */
 export interface GetInvalidJqlAuditEntriesParams {
-  /** Restrict entries to this external account ID. */
+  /** An external account ID. The server returns only the entries for this account. */
   readonly userAccountId?: string;
-  /** Token from a previous response's `nextPageToken`. */
+  /** The cursor from the `nextPageToken` of a previous response. */
   readonly nextPageToken?: string;
-  /** Entries per page, 1-100 (server default 50). */
+  /**
+   * The maximum number of entries in one page. The range is 1-100. The server default is 50.
+   */
   readonly maxResults?: number;
 }
 
@@ -161,7 +163,7 @@ export interface ConvertedJqlQueries {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Autocomplete data for building JQL queries (field names, function names, reserved words). */
+/** The autocomplete data to make JQL queries: field names, function names, and reserved words. */
 export interface JqlAutocompleteData {
   readonly visibleFieldNames?: JqlAutocompleteField[];
   readonly visibleFunctionNames?: JqlAutocompleteSuggestion[];
@@ -169,10 +171,10 @@ export interface JqlAutocompleteData {
 }
 
 /**
- * Autocomplete field reference data (`FieldReferenceData` schema).
+ * The autocomplete field reference data (`FieldReferenceData` schema).
  *
- * `cfid` is the custom field ID (optional per spec). `operators_description`
- * is NOT in the spec and has been removed.
+ * `cfid` is the custom field ID. The spec makes this property optional. `operators_description`
+ * is NOT in the spec. It was removed.
  */
 export interface JqlAutocompleteField {
   readonly value: string;
@@ -184,94 +186,100 @@ export interface JqlAutocompleteField {
   readonly deprecatedSearcherKey?: string;
   readonly types?: string[];
   readonly operators?: string[];
-  /** Custom field ID, if the field is a custom field. */
+  /** The custom field ID, if the field is a custom field. */
   readonly cfid?: string;
 }
 
 /**
- * Autocomplete function suggestion (`FunctionReferenceData` schema).
+ * An autocomplete function suggestion (`FunctionReferenceData` schema).
  *
- * `types` is present in the spec. `isAggregate` is NOT in the spec and has
- * been removed.
+ * `types` is in the spec. `isAggregate` is NOT in the spec. It was removed.
  */
 export interface JqlAutocompleteSuggestion {
   readonly value: string;
   readonly displayName?: string;
   readonly isList?: string;
-  /** The data types returned by the function. */
+  /** The data types that the function returns. */
   readonly types?: string[];
   readonly supportsListAndSingleValueOperators?: string;
 }
 
-/** Request body for parsing one or more JQL query strings. */
+/** The request body to parse one or more JQL query strings. */
 export interface ParseJqlQueriesData {
   readonly queries: string[];
   readonly validation?: 'strict' | 'warn' | 'none';
 }
 
-/** Response from the JQL parse endpoint containing parsed query representations. */
+/** The response of the JQL parse endpoint. It has the parsed query representations. */
 export interface ParsedJqlQueries {
   readonly queries: ParsedJqlQuery[];
 }
 
 /**
- * A parsed JQL query result (`ParsedJqlQuery` schema).
+ * The result of a parsed JQL query (`ParsedJqlQuery` schema).
  *
- * Both `errors` and `warnings` are optional string arrays per spec.
+ * In the spec, `errors` and `warnings` are optional string arrays.
  */
 export interface ParsedJqlQuery {
   readonly query: string;
   readonly structure?: Record<string, unknown>;
   readonly errors?: string[];
-  /** The list of warning messages (optional, per spec). */
+  /** The list of warning messages. The spec makes this property optional. */
   readonly warnings?: string[];
 }
 
 /**
- * A JQL query to sanitize (spec `JqlQueryToSanitize`) for `accountId`; without
- * it the query is sanitized for an anonymous user.
+ * A JQL query to sanitize (spec `JqlQueryToSanitize`) for `accountId`. If the query has no account
+ * ID, Jira sanitizes the query for an anonymous user.
  */
 export interface JqlQueryToSanitize {
   readonly query: string;
-  /** Spec `nullable: true`: `null` (like omission) sanitizes for an anonymous user. */
+  /**
+   * Spec `nullable: true`. If the value is `null`, Jira sanitizes the query for an anonymous user.
+   * This is the same as no value.
+   */
   readonly accountId?: string | null;
 }
 
 /**
- * Details of a sanitized JQL query (`SanitizedJqlQuery` schema).
+ * The details of a sanitized JQL query (`SanitizedJqlQuery` schema).
  *
- * `accountId` is optional (null if not scoped to a user).
- * `errors` matches `ErrorCollection` schema — has `errorMessages`, `errors`, and `status`.
- * `count` is NOT in spec (`ErrorCollection`) and has been removed.
+ * `accountId` is optional. It is null if the query is not for a specified user.
+ * `errors` has the same structure as the `ErrorCollection` schema. It has `errorMessages`,
+ * `errors`, and `status`.
+ * `count` is NOT in the spec (`ErrorCollection`). It was removed.
  */
 export interface SanitizedJqlQuery {
   readonly initialQuery: string;
   readonly sanitizedQuery?: string;
-  /** Account ID of the user for whom sanitization was performed (nullable). */
+  /** The account ID of the user for whom Jira sanitized the query. The value can be null. */
   readonly accountId?: string | null;
   readonly errors?: {
     readonly errorMessages?: string[];
     readonly errors?: Record<string, string>;
-    /** HTTP status code associated with the error. */
+    /** The HTTP status code of the error. */
     readonly status?: number;
   };
 }
 
-/** Request body for sanitizing one or more JQL queries (removes personal data). */
+/**
+ * The request body to sanitize one or more JQL queries. Jira removes personal data from the
+ * queries.
+ */
 export interface SanitizeJqlQueriesData {
   readonly queries: JqlQueryToSanitize[];
 }
 
-/** Response from the JQL sanitize endpoint containing sanitized query strings. */
+/** The response of the JQL sanitize endpoint. It has the sanitized query strings. */
 export interface SanitizedJqlQueries {
   readonly queries: SanitizedJqlQuery[];
 }
 
 /**
- * Query parameters for fetching field-value suggestions for JQL autocomplete
+ * The query parameters to get field-value suggestions for JQL autocomplete
  * (`GET /jql/autocompletedata/suggestions`).
  *
- * All parameters are optional per spec; `fieldName` is NOT required.
+ * The spec makes all the parameters optional. `fieldName` is NOT required.
  */
 export interface JqlSuggestionsParams {
   readonly fieldName?: string;
@@ -279,8 +287,8 @@ export interface JqlSuggestionsParams {
   readonly predicateName?: string;
   readonly predicateValue?: string;
   /**
-   * Signed 32-bit integer hint for the number of field or predicate suggestions.
-   * Jira caps the hint at 50 and may use its default of 15 instead.
+   * A hint for the number of field or predicate suggestions. The value is a signed 32-bit integer.
+   * Jira limits the hint to a maximum of 50. Jira can use its default of 15 and not the hint.
    * @experimental Atlassian marks this parameter as experimental.
    */
   readonly maxResults?: number;
@@ -293,10 +301,10 @@ export interface JqlSuggestion {
 }
 
 /**
- * Field-value suggestions returned by the JQL field reference suggestions endpoint
+ * The field-value suggestions that the JQL field reference suggestions endpoint returns
  * (`AutoCompleteSuggestions` schema).
  *
- * `results` is optional per spec.
+ * The spec makes `results` optional.
  */
 export interface JqlSuggestions {
   readonly results?: JqlSuggestion[];
@@ -308,7 +316,7 @@ export class JqlResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** Get autocomplete data for JQL queries. */
+  /** Gets the autocomplete data for JQL queries. */
   async getAutocompleteData(): Promise<JqlAutocompleteData> {
     const response = await this.transport.request<JqlAutocompleteData>({
       method: 'GET',
@@ -317,7 +325,7 @@ export class JqlResource {
     return response.data;
   }
 
-  /** Get field reference suggestions for JQL autocomplete. */
+  /** Gets the field reference suggestions for JQL autocomplete. */
   async getFieldReferenceSuggestions(params?: JqlSuggestionsParams): Promise<JqlSuggestions> {
     const query: Record<string, string | number> = {};
     if (params?.fieldName !== undefined) query['fieldName'] = params.fieldName;
@@ -336,7 +344,7 @@ export class JqlResource {
     return response.data;
   }
 
-  /** Parse JQL queries. */
+  /** Parses JQL queries. */
   async parse(data: ParseJqlQueriesData): Promise<ParsedJqlQueries> {
     // `validation` is a required query param (in:query, enum strict/warn/none,
     // default strict) per the Jira v3 spec. The request body schema
@@ -353,7 +361,7 @@ export class JqlResource {
   }
 
   /**
-   * Sanitize JQL queries. POST /rest/api/3/jql/sanitize
+   * Sanitizes JQL queries. POST /rest/api/3/jql/sanitize
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -366,7 +374,10 @@ export class JqlResource {
     return response.data;
   }
 
-  /** Get field reference data (POST) — filter by project IDs or include collapsed fields. B588 */
+  /**
+   * Gets the field reference data (POST). The request can filter the data by project IDs or
+   * include collapsed fields. B588
+   */
   async getAutocompleteDataPost(filter?: SearchAutoCompleteFilter): Promise<JqlAutocompleteData> {
     const response = await this.transport.request<JqlAutocompleteData>({
       method: 'POST',
@@ -376,7 +387,7 @@ export class JqlResource {
     return response.data;
   }
 
-  /** Get precomputations (apps). B590 */
+  /** Gets one page of the precomputations (apps). B590 */
   async getPrecomputations(params?: GetPrecomputationsParams): Promise<JqlPrecomputationsPage> {
     const query: Record<string, string | undefined> = {};
     if (params?.startAt !== undefined) query['startAt'] = String(params.startAt);
@@ -404,7 +415,7 @@ export class JqlResource {
     return response.data;
   }
 
-  /** Update precomputations (apps). B591 */
+  /** Updates the precomputations (apps). B591 */
   async updatePrecomputations(
     data: UpdatePrecomputationsData,
     params?: UpdatePrecomputationsParams,
@@ -422,7 +433,7 @@ export class JqlResource {
     return response.data;
   }
 
-  /** Get precomputations by ID (apps). B592 */
+  /** Gets the precomputations by ID (apps). B592 */
   async getPrecomputationsById(
     data: GetPrecomputationsByIdData,
     params?: GetPrecomputationsByIdParams,
@@ -439,7 +450,7 @@ export class JqlResource {
     return response.data;
   }
 
-  /** Check which issues match one or more JQL queries. B593 */
+  /** Finds which issues match one or more JQL queries. B593 */
   async matchIssues(data: IssuesAndJqlQueries): Promise<IssueMatches> {
     const response = await this.transport.request<IssueMatches>({
       method: 'POST',
@@ -449,7 +460,7 @@ export class JqlResource {
     return response.data;
   }
 
-  /** Convert user identifiers to account IDs in JQL queries. B595 */
+  /** Converts user identifiers to account IDs in JQL queries. B595 */
   async migrateQueries(data: JqlPersonalDataMigrationRequest): Promise<ConvertedJqlQueries> {
     const response = await this.transport.request<ConvertedJqlQueries>({
       method: 'POST',
@@ -460,12 +471,15 @@ export class JqlResource {
   }
 
   /**
-   * List JQL searches Jira can no longer support, newest first (retained 3 days).
-   * GET /rest/api/3/invalid-jqls-access-log (`getAuditEntries`).
+   * Gets one page of the JQL searches that Jira can no longer support, from the newest to the
+   * oldest. Jira keeps them for 3 days.
+   * The route is GET /rest/api/3/invalid-jqls-access-log (`getAuditEntries`).
    *
    * @remarks
-   * Requires *Administer Jira*. Pass the previous page's `nextPageToken` to page.
-   * `maxResults` must be an integer from 1 to 100 (the server rejects other values).
+   * The *Administer Jira* permission is necessary. To get the next page, give the `nextPageToken`
+   * of the previous page.
+   * `maxResults` must be an integer from 1 to 100. The SDK throws an error if the value is not a
+   * positive integer. The server rejects a value that is more than 100.
    *
    * @experimental Atlassian marks this operation as experimental.
    */

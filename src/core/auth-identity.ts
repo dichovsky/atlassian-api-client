@@ -3,22 +3,26 @@ import { ValidationError } from './errors.js';
 import type { ApiResponse, RequestOptions } from './types.js';
 
 /**
- * One-way hash of an `Authorization` value into the short, stable identifier
- * used to partition cache/batch keys (and exposed as
- * {@link RequestOptions.authIdentity}). Uses the first 16 hex chars (64 bits)
- * of SHA-256 — wide enough that accidental collisions vanish in practice,
- * narrow enough to keep keys compact, and one-way so a logging/metrics
- * middleware that persists `RequestOptions` never writes the raw credential.
+ * Makes a one-way hash of an `Authorization` value. The result is the authentication identity: a
+ * short, stable identifier that makes the cache keys and batch keys different for different
+ * credentials. It is also the value of {@link RequestOptions.authIdentity}.
+ *
+ * The result has the first 16 hexadecimal characters (64 bits) of the SHA-256 hash of the value.
+ * This length is sufficient, so accidental collisions are very unlikely. The length is also short,
+ * so the keys stay compact. The hash is one-way, so a logging or metrics middleware that stores
+ * `RequestOptions` never writes the raw credential.
  */
 export function hashAuthValue(authValue: string): string {
   return `auth:${createHash('sha256').update(authValue).digest('hex').slice(0, 16)}`;
 }
 
 /**
- * Return the effective `Authorization` header value from a plain-object
- * headers map, or `undefined` when none is present. When multiple
- * Authorization-like keys exist, the LAST occurrence in iteration order wins —
- * matching `fetch` last-write-wins semantics for duplicate-key headers.
+ * Returns the `Authorization` header value that applies, from a plain-object map of request
+ * headers. Returns `undefined` if the map has no Authorization header.
+ *
+ * The function compares the key names in lowercase. If the map has more than one Authorization key,
+ * the LAST one in the iteration sequence wins. This is the same as the last-write-wins rule of
+ * `fetch` for headers that have duplicate keys.
  */
 export function pickAuthorizationHeader(headers: RequestOptions['headers']): string | undefined {
   if (headers === undefined) return undefined;
@@ -32,19 +36,20 @@ export function pickAuthorizationHeader(headers: RequestOptions['headers']): str
 }
 
 /**
- * Prefix of the reference that the OAuth refresh and Connect JWT middleware
- * write to `RequestOptions.authorizationOverride` instead of the credential.
- * A reference is a short-lived in-process handle, not the credential: code in
- * the same process can resolve it while its request runs, so do not send it
- * to other processes. After the request it resolves to nothing.
+ * The prefix of the reference string. The OAuth refresh middleware and the Connect JWT middleware
+ * write a reference, and not the credential, to `RequestOptions.authorizationOverride`.
+ *
+ * A reference is a short-lived value in one process. It is not the credential. Code in the same
+ * process can resolve a reference while its request runs. Thus, do not send a reference to a
+ * different process. After the request, a reference does not resolve to a credential.
  */
 const REFERENCE_PREFIX = 'atlassian-api-client:authorization-override:';
 
 /**
- * Key of the process-wide credential registry. `Symbol.for` gives every
- * installed copy of this package the same key, so a reference that one copy
- * writes resolves in another copy. Each entry is a function that returns the
- * credential, so `util.inspect(globalThis)` shows `[Function]`, not the value.
+ * The key of the credential registry that all the code in the process shares. `Symbol.for` gives
+ * each installed copy of this package the same key. Thus a reference that one copy writes resolves
+ * in a different copy. Each entry is a function that returns the credential. Thus
+ * `util.inspect(globalThis)` shows `[Function]` and not the credential.
  */
 const REGISTRY_KEY: unique symbol = Symbol.for('atlassian-api-client.authorizationOverrides');
 
@@ -61,12 +66,13 @@ function credentialRegistry(): CredentialRegistry {
 }
 
 /**
- * Call `next` with a copy of `options` whose `authorizationOverride` is a new
- * reference to `value`. The registry entry exists only until `next` settles.
+ * Calls `next` with a copy of `options`. In the copy, `authorizationOverride` is a new reference to
+ * `value`. The registry has the entry only until `next` settles.
  *
- * The reference is a plain string, so it stays in the options through spread,
- * `Object.assign`, `structuredClone` and a JSON round trip, and a later
- * middleware that logs the options prints the reference, not the credential.
+ * The reference is a plain string. Thus it stays in the options if code copies the options with a
+ * spread, `Object.assign`, or `structuredClone`. It also stays if code serializes the options to
+ * JSON and parses them again. A subsequent middleware that writes the options to a log writes the
+ * reference and not the credential.
  */
 export async function nextWithAuthorizationOverride(
   options: RequestOptions,
@@ -84,22 +90,22 @@ export async function nextWithAuthorizationOverride(
 }
 
 /**
- * Return the `Authorization` value that the middleware chain selected for a
- * request, or `undefined` when the configured `config.auth` applies.
+ * Returns the `Authorization` value that the middleware chain selected for a request. Returns
+ * `undefined` if the configured `config.auth` applies.
  *
- * {@link createOAuthRefreshMiddleware} and {@link createConnectJwtMiddleware}
- * do not write their credential to `RequestOptions.authorizationOverride`.
- * They write a reference, so a middleware that logs the options does not print
- * the token. Call this function in a custom terminal handler of
- * {@link createMiddlewareChain} to get the value to send. A value that a custom
- * middleware wrote to the field is returned unchanged.
+ * {@link createOAuthRefreshMiddleware} and {@link createConnectJwtMiddleware} do not write their
+ * credential to `RequestOptions.authorizationOverride`. They write a reference. Thus a middleware
+ * that writes the options to a log does not write the credential to the log. To get the value to
+ * send, call this function in a custom terminal handler of {@link createMiddlewareChain}. If a
+ * custom middleware wrote a value to the property, the function returns this value without a
+ * change.
  *
- * A reference is valid only while its request runs.
+ * A reference resolves to the credential only while its request runs.
  *
  * @param options - The options that the terminal handler received.
  * @returns The `Authorization` header value, or `undefined`.
- * @throws {ValidationError} if the field holds a reference whose request has
- *   finished. The request must not be sent with a different credential.
+ * @throws {ValidationError} if the property has a reference and the request of that reference has
+ *   completed. The request must not be sent with a different credential.
  *
  * @example
  * ```ts
@@ -124,16 +130,21 @@ export function resolveAuthorizationOverride(options: RequestOptions): string | 
 }
 
 /**
- * Derive the stable identifier that cache/batch keys partition on, so a shared
- * transport never serves or coalesces one tenant's authenticated response for
- * another's request.
+ * Returns the authentication identity of a request. The cache keys and batch keys use it. Thus a
+ * transport that different tenants use never gives the authenticated response of one tenant to a
+ * different tenant. This applies to the cache and to a batch.
  *
- * Prefers the precomputed `RequestOptions.authIdentity` hash that
- * `HttpTransport` injects before the middleware chain runs (so the raw
- * `Authorization` value is never observed downstream). Falls back to hashing
- * the in-flight credential for manually constructed `RequestOptions` — a
- * middleware-set `authorizationOverride` (#243) takes precedence over a caller
- * `Authorization` header. Returns the sentinel `'no-auth'` when none is present.
+ * The function first uses the `RequestOptions.authIdentity` hash. `HttpTransport` computes this
+ * hash and adds it before the middleware chain runs. Thus subsequent code never sees the raw
+ * `Authorization` value.
+ *
+ * If the hash is not there, the function hashes the credential that is in the request. This applies
+ * to a `RequestOptions` that the caller constructs by hand. If a middleware sets
+ * `authorizationOverride` (#243), the function resolves this value and uses the result. It does not
+ * use an `Authorization` header from the caller. If the value is a reference and the request of
+ * that reference has completed, the function throws a `ValidationError`.
+ *
+ * If the request has no credential, the function returns the sentinel `'no-auth'`.
  */
 export function resolveAuthIdentity(opts: RequestOptions): string {
   if (typeof opts.authIdentity === 'string' && opts.authIdentity !== '') {
@@ -145,9 +156,12 @@ export function resolveAuthIdentity(opts: RequestOptions): string {
 }
 
 /**
- * Canonical query-string serialization for cache/batch keys: `undefined`
- * values dropped, keys sorted, both key and value URI-encoded. Returns the
- * empty string when there is no query, otherwise a leading `?`.
+ * Serializes a query into the canonical query string for the cache keys and batch keys. The
+ * function removes `undefined` values, sorts the keys, and encodes each key and each value for a
+ * URI.
+ *
+ * If there is no query, the function returns an empty string. If there is a query, the string
+ * starts with a leading `?`.
  */
 export function serializeQueryKey(query: RequestOptions['query']): string {
   if (!query) return '';
@@ -162,11 +176,11 @@ export function serializeQueryKey(query: RequestOptions['query']): string {
 }
 
 /**
- * Append the canonical query-key serialization to a path that may itself
- * already carry a query string (e.g. resources that embed repeated query
- * params like `?accountId=a&accountId=b` directly into the path because the
- * transport's `query` map collapses duplicate keys). Yields exactly one `?`
- * separator regardless of which side holds query params.
+ * Adds the canonical query key string to a path. The path can have a query string. For example, a
+ * resource can put repeated query parameters such as `?accountId=a&accountId=b` directly into the
+ * path. A resource does this because the transport `query` map keeps only one value for each key.
+ *
+ * The result has only one `?` separator. The path or the query object can hold the parameters.
  */
 export function appendQueryKey(path: string, query: RequestOptions['query']): string {
   const qs = serializeQueryKey(query);

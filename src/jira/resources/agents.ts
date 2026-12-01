@@ -1,42 +1,48 @@
 import type { Transport } from '../../core/types.js';
 import { ValidationError } from '../../core/errors.js';
 
-/** Maximum number of invocations / issues accepted per bulk agent-session request. */
+/** The maximum number of invocations or issues in one bulk agent-session request. */
 const MAX_BULK_AGENT_ITEMS = 50;
 
 /** One agent-session invocation for an issue. Spec: `BulkAgentSessionInvocation`. */
 export interface BulkAgentSessionInvocation {
-  /** Rovo agent ID. */
+  /** The ID of the Rovo agent. */
   readonly agentId: string;
-  /** Numeric issue ID, as a string. */
+  /** The numeric ID of the issue, as a string. */
   readonly issueId: string;
-  /** Unique per-item UUID; must be unique within the request. */
+  /** A UUID for the item. Each item in the request must have a different UUID. */
   readonly requestId: string;
-  /** Optional prompt for this invocation. */
+  /** An optional prompt for this invocation. */
   readonly userPrompt?: string | null;
 }
 
-/** Request body for POST /agents/bulk/invoke/batch. Spec: `BulkStartAgentSessionsBatchRequest`. */
+/**
+ * The request body of POST /agents/bulk/invoke/batch.
+ * Spec: `BulkStartAgentSessionsBatchRequest`.
+ */
 export interface StartAgentSessionsBatchData {
-  /** Caller-supplied UUID. */
+  /** A UUID that the caller gives. */
   readonly clientMutationId: string;
   /** Between 1 and 50 invocations. */
   readonly invocations: readonly BulkAgentSessionInvocation[];
 }
 
-/** Request body for POST /agents/bulk/invoke/uniform. Spec: `BulkStartUniformAgentSessionsRequest`. */
+/**
+ * The request body of POST /agents/bulk/invoke/uniform.
+ * Spec: `BulkStartUniformAgentSessionsRequest`.
+ */
 export interface StartAgentSessionsUniformData {
-  /** Rovo agent ID. */
+  /** The ID of the Rovo agent. */
   readonly agentId: string;
-  /** Caller-supplied UUID. */
+  /** A UUID that the caller gives. */
   readonly clientMutationId: string;
-  /** Between 1 and 50 unique numeric issue-ID strings. */
+  /** Between 1 and 50 numeric issue-ID strings. Each string must be different. */
   readonly issueIds: readonly string[];
-  /** Optional prompt applied to every issue. */
+  /** An optional prompt for each issue. The prompt is the same for all the issues. */
   readonly userPrompt?: string | null;
 }
 
-/** Item-level outcome code. Spec: `BulkAgentSessionOutcome.result`. */
+/** The outcome code of one item. Spec: `BulkAgentSessionOutcome.result`. */
 export type BulkAgentSessionResult =
   | 'STARTED'
   | 'ALREADY_STARTED'
@@ -44,40 +50,44 @@ export type BulkAgentSessionResult =
   | 'RATE_LIMITED'
   | 'IN_DOUBT';
 
-/** Item-level error inside an HTTP 200 response. Spec: `BulkAgentSessionItemError`. */
+/** The error for one item, in an HTTP 200 response. Spec: `BulkAgentSessionItemError`. */
 export interface BulkAgentSessionItemError {
   readonly message?: string;
-  /** HTTP status code. */
+  /** The HTTP status code. */
   readonly statusCode?: number;
-  /** Error type, e.g. `AGENT_NOT_FOUND`, `ISSUE_NOT_FOUND`, `RATE_LIMITED`. */
+  /** The error type, for example `AGENT_NOT_FOUND`, `ISSUE_NOT_FOUND`, or `RATE_LIMITED`. */
   readonly type?: string;
 }
 
 /** The start outcome for one invocation. Spec: `BulkAgentSessionOutcome`. */
 export interface BulkAgentSessionOutcome {
   readonly agentId?: string;
-  /** Conversation ID for `STARTED` / `ALREADY_STARTED` only. */
+  /** The conversation ID. It is only for the `STARTED` and `ALREADY_STARTED` results. */
   readonly conversationId?: string | null;
   readonly error?: BulkAgentSessionItemError | null;
   readonly issueId?: string;
-  /** The per-item `requestId` for batch; the shared `clientMutationId` for uniform. */
+  /**
+   * The `requestId` of the item for a batch request. For a uniform request, the value is the shared
+   * `clientMutationId`.
+   */
   readonly requestId?: string;
   readonly result?: BulkAgentSessionResult;
 }
 
 /**
- * Session-start outcomes (not completion of the agent's work). Spec: `BulkAgentSessionsResponse`.
+ * The outcomes of the session starts. They do not show that the agent completed its work.
+ * Spec: `BulkAgentSessionsResponse`.
  *
  * @remarks
- * `success` is true when `startedCount` or `alreadyStartedCount` is greater than
- * zero; it does not mean every item succeeded — inspect `results`.
+ * `success` is true if `startedCount` or `alreadyStartedCount` is more than 0. It does not show
+ * that all the items have a satisfactory outcome. Examine `results`.
  */
 export interface BulkAgentSessionsResponse {
   readonly alreadyStartedCount?: number;
-  /** FAILED and IN_DOUBT items. */
+  /** The number of FAILED and IN_DOUBT items. */
   readonly failedCount?: number;
   readonly rateLimitedCount?: number;
-  /** One outcome per requested item. */
+  /** One outcome for each item in the request. */
   readonly results?: readonly BulkAgentSessionOutcome[];
   readonly startedCount?: number;
   readonly success?: boolean;
@@ -92,14 +102,14 @@ function assertItemCount(count: number, field: string): void {
 }
 
 /**
- * Jira agents resource — bulk-start Rovo agent sessions on issues
+ * The resource for Jira agents. It starts Rovo agent sessions in bulk on issues
  * (`/rest/api/3/agents/bulk/invoke/*`).
  *
  * @remarks
- * **EXPERIMENTAL:** Atlassian marks both operations `x-experimental`. Requires the
- * global *Bulk change* permission plus Browse Projects on every target issue.
- * Both calls return session-start outcomes inline; the agent's work continues
- * asynchronously. Item-level failures are reported inside a 200 response.
+ * **EXPERIMENTAL:** Atlassian marks the two operations `x-experimental`. The caller must have the
+ * global *Bulk change* permission and the Browse Projects permission on each target issue.
+ * The two requests return the outcomes of the session starts in the response. The work of the agent
+ * continues asynchronously. If an item fails, the server reports the failure in a 200 response.
  */
 export class AgentsResource {
   constructor(
@@ -108,10 +118,10 @@ export class AgentsResource {
   ) {}
 
   /**
-   * POST /rest/api/3/agents/bulk/invoke/batch — start agent sessions for a batch
-   * of issues, with an agent and optional prompt per invocation (`startBatch`).
+   * POST /rest/api/3/agents/bulk/invoke/batch starts agent sessions for a batch of issues
+   * (`startBatch`). Each invocation has an agent and an optional prompt.
    *
-   * @throws ValidationError when `invocations` has fewer than 1 or more than 50 items.
+   * @throws ValidationError when `invocations` has less than 1 item or more than 50 items.
    * @experimental Atlassian marks this operation as experimental.
    */
   async startBatch(data: StartAgentSessionsBatchData): Promise<BulkAgentSessionsResponse> {
@@ -126,10 +136,10 @@ export class AgentsResource {
   }
 
   /**
-   * POST /rest/api/3/agents/bulk/invoke/uniform — start the same agent on 1-50
-   * issues with an optional shared prompt (`startUniform`).
+   * POST /rest/api/3/agents/bulk/invoke/uniform starts the same agent on 1-50 issues
+   * (`startUniform`). All the issues have the same optional prompt.
    *
-   * @throws ValidationError when `issueIds` has fewer than 1 or more than 50 items.
+   * @throws ValidationError when `issueIds` has less than 1 item or more than 50 items.
    * @experimental Atlassian marks this operation as experimental.
    */
   async startUniform(data: StartAgentSessionsUniformData): Promise<BulkAgentSessionsResponse> {

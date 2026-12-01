@@ -1,13 +1,13 @@
 import type { Transport } from '../../core/types.js';
 
-/** Workspace-level data policy status. */
+/** The data policy status of the workspace. */
 export interface WorkspaceDataPolicy {
   readonly anyContentBlocked: boolean;
 }
 
-/** A single project entry in the data policy list. */
+/** One project entry in the data policy list. */
 export interface ProjectWithDataPolicy {
-  /** Project numeric ID. */
+  /** The numeric ID of the project. */
   readonly id?: number;
   readonly dataPolicy?: {
     readonly anyContentBlocked?: boolean;
@@ -15,31 +15,34 @@ export interface ProjectWithDataPolicy {
 }
 
 /**
- * Response shape for GET /rest/api/3/data-policy/project (`getPolicies`).
- * The spec returns a flat `ProjectDataPolicies` envelope — no pagination;
- * all matching projects are included in one response.
+ * The response shape of GET /rest/api/3/data-policy/project (`getPolicies`).
+ * The spec returns a flat `ProjectDataPolicies` envelope. The response has no pagination. One
+ * response includes all the matching projects.
  */
 export interface ProjectDataPolicies {
   readonly projectDataPolicies?: readonly ProjectWithDataPolicy[];
 }
 
-/** Query parameters for GET /rest/api/3/data-policy/project. */
+/** The query parameters of GET /rest/api/3/data-policy/project. */
 export interface ListProjectDataPoliciesParams {
   /**
-   * Comma-separated list of project IDs to filter by.
-   * The spec exposes a single `ids` query parameter (no pagination params).
+   * The list of project IDs to filter by. The client sends the IDs as a comma-separated list.
+   * The spec has only one query parameter (`ids`) and no pagination parameters.
    */
   readonly ids?: string[];
 }
 
-/** Jira App Data Policies resource — GET /rest/api/3/data-policy and GET /rest/api/3/data-policy/project. */
+/**
+ * The resource for Jira app data policies.
+ * Its routes are GET /rest/api/3/data-policy and GET /rest/api/3/data-policy/project.
+ */
 export class DataPolicyResource {
   constructor(
     private readonly transport: Transport,
     private readonly baseUrl: string,
   ) {}
 
-  /** Get the workspace data policy status. */
+  /** Gets the data policy status of the workspace. */
   async getWorkspacePolicy(): Promise<WorkspaceDataPolicy> {
     const response = await this.transport.request<WorkspaceDataPolicy>({
       method: 'GET',
@@ -50,9 +53,9 @@ export class DataPolicyResource {
 
   /**
    * GET /rest/api/3/data-policy/project (`getPolicies`).
-   * Returns data policies for the requested projects in a single non-paginated
-   * response (`ProjectDataPolicies` schema — no `total`/`startAt`/`maxResults`).
-   * Filter by `ids` to restrict to specific projects.
+   * Returns the data policies of the requested projects in one response. The response has no
+   * pagination (`ProjectDataPolicies` schema, with no `total`, `startAt`, or `maxResults`).
+   * To get the policies of only some projects, filter by `ids`.
    */
   async getPolicies(params?: ListProjectDataPoliciesParams): Promise<ProjectDataPolicies> {
     const query: Record<string, string | undefined> = {};

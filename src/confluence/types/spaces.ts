@@ -15,7 +15,7 @@ import type {
   DataPolicySpaceLinks,
 } from './data-policies.js';
 
-/** Space types returned by the current Confluence v2 API. */
+/** The space types that the current Confluence v2 API returns. */
 export type SpaceType =
   | 'global'
   | 'collaboration'
@@ -25,78 +25,93 @@ export type SpaceType =
   | 'onboarding'
   | 'xflow_sample_space';
 
-/** Lifecycle state of a Confluence space. */
+/** The lifecycle status of a Confluence space. */
 export type SpaceStatus = 'current' | 'archived' | 'trashed';
 
-/** Sort tokens accepted by `GET /spaces`. */
+/** The sort values that `GET /spaces` accepts. */
 export type SpaceSortOrder = 'id' | '-id' | 'key' | '-key' | 'name' | '-name';
 
-/** Representations accepted for a returned space description. */
+/** The representations that the server accepts for the description of a returned space. */
 export type SpaceDescriptionFormat = 'plain' | 'view';
 
-/** A plain or rendered description representation returned for a space. */
+/** A plain or rendered representation of the description that the server returns for a space. */
 export type SpaceDescriptionBody = DataPolicyBodyType;
 
-/** Description projections returned according to `description-format`. */
+/**
+ * The description representations that the server returns. The `description-format` parameter
+ * selects them.
+ */
 export type SpaceDescription = DataPolicySpaceDescription;
 
-/** Space icon download paths. */
+/** The download paths of the icon of a space. */
 export type SpaceIcon = DataPolicySpaceIcon;
 
-/** Links exposed on bulk and single space responses. */
+/** The links that the bulk list responses and the single-space responses contain. */
 export interface SpaceLinks extends DataPolicySpaceLinks {
-  /** Base URL added by the single-space and create response schemas. */
+  /**
+   * The base URL. The schemas of the single-space response and of the create response add this
+   * property.
+   */
   readonly base?: string;
 }
 
-/** Envelope used by optional expansions on `SpaceSingle`. */
+/** The envelope for the optional expansions of `SpaceSingle`. */
 export interface SpaceNestedEnvelope<T> {
   readonly results?: readonly T[];
   readonly meta?: { readonly hasMore?: boolean; readonly cursor?: string };
   readonly _links?: { readonly self?: string };
 }
 
-/** Confluence Space. */
+/** A Confluence space. */
 export interface Space {
   readonly id: string;
   readonly key: string;
   readonly name: string;
   readonly type: SpaceType;
   readonly status: SpaceStatus;
-  /** Account ID of the user who originally created the space. */
+  /** The account ID of the user who first created the space. */
   readonly authorId?: string;
-  /** Account ID of the user who owns the space. */
+  /** The account ID of the user who owns the space. */
   readonly spaceOwnerId?: string;
-  /** Currently active alias; present on bulk-list responses. */
+  /** The alias that is active at this time. The bulk list responses contain it. */
   readonly currentActiveAlias?: string;
   readonly description?: SpaceDescription;
   readonly icon?: SpaceIcon;
   readonly homepageId?: string;
   readonly createdAt?: string;
-  /** Inlined when `include-labels=true`. */
+  /** The server includes this property in the response if the request has `include-labels=true`. */
   readonly labels?: SpaceNestedEnvelope<Label>;
-  /** Inlined when `include-properties=true`. */
+  /**
+   * The server includes this property in the response if the request has
+   * `include-properties=true`.
+   */
   readonly properties?: SpaceNestedEnvelope<SpaceProperty>;
-  /** Inlined when `include-operations=true`. */
+  /**
+   * The server includes this property in the response if the request has
+   * `include-operations=true`.
+   */
   readonly operations?: SpaceNestedEnvelope<SpaceOperation>;
-  /** Inlined when `include-permissions=true`. */
+  /**
+   * The server includes this property in the response if the request has
+   * `include-permissions=true`.
+   */
   readonly permissions?: SpaceNestedEnvelope<SpacePermissionAssignment>;
   readonly _links?: SpaceLinks;
 }
 
-/** Parameters for listing Confluence spaces. */
+/** The parameters for the requests that get Confluence spaces. */
 export interface ListSpacesParams {
-  /** Filter by space IDs (up to 250). */
+  /** A filter for space IDs. You can give up to 250 IDs. */
   readonly ids?: readonly (string | number)[];
-  /** Filter by space keys (up to 250). */
+  /** A filter for space keys. You can give up to 250 keys. */
   readonly keys?: readonly string[];
   readonly type?: SpaceType;
   readonly status?: SpaceStatus;
-  /** Filter by labels assigned to each space. */
+  /** A filter for the labels that are assigned to each space. */
   readonly labels?: readonly string[];
-  /** Account ID whose favourite spaces should be returned. */
+  /** The account ID of the user. The server returns the favorite spaces of this user. */
   readonly 'favorited-by'?: string;
-  /** Account ID whose favourite spaces should be excluded. */
+  /** The account ID of the user. The server excludes the favorite spaces of this user. */
   readonly 'not-favorited-by'?: string;
   readonly sort?: SpaceSortOrder;
   readonly 'description-format'?: SpaceDescriptionFormat;
@@ -105,27 +120,27 @@ export interface ListSpacesParams {
   readonly cursor?: string;
 }
 
-/** Parameters for retrieving one space with optional inlined resources. */
+/** The parameters of the request that gets one space with optional included resources. */
 export interface GetSpaceParams {
   readonly 'description-format'?: SpaceDescriptionFormat;
   readonly 'include-icon'?: boolean;
   readonly 'include-operations'?: boolean;
   readonly 'include-properties'?: boolean;
   readonly 'include-permissions'?: boolean;
-  /** EAP-only in the current Confluence v2 API. */
+  /** This parameter is EAP-only in the current Confluence v2 API. */
   readonly 'include-role-assignments'?: boolean;
   readonly 'include-labels'?: boolean;
 }
 
 /**
- * Request body for `POST /spaces` (B196). Only `name` is required by the
- * server; either `key` or `alias` must be supplied for the URL identifier
- * (the OpenAPI spec encodes this constraint in prose, not schema-level).
+ * The request body of `POST /spaces` (B196). The server requires only `name`. The request must
+ * also give `key` or `alias` for the URL identifier. The OpenAPI spec gives this constraint in
+ * prose, not in the schema.
  *
- * `roleAssignments` defaults to the tenant's Default Space Roles when
- * omitted. Pass a `[{ principal: { principalId, principalType }, roleId }]`
- * array to create with an explicit role grant set; supply a single admin
- * entry for the calling user to mint a private space.
+ * If the caller does not give `roleAssignments`, the default is the Default Space Roles of the
+ * tenant. To create the space with an explicit set of role grants, give a
+ * `[{ principal: { principalId, principalType }, roleId }]` array. To create a private space, give
+ * one admin entry for the calling user.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-post
  */
@@ -144,9 +159,10 @@ export interface CreateSpaceData {
 }
 
 /**
- * Sort tokens accepted by `GET /spaces/{id}/blogposts`. Mirrors the
- * OpenAPI `BlogPostSortOrder` enum (already exported as `BlogPostSortOrder`
- * for the `/blogposts` collection — reused here for the per-space variant).
+ * The sort values that `GET /spaces/{id}/blogposts` accepts. These values are the same as the
+ * values of the OpenAPI `BlogPostSortOrder` enum. The package exports this enum as
+ * `BlogPostSortOrder` for the `/blogposts` collection. This interface uses it again for the
+ * per-space variant.
  */
 export interface ListSpaceBlogPostsParams {
   readonly sort?: BlogPostSortOrder;
@@ -158,13 +174,13 @@ export interface ListSpaceBlogPostsParams {
 }
 
 /**
- * Prefix filter accepted by `GET /spaces/{id}/content/labels` (B201). The
- * server only honours `my` and `team` on this endpoint, narrower than the
- * tenant-wide `/labels` collection (which also accepts `global`, `system`).
+ * The prefix filter that `GET /spaces/{id}/content/labels` accepts (B201). On this endpoint, the
+ * server accepts only `my` and `team`. This set is smaller than the set of the tenant-wide
+ * `/labels` collection. That collection also accepts `global` and `system`.
  */
 export type SpaceContentLabelPrefix = 'my' | 'team';
 
-/** Parameters for `GET /spaces/{id}/content/labels` (B201). */
+/** The parameters of `GET /spaces/{id}/content/labels` (B201). */
 export interface ListSpaceContentLabelsParams {
   readonly prefix?: SpaceContentLabelPrefix;
   readonly sort?: LabelSortOrder;
@@ -172,7 +188,7 @@ export interface ListSpaceContentLabelsParams {
   readonly limit?: number;
 }
 
-/** Parameters for `GET /spaces/{id}/labels` (B203). Same shape as B201. */
+/** The parameters of `GET /spaces/{id}/labels` (B203). The shape is the same as B201. */
 export interface ListSpaceLabelsParams {
   readonly prefix?: SpaceContentLabelPrefix;
   readonly sort?: LabelSortOrder;
@@ -180,7 +196,7 @@ export interface ListSpaceLabelsParams {
   readonly limit?: number;
 }
 
-/** Parameters for `GET /spaces/{id}/custom-content` (B202). `type` is required by the server. */
+/** The parameters of `GET /spaces/{id}/custom-content` (B202). The server requires `type`. */
 export interface ListSpaceCustomContentParams {
   readonly type: string;
   readonly cursor?: string;
@@ -188,25 +204,25 @@ export interface ListSpaceCustomContentParams {
   readonly 'body-format'?: 'raw' | 'storage' | 'atlas_doc_format';
 }
 
-/** Permitted operation entry returned by `GET /spaces/{id}/operations` (B204). */
+/** A permitted operation entry that `GET /spaces/{id}/operations` returns (B204). */
 export interface SpaceOperation {
   readonly operation?: string;
   readonly targetType?: string;
 }
 
-/** Response shape for `GET /spaces/{id}/operations` (B204). */
+/** The response of `GET /spaces/{id}/operations` (B204). */
 export interface SpaceOperationsResponse {
   readonly operations?: readonly SpaceOperation[];
 }
 
 /**
- * Depth filter accepted by `GET /spaces/{id}/pages` (B205). `all` returns
- * the entire tree (default); `root` restricts to top-level pages parented
- * at the space root.
+ * The depth filter that `GET /spaces/{id}/pages` accepts (B205). `all` returns the full tree.
+ * This is the default. `root` returns only the top-level pages that have the space root as their
+ * parent.
  */
 export type SpacePageDepth = 'all' | 'root';
 
-/** Parameters for `GET /spaces/{id}/pages` (B205). */
+/** The parameters of `GET /spaces/{id}/pages` (B205). */
 export interface ListSpacePagesParams {
   readonly depth?: SpacePageDepth;
   readonly sort?: PageSortOrder;
@@ -218,15 +234,13 @@ export interface ListSpacePagesParams {
 }
 
 /**
- * A per-space permission assignment entry returned by
- * `GET /spaces/{id}/permissions` (B206). Mirrors the spec's
- * `SpacePermissionAssignment` schema — the `principal` block identifies the
- * grantee (user / group / role) and `operation` carves out the
- * `(key, targetType)` tuple the grant applies to.
+ * A permission assignment entry of one space. `GET /spaces/{id}/permissions` returns it (B206).
+ * The type has the same shape as the `SpacePermissionAssignment` schema of the spec. The
+ * `principal` object identifies the grantee (user, group, or role). The `operation` object gives
+ * the `(key, targetType)` tuple that the grant applies to.
  *
- * Distinct from {@link SpacePermission} (`/space-permissions`) which
- * describes available permission *definitions* rather than per-space
- * assignments.
+ * This type is not the same as {@link SpacePermission} (`/space-permissions`). That type
+ * describes the available permission *definitions*, not the assignments of one space.
  */
 export interface SpacePermissionAssignment {
   readonly id?: string;
@@ -266,19 +280,19 @@ export interface SpacePermissionAssignment {
   };
 }
 
-/** Parameters for `GET /spaces/{id}/permissions` (B206). */
+/** The parameters of `GET /spaces/{id}/permissions` (B206). */
 export interface ListSpacePermissionAssignmentsParams {
   readonly cursor?: string;
   readonly limit?: number;
 }
 
-/** Parameters for `GET /spaces/{id}/role-assignments` (B207). */
+/** The parameters of `GET /spaces/{id}/role-assignments` (B207). */
 export interface ListSpaceRoleAssignmentsParams {
   readonly 'role-id'?: string;
   /**
-   * Restrict to roles of a specific type. The OpenAPI spec declares this as an
-   * open `string` (not a fixed enum): `'SYSTEM'` or `'CUSTOM'` for the two
-   * platform-defined categories, or a tenant-defined value.
+   * A filter for the roles of one type. The OpenAPI spec declares this parameter as an open
+   * `string` (not a fixed enum). The values are `'SYSTEM'` or `'CUSTOM'` for the two categories
+   * that the platform defines, or a value that the tenant defines.
    */
   readonly 'role-type'?: SpaceRoleType | (string & {});
   readonly 'principal-id'?: string;
@@ -288,19 +302,18 @@ export interface ListSpaceRoleAssignmentsParams {
 }
 
 /**
- * Request body for `POST /spaces/{id}/role-assignments` (B208). The wire
- * format is a bare JSON array — the resource accepts the array directly so
- * the caller doesn't have to wrap it in an envelope object. Each entry
- * requires `principal` and provides a `roleId` to grant.
+ * The request body of `POST /spaces/{id}/role-assignments` (B208). The request body is a bare JSON
+ * array. The resource method accepts the array directly, so the caller does not have to put it in
+ * an envelope object. Each entry requires `principal` and has a `roleId` for the role to give.
  */
 export type SetSpaceRoleAssignmentsData = readonly SpaceRoleAssignment[];
 
 /**
- * Response body for `POST /spaces/{id}/role-assignments` (B208). The
- * spec returns 200 with a `MultiEntityResult<SpaceRoleAssignment>`
- * envelope: `results` is the server's confirmed, normalised set of
- * assignments after the wholesale replace, and `_links` carries the
- * single-shot wrapper links (no `next` — the response is not paginated).
+ * The response body of `POST /spaces/{id}/role-assignments` (B208). The spec says that the server
+ * returns 200 with a `MultiEntityResult<SpaceRoleAssignment>` envelope. `results` is the
+ * normalized set of assignments that the server confirms after it replaces all the assignments.
+ * `_links` has the links of the single-shot wrapper. It has no `next`, because the response is not
+ * paginated.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/#api-spaces-id-role-assignments-post
  */
@@ -313,9 +326,8 @@ export interface SetSpaceRoleAssignmentsResponse {
 }
 
 /**
- * Request body for `PUT /spaces/{id}/classification-level/default` (B200).
- * Only `id` is required — the classification level to install as the
- * space default.
+ * The request body of `PUT /spaces/{id}/classification-level/default` (B200). Only `id` is
+ * required. It identifies the classification level to set as the default of the space.
  */
 export interface UpdateSpaceDefaultClassificationLevelData {
   readonly id: string;

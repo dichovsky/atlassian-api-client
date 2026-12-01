@@ -2,9 +2,9 @@ import { appendRepeatedParams } from '../../core/query.js';
 import type { Transport } from '../../core/types.js';
 
 /**
- * A label attached to a group, as returned by the group picker.
+ * A label that is attached to a group. The group picker returns the label.
  *
- * Corresponds to the spec `GroupLabel` schema.
+ * The `GroupLabel` schema of the spec describes this type.
  */
 export interface GroupLabel {
   readonly text?: string;
@@ -12,7 +12,7 @@ export interface GroupLabel {
   readonly type?: 'ADMIN' | 'SINGLE' | 'MULTIPLE';
 }
 
-/** A single group suggestion from the combined picker. */
+/** One group suggestion from the combined picker. */
 export interface GroupSuggestion {
   readonly groupId?: string;
   readonly name?: string;
@@ -23,23 +23,23 @@ export interface GroupSuggestion {
   readonly usageType?: 'USERBASE_GROUP' | 'TEAM_COLLABORATION' | 'ADMIN_OVERSIGHT';
 }
 
-/** A single user suggestion from the combined picker. */
+/** One user suggestion from the combined picker. */
 export interface UserSuggestion {
   readonly accountId?: string;
   readonly displayName?: string;
   readonly avatarUrl?: string;
   readonly html?: string;
   readonly accountType?: 'atlassian' | 'app' | 'customer' | 'unknown';
-  /** @deprecated See Atlassian deprecation notice for user privacy API migration. */
+  /** @deprecated See the deprecation notice of Atlassian about the user privacy API migration. */
   readonly key?: string;
-  /** @deprecated See Atlassian deprecation notice for user privacy API migration. */
+  /** @deprecated See the deprecation notice of Atlassian about the user privacy API migration. */
   readonly name?: string;
 }
 
 /**
- * Group suggestions section returned by the combined picker.
+ * The section of group suggestions that the combined picker returns.
  *
- * Corresponds to the spec `FoundGroups` schema.
+ * The `FoundGroups` schema of the spec describes this type.
  */
 export interface GroupSuggestionsSection {
   readonly groups?: GroupSuggestion[];
@@ -48,9 +48,9 @@ export interface GroupSuggestionsSection {
 }
 
 /**
- * User suggestions section returned by the combined picker.
+ * The section of user suggestions that the combined picker returns.
  *
- * Corresponds to the spec `FoundUsers` schema.
+ * The `FoundUsers` schema of the spec describes this type.
  */
 export interface UserSuggestionsSection {
   readonly users?: UserSuggestion[];
@@ -58,41 +58,41 @@ export interface UserSuggestionsSection {
   readonly total?: number;
 }
 
-/** Response envelope for GET /rest/api/3/groupuserpicker. */
+/** The response envelope of GET /rest/api/3/groupuserpicker. */
 export interface GroupUserPickerResponse {
   readonly groups?: GroupSuggestionsSection;
   readonly users?: UserSuggestionsSection;
 }
 
-/** Query parameters for the combined group+user picker. */
+/** The query parameters of the combined group+user picker. */
 export interface GroupUserPickerParams {
-  /** Query string to filter results. Required by the Jira v3 spec. */
+  /** The query string to filter the results. The Jira v3 spec makes this property necessary. */
   readonly query: string;
-  /** Maximum number of results per section (default 50). */
+  /** The maximum number of results in each section. The default is 50. */
   readonly maxResults?: number;
-  /** Whether to show avatar URLs in user results. */
+  /** If true, the server shows the avatar URLs in the user results. */
   readonly showAvatar?: boolean;
   /**
-   * The custom field ID of the field this request is for (e.g. \`customfield_10050\`).
-   * When provided, \`projectId\` and \`issueTypeId\` filtering is activated — without
-   * \`fieldId\` the server ignores \`projectId\` entirely (spec constraint).
+   * The custom field ID of the field that this request is for, for example \`customfield_10050\`.
+   * If you give this parameter, the server uses the \`projectId\` and \`issueTypeId\` filters.
+   * If you do not give \`fieldId\`, the server fully ignores \`projectId\` (spec constraint).
    */
   readonly fieldId?: string;
   /**
-   * Project IDs to constrain results to members of these projects.
-   * **Only effective when \`fieldId\` is also supplied** (spec constraint).
-   * Sent as repeated query params on the wire: \`?projectId=a&projectId=b\`.
+   * The IDs of the projects. The results have only members of these projects.
+   * **This parameter has an effect only if you also give \`fieldId\`** (spec constraint).
+   * The SDK sends one query parameter for each ID: \`?projectId=a&projectId=b\`.
    */
   readonly projectId?: string[];
   /**
-   * Issue type IDs to constrain results.
-   * **Only effective when \`fieldId\` is also supplied** (spec constraint).
-   * Sent as repeated query params on the wire: \`?issueTypeId=a&issueTypeId=b\`.
+   * The IDs of the issue types. This parameter limits the results.
+   * **This parameter has an effect only if you also give \`fieldId\`** (spec constraint).
+   * The SDK sends one query parameter for each ID: \`?issueTypeId=a&issueTypeId=b\`.
    */
   readonly issueTypeId?: string[];
   /**
    * The size of the avatar to return.
-   * Spec enum values for avatarSize.
+   * The values are the values of the spec enum for avatarSize.
    */
   readonly avatarSize?:
     | 'xsmall'
@@ -116,21 +116,21 @@ export interface GroupUserPickerParams {
     | 'xxxlarge'
     | 'xxxlarge@2x'
     | 'xxxlarge@3x';
-  /** Whether the search for groups should be case insensitive. */
+  /** If true, the search for groups is case insensitive. */
   readonly caseInsensitive?: boolean;
-  /** Include AI agents in the user suggestions. Defaults to false. */
+  /** If true, the user suggestions include AI agents. The default is false. */
   readonly includeAiAgents?: boolean;
-  /** Whether to exclude Connect app users and groups. */
+  /** If true, the server excludes Connect app users and groups. */
   readonly excludeConnectUsers?: boolean;
 }
 
 /**
- * Jira Group+User Picker resource — GET /rest/api/3/groupuserpicker.
+ * The resource for the Jira group+user picker. Its method sends GET /rest/api/3/groupuserpicker.
  *
- * NOTE: BACKLOG listed filename as \`groupuserpicker.ts\`; renamed to
- * \`group-user-picker.ts\` per the kebab-case filename rule in project-jira-pattern.md.
+ * NOTE: BACKLOG gave the file name \`groupuserpicker.ts\`. The file has a new name,
+ * \`group-user-picker.ts\`, because of the kebab-case file name rule in project-jira-pattern.md.
  *
- * Returns combined autocomplete suggestions for both groups and users.
+ * The method returns combined autocomplete suggestions for groups and for users.
  */
 export class GroupUserPickerResource {
   constructor(
@@ -139,7 +139,7 @@ export class GroupUserPickerResource {
   ) {}
 
   /**
-   * Find groups and users matching a query for autocomplete.
+   * Finds the groups and the users that match a query, for autocomplete.
    * GET /rest/api/3/groupuserpicker
    */
   async pick(params: GroupUserPickerParams): Promise<GroupUserPickerResponse> {

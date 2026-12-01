@@ -4,7 +4,7 @@ import { ValidationError } from '../../core/errors.js';
 
 // ── B946/B947: GET/POST /migration/{connectKey}/{jiraIssueFieldsKey}/task ────
 
-/** Task status detail returned by GET migration task (B946). */
+/** The task status that GET migration task (B946) returns. */
 export interface MigrationTaskProgress {
   readonly id: string;
   readonly self: string;
@@ -28,15 +28,15 @@ export interface MigrationTaskProgress {
   readonly submitted?: string;
 }
 
-/** Query parameters for submitting a Connect-to-Forge field migration task. */
+/** The query parameters of the request that sends a Connect-to-Forge field migration task. */
 export interface SubmitMigrationTaskParams {
-  /** Retrigger a task that has already completed. Defaults to false. */
+  /** If true, the server starts a completed task again. The default is false. */
   readonly retriggerCompletedMigration?: boolean;
 }
 
 // ── B948: PUT /migration/field ────────────────────────────────────────────────
 
-/** Discriminated union type for a Connect custom field update value (B948). */
+/** The discriminated union type of an update value of a Connect custom field (B948). */
 export type ConnectCustomFieldValueType =
   | 'StringIssueField'
   | 'NumberIssueField'
@@ -45,7 +45,7 @@ export type ConnectCustomFieldValueType =
   | 'MultiSelectIssueField'
   | 'TextIssueField';
 
-/** A single custom field update detail (B948). */
+/** One update of a custom field value (B948). */
 export interface ConnectCustomFieldValue {
   readonly _type: ConnectCustomFieldValueType;
   readonly fieldID: number;
@@ -57,14 +57,14 @@ export interface ConnectCustomFieldValue {
   readonly text?: string;
 }
 
-/** Request body for bulk update custom field values (B948). */
+/** The request body of the bulk request that updates custom field values (B948). */
 export interface UpdateCustomFieldValuesBody {
   readonly updateValueList?: ConnectCustomFieldValue[];
 }
 
 // ── B949: PUT /migration/properties/{entityType} ─────────────────────────────
 
-/** Allowed entity types for migration property updates (B949). */
+/** The entity types that a migration property update accepts (B949). */
 export type MigrationEntityType =
   | 'IssueProperty'
   | 'CommentProperty'
@@ -76,7 +76,7 @@ export type MigrationEntityType =
   | 'BoardProperty'
   | 'SprintProperty';
 
-/** A single entity property update detail (B949). */
+/** One update of an entity property (B949). */
 export interface EntityPropertyDetails {
   readonly entityId: number;
   readonly key: string;
@@ -85,7 +85,7 @@ export interface EntityPropertyDetails {
 
 // ── B950: POST /migration/workflow/rule/search ────────────────────────────────
 
-/** Request body for workflow rule search (B950). */
+/** The request body of the workflow rule search (B950). */
 export interface WorkflowRulesSearch {
   readonly workflowEntityId: string;
   readonly ruleIds: string[];
@@ -93,22 +93,23 @@ export interface WorkflowRulesSearch {
 }
 
 /**
- * Configuration of a workflow transition rule (B950).
- * Spec: RuleConfiguration — value is required.
+ * The configuration of a workflow transition rule (B950).
+ * Spec: RuleConfiguration. The spec makes the value property necessary.
  */
 export interface RuleConfiguration {
-  /** Configuration value stored by the Connect or Forge app. */
+  /** The configuration value that the Connect or Forge app stores. */
   readonly value: string;
-  /** Whether the rule is disabled. Defaults to false. */
+  /** If true, the rule is disabled. The default is false. */
   readonly disabled?: boolean;
-  /** Tag used to filter rules in workflow transition rule configurations. */
+  /** A tag to filter the rules in the workflow transition rule configurations. */
   readonly tag?: string;
 }
 
 /**
- * A workflow transition detail returned with rules (B950).
- * Spec: WorkflowTransition — id (int32) and name are required.
- * Named MigrationWorkflowTransition to avoid collision with WorkflowTransition in workflows.ts.
+ * A workflow transition that the server returns with rules (B950).
+ * Spec: WorkflowTransition. The spec makes the id (int32) and the name properties necessary.
+ * The name is MigrationWorkflowTransition. This name makes sure that the type does not have the
+ * same name as WorkflowTransition in workflows.ts.
  */
 export interface MigrationWorkflowTransition {
   /** The transition ID (int32). */
@@ -118,8 +119,9 @@ export interface MigrationWorkflowTransition {
 }
 
 /**
- * A single app workflow transition rule detail (B950).
- * Spec: AppWorkflowTransitionRule — configuration, id, key are required.
+ * One app workflow transition rule (B950).
+ * Spec: AppWorkflowTransitionRule. The spec makes the configuration, id, and key properties
+ * necessary.
  */
 export interface AppWorkflowTransitionRule {
   readonly id: string;
@@ -130,14 +132,14 @@ export interface AppWorkflowTransitionRule {
 
 /** A workflow with transition rules (B950). */
 export interface WorkflowTransitionRules {
-  /** Spec: WorkflowId — name is required. */
+  /** Spec: WorkflowId. The spec makes the name property necessary. */
   readonly workflowId: { readonly name: string; readonly draft?: boolean };
   readonly conditions?: AppWorkflowTransitionRule[];
   readonly postFunctions?: AppWorkflowTransitionRule[];
   readonly validators?: AppWorkflowTransitionRule[];
 }
 
-/** Response from workflow rule search (B950). */
+/** The response of the workflow rule search (B950). */
 export interface WorkflowRulesSearchDetails {
   readonly workflowEntityId?: string;
   readonly invalidRules?: string[];
@@ -145,14 +147,14 @@ export interface WorkflowRulesSearchDetails {
 }
 
 /**
- * Jira Connect migration resource.
+ * The Jira Connect migration resource.
  *
- * Covers Connect-to-Forge migration endpoints and app migration helpers
- * under `/rest/atlassian-connect/1/migration` (B946–B950).
+ * It has the resource methods for the Connect-to-Forge migration endpoints and for the app
+ * migration endpoints in `/rest/atlassian-connect/1/migration` (B946–B950).
  *
- * @devnotes URL base: `/rest/atlassian-connect/1` (not `/rest/api/3`).
+ * @devnotes The URL paths start with `/rest/atlassian-connect/1` (not `/rest/api/3`).
  *   The `Atlassian-Transfer-Id` header (UUID) is REQUIRED for B948, B949,
- *   and B950 — it identifies the migration transfer context.
+ *   and B950. The header identifies the migration transfer.
  */
 export class MigrationResource {
   constructor(
@@ -161,7 +163,7 @@ export class MigrationResource {
   ) {}
 
   /**
-   * Get the Connect-to-Forge issue field migration task status.
+   * Gets the status of the Connect-to-Forge issue field migration task.
    * GET /rest/atlassian-connect/1/migration/{connectKey}/{jiraIssueFieldsKey}/task
    * B946
    */
@@ -179,7 +181,7 @@ export class MigrationResource {
   }
 
   /**
-   * Submit a Connect-to-Forge issue field migration task.
+   * Sends a Connect-to-Forge issue field migration task to the Jira site.
    * POST /rest/atlassian-connect/1/migration/{connectKey}/{jiraIssueFieldsKey}/task
    * B947 — returns void (202 Accepted)
    */
@@ -202,9 +204,9 @@ export class MigrationResource {
   }
 
   /**
-   * Bulk update custom field values on issues (Connect app migration).
+   * Updates custom field values on issues in bulk (Connect app migration).
    * PUT /rest/atlassian-connect/1/migration/field
-   * B948 — requires `Atlassian-Transfer-Id` header (UUID)
+   * B948 — the `Atlassian-Transfer-Id` header (UUID) is necessary
    */
   async updateIssueFields(transferId: string, body: UpdateCustomFieldValuesBody): Promise<unknown> {
     if (!transferId) throw new ValidationError('transferId is required');
@@ -218,9 +220,9 @@ export class MigrationResource {
   }
 
   /**
-   * Bulk update entity properties (Connect app migration).
+   * Updates entity properties in bulk (Connect app migration).
    * PUT /rest/atlassian-connect/1/migration/properties/{entityType}
-   * B949 — requires `Atlassian-Transfer-Id` header (UUID)
+   * B949 — the `Atlassian-Transfer-Id` header (UUID) is necessary
    */
   async updateEntityProperties(
     transferId: string,
@@ -238,9 +240,9 @@ export class MigrationResource {
   }
 
   /**
-   * Search workflow transition rule configurations for migrated Connect app rules.
+   * Searches the workflow transition rule configurations of migrated Connect app rules.
    * POST /rest/atlassian-connect/1/migration/workflow/rule/search
-   * B950 — requires `Atlassian-Transfer-Id` header (UUID)
+   * B950 — the `Atlassian-Transfer-Id` header (UUID) is necessary
    */
   async searchWorkflowRules(
     transferId: string,

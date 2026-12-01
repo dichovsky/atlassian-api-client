@@ -6,7 +6,7 @@ import {
   type FilesystemDeps,
 } from '../../skill-installer/index.js';
 
-/** CLI entrypoint for `atlas install-skill`. Returns the exit code. */
+/** Runs the `atlas install-skill` command. Returns the exit code. */
 export function executeInstallSkill(
   cmd: ParsedCommand,
   stdout: (line: string) => void,

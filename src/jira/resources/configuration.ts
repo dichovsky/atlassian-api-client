@@ -1,25 +1,25 @@
 import type { Transport } from '../../core/types.js';
 
 /**
- * Time-tracking configuration shape returned by the
- * `/configuration/timetracking/options` endpoints.
+ * The time-tracking configuration that the `/configuration/timetracking/options` endpoints
+ * return.
  */
 export interface TimeTrackingConfiguration {
-  /** Number of hours in a working day (e.g. `8`). */
+  /** The number of hours in a working day, for example `8`. */
   readonly workingHoursPerDay: number;
-  /** Number of working days per week (e.g. `5`). */
+  /** The number of working days in a week, for example `5`. */
   readonly workingDaysPerWeek: number;
-  /** Time display format: `pretty`, `days`, or `hours`. */
+  /** The time display format. The value is `pretty`, `days`, or `hours`. */
   readonly timeFormat: 'pretty' | 'days' | 'hours';
-  /** Default time unit: `minute`, `hour`, `day`, or `week`. */
+  /** The default time unit. The value is `minute`, `hour`, `day`, or `week`. */
   readonly defaultUnit: 'minute' | 'hour' | 'day' | 'week';
 }
 
 /**
- * Global Jira instance configuration returned by GET /rest/api/3/configuration.
+ * The global configuration of the Jira site that GET /rest/api/3/configuration returns.
  *
- * Reflects which optional Jira features (voting, watching, sub-tasks, time
- * tracking, attachments, issue linking) are enabled at the instance level.
+ * It shows which optional Jira features are enabled for the Jira site: voting, watching,
+ * sub-tasks, time tracking, attachments, and issue linking.
  */
 export interface Configuration {
   readonly votingEnabled: boolean;
@@ -29,34 +29,33 @@ export interface Configuration {
   readonly issueLinkingEnabled: boolean;
   readonly timeTrackingEnabled: boolean;
   readonly attachmentsEnabled: boolean;
-  /** Present when time tracking is enabled. */
+  /** The response has this property if time tracking is enabled. */
   readonly timeTrackingConfiguration?: TimeTrackingConfiguration;
 }
 
 /**
- * A registered time-tracking provider. Returned by
- * `/configuration/timetracking` (current selection) and
- * `/configuration/timetracking/list` (all installed providers).
+ * A registered time-tracking provider. `/configuration/timetracking` returns the current
+ * selection. `/configuration/timetracking/list` returns all the installed providers.
  */
 export interface TimeTrackingProvider {
-  /** Provider key (e.g. `JIRA` for the built-in provider). */
+  /** The provider key, for example `JIRA` for the built-in provider. */
   readonly key: string;
-  /** Human-readable name. */
+  /** The name that a person can read. */
   readonly name?: string;
-  /** Provider configuration URL. */
+  /** The URL of the provider configuration. */
   readonly url?: string;
 }
 
-/** Request body for PUT /rest/api/3/configuration/timetracking. */
+/** The request body for PUT /rest/api/3/configuration/timetracking. */
 export interface SelectTimeTrackingProviderData {
   readonly key: string;
   readonly name?: string;
 }
 
 /**
- * Request body for PUT /rest/api/3/configuration/timetracking/options.
- * All four fields are required by the spec (`TimeTrackingConfiguration`
- * schema has a `required` array covering every property).
+ * The request body for PUT /rest/api/3/configuration/timetracking/options.
+ * The spec makes all four properties necessary. The `TimeTrackingConfiguration` schema has a
+ * `required` array that lists each property.
  */
 export interface UpdateTimeTrackingConfigurationData {
   readonly workingHoursPerDay: number;
@@ -66,9 +65,9 @@ export interface UpdateTimeTrackingConfigurationData {
 }
 
 /**
- * Jira global configuration resource — `/rest/api/3/configuration` plus the
- * time-tracking sub-tree. Covers B382 (get), B383-B387 (time-tracking get /
- * select / list / options get / options put).
+ * The Jira global configuration resource. It includes `/rest/api/3/configuration` and the
+ * time-tracking sub-tree. It includes B382 (get) and B383-B387 (time-tracking get, select, list,
+ * options get, and options put).
  */
 export class ConfigurationResource {
   constructor(
@@ -76,7 +75,10 @@ export class ConfigurationResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** GET /rest/api/3/configuration — global instance configuration. */
+  /**
+   * Gets the global configuration of the Jira site.
+   * GET /rest/api/3/configuration
+   */
   async get(): Promise<Configuration> {
     const response = await this.transport.request<Configuration>({
       method: 'GET',
@@ -86,9 +88,10 @@ export class ConfigurationResource {
   }
 
   /**
-   * GET /rest/api/3/configuration/timetracking — the currently selected
-   * time-tracking provider. Returns `null` when time tracking is disabled
-   * (204 No Content).
+   * Gets the time-tracking provider that is selected at this time.
+   * GET /rest/api/3/configuration/timetracking
+   *
+   * Returns `null` if time tracking is disabled (204 No Content).
    */
   async getTimeTracking(): Promise<TimeTrackingProvider | null> {
     const response = await this.transport.request<TimeTrackingProvider | null>({
@@ -99,8 +102,8 @@ export class ConfigurationResource {
   }
 
   /**
-   * PUT /rest/api/3/configuration/timetracking — select an installed
-   * time-tracking provider by `key`.
+   * Selects the installed time-tracking provider that has the specified `key`.
+   * PUT /rest/api/3/configuration/timetracking
    */
   async selectTimeTracking(data: SelectTimeTrackingProviderData): Promise<void> {
     await this.transport.request<undefined>({
@@ -111,8 +114,8 @@ export class ConfigurationResource {
   }
 
   /**
-   * GET /rest/api/3/configuration/timetracking/list — every installed
-   * time-tracking provider.
+   * Gets all the installed time-tracking providers.
+   * GET /rest/api/3/configuration/timetracking/list
    */
   async listTimeTrackingProviders(): Promise<readonly TimeTrackingProvider[]> {
     const response = await this.transport.request<readonly TimeTrackingProvider[]>({
@@ -123,8 +126,8 @@ export class ConfigurationResource {
   }
 
   /**
-   * GET /rest/api/3/configuration/timetracking/options — the global
-   * time-tracking display/calculation settings.
+   * Gets the global time-tracking settings for how Jira shows and calculates time.
+   * GET /rest/api/3/configuration/timetracking/options
    */
   async getTimeTrackingOptions(): Promise<TimeTrackingConfiguration> {
     const response = await this.transport.request<TimeTrackingConfiguration>({
@@ -135,8 +138,8 @@ export class ConfigurationResource {
   }
 
   /**
-   * PUT /rest/api/3/configuration/timetracking/options — update the global
-   * time-tracking display/calculation settings.
+   * Updates the global time-tracking settings for how Jira shows and calculates time.
+   * PUT /rest/api/3/configuration/timetracking/options
    */
   async updateTimeTrackingOptions(
     data: UpdateTimeTrackingConfigurationData,

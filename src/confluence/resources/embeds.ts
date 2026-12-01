@@ -22,27 +22,28 @@ import type {
 } from '../types/embeds.js';
 
 /**
- * Resource for Confluence v2 embeds (Smart Links in the content tree).
+ * The resource methods for Confluence v2 embeds (Smart Links in the content tree).
  *
- * Covers the full `/wiki/api/v2/embeds` surface: the singular embed
- * lifecycle (`POST /embeds`, `GET|DELETE /embeds/{id}`), hierarchical
- * navigation (`ancestors`, `descendants`, `direct-children`), permitted
- * operations, and the cursor-paginated content-property collection
- * (`GET|POST /embeds/{id}/properties` plus
- * `GET|PUT|DELETE /embeds/{embed-id}/properties/{property-id}`).
+ * The methods work with all the `/wiki/api/v2/embeds` endpoints. The first group is the lifecycle
+ * of one embed (`POST /embeds` and `GET|DELETE /embeds/{id}`). The other groups are navigation in
+ * the hierarchy (`ancestors`, `descendants`, `direct-children`), the operations that the user can
+ * do, and the content properties (`GET|POST /embeds/{id}/properties` and
+ * `GET|PUT|DELETE /embeds/{embed-id}/properties/{property-id}`). The content properties use cursor
+ * pagination.
  *
- * Pagination uses the standard Confluence v2 cursor model: the response
- * `_links.next` URL embeds the `cursor` query parameter, which the
- * `paginateCursor` helper extracts and threads back through on the next
- * call. `ancestors` is the lone exception — it returns a bare `{ results }`
- * object with no cursor, so the resource exposes a single-shot reader only
- * (callers paginate by re-calling with the highest ancestor's ID — same
- * convention as `DatabasesResource.listAncestors` and
- * `FoldersResource.listAncestors`).
+ * Pagination uses the standard cursor pagination of Confluence v2. The `_links.next` URL of the
+ * response has the `cursor` query parameter. The `paginateCursor` function gets this parameter from
+ * the URL and sends it again in the next request.
  *
- * Embeds have no classification-level endpoints in the OpenAPI spec — unlike
- * `databases` / `whiteboards`, the `/embeds` surface does not expose
- * `classification-level` reads or writes (matches `folders`).
+ * `ancestors` is different. It returns an object that has only `{ results }` and no cursor. Because
+ * of this, the resource has no generator for the ancestors. It has only a method that sends one
+ * request. To get more pages, a caller calls the method again with the ID of the highest ancestor.
+ * This is the same convention as in `DatabasesResource.listAncestors` and
+ * `FoldersResource.listAncestors`.
+ *
+ * The OpenAPI spec has no classification-level endpoints for embeds. The `/embeds` endpoints do not
+ * read or write `classification-level`, which is different from `databases` and `whiteboards`. This
+ * is the same as for `folders`.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-embed/
  */
@@ -55,11 +56,11 @@ export class EmbedsResource {
   // ── lifecycle ─────────────────────────────────────────────────────────────
 
   /**
-   * Create an embed (Smart Link in the content tree) in a space.
+   * Creates an embed (Smart Link in the content tree) in a space.
    *
-   * The OpenAPI spec marks only `spaceId` as required; omit `title` to let
-   * the server pick a default, omit `parentId` to parent at the space root,
-   * and omit `embedUrl` to create the embed without an attached URL.
+   * The OpenAPI spec makes only `spaceId` necessary. If you give no `title`, the server selects a
+   * default title. If you give no `parentId`, the embed is at the root of the space. If you give
+   * no `embedUrl`, the server creates the embed without a URL.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-embed/#api-embeds-post
    */
@@ -73,7 +74,7 @@ export class EmbedsResource {
   }
 
   /**
-   * Fetch a single embed by ID.
+   * Gets the embed that has the specified ID.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-embed/#api-embeds-id-get
    */
@@ -101,11 +102,11 @@ export class EmbedsResource {
   }
 
   /**
-   * Delete an embed by ID.
+   * Deletes the embed that has the specified ID.
    *
-   * Confluence v2 returns 204; the resource discards the empty response.
-   * The OpenAPI spec exposes no `--purge` flag on this endpoint — deletion
-   * follows the standard space-trash recovery flow.
+   * Confluence v2 returns 204, and the resource discards the empty response. The OpenAPI spec has
+   * no `--purge` flag for this endpoint. The deletion follows the standard recovery procedure of
+   * the space trash.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-embed/#api-embeds-id-delete
    */
@@ -119,12 +120,11 @@ export class EmbedsResource {
   // ── hierarchy ─────────────────────────────────────────────────────────────
 
   /**
-   * List ancestors of an embed, top-to-bottom (highest ancestor first).
+   * Gets the ancestors of an embed, from the top to the bottom. The highest ancestor is first.
    *
-   * The endpoint returns a bare `{ results }` shape with no `_links.next`
-   * — additional pages are fetched by re-calling with the highest
-   * ancestor's ID, not via a cursor token. Mirrors `databases ancestors`
-   * and `folders ancestors`.
+   * The endpoint returns a response that has only `{ results }` and no `_links.next`. To get more
+   * pages, call this method again with the ID of the highest ancestor. The method does not use a
+   * cursor. This behavior is the same as for `databases ancestors` and `folders ancestors`.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-embed/#api-embeds-id-ancestors-get
    */
@@ -145,7 +145,7 @@ export class EmbedsResource {
   }
 
   /**
-   * List descendants of an embed (single page).
+   * Gets one page of the descendants of an embed.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-embed/#api-embeds-id-descendants-get
    */
@@ -167,7 +167,7 @@ export class EmbedsResource {
     return response.data;
   }
 
-  /** Iterate every descendant across all pages. */
+  /** Gets each descendant of an embed from all the pages. */
   async *listDescendantsAll(
     id: string,
     params?: Omit<ListEmbedDescendantsParams, 'cursor'>,
@@ -184,7 +184,7 @@ export class EmbedsResource {
   }
 
   /**
-   * List direct children of an embed (single page).
+   * Gets one page of the direct children of an embed.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-embed/#api-embeds-id-direct-children-get
    */
@@ -206,7 +206,7 @@ export class EmbedsResource {
     return response.data;
   }
 
-  /** Iterate every direct child across all pages. */
+  /** Gets each direct child of an embed from all the pages. */
   async *listDirectChildrenAll(
     id: string,
     params?: Omit<ListEmbedChildrenParams, 'cursor'>,
@@ -225,7 +225,7 @@ export class EmbedsResource {
   // ── operations ────────────────────────────────────────────────────────────
 
   /**
-   * Get the set of operations the calling user may perform on the embed.
+   * Gets the set of operations that the user who sends the request can do on the embed.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-embed/#api-embeds-id-operations-get
    */
@@ -240,7 +240,7 @@ export class EmbedsResource {
   // ── content properties ────────────────────────────────────────────────────
 
   /**
-   * List content properties for an embed (single page).
+   * Gets one page of the content properties of an embed.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-embed/#api-embeds-id-properties-get
    */
@@ -263,7 +263,7 @@ export class EmbedsResource {
     return response.data;
   }
 
-  /** Iterate every content property on an embed across all pages. */
+  /** Gets each content property of an embed from all the pages. */
   async *listPropertiesAll(
     id: string,
     params?: Omit<ListSharedContentPropertiesParams, 'cursor'>,
@@ -281,7 +281,7 @@ export class EmbedsResource {
   }
 
   /**
-   * Create a content property on an embed.
+   * Creates a content property on an embed.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-embed/#api-embeds-id-properties-post
    */
@@ -295,7 +295,7 @@ export class EmbedsResource {
   }
 
   /**
-   * Get a single content property on an embed by property ID.
+   * Gets the content property of an embed that has the specified property ID.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-embed/#api-embeds-embed-id-properties-property-id-get
    */
@@ -308,11 +308,10 @@ export class EmbedsResource {
   }
 
   /**
-   * Update a content property on an embed.
+   * Updates a content property on an embed.
    *
-   * Confluence enforces optimistic concurrency: `data.version.number` must
-   * be exactly one greater than the property's current version, otherwise
-   * the server returns 409.
+   * Confluence uses optimistic concurrency. The value of `data.version.number` must be one more
+   * than the current version of the property. If it is not, the server returns 409.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-embed/#api-embeds-embed-id-properties-property-id-put
    */
@@ -330,7 +329,7 @@ export class EmbedsResource {
   }
 
   /**
-   * Delete a content property on an embed.
+   * Deletes a content property on an embed.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-embed/#api-embeds-embed-id-properties-property-id-delete
    */

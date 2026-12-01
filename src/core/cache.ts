@@ -3,24 +3,24 @@ import { ValidationError } from './errors.js';
 import { resolveAuthIdentity, appendQueryKey } from './auth-identity.js';
 import { copyResponseBuffer } from './response.js';
 
-/** Options for the response caching middleware. */
+/** The options for the response cache middleware. */
 export interface CacheOptions {
   /**
-   * Maximum number of entries held in memory.
-   * When the limit is reached the least-recently-used entry is evicted (LRU).
-   * Cache hits move the entry to the most-recently-used position; expired
-   * entries are reclaimed before LRU eviction kicks in.
+   * The maximum number of entries that the cache keeps in memory.
+   * If the cache is at this limit, it evicts the least-recently-used (LRU) entry.
+   * A cache hit moves the entry to the most-recently-used position.
+   * Before the cache evicts an LRU entry, it removes the expired entries.
    * @default 100
    */
   readonly maxSize?: number;
   /**
-   * Time-to-live for cached responses in milliseconds.
-   * Expired entries are lazily evicted on the next access for that key.
+   * The time-to-live (TTL) of a cached response, in milliseconds.
+   * When the next request for the same key finds an expired entry, the cache removes the entry.
    * @default 60000
    */
   readonly ttl?: number;
   /**
-   * HTTP methods whose responses should be cached.
+   * The HTTP methods for which the cache keeps responses.
    * @default ['GET']
    */
   readonly methods?: readonly HttpMethod[];
@@ -32,37 +32,40 @@ interface CacheEntry {
 }
 
 /**
- * Creates a middleware that caches API responses in memory.
+ * Constructs a middleware that keeps API responses in a cache in memory.
  *
- * Only responses for the configured HTTP methods (default: GET) are cached.
+ * The middleware keeps only the responses for the HTTP methods that the options list.
+ * The default is GET.
  *
- * Cache key composition (B022 + PR review of round 3, round 4 → round 5, B1065):
- * - an auth-identity scope. When `HttpTransport` runs the chain, it injects
- *   a precomputed `RequestOptions.authIdentity` hash so the cache partitions
- *   per tenant WITHOUT observing the raw credential. For callers that build
- *   `RequestOptions` manually with an `Authorization` header (legacy path),
- *   the header value is hashed here as a fallback. Either way the cache key
- *   never stores the raw token. Falls back to the sentinel `'no-auth'` when
- *   neither is present.
- * - the request method;
- * - the request path;
- * - the query parameters (sorted, `undefined` values dropped);
- * - the `responseType` discriminator (B1065 — same class as B1039/batch.ts):
- *   `'json'` is the effective default so an explicit `responseType:'json'` and
- *   an omitted `responseType` map to the same key. Array buffers use a separate key.
+ * The cache key has these parts (B022 + PR review of round 3, round 4 → round 5, B1065):
+ * - The authentication identity. If `HttpTransport` runs the middleware chain, it puts a hash in
+ *   `RequestOptions.authIdentity`. It computes this hash before the chain runs. Thus the cache key
+ *   is different for each authentication identity, and the cache does not see the raw credential.
+ *   If a caller builds `RequestOptions` by hand with an `Authorization` header (the legacy path),
+ *   the cache hashes the header value. The cache key never contains the raw token.
+ *   If there is no hash and no header, the identity is the sentinel `'no-auth'`.
+ * - The request method.
+ * - The request path.
+ * - The query parameters. The cache sorts them and drops the `undefined` values.
+ * - The `responseType` discriminator (B1065 — same class as B1039/batch.ts). The default is
+ *   `'json'`. Thus a request with `responseType:'json'` and a request without `responseType`
+ *   make the same key. A request for an array buffer uses a different key.
  *
- * Stream requests bypass both the cache and in-flight sharing. Each caller owns its response body.
- * Requests with an AbortSignal can use cached responses, but fetch cache misses independently.
- * Each caller owns its ArrayBuffer bytes. Cached JSON responses are shared and
- * should be treated as read-only.
+ * A stream request does not use the cache, and it does not share a request in progress with other
+ * requests.
+ * Each caller has its own response body.
+ * A request with an AbortSignal can use a cached response. On a cache miss, each such request
+ * goes to the next middleware independently of the other requests.
+ * Each caller has its own ArrayBuffer bytes. Each caller gets the same cached JSON response.
+ * It is recommended that a caller does not change a cached JSON response.
  *
- * Headers OTHER than `Authorization` do NOT contribute to the cache key —
- * a value variant like `Accept-Language: fr` will hit a cache entry stored
- * by an `en` caller. If your endpoint varies by such a header, install a
- * custom middleware that normalises it into the path or query before this
- * middleware runs.
+ * A request header other than `Authorization` is not part of the cache key. Thus a request that
+ * has `Accept-Language: fr` can get the cached response of a caller that has `en`. If your
+ * endpoint gives a different response for a different value of such a header, use a middleware
+ * that you write. This middleware must put the header value in the path or the query before the
+ * cache middleware runs.
  *
- * Expired entries are lazily removed on the next request for the same key.
+ * When the next request for the same key finds an expired entry, the middleware removes the entry.
  */
 export function createCacheMiddleware(options?: CacheOptions): Middleware {
   const maxSize = options?.maxSize ?? 100;
@@ -141,10 +144,9 @@ export function createCacheMiddleware(options?: CacheOptions): Middleware {
 }
 
 /**
- * Delete every expired entry from the cache.
- * Called on eviction to reclaim TTL-expired slots before resorting to LRU,
- * so that a still-valid entry is not pushed out by a dead one that happened
- * to be inserted earlier.
+ * Deletes all the expired entries from the cache.
+ * The middleware calls this function before it evicts an LRU entry. Thus an expired entry that is
+ * older than an entry that has not expired does not push out that entry.
  */
 function sweepExpired(cache: Map<string, CacheEntry>, now: number): void {
   for (const [key, entry] of cache) {

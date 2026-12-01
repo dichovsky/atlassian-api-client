@@ -1,38 +1,37 @@
 import type { Transport } from '../../core/types.js';
 
 /**
- * Parameters for the existsByProperties check.
+ * The parameters for the existsByProperties check.
  *
  * Spec: GET /rest/devinfo/0.10/existsByProperties
- * The only declared query parameter is `_updateSequenceId`. Additional
- * arbitrary key=value properties may be supplied to scope the search
- * (e.g. accountId=123&projectId=ABC). At least one property is required
- * by the server (returns 400 otherwise).
+ * The only query parameter in the spec is `_updateSequenceId`. The caller can give other key=value
+ * properties that the data must have (for example accountId=123&projectId=ABC). A minimum of one
+ * property is necessary. If the request has no property, the server returns 400.
  */
 export interface ExistsByPropertiesParams {
   /**
-   * Filters out entities and repositories which have updateSequenceId
-   * greater than the specified value. Optional.
+   * Filters out the entities and repositories that have an updateSequenceId more than the
+   * specified value. Optional.
    */
   readonly _updateSequenceId?: number;
-  /** Additional arbitrary key=value properties to filter by. */
+  /** Other key=value properties that the data must have. */
   readonly [key: string]: string | number | undefined;
 }
 
 /**
- * Response from the existsByProperties check.
- * Spec: ExistsForPropertiesResponse — field is `hasDataMatchingProperties`.
+ * The response of the existsByProperties check.
+ * Spec: ExistsForPropertiesResponse. The property is `hasDataMatchingProperties`.
  */
 export interface ExistsByPropertiesResponse {
   readonly hasDataMatchingProperties: boolean;
 }
 
 /**
- * Jira Exists By Properties resource — GET /rest/devinfo/0.10/existsByProperties.
+ * The Jira Exists By Properties resource. It sends GET /rest/devinfo/0.10/existsByProperties.
  *
- * @devnotes URL base: `/rest/devinfo/0.10` (not `/rest/api/3`).
+ * @devnotes The URL paths start with `/rest/devinfo/0.10` (not `/rest/api/3`).
  *   This is the Jira Development Information (DevInfo) API.
- *   Used to check whether dev info entities exist for given property criteria.
+ *   The resource finds out if there are DevInfo entities for the given property conditions.
  */
 export class ExistsByPropertiesResource {
   constructor(
@@ -41,7 +40,7 @@ export class ExistsByPropertiesResource {
   ) {}
 
   /**
-   * Check if dev info entities exist matching the given properties.
+   * Finds out if there are DevInfo entities that have the given properties.
    * GET /rest/devinfo/0.10/existsByProperties
    */
   async get(params?: ExistsByPropertiesParams): Promise<ExistsByPropertiesResponse> {

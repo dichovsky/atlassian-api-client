@@ -3,40 +3,40 @@ import { ValidationError } from '../../core/errors.js';
 import { encodePathSegment } from '../../core/path.js';
 
 /**
- * Response for GET /rest/operations/1.0/linkedWorkspaces.
- * Returns the list of linked workspace IDs.
- * Spec: OperationsWorkspaceIds — workspaceIds is required.
+ * The response of GET /rest/operations/1.0/linkedWorkspaces.
+ * It has the list of linked workspace IDs.
+ * Spec: OperationsWorkspaceIds. The spec makes workspaceIds necessary.
  */
 export interface OperationsLinkedWorkspacesResponse {
   readonly workspaceIds: string[];
 }
 
 /**
- * Request body for POST /rest/operations/1.0/linkedWorkspaces/bulk.
+ * The request body of POST /rest/operations/1.0/linkedWorkspaces/bulk.
  */
 export interface BulkCreateOperationsLinkedWorkspacesBody {
   readonly workspaceIds: string[];
 }
 
 /**
- * Response for POST /rest/operations/1.0/linkedWorkspaces/bulk.
+ * The response of POST /rest/operations/1.0/linkedWorkspaces/bulk.
  */
 export interface BulkCreateOperationsLinkedWorkspacesResponse {
   readonly acceptedWorkspaceIds?: string[];
 }
 
 /**
- * Response for GET /rest/security/1.0/linkedWorkspaces.
- * Returns the list of linked workspace IDs.
- * Spec: SecurityWorkspaceIds — workspaceIds is required.
+ * The response of GET /rest/security/1.0/linkedWorkspaces.
+ * It has the list of linked workspace IDs.
+ * Spec: SecurityWorkspaceIds. The spec makes workspaceIds necessary.
  */
 export interface SecurityLinkedWorkspacesResponse {
   readonly workspaceIds: string[];
 }
 
 /**
- * Response for GET /rest/security/1.0/linkedWorkspaces/{workspaceId}.
- * Spec: SecurityWorkspaceResponse — workspaceId and updatedAt are required.
+ * The response of GET /rest/security/1.0/linkedWorkspaces/{workspaceId}.
+ * Spec: SecurityWorkspaceResponse. The spec makes workspaceId and updatedAt necessary.
  */
 export interface SecurityLinkedWorkspace {
   readonly workspaceId: string;
@@ -44,14 +44,15 @@ export interface SecurityLinkedWorkspace {
 }
 
 /**
- * Request body for POST /rest/security/1.0/linkedWorkspaces/bulk.
+ * The request body of POST /rest/security/1.0/linkedWorkspaces/bulk.
  */
 export interface BulkCreateSecurityLinkedWorkspacesBody {
   readonly workspaceIds: string[];
 }
 
 /**
- * Jira Linked Workspaces resource — spans operations/1.0 and security/1.0.
+ * The resource for Jira linked workspaces. It has the resource methods for operations/1.0 and
+ * security/1.0.
  *
  * Operations endpoints (B984-B986):
  *   GET    /rest/operations/1.0/linkedWorkspaces
@@ -64,7 +65,8 @@ export interface BulkCreateSecurityLinkedWorkspacesBody {
  *   DELETE /rest/security/1.0/linkedWorkspaces/bulk
  *   POST   /rest/security/1.0/linkedWorkspaces/bulk
  *
- * @devnotes URL bases: `/rest/operations/1.0` and `/rest/security/1.0` (not `/rest/api/3`).
+ * @devnotes The URL paths start with `/rest/operations/1.0` or `/rest/security/1.0` (not
+ *   `/rest/api/3`).
  *   Operations spec: https://developer.atlassian.com/cloud/jira/software/rest/api-group-operations/
  *   Security spec:   https://developer.atlassian.com/cloud/jira/software/rest/api-group-security-information/
  */
@@ -78,7 +80,7 @@ export class LinkedWorkspacesResource {
   // ── Operations endpoints ────────────────────────────────────────────────────
 
   /**
-   * List linked workspaces via the Operations API.
+   * Gets the linked workspaces from the Operations API.
    * GET /rest/operations/1.0/linkedWorkspaces
    */
   async listOperations(): Promise<OperationsLinkedWorkspacesResponse> {
@@ -90,10 +92,10 @@ export class LinkedWorkspacesResource {
   }
 
   /**
-   * Bulk delete linked workspaces via the Operations API.
+   * Deletes linked workspaces in bulk with the Operations API.
    * DELETE /rest/operations/1.0/linkedWorkspaces/bulk
    *
-   * @param workspaceIds - Comma-separated workspace IDs to delete.
+   * @param workspaceIds - The workspace IDs to delete, as a comma-separated string.
    */
   async bulkDeleteOperations(workspaceIds: string): Promise<void> {
     if (!workspaceIds || workspaceIds.trim() === '') {
@@ -107,7 +109,7 @@ export class LinkedWorkspacesResource {
   }
 
   /**
-   * Bulk create (link) workspaces via the Operations API.
+   * Creates (links) workspaces in bulk with the Operations API.
    * POST /rest/operations/1.0/linkedWorkspaces/bulk
    */
   async bulkCreateOperations(
@@ -127,7 +129,7 @@ export class LinkedWorkspacesResource {
   // ── Security endpoints ──────────────────────────────────────────────────────
 
   /**
-   * List linked workspaces via the Security API.
+   * Gets the linked workspaces from the Security API.
    * GET /rest/security/1.0/linkedWorkspaces
    */
   async listSecurity(): Promise<SecurityLinkedWorkspacesResponse> {
@@ -139,7 +141,7 @@ export class LinkedWorkspacesResource {
   }
 
   /**
-   * Get a specific linked workspace by ID via the Security API.
+   * Gets one linked workspace by ID from the Security API.
    * GET /rest/security/1.0/linkedWorkspaces/{workspaceId}
    */
   async getSecurity(workspaceId: string): Promise<SecurityLinkedWorkspace> {
@@ -151,10 +153,10 @@ export class LinkedWorkspacesResource {
   }
 
   /**
-   * Bulk delete linked workspaces via the Security API.
+   * Deletes linked workspaces in bulk with the Security API.
    * DELETE /rest/security/1.0/linkedWorkspaces/bulk
    *
-   * @param workspaceIds - Comma-separated workspace IDs to delete.
+   * @param workspaceIds - The workspace IDs to delete, as a comma-separated string.
    */
   async bulkDeleteSecurity(workspaceIds: string): Promise<void> {
     if (!workspaceIds || workspaceIds.trim() === '') {
@@ -168,7 +170,7 @@ export class LinkedWorkspacesResource {
   }
 
   /**
-   * Bulk create (link) workspaces via the Security API.
+   * Creates (links) workspaces in bulk with the Security API.
    * POST /rest/security/1.0/linkedWorkspaces/bulk
    */
   async bulkCreateSecurity(body: BulkCreateSecurityLinkedWorkspacesBody): Promise<void> {

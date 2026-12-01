@@ -7,7 +7,7 @@ import type { TaskProgressBeanObject } from './workflowscheme.js';
 
 // ─── Response types ────────────────────────────────────────────────────────
 
-/** A security level bean embedded in a scheme response (spec: SecurityLevel). */
+/** A security level bean that is embedded in a scheme response (spec: SecurityLevel). */
 export interface SecuritySchemeLevel {
   readonly description?: string;
   readonly id?: string;
@@ -27,17 +27,17 @@ export interface IssueSecurityScheme {
   readonly self?: string;
 }
 
-/** Response from GET /rest/api/3/issuesecurityschemes. */
+/** The response of GET /rest/api/3/issuesecurityschemes. */
 export interface SecuritySchemesResponse {
   readonly issueSecuritySchemes?: IssueSecurityScheme[];
 }
 
-/** Response from POST /rest/api/3/issuesecurityschemes — the new scheme ID only. */
+/** The response of POST /rest/api/3/issuesecurityschemes has only the ID of the new scheme. */
 export interface CreatedIssueSecurityScheme {
   readonly id: string;
 }
 
-/** A security level returned by GET /rest/api/3/issuesecurityschemes/level. */
+/** A security level that GET /rest/api/3/issuesecurityschemes/level returns. */
 export interface IssueSecurityLevel {
   readonly description?: string;
   readonly id?: string;
@@ -54,12 +54,12 @@ export interface SecurityLevelMember {
   readonly issueSecurityLevelId: string;
   readonly issueSecuritySchemeId: string;
   /**
-   * @deprecated This field is writeOnly in the spec and is not present in API responses.
+   * @deprecated This field is writeOnly in the spec. It is not in API responses.
    */
   readonly managed?: never;
 }
 
-/** Holder details within a security level member (spec: PermissionHolder). */
+/** The holder details in a security level member (spec: PermissionHolder). */
 export interface SecurityLevelMemberHolder {
   readonly expand?: string;
   readonly parameter?: string;
@@ -73,7 +73,7 @@ export interface IssueSecuritySchemeToProjectMapping {
   readonly projectId?: string;
 }
 
-/** An issue security scheme with associated project IDs. */
+/** An issue security scheme with the IDs of its projects. */
 export interface SecuritySchemeWithProjects {
   readonly defaultLevel?: number;
   readonly description?: string;
@@ -94,12 +94,15 @@ export interface IssueSecurityLevelMember {
 
 /** A member item in a security scheme level. */
 export interface SecuritySchemeLevelMemberBean {
-  /** The issue security level member type, e.g. `reporter`, `group`, `user`, `projectrole`. */
+  /**
+   * The type of the issue security level member, for example `reporter`, `group`, `user`,
+   * `projectrole`.
+   */
   readonly type: string;
   readonly parameter?: string;
 }
 
-/** A level item for create/add-level operations. */
+/** A level item for the create and add-level operations. */
 export interface SecuritySchemeLevelBean {
   readonly name: string;
   readonly description?: string;
@@ -107,149 +110,164 @@ export interface SecuritySchemeLevelBean {
   readonly members?: SecuritySchemeLevelMemberBean[];
 }
 
-/** Request body for POST /rest/api/3/issuesecurityschemes (B540). */
+/** The request body of POST /rest/api/3/issuesecurityschemes (B540). */
 export interface CreateIssueSecuritySchemeData {
-  /** Required scheme name. */
+  /** The name of the scheme. This property is necessary. */
   readonly name: string;
   readonly description?: string;
   readonly levels?: SecuritySchemeLevelBean[];
 }
 
-/** Request body for PUT /rest/api/3/issuesecurityschemes/{id} (B542). */
+/** The request body of PUT /rest/api/3/issuesecurityschemes/{id} (B542). */
 export interface UpdateIssueSecuritySchemeData {
   readonly name?: string;
   readonly description?: string;
 }
 
-/** Request body for PUT /rest/api/3/issuesecurityschemes/{schemeId}/level (B545). */
+/** The request body of PUT /rest/api/3/issuesecurityschemes/{schemeId}/level (B545). */
 export interface AddSecuritySchemeLevelsData {
   readonly levels?: SecuritySchemeLevelBean[];
 }
 
-/** Request body for PUT /rest/api/3/issuesecurityschemes/{schemeId}/level/{levelId} (B547). */
+/** The request body of PUT /rest/api/3/issuesecurityschemes/{schemeId}/level/{levelId} (B547). */
 export interface UpdateIssueSecurityLevelData {
   readonly name?: string;
   readonly description?: string;
 }
 
-/** Request body for PUT /rest/api/3/issuesecurityschemes/{schemeId}/level/{levelId}/member (B548). */
+/**
+ * The request body of PUT /rest/api/3/issuesecurityschemes/{schemeId}/level/{levelId}/member
+ * (B548).
+ */
 export interface AddSecurityLevelMembersData {
   readonly members?: SecuritySchemeLevelMemberBean[];
 }
 
 /** A default level value entry for PUT /rest/api/3/issuesecurityschemes/level/default (B551). */
 export interface DefaultLevelValue {
-  /** The ID of the issue security level to set as default; null resets default. */
+  /**
+   * The ID of the issue security level to set as the default. The value null resets the default.
+   */
   readonly defaultLevelId: string;
   readonly issueSecuritySchemeId: string;
 }
 
-/** Request body for PUT /rest/api/3/issuesecurityschemes/level/default (B551). */
+/** The request body of PUT /rest/api/3/issuesecurityschemes/level/default (B551). */
 export interface SetDefaultLevelsData {
   readonly defaultValues: DefaultLevelValue[];
 }
 
 /** An old-to-new security level mapping entry for associate-to-project (B554). */
 export interface OldToNewSecurityLevelMapping {
-  /** Required: the new issue security level ID; null clears the assigned old level. */
+  /**
+   * The new issue security level ID. This property is necessary. The value null clears the
+   * assigned old level.
+   */
   readonly newLevelId: string | null;
-  /** Required: the old issue security level ID; null remaps all issues without any assigned levels. */
+  /**
+   * The old issue security level ID. This property is necessary. The value null remaps all the
+   * issues that have no assigned levels.
+   */
   readonly oldLevelId: string | null;
 }
 
-/** Request body for PUT /rest/api/3/issuesecurityschemes/project (B554). */
+/** The request body of PUT /rest/api/3/issuesecurityschemes/project (B554). */
 export interface AssociateSchemesToProjectsData {
   readonly projectId: string;
-  /** The issue security scheme ID; `null` clears the project's association. */
+  /** The issue security scheme ID. The value `null` clears the association of the project. */
   readonly schemeId: string | null;
   readonly oldToNewSecurityLevelMappings?: OldToNewSecurityLevelMapping[];
 }
 
-/** Options for {@link IssueSecuritySchemesResource.associateToProject}. */
+/** The options of {@link IssueSecuritySchemesResource.associateToProject}. */
 export interface AssociateSchemesToProjectsOptions {
   /**
-   * Client-side only (never sent): resolve with the association task
-   * (`TaskProgressBeanObject`) instead of `void`.
+   * Only the SDK uses this option, and the SDK never sends it. If true, the method resolves with
+   * the association task (`TaskProgressBeanObject`) and not with `void`.
    */
   readonly returnTask?: boolean;
 }
 
 // ─── Query param interfaces ───────────────────────────────────────────────
 
-/** Query parameters for GET /rest/api/3/issuesecurityschemes/{issueSecuritySchemeId}/members (B543). */
+/**
+ * The query parameters of GET /rest/api/3/issuesecurityschemes/{issueSecuritySchemeId}/members
+ * (B543).
+ */
 export interface ListSecurityLevelMembersParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter by security level IDs. */
+  /** The security level IDs to filter the results by. */
   readonly issueSecurityLevelId?: string[];
   readonly expand?: string;
 }
 
 /**
- * Options for DELETE /rest/api/3/issuesecurityschemes/{schemeId}/level/{levelId}
- * (B546): the `replaceWith` query parameter plus the client-side `returnTask`.
+ * The options of DELETE /rest/api/3/issuesecurityschemes/{schemeId}/level/{levelId}
+ * (B546): the `replaceWith` query parameter and the `returnTask` option of the client.
  */
 export interface RemoveSecurityLevelParams {
-  /** Optional: replace deleted level with this level ID. */
+  /** The ID of the level that replaces the deleted level. This property is optional. */
   readonly replaceWith?: string;
   /**
-   * Client-side only (never sent): resolve with the removal task
-   * (`TaskProgressBeanObject`) instead of `void`.
+   * Only the SDK uses this option, and the SDK never sends it. If true, the method resolves with
+   * the removal task (`TaskProgressBeanObject`) and not with `void`.
    */
   readonly returnTask?: boolean;
 }
 
-/** Query parameters for GET /rest/api/3/issuesecurityschemes/level (B550). */
+/** The query parameters of GET /rest/api/3/issuesecurityschemes/level (B550). */
 export interface GetSecurityLevelsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter by level IDs. */
+  /** The level IDs to filter the results by. */
   readonly id?: string[];
-  /** Filter by scheme IDs. */
+  /** The scheme IDs to filter the results by. */
   readonly schemeId?: string[];
   readonly onlyDefault?: boolean;
 }
 
-/** Query parameters for GET /rest/api/3/issuesecurityschemes/level/member (B552). */
+/** The query parameters of GET /rest/api/3/issuesecurityschemes/level/member (B552). */
 export interface GetSecurityLevelMembersParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter by member IDs. */
+  /** The member IDs to filter the results by. */
   readonly id?: string[];
-  /** Filter by scheme IDs. */
+  /** The scheme IDs to filter the results by. */
   readonly schemeId?: string[];
-  /** Filter by level IDs. */
+  /** The level IDs to filter the results by. */
   readonly levelId?: string[];
   readonly expand?: string;
 }
 
-/** Query parameters for GET /rest/api/3/issuesecurityschemes/project (B553). */
+/** The query parameters of GET /rest/api/3/issuesecurityschemes/project (B553). */
 export interface SearchProjectsUsingSecuritySchemesParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter by scheme IDs. */
+  /** The scheme IDs to filter the results by. */
   readonly issueSecuritySchemeId?: string[];
-  /** Filter by project IDs. */
+  /** The project IDs to filter the results by. */
   readonly projectId?: string[];
 }
 
-/** Query parameters for GET /rest/api/3/issuesecurityschemes/search (B555). */
+/** The query parameters of GET /rest/api/3/issuesecurityschemes/search (B555). */
 export interface SearchSecuritySchemesParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter by scheme IDs. */
+  /** The scheme IDs to filter the results by. */
   readonly id?: string[];
-  /** Filter by project IDs. */
+  /** The project IDs to filter the results by. */
   readonly projectId?: string[];
 }
 
 // ─── Resource class ───────────────────────────────────────────────────────
 
 /**
- * Jira Issue Security Schemes resource — B539-B555.
+ * The resource for Jira issue security schemes — B539-B555.
  *
- * Covers the `/rest/api/3/issuesecurityschemes` surface: listing, CRUD,
- * level management, member management, and project association.
+ * Its methods send requests to the endpoints at `/rest/api/3/issuesecurityschemes`. They get lists,
+ * create, update, and delete schemes, manage levels, manage members, and associate schemes with
+ * projects.
  */
 export class IssueSecuritySchemesResource {
   constructor(
@@ -258,7 +276,7 @@ export class IssueSecuritySchemesResource {
   ) {}
 
   /**
-   * B539: Get all issue security schemes.
+   * B539: Gets all the issue security schemes.
    * GET /rest/api/3/issuesecurityschemes
    */
   async getAll(): Promise<SecuritySchemesResponse> {
@@ -270,7 +288,7 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B540: Create an issue security scheme.
+   * B540: Creates an issue security scheme.
    * POST /rest/api/3/issuesecurityschemes
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -288,7 +306,7 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B541: Get an issue security scheme by ID.
+   * B541: Gets the issue security scheme that has the specified ID.
    * GET /rest/api/3/issuesecurityschemes/{id}
    */
   async get(id: string): Promise<IssueSecurityScheme> {
@@ -300,7 +318,7 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B542: Update an issue security scheme.
+   * B542: Updates an issue security scheme.
    * PUT /rest/api/3/issuesecurityschemes/{id}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -317,7 +335,7 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B543: Get members of an issue security level (paginated).
+   * B543: Gets one page of members of an issue security level.
    * GET /rest/api/3/issuesecurityschemes/{issueSecuritySchemeId}/members
    */
   async listMembers(
@@ -340,7 +358,8 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B543: Iterate every member of an issue security level. Delegates to {@link paginateOffset}.
+   * B543: Gets each member of an issue security level from all the pages. The method calls
+   * {@link paginateOffset}.
    */
   async *listMembersAll(
     issueSecuritySchemeId: string,
@@ -360,7 +379,7 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B544: Delete an issue security scheme.
+   * B544: Deletes an issue security scheme.
    * DELETE /rest/api/3/issuesecurityschemes/{schemeId}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -373,7 +392,7 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B545: Add security levels to an issue security scheme.
+   * B545: Adds security levels to an issue security scheme.
    * PUT /rest/api/3/issuesecurityschemes/{schemeId}/level
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -389,13 +408,13 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B546: Remove a security level from an issue security scheme.
+   * B546: Removes a security level from an issue security scheme.
    * DELETE /rest/api/3/issuesecurityschemes/{schemeId}/level/{levelId}
    *
-   * Asynchronous: Jira answers 303 to the removal task, which the transport
-   * follows. With `returnTask: true` this resolves that task (poll it with
-   * `client.task.get(task.id)`), or `undefined` when Jira answers without one
-   * (a 204 or an empty 200; the spec documents only the 303).
+   * Asynchronous: Jira returns a 303 redirect to the removal task, and the transport follows the
+   * redirect. If you use `returnTask: true`, the method resolves with that task, or with
+   * `undefined` if Jira returns no task (a 204 or an empty 200). To monitor the task, use
+   * `client.task.get(task.id)`. The spec documents only the 303.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -405,12 +424,12 @@ export class IssueSecuritySchemesResource {
     params: RemoveSecurityLevelParams & { readonly returnTask: true },
   ): Promise<TaskProgressBeanObject | undefined>;
   /**
-   * B546: Remove a security level (asynchronous; see the `returnTask` overload).
+   * B546: Removes a security level (asynchronous, see the `returnTask` overload).
    * DELETE /rest/api/3/issuesecurityschemes/{schemeId}/level/{levelId}
    *
-   * Only a literal `returnTask: true` selects the task-typed overload: a
-   * `RemoveSecurityLevelParams` value whose `returnTask` is `true` at runtime
-   * is typed `Promise<void>` here but still resolves the task.
+   * Only a literal `returnTask: true` selects the overload with the task type. A
+   * `RemoveSecurityLevelParams` value that has `returnTask` as `true` at runtime has the type
+   * `Promise<void>` here. At runtime the method resolves with the task.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -431,7 +450,7 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B547: Update a security level in an issue security scheme.
+   * B547: Updates a security level in an issue security scheme.
    * PUT /rest/api/3/issuesecurityschemes/{schemeId}/level/{levelId}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -452,7 +471,7 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B548: Add members to a security level.
+   * B548: Adds members to a security level.
    * PUT /rest/api/3/issuesecurityschemes/{schemeId}/level/{levelId}/member
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -472,7 +491,7 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B549: Remove a member from a security level.
+   * B549: Removes a member from a security level.
    * DELETE /rest/api/3/issuesecurityschemes/{schemeId}/level/{levelId}/member/{memberId}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -485,7 +504,7 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B550: Get security levels (paginated).
+   * B550: Gets one page of security levels.
    * GET /rest/api/3/issuesecurityschemes/level
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -504,7 +523,7 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B550: Iterate every security level. Delegates to {@link paginateOffset}.
+   * B550: Gets each security level from all the pages. The method calls {@link paginateOffset}.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -526,7 +545,7 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B551: Set default security levels for issue security schemes.
+   * B551: Sets the default security levels for issue security schemes.
    * PUT /rest/api/3/issuesecurityschemes/level/default
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -540,7 +559,7 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B552: Get security level members (paginated).
+   * B552: Gets one page of security level members.
    * GET /rest/api/3/issuesecurityschemes/level/member
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -562,7 +581,8 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B552: Iterate every security level member. Delegates to {@link paginateOffset}.
+   * B552: Gets each security level member from all the pages. The method calls
+   * {@link paginateOffset}.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -584,7 +604,7 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B553: Get project-to-scheme mappings (paginated).
+   * B553: Gets one page of project-to-scheme mappings.
    * GET /rest/api/3/issuesecurityschemes/project
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -605,7 +625,8 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B553: Iterate every project-to-scheme mapping. Delegates to {@link paginateOffset}.
+   * B553: Gets each project-to-scheme mapping from all the pages. The method calls
+   * {@link paginateOffset}.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -623,13 +644,13 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B554: Associate security schemes to projects.
+   * B554: Associates security schemes to projects.
    * PUT /rest/api/3/issuesecurityschemes/project
    *
-   * Asynchronous: Jira answers 303 to the association task, which the
-   * transport follows. With `returnTask: true` this resolves that task (poll
-   * it with `client.task.get(task.id)`), or `undefined` when Jira answers
-   * without one (a 204 or an empty 200; the spec documents only the 303).
+   * Asynchronous: Jira returns a 303 redirect to the association task, and the transport follows
+   * the redirect. If you use `returnTask: true`, the method resolves with that task, or with
+   * `undefined` if Jira returns no task (a 204 or an empty 200). To monitor the task, use
+   * `client.task.get(task.id)`. The spec documents only the 303.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -638,13 +659,13 @@ export class IssueSecuritySchemesResource {
     options: AssociateSchemesToProjectsOptions & { readonly returnTask: true },
   ): Promise<TaskProgressBeanObject | undefined>;
   /**
-   * B554: Associate security schemes to projects (asynchronous; see the
+   * B554: Associates security schemes to projects (asynchronous, see the
    * `returnTask` overload).
    * PUT /rest/api/3/issuesecurityschemes/project
    *
-   * Only a literal `returnTask: true` selects the task-typed overload: an
-   * `AssociateSchemesToProjectsOptions` value whose `returnTask` is `true` at
-   * runtime is typed `Promise<void>` here but still resolves the task.
+   * Only a literal `returnTask: true` selects the overload with the task type. An
+   * `AssociateSchemesToProjectsOptions` value that has `returnTask` as `true` at runtime has the
+   * type `Promise<void>` here. At runtime the method resolves with the task.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -672,7 +693,7 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B555: Search issue security schemes (paginated).
+   * B555: Gets one page of results from a search for issue security schemes.
    * GET /rest/api/3/issuesecurityschemes/search
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -693,7 +714,8 @@ export class IssueSecuritySchemesResource {
   }
 
   /**
-   * B555: Iterate every issue security scheme from search. Delegates to {@link paginateOffset}.
+   * B555: Gets each issue security scheme from all the pages of the search. The method calls
+   * {@link paginateOffset}.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -725,7 +747,10 @@ function buildListMembersQuery(
   return query;
 }
 
-/** Append the repeated `issueSecurityLevelId` (`type: array`) param to a members path. */
+/**
+ * Appends one query parameter for each value of `issueSecurityLevelId` (`type: array`) to a members
+ * path.
+ */
 function buildListMembersPath(
   basePath: string,
   params: ListSecurityLevelMembersParams | undefined,
@@ -745,7 +770,10 @@ function buildGetSecurityLevelsQuery(
   return query;
 }
 
-/** Append the repeated `id` and `schemeId` (`type: array`) params to a levels path. */
+/**
+ * Appends one query parameter for each value of `id` and `schemeId` (`type: array`) to a levels
+ * path.
+ */
 function buildGetSecurityLevelsPath(
   basePath: string,
   params: GetSecurityLevelsParams | undefined,
@@ -767,7 +795,10 @@ function buildGetSecurityLevelMembersQuery(
   return query;
 }
 
-/** Append the repeated `id`, `schemeId` and `levelId` (`type: array`) params to a level-member path. */
+/**
+ * Appends one query parameter for each value of `id`, `schemeId` and `levelId` (`type: array`) to a
+ * level-member path.
+ */
 function buildGetSecurityLevelMembersPath(
   basePath: string,
   params: GetSecurityLevelMembersParams | undefined,
@@ -789,7 +820,10 @@ function buildListProjectsQuery(
   return query;
 }
 
-/** Append the repeated `issueSecuritySchemeId` and `projectId` (`type: array`) params to a project path. */
+/**
+ * Appends one query parameter for each value of `issueSecuritySchemeId` and `projectId`
+ * (`type: array`) to a project path.
+ */
 function buildListProjectsPath(
   basePath: string,
   params: SearchProjectsUsingSecuritySchemesParams | undefined,
@@ -810,7 +844,10 @@ function buildSearchQuery(
   return query;
 }
 
-/** Append the repeated `id` and `projectId` (`type: array`) params to a scheme-search path. */
+/**
+ * Appends one query parameter for each value of `id` and `projectId` (`type: array`) to a
+ * scheme-search path.
+ */
 function buildSearchPath(
   basePath: string,
   params: SearchSecuritySchemesParams | undefined,

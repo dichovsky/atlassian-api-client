@@ -5,16 +5,18 @@ import { paginateOffset, validatePageSize } from '../../core/pagination.js';
 import { appendRepeatedParams } from '../../core/query.js';
 
 /**
- * Read shape returned by Jira for an existing share permission on a filter
+ * The read shape that Jira returns for a share permission of a filter
  * (`SharePermission` schema — `GET /rest/api/3/filter/{id}/permission`).
  *
- * This intentionally differs from the write shape {@link AddFilterSharePermissionData}:
- * Jira normalises incoming permission payloads, so values like `projectRole` and
- * `authenticated` (accepted on write) surface in responses as `project` /
- * `loggedin` with the relevant nested object populated.
+ * This shape is different from the write shape {@link AddFilterSharePermissionData}. The
+ * difference is correct, because Jira normalizes the permission data in the requests that it
+ * receives. Jira accepts the values `projectRole` and `authenticated` on a write request. The
+ * responses have these values as `project` / `loggedin`, and the applicable nested object has a
+ * value.
  *
- * `id` is readOnly int64, present only in responses.
- * `project-unknown` is returned when the filter is shared with an inaccessible project.
+ * `id` is a readOnly int64 value. It is only in responses.
+ * Jira returns `project-unknown` when the filter is shared with a project that the user cannot
+ * access.
  */
 export interface FilterSharePermission {
   readonly type:
@@ -35,10 +37,10 @@ export interface FilterSharePermission {
 }
 
 /**
- * A Jira saved filter containing a JQL query and share permissions
+ * A Jira saved filter that has a JQL query and share permissions
  * (`Filter` schema from `GET /filter/{id}` and `Filter` schema from spec).
  *
- * Includes both `Filter` and `FilterDetails` fields that are returned by the API.
+ * This type has the `Filter` fields and the `FilterDetails` fields that the API returns.
  */
 export interface Filter {
   readonly id: string;
@@ -55,8 +57,8 @@ export interface Filter {
   /** The groups and projects that can edit the filter (readOnly). */
   readonly editPermissions?: FilterSharePermission[];
   /**
-   * [Experimental] Approximate last used time (readOnly, date-time).
-   * `null` if the filter hasn't been used since tracking was enabled.
+   * [Experimental] The approximate time when the filter was last used (readOnly, date-time).
+   * The value is `null` if the filter was not used since tracking was enabled.
    */
   readonly approximateLastUsed?: string | null;
   /** A paginated list of the users that are subscribed to the filter (readOnly). */
@@ -66,51 +68,54 @@ export interface Filter {
 }
 
 /**
- * Query parameters for listing Jira saved filters (`GET /filter/search`,
- * `getFiltersPaginated`).
+ * The query parameters of the request that gets one page of Jira saved filters
+ * (`GET /filter/search`, `getFiltersPaginated`).
  *
- * All parameters are optional. `id` is a `type: array` query parameter
- * (repeated, not CSV). The spec accepts 13 parameters in total.
+ * All the parameters are optional. `id` is a `type: array` query parameter (one query parameter
+ * for each value, not CSV). The spec accepts 13 parameters in total.
  */
 export interface ListFiltersParams {
   readonly startAt?: number;
   readonly maxResults?: number;
   readonly expand?: string;
-  /** Filter by filter ID(s). Repeated query param: `id=10000&id=10001`. */
+  /**
+   * The filter IDs to filter the results by. The SDK sends one query parameter for each ID:
+   * `id=10000&id=10001`.
+   */
   readonly id?: number[];
   readonly orderBy?: string;
-  /** Filter by filter name (partial match). */
+  /** The filter name to filter the results by (partial match). */
   readonly filterName?: string;
-  /** Filter by owner account ID. */
+  /** The account ID of the owner to filter the results by. */
   readonly accountId?: string;
-  /** Filter by the owner. */
+  /** The owner to filter the results by. */
   readonly owner?: string;
-  /** Filter by group name that the filter is shared with. */
+  /** The name of the group to filter the results by. The filter is shared with this group. */
   readonly groupname?: string;
-  /** Filter by group ID that the filter is shared with. */
+  /** The ID of the group to filter the results by. The filter is shared with this group. */
   readonly groupId?: string;
-  /** Filter by project ID that the filter is shared with. */
+  /** The ID of the project to filter the results by. The filter is shared with this project. */
   readonly projectId?: number;
-  /** Whether to override share permissions to return all filters. */
+  /** If true, the server overrides the share permissions and returns all the filters. */
   readonly overrideSharePermissions?: boolean;
-  /** Whether to use substring matching for `filterName`. */
+  /** If true, the server uses a substring match for `filterName`. */
   readonly isSubstringMatch?: boolean;
 }
 
 /**
- * One `sharePermissions` / `editPermissions` entry of a filter create or
- * update body. The spec shape is the nested `SharePermission`
+ * One `sharePermissions` / `editPermissions` entry of the request body that creates or updates a
+ * filter. The spec shape is the nested `SharePermission`
  * ({@link FilterSharePermission}): `{ type: 'group', group: { groupId } }`,
  * `{ type: 'project', project: { id } }`,
  * `{ type: 'projectRole', project: { id }, role: { id } }`,
  * `{ type: 'user', user: { accountId } }`, `{ type: 'global' }` or
- * `{ type: 'authenticated' }`. The flat {@link AddFilterSharePermissionData}
- * form is accepted for 4.x compatibility only; it is the `add-permission`
- * shape and is not part of the `Filter` schema.
+ * `{ type: 'authenticated' }`. This type accepts the flat {@link AddFilterSharePermissionData}
+ * shape for 4.x compatibility only. This shape is the `add-permission` shape. It is not part of
+ * the `Filter` schema.
  */
 export type FilterSharePermissionWrite = FilterSharePermission | AddFilterSharePermissionData;
 
-/** Request body for creating a new Jira saved filter. */
+/** The request body to create a new Jira saved filter. */
 export interface CreateFilterData {
   readonly name: string;
   readonly description?: string;
@@ -120,7 +125,7 @@ export interface CreateFilterData {
   readonly editPermissions?: FilterSharePermissionWrite[];
 }
 
-/** Request body for updating an existing Jira saved filter. */
+/** The request body to update a Jira saved filter. */
 export interface UpdateFilterData {
   readonly name?: string;
   readonly description?: string;
@@ -131,11 +136,11 @@ export interface UpdateFilterData {
 }
 
 /**
- * Default sharing scope for newly created filters.
+ * The default share scope for new filters.
  *
- * - `GLOBAL` — visible to all logged-in users.
- * - `AUTHENTICATED` — alias for `GLOBAL` on some Cloud sites (kept for spec parity).
- * - `PRIVATE` — visible only to the owner.
+ * - `GLOBAL` — All logged-in users can see the filter.
+ * - `AUTHENTICATED` — An alias of `GLOBAL` on some Cloud sites. The SDK keeps it to match the spec.
+ * - `PRIVATE` — Only the owner can see the filter.
  */
 export type FilterShareScope = 'GLOBAL' | 'AUTHENTICATED' | 'PRIVATE';
 
@@ -144,24 +149,23 @@ export interface DefaultShareScopeResponse {
 }
 
 /**
- * Flat write shape for `POST /rest/api/3/filter/{id}/permission`
- * (`SharePermissionInputBean` schema). Filter create/update bodies use the
- * nested shape instead — see {@link FilterSharePermissionWrite}.
+ * The flat write shape of `POST /rest/api/3/filter/{id}/permission`
+ * (`SharePermissionInputBean` schema). The request bodies that create or update a filter use the
+ * nested shape. See {@link FilterSharePermissionWrite}.
  *
- * `type` is required; the other fields are conditionally required by Jira
- * depending on the permission kind (e.g. `project` requires `projectId`,
- * `group` requires `groupname` or `groupId`, `user` requires `accountId`,
- * `projectRole` requires `projectId` + `projectRoleId`). Write values
- * `projectRole` and `authenticated` surface back as `project` and `loggedin`
- * when the filter is read.
+ * `type` is necessary. Jira makes the other fields necessary for some permission types. For
+ * example, with `project` the field `projectId` is necessary. With `group`, `groupname` or
+ * `groupId` is necessary. With `user`, `accountId` is necessary. With `projectRole`,
+ * `projectId` + `projectRoleId` are necessary. If you write the values `projectRole` and
+ * `authenticated`, Jira returns them as `project` and `loggedin` when you read the filter.
  *
- * The spec write enum is: `user`, `project`, `group`, `projectRole`, `global`,
- * `authenticated`. Use `authenticated` to create a "logged-in users" permission;
- * it surfaces as `loggedin` in responses.
+ * The spec write enum has these values: `user`, `project`, `group`, `projectRole`, `global`, and
+ * `authenticated`. To create a "logged-in users" permission, use `authenticated`. Jira returns it
+ * as `loggedin` in responses.
  *
- * Note: `loggedin` is accepted here for backward compatibility with existing
- * callers, but it is NOT a valid write value per the Jira v3 spec
- * (`SharePermissionInputBean.type`). Prefer `authenticated` instead.
+ * Note: This type accepts `loggedin` for compatibility with the callers that use it at this time.
+ * But this value is NOT a correct write value in the Jira v3 spec
+ * (`SharePermissionInputBean.type`). You should use `authenticated`.
  */
 export interface AddFilterSharePermissionData {
   readonly type:
@@ -171,7 +175,7 @@ export interface AddFilterSharePermissionData {
     | 'projectRole'
     | 'global'
     | 'authenticated'
-    /** @deprecated Not a valid write value per spec; use `authenticated` instead. */
+    /** @deprecated This is not a correct write value in the spec. Use `authenticated`. */
     | 'loggedin';
   readonly projectId?: string;
   readonly groupname?: string;
@@ -181,28 +185,27 @@ export interface AddFilterSharePermissionData {
   readonly rights?: number;
 }
 
-/** A single column in the user's saved column configuration for a filter. */
+/** One column in the saved column configuration of the user for a filter. */
 export interface FilterColumn {
   readonly label: string;
   readonly value: string;
 }
 
 /**
- * Query parameters shared by `GET /filter/{id}`, `POST /filter`, and
- * `PUT /filter/{id}`. Both `expand` and `overrideSharePermissions` are in
- * the spec for all three endpoints.
+ * The query parameters that `GET /filter/{id}`, `POST /filter`, and `PUT /filter/{id}` share. The
+ * spec has `expand` and `overrideSharePermissions` for all three endpoints.
  */
 export interface FilterQueryParams {
   readonly expand?: string;
   readonly overrideSharePermissions?: boolean;
 }
 
-/** Params for `GET /rest/api/3/filter/favourite`. */
+/** The parameters of `GET /rest/api/3/filter/favourite`. */
 export interface ListFavouriteFiltersParams {
   readonly expand?: string;
 }
 
-/** Params for `GET /rest/api/3/filter/my`. */
+/** The parameters of `GET /rest/api/3/filter/my`. */
 export interface ListMyFiltersParams {
   readonly expand?: string;
   readonly includeFavourites?: boolean;
@@ -214,7 +217,7 @@ export class FiltersResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** List filters with optional filtering. */
+  /** Gets one page of filters. The optional parameters filter the results. */
   async list(params?: ListFiltersParams): Promise<OffsetPaginatedResponse<Filter>> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
     const query: Record<string, string | number | boolean | undefined> = {};
@@ -246,7 +249,7 @@ export class FiltersResource {
     return response.data;
   }
 
-  /** Get a filter by ID. */
+  /** Gets the filter that has the specified ID. */
   async get(id: string, params?: FilterQueryParams): Promise<Filter> {
     const query: Record<string, string | boolean | undefined> = {};
     if (params?.expand !== undefined) query['expand'] = params.expand;
@@ -261,7 +264,7 @@ export class FiltersResource {
     return response.data;
   }
 
-  /** Create a new filter. */
+  /** Creates a new filter. */
   async create(data: CreateFilterData, params?: FilterQueryParams): Promise<Filter> {
     const query: Record<string, string | boolean | undefined> = {};
     if (params?.expand !== undefined) query['expand'] = params.expand;
@@ -277,7 +280,7 @@ export class FiltersResource {
     return response.data;
   }
 
-  /** Update a filter. */
+  /** Updates a filter. */
   async update(id: string, data: UpdateFilterData, params?: FilterQueryParams): Promise<Filter> {
     const query: Record<string, string | boolean | undefined> = {};
     if (params?.expand !== undefined) query['expand'] = params.expand;
@@ -293,7 +296,7 @@ export class FiltersResource {
     return response.data;
   }
 
-  /** Delete a filter. */
+  /** Deletes a filter. */
   async delete(id: string): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',
@@ -303,7 +306,7 @@ export class FiltersResource {
 
   // ── Columns (B452-B454) ─────────────────────────────────────────────────────
 
-  /** Get the saved column configuration for a filter. */
+  /** Gets the saved column configuration of a filter. */
   async getColumns(id: string): Promise<FilterColumn[]> {
     const response = await this.transport.request<FilterColumn[]>({
       method: 'GET',
@@ -313,10 +316,10 @@ export class FiltersResource {
   }
 
   /**
-   * Replace the column configuration for a filter.
+   * Replaces the column configuration of a filter.
    *
-   * Sends `{ "columns": ["key1", "key2", ...] }` as JSON, per the spec; an
-   * empty array clears the filter's columns.
+   * The method sends `{ "columns": ["key1", "key2", ...] }` as JSON. This is the format of the
+   * spec. An empty array clears the columns of the filter.
    */
   async setColumns(id: string, columns: string[]): Promise<void> {
     await this.transport.request<undefined>({
@@ -326,7 +329,7 @@ export class FiltersResource {
     });
   }
 
-  /** Reset the column configuration for a filter to the system default. */
+  /** Resets the column configuration of a filter to the system default. */
   async resetColumns(id: string): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',
@@ -336,7 +339,7 @@ export class FiltersResource {
 
   // ── Favourites (B455-B456, B464) ────────────────────────────────────────────
 
-  /** Mark a filter as a favourite for the calling user. */
+  /** Marks a filter as a favorite of the current user. */
   async addFavourite(id: string, params?: { expand?: string }): Promise<Filter> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params?.expand !== undefined) query['expand'] = params.expand;
@@ -348,7 +351,7 @@ export class FiltersResource {
     return response.data;
   }
 
-  /** Remove a filter from the calling user's favourites. */
+  /** Removes a filter from the favorites of the current user. */
   async removeFavourite(id: string, params?: { expand?: string }): Promise<Filter> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params?.expand !== undefined) query['expand'] = params.expand;
@@ -360,7 +363,7 @@ export class FiltersResource {
     return response.data;
   }
 
-  /** List the calling user's favourite filters. */
+  /** Gets the favorite filters of the current user. */
   async listFavourites(params?: ListFavouriteFiltersParams): Promise<Filter[]> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params?.expand !== undefined) query['expand'] = params.expand;
@@ -374,7 +377,7 @@ export class FiltersResource {
 
   // ── My filters (B465) ───────────────────────────────────────────────────────
 
-  /** List filters owned by the calling user. */
+  /** Gets the filters that the current user owns. */
   async listMy(params?: ListMyFiltersParams): Promise<Filter[]> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params?.expand !== undefined) query['expand'] = params.expand;
@@ -392,7 +395,7 @@ export class FiltersResource {
   // ── Owner (B457) ────────────────────────────────────────────────────────────
 
   /**
-   * Reassign a filter to a new owner.
+   * Changes the owner of a filter to a new owner.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -406,7 +409,7 @@ export class FiltersResource {
 
   // ── Permissions (B458-B461) ─────────────────────────────────────────────────
 
-  /** List share permissions assigned to a filter. */
+  /** Gets the share permissions of a filter. */
   async listPermissions(id: string): Promise<FilterSharePermission[]> {
     const response = await this.transport.request<FilterSharePermission[]>({
       method: 'GET',
@@ -415,7 +418,7 @@ export class FiltersResource {
     return response.data;
   }
 
-  /** Add a new share permission to a filter. */
+  /** Adds a new share permission to a filter. */
   async addPermission(
     id: string,
     data: AddFilterSharePermissionData,
@@ -428,7 +431,7 @@ export class FiltersResource {
     return response.data;
   }
 
-  /** Get a single share permission by ID. */
+  /** Gets the share permission that has the specified ID. */
   async getPermission(id: string, permissionId: string): Promise<FilterSharePermission> {
     const response = await this.transport.request<FilterSharePermission>({
       method: 'GET',
@@ -437,7 +440,7 @@ export class FiltersResource {
     return response.data;
   }
 
-  /** Delete a single share permission. */
+  /** Deletes one share permission. */
   async deletePermission(id: string, permissionId: string): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',
@@ -447,7 +450,7 @@ export class FiltersResource {
 
   // ── Default share scope (B462-B463) ────────────────────────────────────────
 
-  /** Get the calling user's default share scope for newly created filters. */
+  /** Gets the default share scope of the current user for new filters. */
   async getDefaultShareScope(): Promise<DefaultShareScopeResponse> {
     const response = await this.transport.request<DefaultShareScopeResponse>({
       method: 'GET',
@@ -456,7 +459,7 @@ export class FiltersResource {
     return response.data;
   }
 
-  /** Set the calling user's default share scope for newly created filters. */
+  /** Sets the default share scope of the current user for new filters. */
   async setDefaultShareScope(scope: FilterShareScope): Promise<DefaultShareScopeResponse> {
     const response = await this.transport.request<DefaultShareScopeResponse>({
       method: 'PUT',
@@ -466,7 +469,7 @@ export class FiltersResource {
     return response.data;
   }
 
-  /** Iterate over all filters across all result pages. */
+  /** Gets each filter from all the pages. */
   async *listAll(params?: Omit<ListFiltersParams, 'startAt'>): AsyncGenerator<Filter> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params) {

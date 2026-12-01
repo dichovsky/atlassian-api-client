@@ -72,31 +72,36 @@ export interface DeleteWorklogParams {
 }
 
 /**
- * Optional query parameters for DELETE /rest/api/3/issue/{issueIdOrKey}/worklog (bulkDeleteWorklogs).
+ * The optional query parameters for DELETE /rest/api/3/issue/{issueIdOrKey}/worklog
+ * (bulkDeleteWorklogs).
  * Spec: adjustEstimate (enum: "leave" | "auto"), overrideEditableFlag (boolean).
  */
 export interface DeleteAllWorklogsParams {
-  /** How to update the issue's time estimate. Enum: "leave" | "auto". Default: "auto". */
+  /**
+   * The method that the server uses to update the time estimate of the issue. The enum is
+   * "leave" | "auto". The default is "auto".
+   */
   readonly adjustEstimate?: 'leave' | 'auto';
-  /** Whether worklogs are removed even if the issue is not editable. */
+  /** If true, the server removes the worklogs also if the issue is not editable. */
   readonly overrideEditableFlag?: boolean;
   /**
-   * Client-side, never sent: with `true` the call resolves a
-   * {@link WorklogBulkOutcome} instead of `void`, so a partial success shows.
+   * This option is for the client only, and the client never sends it. If `true`, the resource
+   * method returns a {@link WorklogBulkOutcome} and not `void`. Then a partial success shows in
+   * the result.
    */
   readonly returnOutcome?: boolean;
 }
 
 /**
- * Outcome of a bulk worklog delete or move, resolved when the call passes
- * `returnOutcome: true`. Jira answers 204 when it processed every worklog and
- * 200 with a message when it processed only some (spec: bulkDeleteWorklogs,
- * bulkMoveWorklogs; the 200 body has no schema).
+ * The outcome of a bulk worklog delete or move. The resource method returns it if the caller gives
+ * `returnOutcome: true`. Jira returns 204 when it processes all the worklogs. Jira returns 200 with
+ * a message when it processes only some of the worklogs (spec: bulkDeleteWorklogs,
+ * bulkMoveWorklogs). In the spec, the 200 response body has no schema.
  */
 export interface WorklogBulkOutcome {
-  /** `true` when Jira answered 200 (partial success); `false` on 204. */
+  /** This is `true` if Jira returned 200 (partial success). It is `false` if Jira returned 204. */
   readonly partial: boolean;
-  /** The 200 response body (Jira's partial-success message), when there is one. */
+  /** The 200 response body (the partial-success message of Jira), if there is one. */
   readonly details?: unknown;
 }
 
@@ -113,16 +118,19 @@ export interface UpdateWorklogParams {
 }
 
 export interface WorklogMoveData {
-  /** Worklog IDs (int64) to move. */
+  /** The IDs (int64) of the worklogs to move. */
   readonly ids: number[];
-  /** Destination issue ID or key. */
+  /** The ID or key of the destination issue. */
   readonly issueIdOrKey?: string;
 }
 
 export interface MoveWorklogParams {
   readonly adjustEstimate?: string;
   readonly overrideEditableFlag?: boolean;
-  /** Client-side, never sent: `true` resolves a {@link WorklogBulkOutcome}. */
+  /**
+   * This option is for the client only, and the client never sends it. If `true`, the resource
+   * method returns a {@link WorklogBulkOutcome}.
+   */
   readonly returnOutcome?: boolean;
 }
 
@@ -145,10 +153,11 @@ export interface WorklogProperty {
 // ── Issue archive ─────────────────────────────────────────────────────────────
 
 /**
- * Result of a synchronous archive/unarchive operation.
+ * The result of a synchronous request to archive or unarchive issues.
  * Spec: IssueArchivalSyncResponse — { errors?, numberOfIssuesUpdated? }.
- * Note: the spec `errors` field is a named-error-category object (Errors schema),
- * not an array; `numberOfIssuesUpdated` is the count of successfully processed issues.
+ * Note: the `errors` field in the spec is an object of named error categories (Errors schema),
+ * and it is not an array. `numberOfIssuesUpdated` is the count of the issues that the server
+ * processed successfully.
  */
 export interface IssueArchiveResult {
   readonly errors?: Record<string, { count?: number; issueIdsOrKeys?: string[]; message?: string }>;
@@ -166,7 +175,7 @@ export interface BulkFetchData {
 }
 
 /**
- * A single issue-level error from a bulk fetch.
+ * An error for one issue from a bulk fetch.
  * Spec: IssueError — { id (issue ID), errorMessage }.
  */
 export interface BulkFetchIssueError {
@@ -175,9 +184,9 @@ export interface BulkFetchIssueError {
 }
 
 /**
- * Result of a bulk issue fetch.
+ * The result of a bulk issue fetch.
  * Spec: BulkIssueResults — { issues?, issueErrors? }.
- * Note: the spec field is `issueErrors`, not `errors`.
+ * Note: the field in the spec is `issueErrors`, and not `errors`.
  */
 export interface BulkFetchResult {
   readonly issues?: Record<string, unknown>[];
@@ -202,31 +211,32 @@ export interface CreateMetaIssueTypesParams {
 // ── Issue limit report ────────────────────────────────────────────────────────
 
 /**
- * Issue limit report response.
+ * The response of the issue limit report.
  * Spec: IssueLimitReportResponseBean — { issuesApproachingLimit?, issuesBreachingLimit?, limits? }.
- * Count maps are keyed by field name, then issue ID/key.
+ * The count maps have the field name as the first key and the issue ID or key as the second key.
  */
 export interface IssueLimitReport {
   /**
-   * IDs of individual entities breaching a limit, grouped by field and issue.
-   * Single-value fields such as description map an issue to an empty array.
+   * The IDs of the individual entities that breach a limit. The object groups them by field and
+   * by issue. For single-value fields, for example description, the object maps an issue to an
+   * empty array.
    */
   readonly entitiesBreachingLimit?: Record<string, Record<string, number[]>>;
-  /** Issues approaching the field limit: { fieldName: { issueIdOrKey: count } } */
+  /** The issues that are near the field limit: { fieldName: { issueIdOrKey: count } } */
   readonly issuesApproachingLimit?: Record<string, Record<string, number>>;
-  /** Issues already breaching the field limit: { fieldName: { issueIdOrKey: count } } */
+  /** The issues that breach the field limit at this time: { fieldName: { issueIdOrKey: count } } */
   readonly issuesBreachingLimit?: Record<string, Record<string, number>>;
-  /** Defined per-field limits: { fieldName: limit } */
+  /** The limits that are set for each field: { fieldName: limit } */
   readonly limits?: Record<string, number>;
 }
 
-/** Query parameters shared by the issue entity-count and ADF limit reports. */
+/** The query parameters that the issue entity-count report and the ADF limit report share. */
 export interface GetIssueLimitReportParams {
-  /** Return issue keys instead of numeric issue IDs. Defaults to false. */
+  /** If true, the server returns issue keys and not numeric issue IDs. The default is false. */
   readonly isReturningKeys?: boolean;
 }
 
-/** ADF field kinds accepted by the experimental ADF limit report. */
+/** The ADF field kinds that the experimental ADF limit report accepts. */
 export type IssueAdfLimitFieldType =
   | 'comment_adf'
   | 'worklog_adf'
@@ -235,9 +245,12 @@ export type IssueAdfLimitFieldType =
   | 'environment_adf'
   | (string & {});
 
-/** Query parameters for GET /rest/api/3/issue/limit/adf/report. */
+/** The query parameters for GET /rest/api/3/issue/limit/adf/report. */
 export interface GetIssueAdfLimitReportParams extends GetIssueLimitReportParams {
-  /** Restrict the report to these ADF field kinds. Sent as repeated query params. */
+  /**
+   * A filter for the report. The report includes only the ADF field kinds in this list. The SDK
+   * sends one query parameter for each value.
+   */
   readonly fieldType?: readonly IssueAdfLimitFieldType[];
 }
 
@@ -276,57 +289,58 @@ export interface MultiIssueProperties {
 // ── Issue watching ────────────────────────────────────────────────────────────
 
 /**
- * Result of a bulk-watch submission.
- * Spec: POST /rest/api/3/bulk/issues/watch (operationId submitBulkWatch) responds 201
- * with SubmittedBulkOperation { taskId } — not { watched, failed } (#207).
+ * The result of a bulk-watch request.
+ * Spec: POST /rest/api/3/bulk/issues/watch (operationId submitBulkWatch) returns 201
+ * with SubmittedBulkOperation { taskId }, and not { watched, failed } (#207).
  */
 export interface IssueBulkWatchResult {
   readonly taskId: string;
 }
 
 /**
- * Result of the bulk "is watching" read-check.
+ * The result of the bulk "is watching" read-check.
  * Spec: POST /rest/api/3/issue/watching (operationId getIsWatchingIssueBulk).
- * Maps each issue ID to `true` if the current user is watching it, `false` otherwise.
+ * This object maps each issue ID to `true` if the current user is watching the issue. If not, it
+ * maps the issue ID to `false`.
  */
 export interface BulkIssueIsWatchingResult {
-  /** Map of issue ID → whether the current user is watching that issue. */
+  /** A map of each issue ID to a Boolean value. The value shows if the current user watches it. */
   readonly issuesIsWatching?: Record<string, boolean>;
 }
 
 // ── Archive export ────────────────────────────────────────────────────────────
 
 /**
- * Date range filter for archived issue export.
- * Spec: DateRangeFilterRequest — both dateAfter and dateBefore are required.
+ * The date range filter for the export of archived issues.
+ * Spec: DateRangeFilterRequest — the spec makes dateAfter and dateBefore necessary.
  */
 export interface DateRangeFilterRequest {
-  /** Lower bound in YYYY-MM-DD form. */
+  /** The lower bound, in the YYYY-MM-DD format. */
   readonly dateAfter: string;
-  /** Upper bound in YYYY-MM-DD form. */
+  /** The upper bound, in the YYYY-MM-DD format. */
   readonly dateBefore: string;
 }
 
 /**
- * Request body for PUT /rest/api/3/issues/archive/export.
+ * The request body for PUT /rest/api/3/issues/archive/export.
  * Spec: ArchivedIssuesFilterRequest — { archivedBy?, archivedDateRange?, issueTypes?, projects?, reporters? }.
  *
  */
 export interface IssueArchiveExportData {
-  /** Filter by archiver account IDs. */
+  /** A filter for the account IDs of the users that archived the issues. */
   readonly archivedBy?: string[];
-  /** Filter by date range of archival. */
+  /** A filter for the date range in which the issues were archived. */
   readonly archivedDateRange?: DateRangeFilterRequest;
-  /** Filter by issue type IDs. */
+  /** A filter for the issue type IDs. */
   readonly issueTypes?: string[];
-  /** Filter by project keys. */
+  /** A filter for the project keys. */
   readonly projects?: string[];
-  /** Filter by reporter account IDs. */
+  /** A filter for the account IDs of the reporters. */
   readonly reporters?: string[];
 }
 
 /**
- * Response from PUT /rest/api/3/issues/archive/export (202 Accepted).
+ * The response of PUT /rest/api/3/issues/archive/export (202 Accepted).
  * Spec: ExportArchivedIssuesTaskProgressResponse.
  */
 export interface ExportArchivedIssuesResult {
@@ -339,10 +353,10 @@ export interface ExportArchivedIssuesResult {
 }
 
 /**
- * Agile view of a Jira issue as returned by /rest/agile/1.0/issue/{key}.
+ * The agile view of a Jira issue, as /rest/agile/1.0/issue/{key} returns it.
  *
- * Extends the standard issue shape with sprint and estimation fields
- * populated by the Agile API.
+ * This type adds the sprint fields and the estimation fields to the standard issue shape. The
+ * Agile API supplies the values of these fields.
  */
 export interface AgileIssue {
   readonly id: string;
@@ -353,38 +367,41 @@ export interface AgileIssue {
 }
 
 /**
- * Estimation value returned by GET /rest/agile/1.0/issue/{key}/estimation.
+ * The estimation value that GET /rest/agile/1.0/issue/{key}/estimation returns.
  *
- * `value` is the raw story-point or time-tracking estimate serialized as a
- * string by the Jira Agile API regardless of the underlying field type
- * (story points, original estimate, etc.). May be null when no estimate is set.
+ * `value` is the raw story-point or time-tracking estimate. The Jira Agile API serializes it as a
+ * string for each type of the underlying field (for example story points and original estimate).
+ * It can be null if no estimate is set.
  */
 export interface IssueEstimation {
   readonly fieldId: string;
   readonly value: string | null;
 }
 
-/** Params for GET /rest/agile/1.0/issue/{key}/estimation. */
+/** The query parameters for GET /rest/agile/1.0/issue/{key}/estimation. */
 export interface GetEstimationParams {
-  /** The agile board whose estimation field configuration to use. */
+  /** The agile board. The server uses the estimation field configuration of this board. */
   readonly boardId?: number;
 }
 
-/** Request body for PUT /rest/agile/1.0/issue/{key}/estimation. */
+/** The request body for PUT /rest/agile/1.0/issue/{key}/estimation. */
 export interface SetEstimationData {
-  /** The estimate value as a string (e.g. "3", "1.5"). */
+  /** The estimate value as a string (for example "3" or "1.5"). */
   readonly value: string | null;
 }
 
-/** Request body for PUT /rest/agile/1.0/issue/rank. */
+/** The request body for PUT /rest/agile/1.0/issue/rank. */
 export interface RankIssuesData {
-  /** Issue keys or IDs to rank. */
+  /** The keys or IDs of the issues to rank. */
   readonly issues: readonly string[];
-  /** Rank these issues immediately before this issue key/ID. */
+  /** The key or ID of an issue. The server ranks the issues immediately before this issue. */
   readonly rankBeforeIssue?: string;
-  /** Rank these issues immediately after this issue key/ID. */
+  /** The key or ID of an issue. The server ranks the issues immediately after this issue. */
   readonly rankAfterIssue?: string;
-  /** Custom field ID used for ranking, when the board uses a non-default rank field. */
+  /**
+   * The ID of the custom field for the rank, if the board uses a rank field that is not the
+   * default.
+   */
   readonly rankCustomFieldId?: number;
 }
 
@@ -406,25 +423,26 @@ export interface IssueChangelogEntry {
 }
 
 /**
- * Page of changelogs from GET /issue/{key}/changelog.
- * Spec: PageBeanChangelog — cursor-paginated page with `values[]` and optional `isLast`/`nextPage`.
+ * One page of changelogs from GET /issue/{key}/changelog.
+ * Spec: PageBeanChangelog — a page of offset pagination with `values[]` and the optional `isLast`
+ * and `nextPage`.
  */
 export interface IssueChangelog {
   readonly startAt?: number;
   readonly maxResults?: number;
   readonly total?: number;
   readonly values: IssueChangelogEntry[];
-  /** Whether this is the last page of results. */
+  /** If true, this is the last page of results. */
   readonly isLast?: boolean;
-  /** URL of the next page, if one exists. */
+  /** The URL of the next page, if one exists. */
   readonly nextPage?: string;
-  /** URL of this page. */
+  /** The URL of this page. */
   readonly self?: string;
 }
 
 /**
- * Page of changelogs from POST /issue/{key}/changelog/list (filterChangelog).
- * Spec: PageOfChangelogs — uses `histories[]`, not `values[]`.
+ * One page of changelogs from POST /issue/{key}/changelog/list (filterChangelog).
+ * Spec: PageOfChangelogs — it uses `histories[]`, and not `values[]`.
  */
 export interface PageOfChangelogs {
   readonly startAt?: number;
@@ -500,8 +518,9 @@ export interface IssueVotes {
 // ── Watchers ──────────────────────────────────────────────────────────────
 
 /**
- * A Jira user as returned in watchers/voters lists.
- * Spec: UserDetails — subset of the full user object returned in watcher/voter contexts.
+ * A Jira user in the lists of watchers and voters.
+ * Spec: UserDetails — a subset of the full user object that the API returns for watchers and
+ * voters.
  */
 export interface IssueUserDetails {
   readonly accountId?: string;
@@ -533,81 +552,103 @@ export interface IssueNotifyData {
 // ── Update issue query params ─────────────────────────────────────────────
 
 /**
- * Optional query parameters for PUT /rest/api/3/issue/{issueIdOrKey} (editIssue).
- * Spec: 5 query params: notifyUsers, overrideScreenSecurity, overrideEditableFlag, returnIssue, expand.
+ * The optional query parameters for PUT /rest/api/3/issue/{issueIdOrKey} (editIssue).
+ * Spec: 5 query parameters: notifyUsers, overrideScreenSecurity, overrideEditableFlag,
+ * returnIssue, expand.
  */
 export interface UpdateIssueParams {
-  /** Whether a notification email about the issue update is sent to all watchers. Default: true. */
+  /**
+   * If true, Jira sends a notification email about the issue update to all the watchers. The
+   * default is true.
+   */
   readonly notifyUsers?: boolean;
-  /** Whether screen security is overridden to enable hidden fields to be edited. */
+  /** If true, the server overrides the screen security. Then the caller can edit hidden fields. */
   readonly overrideScreenSecurity?: boolean;
-  /** Whether screen security is overridden to enable uneditable fields to be edited. */
+  /**
+   * If true, the server overrides the screen security. Then the caller can edit the fields that
+   * are not editable.
+   */
   readonly overrideEditableFlag?: boolean;
-  /** Whether the response should contain the issue with edited fields. */
+  /** If true, the response contains the issue with the edited fields. */
   readonly returnIssue?: boolean;
-  /** The Get issue API expand parameter to use when returnIssue is true. */
+  /** The expand parameter of the Get issue API. The server uses it if returnIssue is true. */
   readonly expand?: string;
 }
 
-/** Optional query parameters for POST /rest/api/3/issue (createIssue). */
+/** The optional query parameters for POST /rest/api/3/issue (createIssue). */
 export interface CreateIssueParams {
   /**
-   * Whether the project, issue type and request type are added to the user's
-   * recently used history (preselected next time). Default: false.
+   * If true, Jira adds the project, the issue type, and the request type to the recently used
+   * history of the user (Jira preselects them the next time). The default is false.
    */
   readonly updateHistory?: boolean;
 }
 
-/** Optional query parameters for GET /rest/api/3/issue/{issueIdOrKey}/editmeta. */
+/** The optional query parameters for GET /rest/api/3/issue/{issueIdOrKey}/editmeta. */
 export interface GetEditMetaParams {
-  /** Whether hidden fields are returned (Connect/Forge apps with Administer Jira). */
+  /**
+   * If true, the server returns hidden fields. This query parameter is for Connect and Forge apps
+   * that have Administer Jira.
+   */
   readonly overrideScreenSecurity?: boolean;
-  /** Whether non-editable fields are returned (Connect/Forge apps with Administer Jira). */
+  /**
+   * If true, the server returns the fields that are not editable. This query parameter is for
+   * Connect and Forge apps that have Administer Jira.
+   */
   readonly overrideEditableFlag?: boolean;
 }
 
 // ── Delete issue query params ─────────────────────────────────────────────
 
 /**
- * Optional query parameters for DELETE /rest/api/3/issue/{issueIdOrKey} (deleteIssue).
- * Spec: { deleteSubtasks: "true" | "false" } — string enum, not boolean.
+ * The optional query parameters for DELETE /rest/api/3/issue/{issueIdOrKey} (deleteIssue).
+ * Spec: { deleteSubtasks: "true" | "false" } — a string enum, and not a Boolean.
  */
 export interface DeleteIssueParams {
-  /** Whether the issue's subtasks are deleted when the issue is deleted. Default: "false". */
+  /**
+   * If the value is "true", the server deletes the subtasks of the issue when it deletes the
+   * issue. The default is "false".
+   */
   readonly deleteSubtasks?: 'true' | 'false';
 }
 
 // ── Get transitions query params ──────────────────────────────────────────
 
 /**
- * Optional query parameters for GET /rest/api/3/issue/{issueIdOrKey}/transitions.
+ * The optional query parameters for GET /rest/api/3/issue/{issueIdOrKey}/transitions.
  * Spec: expand, transitionId, skipRemoteOnlyCondition, includeUnavailableTransitions, sortByOpsBarAndStatus.
  */
 export interface GetTransitionsParams {
-  /** Expand options for transitions (e.g., "transitions.fields"). */
+  /** The expand options for transitions (for example "transitions.fields"). */
   readonly expand?: string;
-  /** The ID of a specific transition to return. */
+  /** The ID of one transition to return. */
   readonly transitionId?: string;
-  /** Whether transitions with the condition Hide From User Condition are included. */
+  /**
+   * If true, the response includes the transitions that have the condition Hide From User
+   * Condition.
+   */
   readonly skipRemoteOnlyCondition?: boolean;
-  /** Whether details of transitions that fail a condition are included. */
+  /** If true, the response includes the details of the transitions that fail a condition. */
   readonly includeUnavailableTransitions?: boolean;
-  /** Whether transitions are sorted by ops-bar sequence value then category order. */
+  /**
+   * If true, the server sorts the transitions by the ops-bar sequence value, and then by the
+   * sequence of the categories.
+   */
   readonly sortByOpsBarAndStatus?: boolean;
 }
 
 // ── Get agile issue query params ──────────────────────────────────────────
 
 /**
- * Optional query parameters for GET /rest/agile/1.0/issue/{issueIdOrKey}.
+ * The optional query parameters for GET /rest/agile/1.0/issue/{issueIdOrKey}.
  * Spec: fields (array), expand (string), updateHistory (boolean).
  */
 export interface GetAgileIssueParams {
-  /** The list of fields to return. By default all navigable and Agile fields are returned. */
+  /** The list of the fields to return. The default is all the navigable fields and Agile fields. */
   readonly fields?: string[];
   /** A comma-separated list of the parameters to expand. */
   readonly expand?: string;
-  /** Whether the issue should be added to the current user's issue history. */
+  /** If true, Jira adds the issue to the issue history of the current user. */
   readonly updateHistory?: boolean;
 }
 
@@ -617,7 +658,10 @@ export interface AssignIssueData {
   readonly accountId?: string | null;
 }
 
-/** 204 = every worklog processed; 200 = partial success, its body kept as `details`. */
+/**
+ * A response with status 204 shows that Jira processed all the worklogs. A response with status 200
+ * shows a partial success, and the outcome keeps its body as `details`.
+ */
 function worklogBulkOutcome(response: ApiResponse<unknown>): WorklogBulkOutcome {
   if (response.status !== 200) return { partial: false };
   return response.data === undefined
@@ -632,7 +676,7 @@ export class IssuesResource {
     private readonly agileBaseUrl?: string,
   ) {}
 
-  /** Get an issue by ID or key. */
+  /** Gets the issue that has the specified ID or key. */
   async get(issueIdOrKey: string, params?: GetIssueParams): Promise<Issue> {
     const query: Record<string, string | boolean | undefined> = {};
     // `/issue/{issueIdOrKey}` GET: `fields`/`properties` are `type: array` →
@@ -656,7 +700,7 @@ export class IssuesResource {
     return response.data;
   }
 
-  /** Create a new issue. */
+  /** Creates a new issue. */
   async create(data: CreateIssueData, params?: CreateIssueParams): Promise<CreatedIssue> {
     const query: Record<string, boolean | undefined> = {};
     if (params?.updateHistory !== undefined) query['updateHistory'] = params.updateHistory;
@@ -670,21 +714,22 @@ export class IssuesResource {
   }
 
   /**
-   * Update an issue. With `returnIssue: true` Jira answers 200 with the edited
-   * issue (shaped by `expand`) and this resolves it; otherwise 204 and `void`.
+   * Updates an issue. With `returnIssue: true`, Jira returns 200 with the edited issue. The
+   * `expand` parameter sets the shape of the issue, and this method returns the issue. If not,
+   * Jira returns 204 and the method returns `void`.
    *
-   * Only a literal `returnIssue: true` (or an `as const` object) selects this
-   * `Promise<Issue>` overload. A `boolean` variable or a widened object such
-   * as `const p = { returnIssue: true }` is typed `Promise<void>`, although the
-   * issue is still resolved at runtime when the value is `true`. A server that
-   * answers 204 despite `returnIssue: true` resolves `undefined`.
+   * Only a literal `returnIssue: true` (or an `as const` object) selects this `Promise<Issue>`
+   * overload. With a `boolean` variable or a widened object, for example
+   * `const p = { returnIssue: true }`, the return type is `Promise<void>`. But at runtime, the
+   * method returns the issue if the value is `true`. If the server returns 204 when the caller
+   * gives `returnIssue: true`, the method returns `undefined`.
    */
   update(
     issueIdOrKey: string,
     data: UpdateIssueData,
     params: UpdateIssueParams & { readonly returnIssue: true },
   ): Promise<Issue>;
-  /** Update an issue. */
+  /** Updates an issue. */
   update(issueIdOrKey: string, data: UpdateIssueData, params?: UpdateIssueParams): Promise<void>;
   async update(
     issueIdOrKey: string,
@@ -708,7 +753,7 @@ export class IssuesResource {
     return params?.returnIssue === true ? response.data : undefined;
   }
 
-  /** Delete an issue. */
+  /** Deletes an issue. */
   async delete(issueIdOrKey: string, params?: DeleteIssueParams): Promise<void> {
     const query: Record<string, string | undefined> = {};
     if (params?.deleteSubtasks !== undefined) query['deleteSubtasks'] = params.deleteSubtasks;
@@ -719,7 +764,7 @@ export class IssuesResource {
     });
   }
 
-  /** Get available transitions for an issue. */
+  /** Gets the available transitions of an issue. */
   async getTransitions(issueIdOrKey: string, params?: GetTransitionsParams): Promise<Transition[]> {
     const query: Record<string, string | boolean | undefined> = {};
     if (params?.expand !== undefined) query['expand'] = params.expand;
@@ -738,7 +783,7 @@ export class IssuesResource {
     return response.data.transitions;
   }
 
-  /** Perform a transition on an issue. */
+  /** Does a transition on an issue. */
   async transition(issueIdOrKey: string, data: TransitionData): Promise<void> {
     await this.transport.request<undefined>({
       method: 'POST',
@@ -770,7 +815,7 @@ export class IssuesResource {
   }
 
   /**
-   * Get an issue in its agile view (B265).
+   * Gets the agile view of an issue (B265).
    * GET /rest/agile/1.0/issue/{issueIdOrKey}
    */
   async getAgile(issueIdOrKey: string, params?: GetAgileIssueParams): Promise<AgileIssue> {
@@ -792,7 +837,7 @@ export class IssuesResource {
   }
 
   /**
-   * Get the estimation for an issue on a board (B266).
+   * Gets the estimation of an issue on a board (B266).
    * GET /rest/agile/1.0/issue/{issueIdOrKey}/estimation
    */
   async getEstimation(
@@ -810,7 +855,7 @@ export class IssuesResource {
   }
 
   /**
-   * Set the estimation for an issue on a board (B267).
+   * Sets the estimation of an issue on a board (B267).
    * PUT /rest/agile/1.0/issue/{issueIdOrKey}/estimation
    */
   async setEstimation(
@@ -830,7 +875,7 @@ export class IssuesResource {
   }
 
   /**
-   * Rank issues (B268).
+   * Ranks issues (B268).
    * PUT /rest/agile/1.0/issue/rank
    */
   async rank(data: RankIssuesData): Promise<void> {
@@ -856,9 +901,9 @@ export class IssuesResource {
   // ── Sub-resource endpoints (B478–B504) ────────────────────────────────────
 
   /**
-   * Assign an issue to a user (B478).
+   * Assigns an issue to a user (B478).
    * PUT /rest/api/3/issue/{issueIdOrKey}/assignee
-   * Pass `accountId: null` to unassign.
+   * To unassign the issue, give `accountId: null`.
    */
   async assign(issueIdOrKey: string, data: AssignIssueData): Promise<void> {
     await this.transport.request<undefined>({
@@ -869,7 +914,7 @@ export class IssuesResource {
   }
 
   /**
-   * Get changelog for an issue (B480).
+   * Gets one page of the changelog of an issue (B480).
    * GET /rest/api/3/issue/{issueIdOrKey}/changelog
    */
   async getChangelog(issueIdOrKey: string, params?: ListChangelogParams): Promise<IssueChangelog> {
@@ -885,9 +930,9 @@ export class IssuesResource {
   }
 
   /**
-   * Filter changelog entries by IDs (B481).
+   * Filters the changelog entries by their IDs (B481).
    * POST /rest/api/3/issue/{issueIdOrKey}/changelog/list
-   * Spec: responds with PageOfChangelogs — uses `histories[]`, not `values[]`.
+   * Spec: the response is PageOfChangelogs — it uses `histories[]`, and not `values[]`.
    */
   async filterChangelog(issueIdOrKey: string, ids: number[]): Promise<PageOfChangelogs> {
     const response = await this.transport.request<PageOfChangelogs>({
@@ -899,7 +944,7 @@ export class IssuesResource {
   }
 
   /**
-   * Get the edit metadata for an issue (B487).
+   * Gets the edit metadata of an issue (B487).
    * GET /rest/api/3/issue/{issueIdOrKey}/editmeta
    */
   async getEditMeta(
@@ -920,7 +965,7 @@ export class IssuesResource {
   }
 
   /**
-   * Send a notification for an issue (B488).
+   * Sends a notification for an issue (B488).
    * POST /rest/api/3/issue/{issueIdOrKey}/notify
    */
   async notify(issueIdOrKey: string, data: IssueNotifyData): Promise<void> {
@@ -932,7 +977,7 @@ export class IssuesResource {
   }
 
   /**
-   * Get all property keys for an issue (B489).
+   * Gets all the property keys of an issue (B489).
    * GET /rest/api/3/issue/{issueIdOrKey}/properties
    */
   async listProperties(issueIdOrKey: string): Promise<IssuePropertyKeys> {
@@ -944,7 +989,7 @@ export class IssuesResource {
   }
 
   /**
-   * Delete an issue property (B490).
+   * Deletes an issue property (B490).
    * DELETE /rest/api/3/issue/{issueIdOrKey}/properties/{propertyKey}
    */
   async deleteProperty(issueIdOrKey: string, propertyKey: string): Promise<void> {
@@ -958,7 +1003,7 @@ export class IssuesResource {
   }
 
   /**
-   * Get an issue property (B491).
+   * Gets an issue property (B491).
    * GET /rest/api/3/issue/{issueIdOrKey}/properties/{propertyKey}
    */
   async getProperty(issueIdOrKey: string, propertyKey: string): Promise<IssueProperty> {
@@ -973,7 +1018,7 @@ export class IssuesResource {
   }
 
   /**
-   * Set an issue property (B492).
+   * Sets an issue property (B492).
    * PUT /rest/api/3/issue/{issueIdOrKey}/properties/{propertyKey}
    */
   async setProperty(issueIdOrKey: string, propertyKey: string, value: unknown): Promise<void> {
@@ -988,12 +1033,14 @@ export class IssuesResource {
   }
 
   /**
-   * Delete the remote link whose global ID is `params.globalId` (B493).
-   * DELETE /rest/api/3/issue/{issueIdOrKey}/remotelink (deleteRemoteIssueLinkByGlobalId)
+   * Deletes the remote link that has the global ID `params.globalId` (B493).
+   * The route is DELETE /rest/api/3/issue/{issueIdOrKey}/remotelink
+   * (deleteRemoteIssueLinkByGlobalId).
    *
-   * Despite the name, Jira has no "delete every link" operation: `globalId` is
-   * required by the spec, so a missing or empty one throws `ValidationError`
-   * before any request. Use `deleteRemoteLink` to delete by link ID.
+   * The name of this method suggests that it deletes all the links, but Jira has no "delete every
+   * link" operation. The spec makes `globalId` necessary. If it is missing or empty, this method
+   * throws `ValidationError` before it sends a request. To delete a link by link ID, use
+   * `deleteRemoteLink`.
    */
   async deleteAllRemoteLinks(issueIdOrKey: string, params?: { globalId?: string }): Promise<void> {
     if (!params?.globalId) {
@@ -1008,7 +1055,7 @@ export class IssuesResource {
   }
 
   /**
-   * Get all remote links for an issue (B494).
+   * Gets all the remote links of an issue (B494).
    * GET /rest/api/3/issue/{issueIdOrKey}/remotelink
    */
   async listRemoteLinks(
@@ -1026,7 +1073,7 @@ export class IssuesResource {
   }
 
   /**
-   * Create a remote link for an issue (B495).
+   * Creates a remote link for an issue (B495).
    * POST /rest/api/3/issue/{issueIdOrKey}/remotelink
    */
   async createRemoteLink(
@@ -1042,7 +1089,7 @@ export class IssuesResource {
   }
 
   /**
-   * Delete a remote link by ID (B496).
+   * Deletes the remote link that has the specified ID (B496).
    * DELETE /rest/api/3/issue/{issueIdOrKey}/remotelink/{linkId}
    */
   async deleteRemoteLink(issueIdOrKey: string, linkId: string): Promise<void> {
@@ -1053,7 +1100,7 @@ export class IssuesResource {
   }
 
   /**
-   * Get a remote link by ID (B497).
+   * Gets the remote link that has the specified ID (B497).
    * GET /rest/api/3/issue/{issueIdOrKey}/remotelink/{linkId}
    */
   async getRemoteLink(issueIdOrKey: string, linkId: string): Promise<RemoteIssueLink> {
@@ -1065,7 +1112,7 @@ export class IssuesResource {
   }
 
   /**
-   * Update a remote link by ID (B498).
+   * Updates the remote link that has the specified ID (B498).
    * PUT /rest/api/3/issue/{issueIdOrKey}/remotelink/{linkId}
    */
   async updateRemoteLink(
@@ -1081,7 +1128,7 @@ export class IssuesResource {
   }
 
   /**
-   * Remove the current user's vote from an issue (B499).
+   * Removes the vote of the current user from an issue (B499).
    * DELETE /rest/api/3/issue/{issueIdOrKey}/votes
    */
   async removeVote(issueIdOrKey: string): Promise<void> {
@@ -1092,7 +1139,7 @@ export class IssuesResource {
   }
 
   /**
-   * Get vote information for an issue (B500).
+   * Gets the vote information of an issue (B500).
    * GET /rest/api/3/issue/{issueIdOrKey}/votes
    */
   async getVotes(issueIdOrKey: string): Promise<IssueVotes> {
@@ -1104,9 +1151,9 @@ export class IssuesResource {
   }
 
   /**
-   * Add the current user's vote to an issue (B501).
+   * Adds the vote of the current user to an issue (B501).
    * POST /rest/api/3/issue/{issueIdOrKey}/votes
-   * Spec: no requestBody — send without a body.
+   * Spec: no requestBody — this method sends the request without a request body.
    */
   async addVote(issueIdOrKey: string): Promise<void> {
     await this.transport.request<undefined>({
@@ -1116,12 +1163,12 @@ export class IssuesResource {
   }
 
   /**
-   * Remove a watcher from an issue (B502).
+   * Removes a watcher from an issue (B502).
    * DELETE /rest/api/3/issue/{issueIdOrKey}/watchers
    *
-   * `accountId` is required by the spec (Jira answers 400 without it); a
-   * missing or empty one throws `ValidationError` before any request. To stop
-   * watching yourself, pass your own account ID.
+   * The spec makes `accountId` necessary (Jira returns 400 without it). If it is missing or empty,
+   * this method throws `ValidationError` before it sends a request. To remove the current user as
+   * a watcher, give the account ID of the current user.
    */
   async removeWatcher(issueIdOrKey: string, params?: { accountId?: string }): Promise<void> {
     if (!params?.accountId) {
@@ -1136,7 +1183,7 @@ export class IssuesResource {
   }
 
   /**
-   * Get watchers of an issue (B503).
+   * Gets the watchers of an issue (B503).
    * GET /rest/api/3/issue/{issueIdOrKey}/watchers
    */
   async getWatchers(issueIdOrKey: string): Promise<IssueWatchers> {
@@ -1148,9 +1195,9 @@ export class IssuesResource {
   }
 
   /**
-   * Add a watcher to an issue (B504).
+   * Adds a watcher to an issue (B504).
    * POST /rest/api/3/issue/{issueIdOrKey}/watchers
-   * Body is a raw JSON string of the accountId (just the quoted string).
+   * The request body is a raw JSON string of the accountId (the quoted string only).
    */
   async addWatcher(issueIdOrKey: string, accountId: string): Promise<void> {
     await this.transport.request<undefined>({
@@ -1163,18 +1210,19 @@ export class IssuesResource {
   // ── Worklog (B505–B515) ───────────────────────────────────────────────────
 
   /**
-   * Bulk delete worklogs for an issue (B505).
+   * Deletes the worklogs of an issue in bulk (B505).
    * DELETE /rest/api/3/issue/{issueIdOrKey}/worklog
-   * Spec: operationId bulkDeleteWorklogs — requires WorklogIdsRequestBean { ids } body (#204).
-   * Jira answers 204 (every worklog deleted) or 200 (partial success with a message). Pass
-   * `returnOutcome: true` to resolve a {@link WorklogBulkOutcome} that tells them apart;
-   * otherwise this resolves `void` either way.
+   * Spec: operationId bulkDeleteWorklogs — the request body WorklogIdsRequestBean { ids } is
+   * necessary (#204).
+   * Jira returns 204 (all the worklogs deleted) or 200 (partial success with a message). To tell
+   * them apart, give `returnOutcome: true`. Then the method returns a {@link WorklogBulkOutcome}.
+   * Without that value, the method returns `void` for the two results.
    *
    * Only a literal `returnOutcome: true` (or an `as const` object) selects this
-   * `Promise<WorklogBulkOutcome>` overload. A `boolean` variable or a widened object such
-   * as `const p = { returnOutcome: true }` is typed `Promise<void>`, although the outcome is
-   * still resolved at runtime when the value is `true`. A subclass or hand-typed fake must
-   * implement both overloads (a lone `Promise<void>` signature no longer type-checks).
+   * `Promise<WorklogBulkOutcome>` overload. With a `boolean` variable or a widened object, for
+   * example `const p = { returnOutcome: true }`, the return type is `Promise<void>`. But at
+   * runtime, the method returns the outcome if the value is `true`. A subclass or a hand-typed fake
+   * must implement the two overloads (a lone `Promise<void>` signature no longer type-checks).
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -1184,7 +1232,8 @@ export class IssuesResource {
     params: DeleteAllWorklogsParams & { readonly returnOutcome: true },
   ): Promise<WorklogBulkOutcome>;
   /**
-   * Bulk delete worklogs for an issue (B505); resolves `void` unless `returnOutcome` is `true`.
+   * Deletes the worklogs of an issue in bulk (B505). If `returnOutcome` is not `true`, the method
+   * returns `void`.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -1212,7 +1261,7 @@ export class IssuesResource {
   }
 
   /**
-   * List worklogs for an issue (B506).
+   * Gets one page of the worklogs of an issue (B506).
    * GET /rest/api/3/issue/{issueIdOrKey}/worklog
    */
   async listWorklogs(issueIdOrKey: string, params?: ListWorklogsParams): Promise<WorklogList> {
@@ -1231,7 +1280,7 @@ export class IssuesResource {
   }
 
   /**
-   * Add a worklog to an issue (B507).
+   * Adds a worklog to an issue (B507).
    * POST /rest/api/3/issue/{issueIdOrKey}/worklog
    */
   async addWorklog(
@@ -1257,7 +1306,7 @@ export class IssuesResource {
   }
 
   /**
-   * Delete a specific worklog from an issue (B508).
+   * Deletes one worklog from an issue (B508).
    * DELETE /rest/api/3/issue/{issueIdOrKey}/worklog/{id}
    */
   async deleteWorklog(
@@ -1280,7 +1329,7 @@ export class IssuesResource {
   }
 
   /**
-   * Get a specific worklog from an issue (B509).
+   * Gets one worklog from an issue (B509).
    * GET /rest/api/3/issue/{issueIdOrKey}/worklog/{id}
    */
   async getWorklog(
@@ -1299,7 +1348,7 @@ export class IssuesResource {
   }
 
   /**
-   * Update a specific worklog on an issue (B510).
+   * Updates one worklog on an issue (B510).
    * PUT /rest/api/3/issue/{issueIdOrKey}/worklog/{id}
    */
   async updateWorklog(
@@ -1325,7 +1374,7 @@ export class IssuesResource {
   }
 
   /**
-   * List worklog properties (B511).
+   * Gets the property keys of a worklog (B511).
    * GET /rest/api/3/issue/{issueIdOrKey}/worklog/{worklogId}/properties
    */
   async listWorklogProperties(
@@ -1340,7 +1389,7 @@ export class IssuesResource {
   }
 
   /**
-   * Delete a worklog property (B512).
+   * Deletes a worklog property (B512).
    * DELETE /rest/api/3/issue/{issueIdOrKey}/worklog/{worklogId}/properties/{propertyKey}
    */
   async deleteWorklogProperty(
@@ -1355,7 +1404,7 @@ export class IssuesResource {
   }
 
   /**
-   * Get a worklog property (B513).
+   * Gets a worklog property (B513).
    * GET /rest/api/3/issue/{issueIdOrKey}/worklog/{worklogId}/properties/{propertyKey}
    */
   async getWorklogProperty(
@@ -1371,7 +1420,7 @@ export class IssuesResource {
   }
 
   /**
-   * Set a worklog property (B514).
+   * Sets a worklog property (B514).
    * PUT /rest/api/3/issue/{issueIdOrKey}/worklog/{worklogId}/properties/{propertyKey}
    */
   async setWorklogProperty(
@@ -1388,17 +1437,19 @@ export class IssuesResource {
   }
 
   /**
-   * Move a worklog (B515).
+   * Moves a worklog (B515).
    * POST /rest/api/3/issue/{issueIdOrKey}/worklog/move
-   * issueIdOrKey = SOURCE issue (path). data.issueIdOrKey = DESTINATION issue (body).
-   * Jira answers 204 (every worklog moved) or 200 (partial success, spec bulkMoveWorklogs);
-   * pass `returnOutcome: true` to resolve a {@link WorklogBulkOutcome} that tells them apart.
+   * The parameter issueIdOrKey is the SOURCE issue (in the URL path). The property
+   * data.issueIdOrKey is the DESTINATION issue (in the request body).
+   * Jira returns 204 (all the worklogs moved) or 200 (partial success, spec bulkMoveWorklogs). To
+   * tell them apart, give `returnOutcome: true`. Then the method returns a
+   * {@link WorklogBulkOutcome}.
    *
    * Only a literal `returnOutcome: true` (or an `as const` object) selects this
-   * `Promise<WorklogBulkOutcome>` overload. A `boolean` variable or a widened object such
-   * as `const p = { returnOutcome: true }` is typed `Promise<void>`, although the outcome is
-   * still resolved at runtime when the value is `true`. A subclass or hand-typed fake must
-   * implement both overloads (a lone `Promise<void>` signature no longer type-checks).
+   * `Promise<WorklogBulkOutcome>` overload. With a `boolean` variable or a widened object, for
+   * example `const p = { returnOutcome: true }`, the return type is `Promise<void>`. But at
+   * runtime, the method returns the outcome if the value is `true`. A subclass or a hand-typed fake
+   * must implement the two overloads (a lone `Promise<void>` signature no longer type-checks).
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -1408,7 +1459,8 @@ export class IssuesResource {
     params: MoveWorklogParams & { readonly returnOutcome: true },
   ): Promise<WorklogBulkOutcome>;
   /**
-   * Move worklogs to another issue (B515); resolves `void` unless `returnOutcome` is `true`.
+   * Moves worklogs to a different issue (B515). If `returnOutcome` is not `true`, the method
+   * returns `void`.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -1440,7 +1492,7 @@ export class IssuesResource {
   // ── Issue archive (B516, B517, B528) ─────────────────────────────────────
 
   /**
-   * Archive issues by IDs (synchronous) (B516).
+   * Archives issues by IDs (B516). The request is synchronous.
    * PUT /rest/api/3/issue/archive
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -1455,10 +1507,11 @@ export class IssuesResource {
   }
 
   /**
-   * Archive issues by JQL (async) (B517).
+   * Archives issues by JQL (B517). The request is asynchronous.
    * POST /rest/api/3/issue/archive
-   * Spec: operationId archiveIssuesAsync — responds 202 with a status-URL string, not IssueArchiveResult (#206).
-   * The returned string is the URL to poll the archival task's status.
+   * Spec: operationId archiveIssuesAsync — returns 202 with a status-URL string, and not
+   * IssueArchiveResult (#206).
+   * The returned string is the URL to monitor the status of the archive task.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -1472,7 +1525,7 @@ export class IssuesResource {
   }
 
   /**
-   * Unarchive issues (B528).
+   * Unarchives issues (B528).
    * PUT /rest/api/3/issue/unarchive
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -1489,7 +1542,7 @@ export class IssuesResource {
   // ── Bulk fetch (B519) ─────────────────────────────────────────────────────
 
   /**
-   * Bulk fetch issues (B519).
+   * Gets many issues with one request (B519).
    * POST /rest/api/3/issue/bulkfetch
    */
   async bulkFetch(data: BulkFetchData): Promise<BulkFetchResult> {
@@ -1504,12 +1557,12 @@ export class IssuesResource {
   // ── Create meta (B924, B520, B521) ───────────────────────────────────────
 
   /**
-   * Get issue create metadata (B924).
+   * Gets the issue create metadata (B924).
    * GET /rest/api/3/issue/createmeta
    *
    * @deprecated Atlassian deprecated this endpoint (CHANGE-1304). Use
    * {@link IssuesResource.getCreateMetaIssueTypes} and
-   * {@link IssuesResource.getCreateMetaIssueType} instead.
+   * {@link IssuesResource.getCreateMetaIssueType} as alternatives.
    */
   async getCreateMeta(params?: CreateMetaParams): Promise<Record<string, unknown>> {
     const query: Record<string, string | undefined> = {};
@@ -1531,7 +1584,7 @@ export class IssuesResource {
   }
 
   /**
-   * Get issue types for create meta (B520).
+   * Gets one page of the issue types for the create metadata (B520).
    * GET /rest/api/3/issue/createmeta/{projectIdOrKey}/issuetypes
    */
   async getCreateMetaIssueTypes(
@@ -1550,7 +1603,7 @@ export class IssuesResource {
   }
 
   /**
-   * Get fields for an issue type in create meta (B521).
+   * Gets one page of the fields of an issue type in the create metadata (B521).
    * GET /rest/api/3/issue/createmeta/{projectIdOrKey}/issuetypes/{issueTypeId}
    */
   async getCreateMetaIssueType(
@@ -1572,7 +1625,7 @@ export class IssuesResource {
   // ── Issue limit report (B522) ─────────────────────────────────────────────
 
   /**
-   * Get issue limit report (B522).
+   * Gets the issue limit report (B522).
    * GET /rest/api/3/issue/limit/report
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -1591,7 +1644,7 @@ export class IssuesResource {
   }
 
   /**
-   * Get issues whose rich-text fields breach the universal ADF byte-size limit.
+   * Gets the issues with rich-text fields that breach the universal ADF byte-size limit.
    * GET /rest/api/3/issue/limit/adf/report
    *
    * @experimental Atlassian currently marks this operation as experimental.
@@ -1616,7 +1669,7 @@ export class IssuesResource {
   // ── Issue picker (B523) ───────────────────────────────────────────────────
 
   /**
-   * Get issue suggestions for a picker (B523).
+   * Gets the issue suggestions for a picker (B523).
    * GET /rest/api/3/issue/picker
    */
   async picker(params?: IssuePickerParams): Promise<IssuePickerResult> {
@@ -1639,7 +1692,7 @@ export class IssuesResource {
   // ── Issue properties bulk (B524, B527) ───────────────────────────────────
 
   /**
-   * Set issue properties by entity IDs (B524).
+   * Sets issue properties by entity IDs (B524).
    * POST /rest/api/3/issue/properties
    */
   async setPropertiesByEntityIds(data: SetIssuePropertiesData): Promise<void> {
@@ -1654,7 +1707,7 @@ export class IssuesResource {
   }
 
   /**
-   * Set issue properties for multiple issues (B527).
+   * Sets issue properties for many issues (B527).
    * POST /rest/api/3/issue/properties/multi
    */
   async setPropertiesMulti(data: MultiIssueProperties): Promise<void> {
@@ -1668,10 +1721,12 @@ export class IssuesResource {
   // ── Issue watching bulk (B529) ────────────────────────────────────────────
 
   /**
-   * Start watching issues in bulk (B529).
+   * Starts to watch many issues in one bulk request (B529).
    * POST /rest/api/3/bulk/issues/watch
-   * Spec: operationId submitBulkWatch — write endpoint requiring { selectedIssueIdsOrKeys } body (#207).
-   * The old code targeted /issue/watching (getIsWatchingIssueBulk), a read-only endpoint that watches nothing.
+   * Spec: operationId submitBulkWatch — a write endpoint. The request body
+   * { selectedIssueIdsOrKeys } is necessary (#207).
+   * The earlier code sent requests to /issue/watching (getIsWatchingIssueBulk). This is a read-only
+   * endpoint that watches nothing.
    */
   async watchIssuesBulk(data: { issueIds: string[] }): Promise<IssueBulkWatchResult> {
     const response = await this.transport.request<IssueBulkWatchResult>({
@@ -1685,10 +1740,11 @@ export class IssuesResource {
   // ── Bulk watching read-check (B1022) ──────────────────────────────────────
 
   /**
-   * Check whether the current user is watching each of the specified issues (B1022).
-   * POST /rest/api/3/issue/watching (operationId getIsWatchingIssueBulk).
-   * READ-ONLY despite the POST method — it returns watch state and watches nothing.
-   * Distinct from `watchIssuesBulk`, which is the WRITE endpoint at /rest/api/3/bulk/issues/watch.
+   * Checks if the current user is watching each of the specified issues (B1022).
+   * The route is POST /rest/api/3/issue/watching (operationId getIsWatchingIssueBulk).
+   * READ-ONLY, although the HTTP method is POST — it returns the watch state and watches nothing.
+   * This method is different from `watchIssuesBulk`, which is the WRITE endpoint at
+   * /rest/api/3/bulk/issues/watch.
    */
   async isWatchingIssuesBulk(data: { issueIds: string[] }): Promise<BulkIssueIsWatchingResult> {
     const response = await this.transport.request<BulkIssueIsWatchingResult>({
@@ -1702,9 +1758,10 @@ export class IssuesResource {
   // ── Archive export (B538) ─────────────────────────────────────────────────
 
   /**
-   * Export archived issues (B538).
-   * PUT /rest/api/3/issues/archive/export   (note: plural "issues")
-   * Spec: responds 202 with ExportArchivedIssuesTaskProgressResponse { taskId, status, progress, submittedTime, payload, fileUrl }.
+   * Exports archived issues (B538).
+   * The route is PUT /rest/api/3/issues/archive/export (note: "issues" is plural).
+   * Spec: returns 202 with ExportArchivedIssuesTaskProgressResponse { taskId, status, progress,
+   * submittedTime, payload, fileUrl }.
    *
    * @experimental Atlassian marks this operation as experimental.
    */

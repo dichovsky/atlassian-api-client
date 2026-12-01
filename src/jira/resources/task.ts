@@ -1,7 +1,7 @@
 import type { Transport } from '../../core/types.js';
 import { encodePathSegment } from '../../core/path.js';
 
-/** A Jira long-running task (TaskProgressBeanObject schema). */
+/** A long-running Jira task (TaskProgressBeanObject schema). */
 export interface Task {
   readonly id: string;
   readonly self: string;
@@ -25,7 +25,7 @@ export interface Task {
   readonly lastUpdate: number;
 }
 
-/** Jira Task resource — GET and POST /rest/api/3/task endpoints. */
+/** The Jira task resource. It has the GET and POST /rest/api/3/task endpoints. */
 export class TaskResource {
   constructor(
     private readonly transport: Transport,
@@ -33,8 +33,8 @@ export class TaskResource {
   ) {}
 
   /**
-   * Get the status of a long-running async task by task ID.
-   * Tasks are created by operations like bulk field updates.
+   * Gets the status of the long-running async task that has the specified task ID. Some operations
+   * create tasks. For example, a bulk field update creates one.
    */
   async get(taskId: string): Promise<Task> {
     const response = await this.transport.request<Task>({
@@ -45,8 +45,8 @@ export class TaskResource {
   }
 
   /**
-   * Cancel a long-running async task.
-   * The task must still be running; completed tasks cannot be cancelled.
+   * Cancels a long-running async task. The task must be in progress. The server cannot cancel a
+   * task that is complete.
    *
    * @experimental Atlassian marks this operation as experimental.
    */

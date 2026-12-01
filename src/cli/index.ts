@@ -12,23 +12,28 @@ import { executeInstallSkill } from './commands/install-skill.js';
 import { executeScopesCommand } from './commands/scopes.js';
 import { resolvePackageVersion } from './version.js';
 
-/** Stream-style writer used by {@link runCli} for stdout/stderr injection. */
+/**
+ * A function that writes one line. A caller gives {@link runCli} one writer for stdout and one for
+ * stderr.
+ */
 export type CliWriter = (line: string) => void;
 
-/** Resolver injection point for {@link runCli}; default reads the bundled package.json. */
+/**
+ * A function that resolves the package version. A caller can give {@link runCli} a different
+ * resolver. The default resolver reads the bundled package.json.
+ */
 export type VersionResolver = () => string;
 
 const defaultVersionResolver: VersionResolver = () => resolvePackageVersion(import.meta.url);
 
 /**
- * Execute the CLI. Extracted from the bin entry so tests can drive it with
- * captured stdout/stderr and a stubbed version resolver — no subprocess
- * spawning required.
+ * Runs the CLI. This function is not part of the bin entry. Then tests can run it with captured
+ * stdout and stderr and a stubbed version resolver. A test does not have to start a subprocess.
  *
- * B1042: `runCli` never rejects. Any error thrown inside (including
- * `parseCommand` / `parseArgs` TypeErrors for bad flags, missing-credential
- * errors from `resolveGlobalOptions`, or command-execution errors) is caught
- * here, printed via `printError`, and mapped to exit code 1.
+ * B1042: `runCli` never rejects. It catches each error that code in it throws. These errors
+ * include `parseCommand` and `parseArgs` TypeErrors for bad flags, missing-credential errors from
+ * `resolveGlobalOptions`, and command-execution errors. The function prints the error with
+ * `printError` and returns exit code 1.
  */
 export async function runCli(
   argv: readonly string[],
@@ -97,8 +102,8 @@ export async function runCli(
 }
 
 /**
- * Bin entry: run {@link runCli} on `argv` against the real stdout/stderr and
- * set `process.exitCode` on failure.
+ * The bin entry. It runs {@link runCli} on `argv` with the stdout and stderr of the process. If the
+ * command fails, it sets `process.exitCode`.
  */
 export async function main(argv: readonly string[]): Promise<void> {
   const code = await runCli(
@@ -110,14 +115,13 @@ export async function main(argv: readonly string[]): Promise<void> {
 }
 
 /**
- * Standard ESM "is this module the entry point?" check. When `node` is
- * invoked with this file as `process.argv[1]`, `main()` runs and the CLI
- * behaves as a bin. When the module is imported by a test (or any other
- * consumer), `main()` is skipped so tests can drive {@link runCli} directly.
+ * The standard ESM "is this module the entry point?" check. If a user starts `node` with this file
+ * as `process.argv[1]`, `main()` runs and the CLI operates as a bin. If a test or other code
+ * imports the module, `main()` does not run. Then tests can run {@link runCli} directly.
  *
- * `realpathSync` resolves the `atlas` bin symlink created by npm so the
- * comparison matches whether the user invoked `dist/cli/index.js` directly
- * or via the symlinked `node_modules/.bin/atlas` shim.
+ * `realpathSync` resolves the `atlas` bin symlink that npm creates. Then the check passes if the
+ * user runs `dist/cli/index.js` directly or if the user runs the symlinked
+ * `node_modules/.bin/atlas` shim.
  */
 /* c8 ignore start */
 function isEntryPoint(): boolean {

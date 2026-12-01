@@ -12,9 +12,10 @@ import type {
 } from './common.js';
 
 /**
- * Confluence Attachment. Models both `AttachmentBulk` (returned by listing
- * endpoints) and `AttachmentSingle` (returned by `GET /attachments/{id}` with
- * the `include-*` query parameters set, which inline the nested envelopes).
+ * A Confluence attachment. The list endpoints return the `AttachmentBulk` schema.
+ * `GET /attachments/{id}` returns the `AttachmentSingle` schema. This type models these two
+ * schemas. If the request sets the `include-*` query parameters, the response contains the
+ * nested envelopes.
  */
 export interface Attachment {
   readonly id: string;
@@ -32,21 +33,21 @@ export interface Attachment {
   readonly blogPostId?: string;
   readonly customContentId?: string;
   readonly version?: ConfluenceVersion;
-  /** Inlined when `include-labels=true`. */
+  /** The response includes this property if the request has `include-labels=true`. */
   readonly labels?: AttachmentNestedEnvelope<Label>;
-  /** Inlined when `include-properties=true`. */
+  /** The response includes this property if the request has `include-properties=true`. */
   readonly properties?: AttachmentNestedEnvelope<ContentProperty>;
-  /** Inlined when `include-operations=true`. */
+  /** The response includes this property if the request has `include-operations=true`. */
   readonly operations?: AttachmentNestedEnvelope<AttachmentOperation>;
-  /** Inlined when `include-versions=true`. */
+  /** The response includes this property if the request has `include-versions=true`. */
   readonly versions?: AttachmentNestedEnvelope<ConfluenceVersion>;
   readonly _links?: Record<string, string>;
 }
 
 /**
- * Envelope used for the inlined sub-resources on `AttachmentSingle`
- * (`labels`, `properties`, `operations`, `versions`). Mirrors the OpenAPI
- * `OptionalFieldMeta` + `OptionalFieldLinks` pairing.
+ * The envelope for the nested sub-resources on `AttachmentSingle` (`labels`, `properties`,
+ * `operations`, `versions`). It has the same shape as the combination of the OpenAPI
+ * `OptionalFieldMeta` and `OptionalFieldLinks` schemas.
  */
 export interface AttachmentNestedEnvelope<T> {
   readonly results?: readonly T[];
@@ -54,13 +55,16 @@ export interface AttachmentNestedEnvelope<T> {
   readonly _links?: { readonly self?: string };
 }
 
-/** Operation entry as returned by the inlined `operations` envelope. */
+/** An operation entry that the nested `operations` envelope contains. */
 export interface AttachmentOperation {
   readonly operation?: string;
   readonly targetType?: string;
 }
 
-/** Parameters for listing attachments on a page or blog post. */
+/**
+ * The parameters of the request that gets one page of the attachments of a Confluence page or a
+ * blog post.
+ */
 export interface ListAttachmentsParams {
   readonly sort?: AttachmentSortOrder;
   readonly status?: AttachmentStatus | readonly AttachmentStatus[];
@@ -71,11 +75,10 @@ export interface ListAttachmentsParams {
 }
 
 /**
- * Query parameters for `GET /attachments/{id}`. Each `include-*` flag asks
- * the server to inline the corresponding sub-resource on the
- * `AttachmentSingle` response so callers can fetch the attachment plus
- * context in a single round-trip. `version` pins the response to a specific
- * attachment version (default is latest).
+ * The query parameters for `GET /attachments/{id}`. Each `include-*` parameter tells the server
+ * to put the sub-resource that the parameter names in the `AttachmentSingle` response. Thus the
+ * caller gets the attachment and its sub-resources with one request. The `version` parameter
+ * specifies the attachment version of the response. The default is the newest version.
  */
 export interface GetAttachmentParams {
   readonly version?: number;
@@ -83,27 +86,30 @@ export interface GetAttachmentParams {
   readonly 'include-properties'?: boolean;
   readonly 'include-operations'?: boolean;
   readonly 'include-versions'?: boolean;
-  /** Defaults to `true` server-side. Set to `false` to omit the `version` field. */
+  /**
+   * The server default is `true`. If you set this to `false`, the server does not put the
+   * `version` property in the response.
+   */
   readonly 'include-version'?: boolean;
   readonly 'include-collaborators'?: boolean;
 }
 
 /**
- * Query parameters for `DELETE /attachments/{id}`. `purge=true` permanently
- * deletes a trashed attachment (the default soft-delete only marks it
- * trashed).
+ * The query parameters for `DELETE /attachments/{id}`. If the request has `purge=true`, the
+ * server deletes a trashed attachment permanently. The default is a soft delete, which only marks
+ * the attachment as trashed.
  */
 export interface DeleteAttachmentParams {
   readonly purge?: boolean;
 }
 
 /**
- * Parameters for `GET /attachments` (tenant-wide attachment listing).
+ * The parameters for `GET /attachments` (the tenant-wide attachment list).
  *
- * `status` accepts a single value or a non-empty array; arrays are
- * comma-joined on the wire to match the OpenAPI `array` form. Other
- * filters (`mediaType`, `filename`) are scalar — `sort` is constrained to
- * the `AttachmentSortOrder` enum.
+ * The `status` parameter accepts one value or a non-empty array. The type of this parameter in
+ * the OpenAPI spec is `array`. Thus the SDK sends one query parameter for each value, and does not
+ * put commas between the values in one parameter. The other filters (`mediaType`, `filename`)
+ * are scalar. The `sort` parameter accepts only values of the `AttachmentSortOrder` enum.
  */
 export interface ListAllAttachmentsParams {
   readonly sort?: AttachmentSortOrder;
@@ -114,7 +120,7 @@ export interface ListAllAttachmentsParams {
   readonly limit?: number;
 }
 
-/** Parameters for listing attachment versions. */
+/** The parameters of the request that gets one page of the versions of an attachment. */
 export interface ListAttachmentVersionsParams {
   readonly sort?: VersionSortOrder;
   readonly cursor?: string;
@@ -122,8 +128,8 @@ export interface ListAttachmentVersionsParams {
 }
 
 /**
- * OpenAPI `AttachmentVersion` schema — all fields are optional because the
- * v2 list endpoint may omit fields that the detail endpoint includes.
+ * The OpenAPI `AttachmentVersion` schema. All properties are optional, because the v2 list
+ * endpoint does not always return the properties that the endpoint for one version returns.
  */
 export interface AttachmentVersion {
   readonly number?: number;
@@ -131,18 +137,21 @@ export interface AttachmentVersion {
   readonly minorEdit?: boolean;
   readonly authorId?: string;
   readonly createdAt?: string;
-  /** Reference back to the parent attachment (title/id/body summary). */
+  /** The attachment that has this version, as a summary of its title, ID, and body. */
   readonly attachment?: AttachmentVersionedEntity;
 }
 
-/** OpenAPI `VersionedEntity` — minimal summary of the attachment a version belongs to. */
+/** The OpenAPI `VersionedEntity` schema: a short summary of the attachment that has the version. */
 export interface AttachmentVersionedEntity {
   readonly id?: string;
   readonly title?: string;
   readonly body?: ContentBody;
 }
 
-/** Detailed version of an attachment, returned by `GET /attachments/{id}/versions/{version-number}`. */
+/**
+ * The detailed version of an attachment.
+ * `GET /attachments/{id}/versions/{version-number}` returns it.
+ */
 export interface AttachmentDetailedVersion extends AttachmentVersion {
   readonly contentTypeModified?: boolean;
   readonly collaborators?: readonly string[];
@@ -150,7 +159,7 @@ export interface AttachmentDetailedVersion extends AttachmentVersion {
   readonly nextVersion?: number;
 }
 
-/** Parameters for listing footer comments on an attachment. */
+/** The parameters of the request that gets one page of the footer comments on an attachment. */
 export interface ListAttachmentFooterCommentsParams {
   readonly 'body-format'?: 'storage' | 'atlas_doc_format';
   readonly sort?: CommentSortOrder;
@@ -160,9 +169,9 @@ export interface ListAttachmentFooterCommentsParams {
 }
 
 /**
- * Comment attached to an attachment (footer-comment).
- * OpenAPI `AttachmentCommentModel` schema — analogous to {@link FooterComment} but
- * tied to an attachment rather than a page/blog post.
+ * A footer comment on an attachment.
+ * This is the OpenAPI `AttachmentCommentModel` schema. It is like {@link FooterComment}, but the
+ * comment is on an attachment and not on a Confluence page or a blog post.
  */
 export interface AttachmentFooterComment {
   readonly id?: string;
@@ -173,7 +182,7 @@ export interface AttachmentFooterComment {
   readonly _links?: Record<string, string>;
 }
 
-/** Parameters for listing labels on an attachment. */
+/** The parameters of the request that gets one page of the labels on an attachment. */
 export interface ListAttachmentLabelsParams {
   readonly prefix?: LabelPrefix;
   readonly sort?: LabelSortOrder;
@@ -181,12 +190,12 @@ export interface ListAttachmentLabelsParams {
   readonly limit?: number;
 }
 
-/** Response shape for `GET /attachments/{id}/operations`. */
+/** The response shape for `GET /attachments/{id}/operations`. */
 export interface AttachmentOperationsResponse {
   readonly operations?: readonly { readonly operation?: string; readonly targetType?: string }[];
 }
 
-/** Parameters for downloading an attachment thumbnail. */
+/** The parameters of the request that downloads an attachment thumbnail. */
 export interface GetAttachmentThumbnailParams {
   readonly width?: number;
   readonly height?: number;
@@ -194,12 +203,12 @@ export interface GetAttachmentThumbnailParams {
 }
 
 /**
- * A single attachment entry as returned by the Confluence REST v1 upload endpoint
+ * One attachment entry from the Confluence REST v1 upload endpoint
  * (`POST /wiki/rest/api/content/{pageId}/child/attachment`).
  *
- * The v1 response is richer than the v2 `Attachment` shape; this interface
- * captures the minimum fields needed to identify the created attachment.
- * The full response-model follow-up is tracked explicitly as B1067.
+ * The v1 response has more properties than the v2 `Attachment` shape. This interface has only
+ * the minimum properties that are necessary to identify the created attachment.
+ * B1067 tracks the follow-up task for the full response model.
  */
 export interface UploadAttachmentResultItem {
   readonly id: string;
@@ -223,9 +232,9 @@ export interface UploadAttachmentResultItem {
 }
 
 /**
- * Response returned by {@link AttachmentsResource.upload}. Mirrors the v1
+ * The response that {@link AttachmentsResource.upload} returns. It has the same shape as the v1
  * `POST /wiki/rest/api/content/{id}/child/attachment` response envelope.
- * The `results` array contains one entry per uploaded file (typically one).
+ * The `results` array contains one entry for each uploaded file (usually one).
  */
 export interface UploadAttachmentResult {
   readonly results: readonly UploadAttachmentResultItem[];

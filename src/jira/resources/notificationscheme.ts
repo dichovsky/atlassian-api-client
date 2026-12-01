@@ -5,31 +5,34 @@ import { paginateOffset, validatePageSize } from '../../core/pagination.js';
 import { appendRepeatedParams } from '../../core/query.js';
 
 /**
- * A Jira notification event — returned inside notification scheme events.
- * Contains the full event details as returned by the read endpoints.
+ * A Jira notification event. The server returns it in the events of a notification scheme.
+ * It has the full event data that the read endpoints return.
  */
 export interface NotificationEventRef {
   readonly id?: number;
   readonly name?: string;
   readonly description?: string;
-  /** The template event, if this is a custom event built on a standard one. */
+  /** The template event, if this event is a custom event that is made from a standard event. */
   readonly templateEvent?: NotificationEventRef;
 }
 
 /**
- * A single notification target within a notification scheme event — as
- * returned by the read endpoints (`EventNotification` in the spec).
+ * One notification target in an event of a notification scheme. The read endpoints return it
+ * (`EventNotification` in the spec).
  *
- * `notificationType` identifies the recipient kind (e.g. `CurrentAssignee`,
- * `Group`, `User`, `ProjectLead`, `EmailAddress`); `parameter` is the
- * type-specific value (group name, accountId, email, etc.).
+ * `notificationType` identifies the type of the recipient, for example `CurrentAssignee`,
+ * `Group`, `User`, `ProjectLead`, or `EmailAddress`. `parameter` is the value for this type, for
+ * example a group name, an accountId, or an email address.
  */
 export interface NotificationSchemeNotification {
   /** The ID of the notification. Spec: integer. */
   readonly id?: number;
   readonly notificationType?: string;
   readonly parameter?: string;
-  /** The identifier associated with `notificationType` (preferred over `parameter`). */
+  /**
+   * The identifier for `notificationType`. The spec recommends that you use this property and not
+   * `parameter`.
+   */
   readonly recipient?: string;
   readonly emailAddress?: string;
   readonly expand?: string;
@@ -66,10 +69,9 @@ export interface NotificationSchemeNotification {
 }
 
 /**
- * A `(event, notifications[])` mapping inside a notification scheme. `event.id`
- * identifies the Jira event that triggers this notification list (e.g. issue
- * created, issue updated); the notification scheme itself is identified by
- * `NotificationScheme.id`.
+ * A `(event, notifications[])` mapping in a notification scheme. `event.id` identifies the Jira
+ * event that causes this notification list, for example issue created or issue updated.
+ * `NotificationScheme.id` identifies the notification scheme.
  */
 export interface NotificationSchemeEvent {
   readonly event: NotificationEventRef;
@@ -96,100 +98,100 @@ export interface NotificationScheme {
   readonly projects?: string[];
 }
 
-/** Query parameters for GET /rest/api/3/notificationscheme. */
+/** The query parameters of GET /rest/api/3/notificationscheme. */
 export interface ListNotificationSchemesParams {
-  /** Pagination offset (default 0). */
+  /** The offset for pagination. The default is 0. */
   readonly startAt?: number;
-  /** Page size (default 50). */
+  /** The maximum number of schemes on each page. The default is 50. */
   readonly maxResults?: number;
-  /** Filter by scheme IDs. */
+  /** A filter by scheme IDs. */
   readonly id?: string[];
-  /** Filter by project IDs the scheme is assigned to. */
+  /** A filter by the IDs of the projects that the scheme is assigned to. */
   readonly projectId?: string[];
-  /** `notificationSchemeEvents`, `all`, etc. */
+  /** The expand values, for example `notificationSchemeEvents` or `all`. */
   readonly expand?: string;
-  /** Restrict to schemes returned only when set to true. */
+  /** If true, the server returns only the default notification scheme. */
   readonly onlyDefault?: boolean;
 }
 
-/** Query parameters for GET /rest/api/3/notificationscheme/{id}. */
+/** The query parameters of GET /rest/api/3/notificationscheme/{id}. */
 export interface GetNotificationSchemeParams {
   readonly expand?: string;
 }
 
 /**
- * A single notification entry for write bodies (create/addNotifications).
- * Spec: `NotificationSchemeNotificationDetails` — only `notificationType` and
- * `parameter` are accepted on write; all other `EventNotification` fields are
- * read-only.
+ * One notification entry for the request bodies of write requests (create/addNotifications).
+ * Spec: `NotificationSchemeNotificationDetails`. A write request accepts only `notificationType`
+ * and `parameter`. All other `EventNotification` fields are read-only.
  */
 export interface NotificationSchemeNotificationWrite {
   /**
-   * The notification type, e.g. `CurrentAssignee`, `Group`, `User`. Jira Cloud
+   * The notification type, for example `CurrentAssignee`, `Group`, or `User`. Jira Cloud
    * no longer supports `EmailAddress` (CHANGE-1031).
    */
   readonly notificationType: string;
-  /** The value corresponding to the specified notification type. */
+  /** The value for the specified notification type. */
   readonly parameter?: string;
 }
 
 /**
- * A `(event, notifications[])` write entry for create/addNotifications bodies.
- * Spec: `NotificationSchemeEventDetails` — `event` is `{id: string}` and
+ * A `(event, notifications[])` write entry for the create/addNotifications request bodies.
+ * Spec: `NotificationSchemeEventDetails`. In the spec, `event` is `{id: string}` and
  * `notifications` is `NotificationSchemeNotificationDetails[]`.
  */
 export interface NotificationSchemeEventWrite {
-  /** The event that triggers this notification list. Only `id` is accepted on write. */
+  /** The event that causes this notification list. A write request accepts only `id`. */
   readonly event: { readonly id: string };
   readonly notifications: NotificationSchemeNotificationWrite[];
 }
 
-/** Request body for POST /rest/api/3/notificationscheme. */
+/** The request body of POST /rest/api/3/notificationscheme. */
 export interface CreateNotificationSchemeData {
   readonly name: string;
   readonly description?: string;
   readonly notificationSchemeEvents?: NotificationSchemeEventWrite[];
 }
 
-/** Request body for PUT /rest/api/3/notificationscheme/{id}. */
+/** The request body of PUT /rest/api/3/notificationscheme/{id}. */
 export interface UpdateNotificationSchemeData {
   readonly name?: string;
   readonly description?: string;
 }
 
-/** Request body for PUT /rest/api/3/notificationscheme/{id}/notification. */
+/** The request body of PUT /rest/api/3/notificationscheme/{id}/notification. */
 export interface AddNotificationsData {
   readonly notificationSchemeEvents: NotificationSchemeEventWrite[];
 }
 
-/** Response envelope for POST /rest/api/3/notificationscheme. */
+/** The response body of POST /rest/api/3/notificationscheme. */
 export interface CreatedNotificationScheme {
   readonly id: string;
 }
 
-/** An association entry returned by GET /rest/api/3/notificationscheme/project. */
+/** An association entry that GET /rest/api/3/notificationscheme/project returns. */
 export interface NotificationSchemeProjectAssociation {
   readonly notificationSchemeId: string;
   readonly projectId: string;
 }
 
-/** Query parameters for GET /rest/api/3/notificationscheme/project. */
+/** The query parameters of GET /rest/api/3/notificationscheme/project. */
 export interface ListNotificationSchemeProjectsParams {
-  /** Pagination offset (default 0). */
+  /** The offset for pagination. The default is 0. */
   readonly startAt?: number;
-  /** Page size (default 50). */
+  /** The maximum number of items on each page. The default is 50. */
   readonly maxResults?: number;
-  /** Filter by notification scheme IDs. */
+  /** A filter by notification scheme IDs. */
   readonly notificationSchemeId?: string[];
-  /** Filter by project IDs. */
+  /** A filter by project IDs. */
   readonly projectId?: string[];
 }
 
 /**
- * Jira Notification Schemes resource — B605-B612.
+ * The Jira Notification Schemes resource (B605-B612).
  *
- * Covers the full `/rest/api/3/notificationscheme` surface: paginated listing,
- * CRUD, notification membership management, and project-association queries.
+ * It has the resource methods for all the `/rest/api/3/notificationscheme` endpoints. They get
+ * pages of schemes, and create, get, update, and delete a scheme. They also add and remove
+ * notifications and get the project associations.
  */
 export class NotificationSchemeResource {
   constructor(
@@ -198,7 +200,7 @@ export class NotificationSchemeResource {
   ) {}
 
   /**
-   * B605: List notification schemes with offset pagination.
+   * B605: Gets one page of notification schemes. The method uses offset pagination.
    * GET /rest/api/3/notificationscheme
    */
   async list(
@@ -215,7 +217,8 @@ export class NotificationSchemeResource {
   }
 
   /**
-   * B605: Iterate every notification scheme. Delegates to {@link paginateOffset}.
+   * B605: Gets each notification scheme from all the pages. The generator calls
+   * {@link paginateOffset} to get the pages.
    */
   async *listAll(
     params?: Omit<ListNotificationSchemesParams, 'startAt'>,
@@ -231,7 +234,7 @@ export class NotificationSchemeResource {
   }
 
   /**
-   * B606: Create a notification scheme.
+   * B606: Creates a notification scheme.
    * POST /rest/api/3/notificationscheme
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -251,7 +254,7 @@ export class NotificationSchemeResource {
   }
 
   /**
-   * B607: Get a notification scheme by ID.
+   * B607: Gets the notification scheme that has the specified ID.
    * GET /rest/api/3/notificationscheme/{id}
    */
   async get(id: string, params?: GetNotificationSchemeParams): Promise<NotificationScheme> {
@@ -266,7 +269,7 @@ export class NotificationSchemeResource {
   }
 
   /**
-   * B608: Update a notification scheme. Returns void (204 No Content).
+   * B608: Updates a notification scheme. The method returns void (204 No Content).
    * PUT /rest/api/3/notificationscheme/{id}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -283,7 +286,7 @@ export class NotificationSchemeResource {
   }
 
   /**
-   * B609: Add notifications to a notification scheme. Returns void (204).
+   * B609: Adds notifications to a notification scheme. The method returns void (204).
    * PUT /rest/api/3/notificationscheme/{id}/notification
    */
   async addNotifications(id: string, data: AddNotificationsData): Promise<void> {
@@ -295,7 +298,7 @@ export class NotificationSchemeResource {
   }
 
   /**
-   * B610: Delete a notification scheme.
+   * B610: Deletes a notification scheme.
    * DELETE /rest/api/3/notificationscheme/{notificationSchemeId}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -308,7 +311,7 @@ export class NotificationSchemeResource {
   }
 
   /**
-   * B611: Remove a single notification from a notification scheme.
+   * B611: Removes one notification from a notification scheme.
    * DELETE /rest/api/3/notificationscheme/{notificationSchemeId}/notification/{notificationId}
    */
   async removeNotification(notificationSchemeId: string, notificationId: string): Promise<void> {
@@ -319,7 +322,7 @@ export class NotificationSchemeResource {
   }
 
   /**
-   * B612: List projects that use the given notification schemes.
+   * B612: Gets one page of the projects that use the specified notification schemes.
    * GET /rest/api/3/notificationscheme/project
    */
   async listProjects(
@@ -338,7 +341,8 @@ export class NotificationSchemeResource {
   }
 
   /**
-   * B612: Iterate every project-scheme association. Delegates to {@link paginateOffset}.
+   * B612: Gets each project-scheme association from all the pages. The generator calls
+   * {@link paginateOffset} to get the pages.
    */
   async *listProjectsAll(
     params?: Omit<ListNotificationSchemeProjectsParams, 'startAt'>,
@@ -391,8 +395,8 @@ function buildProjectQuery(
 }
 
 /**
- * Append the repeated `notificationSchemeId` and `projectId` (`type: array`)
- * params to the project-list path.
+ * Appends the `notificationSchemeId` and `projectId` (`type: array`) parameters to the
+ * project-list path. The function adds one query parameter for each value.
  */
 function buildProjectPath(
   basePath: string,

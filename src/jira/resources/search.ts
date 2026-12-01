@@ -8,7 +8,7 @@ export interface ApproximateCountResult {
   readonly count: number;
 }
 
-/** Parameters shared by current GET and POST `/rest/api/3/search/jql`. */
+/** The current GET and POST `/rest/api/3/search/jql` use these parameters. */
 export interface JqlSearchParams {
   readonly jql?: string;
   readonly nextPageToken?: string;
@@ -17,33 +17,33 @@ export interface JqlSearchParams {
   readonly expand?: string[];
   readonly properties?: string[];
   readonly fieldsByKeys?: boolean;
-  /** Include issues from archived projects in current JQL search results. */
+  /** If true, the current JQL search results include issues from archived projects. */
   readonly includeArchivedProjects?: boolean;
   /**
-   * Strong-consistency issue IDs to reconcile with search results (max 50).
-   * Accepted by both GET and POST /rest/api/3/search/jql.
+   * The strong-consistency issue IDs to reconcile with the search results.
+   * The maximum is 50. GET and POST /rest/api/3/search/jql accept this property.
    */
   readonly reconcileIssues?: number[];
 }
 
-/** Parameters unique to current GET `/rest/api/3/search/jql`. */
+/** Parameters that only the current GET `/rest/api/3/search/jql` accepts. */
 export interface JqlSearchGetParams extends JqlSearchParams {
   /**
-   * When true, the search fails fast on first error instead of returning partial results.
-   * Accepted only by GET /rest/api/3/search/jql.
+   * If true, the search fails on the first error and does not return a part of the results.
+   * Only GET /rest/api/3/search/jql accepts this property.
    */
   readonly failFast?: boolean;
 }
 
-/** Parameters unique to deprecated GET `/rest/api/3/search`. */
+/** Parameters that only the deprecated GET `/rest/api/3/search` accepts. */
 export interface LegacySearchGetParams extends SearchParams {
-  /** Whether to fail on the first field-loading error. */
+  /** If true, the search fails on the first error that occurs while Jira loads a field. */
   readonly failFast?: boolean;
 }
 
 /**
- * Response shape for GET/POST /rest/api/3/search/jql (`SearchAndReconcileResults`).
- * `isLast` indicates whether this is the final page of results.
+ * The response shape for GET/POST /rest/api/3/search/jql (`SearchAndReconcileResults`).
+ * `isLast` shows if this is the last page of results.
  */
 export interface JqlSearchResult {
   readonly issues: Issue[];
@@ -51,7 +51,10 @@ export interface JqlSearchResult {
   readonly isLast?: boolean;
   readonly names?: Record<string, string>;
   readonly schema?: Record<string, FieldSchema>;
-  /** Experimental structured warnings returned alongside successful search results. */
+  /**
+   * Experimental structured warnings that the server returns with the results of a search that
+   * does not fail.
+   */
   readonly warnings?: SearchWarning[];
 }
 
@@ -63,7 +66,7 @@ export interface SearchWarningLimitDetails {
   readonly limit?: number;
 }
 
-/** Experimental warning returned by the enhanced search API. */
+/** Experimental warning that the enhanced search API returns. */
 export interface SearchWarning {
   readonly type?: string;
   readonly message?: string;
@@ -77,8 +80,8 @@ export class SearchResource {
   ) {}
 
   /**
-   * Search for issues using the legacy offset-based JQL endpoint (POST).
-   * @deprecated Atlassian is removing `/rest/api/3/search`; use searchJqlPost().
+   * Searches for issues with the legacy JQL endpoint that uses offset pagination (POST).
+   * @deprecated Atlassian will remove `/rest/api/3/search`. Use searchJqlPost().
    */
   async search(params: SearchParams): Promise<SearchResult> {
     if (params.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
@@ -102,8 +105,8 @@ export class SearchResource {
   }
 
   /**
-   * Search for issues using the legacy offset-based JQL endpoint (GET).
-   * @deprecated Atlassian is removing `/rest/api/3/search`; use searchJqlGet().
+   * Searches for issues with the legacy JQL endpoint that uses offset pagination (GET).
+   * @deprecated Atlassian will remove `/rest/api/3/search`. Use searchJqlGet().
    */
   async searchGet(params: LegacySearchGetParams): Promise<SearchResult> {
     if (params.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
@@ -130,8 +133,8 @@ export class SearchResource {
   }
 
   /**
-   * Iterate the legacy offset-based search endpoint.
-   * @deprecated Atlassian is removing `/rest/api/3/search`; page with searchJqlGet/Post instead.
+   * Gets each issue from all the pages of the legacy search endpoint that uses offset pagination.
+   * @deprecated Atlassian will remove `/rest/api/3/search`. Use searchJqlGet/Post to get the pages.
    */
   async *searchAll(params: Omit<SearchParams, 'startAt'>): AsyncGenerator<Issue> {
     const body: Record<string, unknown> = { jql: params.jql };
@@ -143,7 +146,7 @@ export class SearchResource {
     yield* paginateSearch<Issue>(this.transport, `${this.baseUrl}/search`, body, params.maxResults);
   }
 
-  /** Get approximate count of issues matching a JQL query (POST). B766 */
+  /** Gets the approximate count of the issues that a JQL query finds (POST). B766 */
   async approximateCount(jql: string): Promise<ApproximateCountResult> {
     const response = await this.transport.request<ApproximateCountResult>({
       method: 'POST',
@@ -153,7 +156,7 @@ export class SearchResource {
     return response.data;
   }
 
-  /** Search for issues using JQL cursor-based pagination (GET). B767 */
+  /** Searches for issues with JQL and cursor pagination (GET). B767 */
   async searchJqlGet(params: JqlSearchGetParams): Promise<JqlSearchResult> {
     if (params.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
     const query: Record<string, string | number | boolean | undefined> = {};
@@ -180,7 +183,7 @@ export class SearchResource {
     return response.data;
   }
 
-  /** Search for issues using JQL cursor-based pagination (POST). B768 */
+  /** Searches for issues with JQL and cursor pagination (POST). B768 */
   async searchJqlPost(params: JqlSearchParams): Promise<JqlSearchResult> {
     if (params.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
     const body: Record<string, unknown> = {};

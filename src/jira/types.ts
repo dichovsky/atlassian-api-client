@@ -1,8 +1,8 @@
 /**
- * Jira Issue with full field expansion.
+ * A Jira issue with the full field expansion.
  *
- * Contains the issue's core fields plus optional expanded data like
- * transitions, rendered fields, and changelog when requested.
+ * It contains the core fields of the issue. It also contains optional expanded data, for example
+ * transitions, rendered fields, and the changelog, if the caller selects them.
  */
 export interface Issue {
   readonly id: string;
@@ -16,9 +16,10 @@ export interface Issue {
 }
 
 /**
- * Minimal response returned after creating an issue.
+ * The short response that the server returns after it creates an issue.
  *
- * Contains the issue key, ID, and self URL for referencing the newly created issue.
+ * It contains the key, the ID, and the self URL of the issue. You can use them to refer to the new
+ * issue.
  */
 export interface CreatedIssue {
   readonly id: string;
@@ -27,9 +28,10 @@ export interface CreatedIssue {
 }
 
 /**
- * Jira Project with metadata.
+ * A Jira project with metadata.
  *
- * Includes project type, privacy, lead information, and avatar URLs.
+ * It includes the project type, the privacy of the project, the information about the lead, and the
+ * avatar URLs.
  */
 export interface Project {
   readonly id: string;
@@ -45,9 +47,9 @@ export interface Project {
 }
 
 /**
- * Jira User with account details.
+ * A Jira user with account information.
  *
- * Includes email, display name, timezone, locale, and avatar URLs.
+ * It includes the email address, the display name, the time zone, the locale, and the avatar URLs.
  */
 export interface User {
   readonly accountId: string;
@@ -62,9 +64,10 @@ export interface User {
 }
 
 /**
- * Compact user reference used in nested objects to avoid full User payloads.
+ * A short object that refers to a user. Nested objects use it, so that they do not hold the full
+ * User objects.
  *
- * Contains only accountId, displayName, and self URL.
+ * It contains only the accountId, the displayName, and the self URL.
  */
 export interface UserRef {
   readonly accountId: string;
@@ -72,16 +75,16 @@ export interface UserRef {
   readonly self?: string;
 }
 
-/** Scope of a next-gen project item (spec: Scope). */
+/** The scope of a next-gen project item (spec: Scope). */
 export interface IssueTypeScope {
   readonly type?: 'PROJECT' | 'TEMPLATE';
   readonly project?: Record<string, unknown>;
 }
 
 /**
- * Jira Issue Type (e.g. Bug, Task, Story).
+ * A Jira issue type (for example Bug, Task, or Story).
  *
- * Includes hierarchy level and icon URL for display purposes.
+ * It includes the hierarchy level and the icon URL for display.
  */
 export interface IssueType {
   readonly id: string;
@@ -93,16 +96,16 @@ export interface IssueType {
   readonly iconUrl?: string;
   /** The ID of the issue type's avatar. */
   readonly avatarId?: number;
-  /** Unique ID for next-gen projects. */
+  /** The unique ID for next-gen projects. */
   readonly entityId?: string;
-  /** Details of the next-gen projects the issue type is available in. */
+  /** The information about the next-gen projects in which the issue type is available. */
   readonly scope?: IssueTypeScope;
 }
 
 /**
- * Jira Priority level (e.g. Highest, High, Medium, Low, Lowest).
+ * A Jira priority level (for example Highest, High, Medium, Low, or Lowest).
  *
- * Includes description and icon URL for display purposes.
+ * It includes the description and the icon URL for display.
  */
 export interface Priority {
   readonly id: string;
@@ -111,16 +114,16 @@ export interface Priority {
   readonly description?: string;
   readonly iconUrl?: string;
   readonly statusColor?: string;
-  /** Whether this priority is the default. */
+  /** If true, this priority is the default. */
   readonly isDefault?: boolean;
   /** The avatarId of the avatar for the issue priority. */
   readonly avatarId?: number;
 }
 
 /**
- * Jira Status (e.g. Open, In Progress, Done).
+ * A Jira status (for example Open, In Progress, or Done).
  *
- * Includes status category and scope information.
+ * It includes the status category and the scope information.
  */
 export interface Status {
   readonly id: string;
@@ -133,9 +136,9 @@ export interface Status {
 }
 
 /**
- * Jira Status Category (e.g. New, In Progress, Done).
+ * A Jira status category (for example New, In Progress, or Done).
  *
- * Provides the high-level grouping for issue statuses.
+ * It groups the issue statuses at a high level.
  */
 export interface StatusCategory {
   readonly id: number;
@@ -146,9 +149,10 @@ export interface StatusCategory {
 }
 
 /**
- * Jira Workflow Transition (e.g. Resolve Issue, Start Progress).
+ * A Jira workflow transition (for example Resolve Issue or Start Progress).
  *
- * Includes the target status and whether the transition is global, initial, or conditional.
+ * It includes the target status. It also shows if the transition is global, initial, or
+ * conditional.
  */
 export interface Transition {
   readonly id: string;
@@ -165,9 +169,9 @@ export interface Transition {
 }
 
 /**
- * Jira Search result wrapper returned by the search API.
+ * The wrapper for a Jira search result. The search API returns it.
  *
- * Contains the list of matching issues along with pagination metadata.
+ * It contains the list of the issues that the search finds and the pagination metadata.
  */
 export interface SearchResult {
   readonly issues: Issue[];
@@ -179,52 +183,52 @@ export interface SearchResult {
 
 // --- Params ---
 
-/** Parameters for retrieving a single Jira issue. */
+/** The parameters to get one Jira issue. */
 export interface GetIssueParams {
   readonly fields?: string[];
-  /** Comma-separated list of expand options (type: string in spec). */
+  /** A comma-separated list of expand options (type: string in spec). */
   readonly expand?: string;
   readonly properties?: string[];
-  /** Whether fields in `fields` are referenced by keys rather than IDs. */
+  /** If true, the entries of `fields` are field keys, not field IDs. */
   readonly fieldsByKeys?: boolean;
-  /** Whether the project is added to the user's Recently viewed project list. */
+  /** If true, the server adds the project to the Recently viewed project list of the user. */
   readonly updateHistory?: boolean;
-  /** Whether to fail the request quickly in case of an error while loading fields. */
+  /** If true, the request fails quickly if an error occurs while the server reads the fields. */
   readonly failFast?: boolean;
 }
 
-/** Request body for creating a Jira issue. */
+/** The request body to create a Jira issue. */
 export interface CreateIssueData {
   readonly fields: Record<string, unknown>;
   readonly update?: Record<string, unknown[]>;
   readonly properties?: Record<string, unknown>[];
-  /** Additional issue history details (spec: HistoryMetadata). */
+  /** More information about the issue history (spec: HistoryMetadata). */
   readonly historyMetadata?: Record<string, unknown>;
   readonly transition?: { readonly id: string; readonly looped?: boolean };
 }
 
-/** Request body for updating a Jira issue. */
+/** The request body to update a Jira issue. */
 export interface UpdateIssueData {
   readonly fields?: Record<string, unknown>;
   readonly update?: Record<string, unknown[]>;
   readonly properties?: Record<string, unknown>[];
-  /** Additional issue history details (spec: HistoryMetadata). */
+  /** More information about the issue history (spec: HistoryMetadata). */
   readonly historyMetadata?: Record<string, unknown>;
   readonly transition?: { readonly id: string; readonly looped?: boolean };
 }
 
-/** Request body for transitioning a Jira issue. */
+/** The request body to transition a Jira issue. */
 export interface TransitionData {
   /** `looped` keeps the issue in its status (spec: IssueTransition). */
   readonly transition: { readonly id: string; readonly looped?: boolean };
   readonly fields?: Record<string, unknown>;
   readonly update?: Record<string, unknown[]>;
   readonly properties?: Record<string, unknown>[];
-  /** Additional issue history details (spec: HistoryMetadata). */
+  /** More information about the issue history (spec: HistoryMetadata). */
   readonly historyMetadata?: Record<string, unknown>;
 }
 
-/** Parameters for listing Jira projects. */
+/** The parameters to get a list of Jira projects. */
 export interface ListProjectsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
@@ -256,49 +260,61 @@ export interface ListProjectsParams {
   readonly expand?: string[];
   readonly status?: string[];
   readonly typeKey?: string;
-  /** Permission action required on returned projects. Defaults to `view`. */
+  /** The permission action that is necessary on the returned projects. The default is `view`. */
   readonly action?: 'view' | 'browse' | 'edit' | 'create';
-  /** Filter by project IDs (int64, type: array → repeated params). Strings preserve full precision. */
+  /**
+   * A filter by project IDs (int64, type: array). The client sends one query parameter for each
+   * value. Strings keep the full precision.
+   */
   readonly id?: readonly (string | number)[];
-  /** Filter by project keys (type: array → repeated params). */
+  /**
+   * A filter by project keys (type: array). The client sends one query parameter for each value.
+   */
   readonly keys?: string[];
-  /** Filter by text matching the project name, description, or key. */
+  /** A filter by text in the project name, description, or key. */
   readonly query?: string;
-  /** Filter by the project category ID (int64). Strings preserve full precision. */
+  /** A filter by the project category ID (int64). Strings keep the full precision. */
   readonly categoryId?: string | number;
-  /** A JQL query used to filter projects by entity properties. */
+  /** A JQL query that filters projects by entity properties. */
   readonly propertyQuery?: string;
-  /** Filter by properties (type: array → repeated params). */
+  /** A filter by properties (type: array). The client sends one query parameter for each value. */
   readonly properties?: string[];
 }
 
-/** Parameters for Jira JQL search queries. */
+/** The parameters for Jira JQL search queries. */
 export interface SearchParams {
   readonly jql: string;
   readonly startAt?: number;
   readonly maxResults?: number;
   readonly fields?: string[];
   /**
-   * Expand options. GET `/search` serializes these as a comma-separated `type:string`
-   * query param; POST `/search` body (`SearchRequestBean.expand`) is `type:array`.
+   * The expand options. For GET `/search`, the client serializes them as a comma-separated
+   * `type:string` query parameter. In the request body of POST `/search`
+   * (`SearchRequestBean.expand`), the value is `type:array`.
    */
   readonly expand?: string[];
-  /** Validate the JQL query. Enum: "strict" | "warn" | "none" | "true" | "false". */
+  /**
+   * This property controls how the server validates the JQL query. Enum: "strict" | "warn" |
+   * "none" | "true" | "false".
+   */
   readonly validateQuery?: 'strict' | 'warn' | 'none' | 'true' | 'false';
-  /** List of issue properties to return (type: array → repeated params on GET). */
+  /**
+   * The list of issue properties to return (type: array). For GET, the client sends one query
+   * parameter for each value.
+   */
   readonly properties?: string[];
-  /** Whether fields in `fields` are referenced by keys rather than IDs. */
+  /** If true, the entries of `fields` are field keys, not field IDs. */
   readonly fieldsByKeys?: boolean;
 }
 
-/** Parameters for searching Jira users. */
+/** The parameters to find Jira users. */
 export interface SearchUsersParams {
   readonly query?: string;
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter by account ID. */
+  /** A filter by account ID. */
   readonly accountId?: string;
-  /** A query string used to search user properties. */
+  /** A query string that filters the users by their user properties. */
   readonly property?: string;
 }
 
@@ -308,15 +324,21 @@ export interface EntityProperty {
   readonly value?: unknown;
 }
 
-/** The group or role visibility restriction for a comment or issue (spec: Visibility). */
+/**
+ * The limit on who can see an issue comment (spec: Visibility). The limit is a group or a role. It
+ * applies only to the comment. The issue keeps its own permissions.
+ */
 export interface Visibility {
   readonly type?: 'group' | 'role';
   readonly value?: string;
-  /** The ID of the group or name of the role that visibility is restricted to. */
+  /**
+   * The ID of the group or the name of the role. Only this group or role can see the comment. This
+   * limit does not apply to the issue.
+   */
   readonly identifier?: string | null;
 }
 
-/** Jira Issue Comment. */
+/** A Jira issue comment. */
 export interface IssueComment {
   readonly id: string;
   readonly self: string;
@@ -327,14 +349,14 @@ export interface IssueComment {
   readonly created: string;
   readonly updated: string;
   readonly visibility?: Visibility;
-  /** Whether the comment is visible in Jira Service Desk. */
+  /** If true, users can see the comment in Jira Service Desk. */
   readonly jsdPublic?: boolean;
-  /** Whether the comment was added from an external email. */
+  /** If true, a person added the comment from an external email. */
   readonly jsdAuthorCanSeeRequest?: boolean;
   readonly properties?: EntityProperty[];
 }
 
-/** Jira Issue Attachment. */
+/** A Jira issue attachment. */
 export interface IssueAttachment {
   readonly id: string;
   readonly self: string;
@@ -347,12 +369,12 @@ export interface IssueAttachment {
   readonly thumbnail?: string;
 }
 
-/** Jira Label (string). */
+/** A Jira label (string). */
 export type JiraLabel = string;
 
 // --- Comment Params ---
 
-/** Parameters for listing comments on an issue. */
+/** The parameters to get a list of comments on an issue. */
 export interface ListIssueCommentsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
@@ -360,14 +382,14 @@ export interface ListIssueCommentsParams {
   readonly expand?: string;
 }
 
-/** Request body for creating a comment on an issue. */
+/** The request body to create a comment on an issue. */
 export interface CreateIssueCommentData {
   readonly body: Record<string, unknown>;
   readonly visibility?: Visibility;
   readonly properties?: EntityProperty[];
 }
 
-/** Request body for updating an existing issue comment. */
+/** The request body to update an issue comment. */
 export interface UpdateIssueCommentData {
   readonly body: Record<string, unknown>;
   readonly visibility?: Visibility;
@@ -376,44 +398,52 @@ export interface UpdateIssueCommentData {
 
 // --- Label Params ---
 
-/** Parameters for listing Jira labels. */
+/** The parameters to get a list of Jira labels. */
 export interface ListLabelsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Case-insensitive prefix used to filter labels before pagination. */
+  /** A case-insensitive prefix that filters the labels before pagination. */
   readonly query?: string;
   /**
-   * Search scope: `RECENT_PROJECTS` or `ALL_BROWSEABLE_PROJECTS`. When omitted the
-   * search is unbounded; blank or unrecognised values use `ALL_BROWSEABLE_PROJECTS`.
+   * The scope of the request: `RECENT_PROJECTS` or `ALL_BROWSEABLE_PROJECTS`. If you do not set
+   * this property, the scope of the request has no limit. If the value is blank, or if the server
+   * does not know the value, the request uses `ALL_BROWSEABLE_PROJECTS`.
    */
   readonly scope?: string;
 }
 
 // --- User Management Types (B797-B808) ---
 
-/** Request body for creating a Jira user (B798). */
+/** The request body to create a Jira user (B798). */
 export interface CreateUserData {
   readonly emailAddress: string;
-  /** @deprecated No longer available (spec): an existing display name is not changed. */
+  /**
+   * @deprecated No longer available (spec). If the user has a display name, the server does not
+   * change it.
+   */
   readonly displayName?: string;
   /** @deprecated No longer available (spec, user-privacy migration). */
   readonly name?: string;
-  /** @deprecated No longer available (spec): an existing password is not changed. */
+  /**
+   * @deprecated No longer available (spec). If the user has a password, the server does not change
+   * it.
+   */
   readonly password?: string;
-  /** @deprecated Deprecated, do not use (spec); use `products`. */
+  /** @deprecated Deprecated. Do not use this property (spec). Use `products`. */
   readonly applicationKeys?: string[];
   /**
-   * Products the new user can access: `jira-core`, `jira-servicedesk`,
-   * `jira-product-discovery`, `jira-software`. Required by the spec — pass
-   * `[]` for no product access. Optional here only to avoid a breaking type change.
+   * The products that the new user can access: `jira-core`, `jira-servicedesk`,
+   * `jira-product-discovery`, and `jira-software`. The spec makes this property necessary. For no
+   * product access, give `[]`. The property is optional here only to prevent a breaking type
+   * change.
    */
   readonly products?: string[];
 }
 
-/** Parameters for searching assignable users across multiple projects (B799). */
+/** The parameters to find assignable users in one or more projects (B799). */
 export interface AssignableMultiProjectSearchParams {
   readonly query?: string;
-  /** @deprecated No longer available (spec, user-privacy migration); use `query` or `accountId`. */
+  /** @deprecated No longer available (spec, user-privacy migration). Use `query` or `accountId`. */
   readonly username?: string;
   readonly accountId?: string;
   readonly projectKeys?: string[];
@@ -421,37 +451,42 @@ export interface AssignableMultiProjectSearchParams {
   readonly startAt?: number;
 }
 
-/** Parameters for searching assignable users for a project or an issue (B800). */
+/** The parameters to find assignable users for a project or an issue (B800). */
 export interface AssignableSearchParams {
-  /** Project ID or key. Required unless `issueKey` or `issueId` is given. */
+  /**
+   * The project ID or key. If you do not give `issueKey` and you do not give `issueId`, this
+   * property is necessary.
+   */
   readonly project?: string;
   readonly query?: string;
   readonly sessionId?: string;
-  /** @deprecated No longer available (spec, user-privacy migration); use `query` or `accountId`. */
+  /** @deprecated No longer available (spec, user-privacy migration). Use `query` or `accountId`. */
   readonly username?: string;
   readonly accountId?: string;
-  /** Key of the issue to find assignable users for. */
+  /** The key of the issue for which the request finds assignable users. */
   readonly issueKey?: string;
-  /** ID of the issue to find assignable users for. */
+  /** The ID of the issue for which the request finds assignable users. */
   readonly issueId?: string;
   readonly startAt?: number;
   readonly maxResults?: number;
   readonly actionDescriptorId?: number;
   readonly recommend?: boolean;
-  /** Filter by account type (type: array → repeated params). */
+  /**
+   * A filter by account type (type: array). The client sends one query parameter for each value.
+   */
   readonly accountType?: string[];
-  /** Filter by app type (type: array → repeated params). */
+  /** A filter by app type (type: array). The client sends one query parameter for each value. */
   readonly appType?: string[];
 }
 
-/** Parameters for bulk fetching users (B801). */
+/** The parameters to get users in bulk (B801). */
 export interface BulkUsersParams {
   readonly accountId: string[];
   readonly startAt?: number;
   readonly maxResults?: number;
 }
 
-/** Paginated response wrapper for bulk user fetch (B801). */
+/** The wrapper of the paginated response for the request that gets users in bulk (B801). */
 export interface BulkUsersResponse {
   readonly maxResults: number;
   readonly startAt: number;
@@ -460,7 +495,7 @@ export interface BulkUsersResponse {
   readonly values: User[];
 }
 
-/** Parameters for bulk account ID migration (B802). */
+/** The parameters for the bulk migration of account IDs (B802). */
 export interface BulkMigrationParams {
   readonly username?: string[];
   readonly key?: string[];
@@ -468,7 +503,7 @@ export interface BulkMigrationParams {
   readonly maxResults?: number;
 }
 
-/** Migration mapping from legacy key to accountId (B802). */
+/** The migration mapping from the legacy key to the accountId (B802). */
 export interface UserMigrationRecord {
   readonly key?: string;
   readonly accountId?: string;
@@ -481,57 +516,56 @@ export interface UserColumnItem {
   readonly value: string;
 }
 
-/** Response for the user email endpoint (B806). */
+/** The response for the user email endpoint (B806). */
 export interface UserEmailRecord {
   readonly accountId: string;
   readonly email: string;
 }
 
 /**
- * Response for the bulk email endpoint (B807).
+ * The response for the bulk email endpoint (B807).
  *
- * Spec: `UnrestrictedUserEmail` — a single `{ accountId, email }` object, **not**
- * a wrapper with a `values` array. `additionalProperties: true` in the spec, so
- * extra fields may be present.
+ * Spec: `UnrestrictedUserEmail`. It is one `{ accountId, email }` object, **not** a wrapper with a
+ * `values` array. The spec has `additionalProperties: true`, so the response can have more fields.
  */
 export interface BulkUserEmailsResponse {
   readonly accountId?: string;
   readonly email?: string;
 }
 
-/** A group entry returned by the user groups endpoint (B808). Spec: GroupName. */
+/** A group entry that the user groups endpoint returns (B808). Spec: GroupName. */
 export interface UserGroupEntry {
   readonly name?: string;
   readonly self?: string;
-  /** The ID of the group. Nullable. */
+  /** The ID of the group. It can be null. */
   readonly groupId?: string | null;
 }
 
-/** Parameters for getting groups for a user (B808). */
+/** The parameters to get the groups of a user (B808). */
 export interface GetUserGroupsParams {
   readonly accountId: string;
-  /** @deprecated No longer available (spec, user-privacy migration); use `accountId`. */
+  /** @deprecated No longer available (spec, user-privacy migration). Use `accountId`. */
   readonly username?: string;
-  /** @deprecated No longer available (spec, user-privacy migration); use `accountId`. */
+  /** @deprecated No longer available (spec, user-privacy migration). Use `accountId`. */
   readonly key?: string;
 }
 
 // --- User property / extended search types (B809-B819) ---
 
-/** Parameters for searching users by permission. */
+/** The parameters to find users by permission. */
 export interface GetPermissionUsersParams {
   readonly projectKey?: string;
   readonly issueKey?: string;
   readonly query?: string;
   readonly permissions?: string[];
-  /** @deprecated No longer available (spec, user-privacy migration); use `query` or `accountId`. */
+  /** @deprecated No longer available (spec, user-privacy migration). Use `query` or `accountId`. */
   readonly username?: string;
   readonly accountId?: string;
   readonly startAt?: number;
   readonly maxResults?: number;
 }
 
-/** A compact user entry returned by the user picker endpoint. */
+/** A short user entry that the user picker endpoint returns. */
 export interface UserPickerEntry {
   readonly accountId: string;
   readonly displayName: string;
@@ -539,50 +573,53 @@ export interface UserPickerEntry {
   readonly html?: string;
 }
 
-/** Response from the user picker endpoint (B810). */
+/** The response from the user picker endpoint (B810). */
 export interface UserPickerResponse {
   readonly users: readonly UserPickerEntry[];
   readonly header?: string;
   readonly total?: number;
 }
 
-/** Parameters for the user picker endpoint. */
+/** The parameters for the user picker endpoint. */
 export interface UserPickerParams {
   readonly query: string;
   readonly maxResults?: number;
   readonly showAvatar?: boolean;
-  /** @deprecated No longer available (spec, user-privacy migration); use `excludeAccountIds`. */
+  /** @deprecated No longer available (spec, user-privacy migration). Use `excludeAccountIds`. */
   readonly exclude?: string[];
   readonly excludeAccountIds?: string[];
   readonly avatarSize?: string;
   readonly excludeConnectUsers?: boolean;
 }
 
-/** A single property key entry returned by the list-properties endpoint. */
+/** One property key entry that the list-properties endpoint returns. */
 export interface UserPropertyKey {
   readonly key: string;
   readonly self: string;
 }
 
-/** Response from the list user properties endpoint (B811). */
+/** The response from the list user properties endpoint (B811). */
 export interface UserPropertyKeys {
   readonly keys: readonly UserPropertyKey[];
 }
 
-/** Response from the get user property endpoint (B813). */
+/** The response from the get user property endpoint (B813). */
 export interface UserProperty {
   readonly key: string;
   readonly value: unknown;
 }
 
-/** Parameters identifying a user by key or account ID (used across property endpoints). */
+/**
+ * The parameters that identify a user by key or account ID. The property endpoints use these
+ * parameters.
+ */
 export interface UserIdentifierParams {
-  /** @deprecated No longer available (spec, user-privacy migration); use `accountId`. */
+  /** @deprecated No longer available (spec, user-privacy migration). Use `accountId`. */
   readonly userKey?: string;
   readonly accountId?: string;
 }
 
-/** Paginated response wrapping User values (B815). Spec: PageBeanUser. */
+/** The paginated response wrapper for User values (B815). Spec: PageBeanUser. */
 export interface UserSearchQueryResult {
   readonly values?: readonly User[];
   readonly startAt?: number;
@@ -593,13 +630,13 @@ export interface UserSearchQueryResult {
   readonly self?: string;
 }
 
-/** A user key entry as returned by the user search/query/key endpoint. Spec: UserKey. */
+/** A user key entry that the user search/query/key endpoint returns. Spec: UserKey. */
 export interface UserKeyEntry {
   readonly key?: string;
   readonly accountId?: string;
 }
 
-/** Paginated response wrapping user keys (B816). Spec: PageBeanUserKey. */
+/** The paginated response wrapper for user keys (B816). Spec: PageBeanUserKey. */
 export interface UserKeySearchQueryResult {
   readonly values?: readonly UserKeyEntry[];
   readonly startAt?: number;
@@ -610,41 +647,47 @@ export interface UserKeySearchQueryResult {
   readonly self?: string;
 }
 
-/** Parameters for GET /rest/api/3/user/search/query (B815) and key variant (B816). */
+/** The parameters for GET /rest/api/3/user/search/query (B815) and for the key variant (B816). */
 export interface SearchUsersQueryParams {
   readonly query?: string;
   readonly startAt?: number;
   readonly maxResults?: number;
 }
 
-/** Parameters for GET /rest/api/3/user/viewissue/search (B817). */
+/** The parameters for GET /rest/api/3/user/viewissue/search (B817). */
 export interface ViewIssueSearchUsersParams {
   readonly issueKey?: string;
   readonly projectKey?: string;
   readonly query?: string;
   readonly maxResults?: number;
-  /** @deprecated No longer available (spec, user-privacy migration); use `query` or `accountId`. */
+  /** @deprecated No longer available (spec, user-privacy migration). Use `query` or `accountId`. */
   readonly username?: string;
   readonly accountId?: string;
   readonly startAt?: number;
 }
 
-/** Parameters for GET /rest/api/3/users (B818). */
+/** The parameters for GET /rest/api/3/users (B818). */
 export interface ListAllUsersParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Comma-separated list of expand options. */
+  /** A comma-separated list of expand options. */
   readonly expand?: string;
 }
 
-/** Parameters for GET /rest/api/3/users/search (B819). */
+/** The parameters for GET /rest/api/3/users/search (B819). */
 export interface SearchAllUsersParams {
-  /** @deprecated Not declared by the spec for GET /users/search; Jira does not filter on it. */
+  /**
+   * @deprecated The GET /users/search spec does not declare this property. Jira does not use it as
+   * a filter.
+   */
   readonly query?: string;
-  /** @deprecated Not declared by the spec for GET /users/search; Jira does not filter on it. */
+  /**
+   * @deprecated The GET /users/search spec does not declare this property. Jira does not use it as
+   * a filter.
+   */
   readonly username?: string;
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Comma-separated list of expand options. */
+  /** A comma-separated list of expand options. */
   readonly expand?: string;
 }

@@ -1,136 +1,144 @@
 import type { SpaceRolePrincipalType, SpaceRoleType } from './common.js';
 
 /**
- * Tenant-level role mode for Confluence space permissions. Returned by
- * `GET /space-role-mode`.
+ * The site-wide role mode for Confluence space permissions. `GET /space-role-mode` returns it.
  *
- * - `PRE_ROLES`: site still uses the legacy per-permission model.
- * - `ROLES_TRANSITION`: site is migrating to role-based access control.
- * - `ROLES`: site has fully adopted the new role-based model.
+ * - `PRE_ROLES`: the site uses the previous per-permission model.
+ * - `ROLES_TRANSITION`: the site is changing to role-based access control.
+ * - `ROLES`: the site uses the new role-based model fully.
  *
- * The OpenAPI spec defines all fields as optional; callers should treat
- * a missing `mode` as "unknown" and fall back to feature detection.
+ * The OpenAPI spec defines all properties as optional. If `mode` is missing, callers should use
+ * "unknown" as the mode. Then they should use feature detection.
  */
 export interface SpaceRoleMode {
   readonly mode?: 'PRE_ROLES' | 'ROLES_TRANSITION' | 'ROLES';
 }
 
 /**
- * A Confluence space role definition, as returned by the v2 `/space-roles`
- * endpoints. All fields are documented optional in the OpenAPI spec; callers
- * should treat any missing property as "not surfaced for this caller".
+ * A Confluence space role. The v2 `/space-roles` endpoints return it. The OpenAPI spec documents
+ * all properties as optional. Callers should use "not surfaced for this caller" as the meaning of
+ * a missing property.
  */
 export interface SpaceRole {
-  /** The identifier for the space role. */
+  /** The ID of the space role. */
   readonly id?: string;
-  /** The role type — `SYSTEM` for platform roles, `CUSTOM` for tenant-created. */
+  /**
+   * The type of the role. `SYSTEM` is for platform roles. `CUSTOM` is for roles that a tenant
+   * creates.
+   */
   readonly type?: SpaceRoleType;
-  /** Human-readable name for the role. */
+  /** The name of the role, in text that a person can read. */
   readonly name?: string;
-  /** Describes how the role is intended to be used. */
+  /** The description of what the role is for. */
   readonly description?: string;
-  /** Identifiers of the space permissions the role grants. */
+  /** The IDs of the space permissions that the role gives. */
   readonly spacePermissions?: readonly string[];
 }
 
 /**
- * Query parameters for `GET /space-roles`. All filters are optional and apply
- * server-side; the response is the standard `{ results, _links }` cursor
- * envelope.
+ * The query parameters of `GET /space-roles`. All filters are optional. The server applies them.
+ * The response has the standard cursor envelope `{ results, _links }`.
  */
 export interface ListSpaceRolesParams {
-  /** Restrict to this space. Accepts nonblank strings or safe integers. Use a string for larger IDs. */
+  /**
+   * A filter for one space. The parameter accepts nonblank strings or safe integers. Use a string
+   * for larger IDs.
+   */
   readonly 'space-id'?: string | number;
   /**
-   * Restrict to roles of a specific type. The OpenAPI spec declares this as
-   * an open `string` (not a fixed enum) — pass `'SYSTEM'` or `'CUSTOM'` for
-   * the two platform-defined categories, or a tenant-defined value.
+   * A filter for the roles of one type. The OpenAPI spec declares this parameter as an open
+   * `string` (not a fixed enum). Use `'SYSTEM'` or `'CUSTOM'` for the two categories that the
+   * platform defines, or use a value that the tenant defines.
    */
   readonly 'role-type'?: string;
-  /** Restrict to roles available to the named principal. */
+  /** A filter for the roles that are available to the principal that has this ID. */
   readonly 'principal-id'?: string;
-  /** Restrict to roles available to the named principal type. */
+  /** A filter for the roles that are available to principals of this type. */
   readonly 'principal-type'?: SpaceRolePrincipalType;
-  /** Maximum number of roles to return (1-250, server default 25). */
+  /** The maximum number of roles to return, from 1 to 250. The server default is 25. */
   readonly limit?: number;
-  /** Opaque cursor obtained from a previous page's `_links.next`. */
+  /** An opaque cursor from `_links.next` of a previous page. */
   readonly cursor?: string;
 }
 
 /**
- * Response shape for `GET /space-roles/{id}`. Mirrors {@link SpaceRole} with an
- * additional optional `_links.base` Confluence site URL the server inlines on
- * the singular read. The OpenAPI spec models this as an `allOf` composition;
- * we flatten it here for callers that only need the `id` / `type` / `name`
- * fields and ignore the link block.
+ * The response of `GET /space-roles/{id}`. The type has the same properties as {@link SpaceRole}.
+ * It has one more optional property, `_links.base`, the URL of the Confluence site. The server
+ * adds it to the response for one role. The OpenAPI spec models this response as an `allOf`
+ * composition. This type flattens the composition for callers that use only the `id`, `type`,
+ * and `name` properties and ignore the links object.
  */
 export interface SpaceRoleDetail extends SpaceRole {
   readonly _links?: {
-    /** Base URL of the Confluence site. */
+    /** The base URL of the Confluence site. */
     readonly base?: string;
   };
 }
 
 /**
- * Request body for `POST /space-roles`. All three fields are required by the
- * server — there are no optional inputs on the create path. `spacePermissions`
- * is a list of space-permission ids (e.g. `"read/space"`) obtained from
- * `GET /space-permissions`.
+ * The request body of `POST /space-roles`. The server requires all three properties. This request
+ * has no optional inputs. `spacePermissions` is a list of space permission IDs, for example
+ * `"read/space"`. You can get the IDs from `GET /space-permissions`.
  */
 export interface CreateSpaceRoleData {
-  /** Name of the new space role. */
+  /** The name of the new space role. */
   readonly name: string;
-  /** Description of how the role is intended to be used. */
+  /** The description of what the role is for. */
   readonly description: string;
-  /** Ids of space permissions to grant; retrievable from `/space-permissions`. */
+  /**
+   * The IDs of the space permissions that the role gives. You can get the IDs from
+   * `/space-permissions`.
+   */
   readonly spacePermissions: readonly string[];
 }
 
 /**
- * Request body for `PUT /space-roles/{id}`. The same three required fields as
- * {@link CreateSpaceRoleData}, plus two optional reassignment fields used when
- * the role being modified currently has anonymous-access or guest assignments
- * that need to migrate to another role.
+ * The request body of `PUT /space-roles/{id}`. It has the same three required properties as
+ * {@link CreateSpaceRoleData}. It also has two optional reassignment properties. The caller uses
+ * them if the role to change has anonymous-access assignments or guest assignments that must
+ * move to a different role.
  */
 export interface UpdateSpaceRoleData {
-  /** Updated name of the space role. */
+  /** The new name of the space role. */
   readonly name: string;
-  /** Updated description of the space role. */
+  /** The new description of the space role. */
   readonly description: string;
-  /** Updated ids of space permissions the role grants. */
+  /** The new IDs of the space permissions that the role gives. */
   readonly spacePermissions: readonly string[];
   /**
-   * If anonymous access is currently assigned to this role, the id of a role
-   * to migrate that assignment to. Anonymous access stays put when unset.
+   * The ID of a role. If anonymous access is assigned to the role that this request updates, that
+   * assignment moves to the role that has this ID. If the property is not set, the assignment does
+   * not move.
    */
   readonly anonymousReassignmentRoleId?: string;
   /**
-   * If guests are currently assigned to this role, the id of a role to
-   * migrate those assignments to. Guest assignments stay put when unset.
+   * The ID of a role. If guests are assigned to the role that this request updates, those
+   * assignments move to the role that has this ID. If the property is not set, the guest
+   * assignments do not move.
    */
   readonly guestReassignmentRoleId?: string;
 }
 
 /**
- * Response shape for `PUT /space-roles/{id}`. The server returns 202 along
- * with the updated role metadata and a `taskId` to poll for the async
- * permission-rewrite progress.
+ * The response of `PUT /space-roles/{id}`. The server returns 202 with the metadata of the updated
+ * role and a `taskId`. A caller can use that ID to monitor the progress of the asynchronous
+ * rewrite of permissions.
  */
 export interface UpdateSpaceRoleResponse {
   readonly id?: string;
   readonly type?: SpaceRoleType;
   readonly name?: string;
   readonly description?: string;
-  /** Id of the async task that rewrites permissions associated with the role. */
+  /** The ID of the asynchronous task that rewrites the permissions of the role. */
   readonly taskId?: string;
 }
 
 /**
- * Response shape for `DELETE /space-roles/{id}`. The server returns 202 with
- * a single `taskId` callers can poll to confirm the role's permission
- * assignments have been torn down asynchronously.
+ * The response of `DELETE /space-roles/{id}`. The server returns 202 with one `taskId`. The server
+ * removes the permission assignments of the role asynchronously. Callers can monitor the task to
+ * make sure that the server has removed the assignments.
  */
 export interface DeleteSpaceRoleResponse {
-  /** Id of the async task that tears down the role's permission assignments. */
+  /** The ID of the asynchronous task that removes the permission assignments of the role. */
   readonly taskId?: string;
 }

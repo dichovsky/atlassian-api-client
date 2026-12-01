@@ -7,19 +7,19 @@ import { appendRepeatedParams } from '../../core/query.js';
 
 // ─── Response types ────────────────────────────────────────────────────────
 
-/** Links returned as part of a field association scheme response. */
+/** The links in a field association scheme response. */
 export interface FieldAssociationSchemeLinks {
   readonly associations?: string;
   readonly projects?: string;
 }
 
-/** Matched filter details on a list response item. */
+/** The details of the filters that selected an item in a list response. */
 export interface FieldAssociationSchemeMatchedFilters {
   readonly projectIds?: number[];
   readonly query?: string;
 }
 
-/** A field association scheme summary as returned by the list endpoint. */
+/** A summary of a field association scheme. The list endpoint returns it. */
 export interface FieldAssociationSchemeResponse {
   readonly description?: string;
   readonly fieldsCount?: number;
@@ -30,7 +30,7 @@ export interface FieldAssociationSchemeResponse {
   readonly name?: string;
 }
 
-/** Response from GET /rest/api/3/config/fieldschemes/{id}. */
+/** The response of GET /rest/api/3/config/fieldschemes/{id}. */
 export interface FieldAssociationSchemeById {
   readonly description?: string;
   readonly fieldsCount?: number;
@@ -40,7 +40,7 @@ export interface FieldAssociationSchemeById {
   readonly name?: string;
 }
 
-/** Response from POST /rest/api/3/config/fieldschemes (create / clone). */
+/** The response of POST /rest/api/3/config/fieldschemes (create or clone). */
 export interface CreatedFieldAssociationScheme {
   readonly description?: string;
   readonly id?: number;
@@ -48,7 +48,7 @@ export interface CreatedFieldAssociationScheme {
   readonly name?: string;
 }
 
-/** Response from PUT /rest/api/3/config/fieldschemes/{id}. */
+/** The response of PUT /rest/api/3/config/fieldschemes/{id}. */
 export interface UpdatedFieldAssociationScheme {
   readonly description?: string;
   readonly id?: number;
@@ -56,13 +56,13 @@ export interface UpdatedFieldAssociationScheme {
   readonly name?: string;
 }
 
-/** Response from DELETE /rest/api/3/config/fieldschemes/{id}. */
+/** The response of DELETE /rest/api/3/config/fieldschemes/{id}. */
 export interface DeletedFieldAssociationScheme {
   readonly deleted?: boolean;
   readonly id?: string;
 }
 
-/** Field association parameters returned by GET …/{id}/fields/{fieldId}/parameters. */
+/** The field association parameters that GET …/{id}/fields/{fieldId}/parameters returns. */
 export interface FieldAssociationParameters {
   readonly description?: string;
   readonly isRequired: boolean;
@@ -70,8 +70,9 @@ export interface FieldAssociationParameters {
 }
 
 /**
- * Per-work-type parameter override.
- * Spec: `WorkTypeParameters` — used in `getFieldParameters` response (`workTypeId` is integer/int64).
+ * A parameter override for one work type.
+ * Spec: `WorkTypeParameters`. The `getFieldParameters` response uses it. `workTypeId` is
+ * integer/int64.
  */
 export interface WorkTypeParameters {
   readonly description?: string;
@@ -81,9 +82,9 @@ export interface WorkTypeParameters {
 }
 
 /**
- * Default parameters in a field search result.
- * Spec: `SearchResultFieldParameters` — unlike `FieldAssociationParameters`,
- * every property is optional in this response shape.
+ * The default parameters in a field search result.
+ * Spec: `SearchResultFieldParameters`. Unlike `FieldAssociationParameters`,
+ * all the properties are optional in this response shape.
  */
 export interface SearchResultFieldParameters {
   readonly description?: string;
@@ -92,8 +93,9 @@ export interface SearchResultFieldParameters {
 }
 
 /**
- * Per-work-type parameter in a field search result.
- * Spec: `SearchResultWorkTypeParameters` — `workTypeId` is string (different from `WorkTypeParameters`).
+ * A parameter for one work type in a field search result.
+ * Spec: `SearchResultWorkTypeParameters`. `workTypeId` is a string. This is different from
+ * `WorkTypeParameters`.
  */
 export interface SearchResultWorkTypeParameters {
   readonly description?: string;
@@ -102,7 +104,7 @@ export interface SearchResultWorkTypeParameters {
   readonly workTypeId?: string;
 }
 
-/** Response from GET /rest/api/3/config/fieldschemes/{id}/fields/{fieldId}/parameters. */
+/** The response of GET /rest/api/3/config/fieldschemes/{id}/fields/{fieldId}/parameters. */
 export interface FieldAssociationSchemeItemParameters {
   readonly fieldId: string;
   readonly parameters?: FieldAssociationParameters;
@@ -110,9 +112,9 @@ export interface FieldAssociationSchemeItemParameters {
 }
 
 /**
- * A single field search result within a scheme.
- * Spec: `FieldAssociationSchemeFieldSearchResult` — `workTypeParameters` uses
- * `SearchResultWorkTypeParameters` (workTypeId is string, not number).
+ * One field search result in a scheme.
+ * Spec: `FieldAssociationSchemeFieldSearchResult`. `workTypeParameters` uses
+ * `SearchResultWorkTypeParameters` (workTypeId is a string, not a number).
  */
 export interface FieldAssociationSchemeFieldResult {
   readonly allowedOperations?: string[];
@@ -122,7 +124,7 @@ export interface FieldAssociationSchemeFieldResult {
   readonly workTypeParameters?: SearchResultWorkTypeParameters[];
 }
 
-/** A single project associated with a field association scheme. */
+/** One project of a field association scheme. */
 export interface FieldAssociationSchemeProjectResult {
   readonly avatarUrls?: Record<string, string>;
   readonly deleted?: boolean;
@@ -131,7 +133,7 @@ export interface FieldAssociationSchemeProjectResult {
   readonly name?: string;
 }
 
-/** A project-to-scheme mapping returned by GET /rest/api/3/config/fieldschemes/projects. */
+/** A mapping of a project to a scheme. GET /rest/api/3/config/fieldschemes/projects returns it. */
 export interface ProjectFieldSchemeMapping {
   readonly projectId?: number;
   readonly schemeId?: number;
@@ -140,7 +142,7 @@ export interface ProjectFieldSchemeMapping {
 // ─── Mutation response types ──────────────────────────────────────────────
 
 /**
- * A single result entry from DELETE /rest/api/3/config/fieldschemes/fields.
+ * One result entry that DELETE /rest/api/3/config/fieldschemes/fields returns.
  * Spec: `MinimalFieldSchemeToFieldsPartialFailure`.
  */
 export interface MinimalFieldSchemeToFieldsPartialFailure {
@@ -151,16 +153,16 @@ export interface MinimalFieldSchemeToFieldsPartialFailure {
 }
 
 /**
- * Response from DELETE /rest/api/3/config/fieldschemes/fields.
+ * The response of DELETE /rest/api/3/config/fieldschemes/fields.
  * Spec: `MinimalFieldSchemeToFieldsResponse`.
- * Returned on 200 (full success) or 207 (partial failure).
+ * The status code is 200 if no entry fails and 207 if some entries fail.
  */
 export interface MinimalFieldSchemeToFieldsResponse {
   readonly results: MinimalFieldSchemeToFieldsPartialFailure[];
 }
 
 /**
- * A single result entry from PUT /rest/api/3/config/fieldschemes/fields.
+ * One result entry that PUT /rest/api/3/config/fieldschemes/fields returns.
  * Spec: `FieldSchemeToFieldsPartialFailure`.
  */
 export interface FieldSchemeToFieldsPartialFailure {
@@ -172,16 +174,16 @@ export interface FieldSchemeToFieldsPartialFailure {
 }
 
 /**
- * Response from PUT /rest/api/3/config/fieldschemes/fields.
+ * The response of PUT /rest/api/3/config/fieldschemes/fields.
  * Spec: `FieldSchemeToFieldsResponse`.
- * Returned on 200 (full success) or 207 (partial failure).
+ * The status code is 200 if no entry fails and 207 if some entries fail.
  */
 export interface FieldSchemeToFieldsResponse {
   readonly results: FieldSchemeToFieldsPartialFailure[];
 }
 
 /**
- * A single result entry from PUT /rest/api/3/config/fieldschemes/fields/parameters.
+ * One result entry that PUT /rest/api/3/config/fieldschemes/fields/parameters returns.
  * Spec: `UpdateFieldSchemeParametersPartialFailure`.
  */
 export interface UpdateFieldSchemeParametersPartialFailure {
@@ -193,16 +195,16 @@ export interface UpdateFieldSchemeParametersPartialFailure {
 }
 
 /**
- * Response from PUT /rest/api/3/config/fieldschemes/fields/parameters.
+ * The response of PUT /rest/api/3/config/fieldschemes/fields/parameters.
  * Spec: `UpdateFieldSchemeParametersResponse`.
- * Returned on 200 (full success) or 207 (partial failure).
+ * The status code is 200 if no entry fails and 207 if some entries fail.
  */
 export interface UpdateFieldSchemeParametersResponse {
   readonly results: UpdateFieldSchemeParametersPartialFailure[];
 }
 
 /**
- * A single result entry from PUT /rest/api/3/config/fieldschemes/projects.
+ * One result entry that PUT /rest/api/3/config/fieldschemes/projects returns.
  * Spec: `FieldSchemeToProjectsPartialFailure`.
  */
 export interface FieldSchemeToProjectsPartialFailure {
@@ -213,16 +215,16 @@ export interface FieldSchemeToProjectsPartialFailure {
 }
 
 /**
- * Response from PUT /rest/api/3/config/fieldschemes/projects.
+ * The response of PUT /rest/api/3/config/fieldschemes/projects.
  * Spec: `FieldSchemeToProjectsResponse`.
- * Returned on 200 (full success) or 207 (partial failure).
+ * The status code is 200 if no entry fails and 207 if some entries fail.
  */
 export interface FieldSchemeToProjectsResponse {
   readonly results: FieldSchemeToProjectsPartialFailure[];
 }
 
 /**
- * A single result entry from DELETE /rest/api/3/config/fieldschemes/fields/parameters.
+ * One result entry that DELETE /rest/api/3/config/fieldschemes/fields/parameters returns.
  * Spec: `SuccessOrErrorResults`.
  */
 export interface RemoveFieldParametersResultEntry {
@@ -234,8 +236,9 @@ export interface RemoveFieldParametersResultEntry {
 }
 
 /**
- * Response from DELETE /rest/api/3/config/fieldschemes/fields/parameters.
- * Spec: `RemoveFieldParametersResult`. Returned on 207 (partial failure).
+ * The response of DELETE /rest/api/3/config/fieldschemes/fields/parameters.
+ * Spec: `RemoveFieldParametersResult`. The server returns it with the status code 207, if some
+ * entries fail.
  */
 export interface RemoveFieldParametersResult {
   readonly results?: RemoveFieldParametersResultEntry[];
@@ -243,27 +246,27 @@ export interface RemoveFieldParametersResult {
 
 // ─── Request body types ───────────────────────────────────────────────────
 
-/** Request body for POST /rest/api/3/config/fieldschemes and clone. */
+/** The request body for POST /rest/api/3/config/fieldschemes and for clone. */
 export interface CreateFieldAssociationSchemeData {
-  /** Required scheme name. */
+  /** The name of the scheme. This property is necessary. */
   readonly name: string;
   readonly description?: string;
 }
 
-/** Request body for PUT /rest/api/3/config/fieldschemes/{id}. */
+/** The request body for PUT /rest/api/3/config/fieldschemes/{id}. */
 export interface UpdateFieldAssociationSchemeData {
   readonly name?: string;
   readonly description?: string;
 }
 
 /**
- * Request body for DELETE /rest/api/3/config/fieldschemes/fields.
+ * The request body for DELETE /rest/api/3/config/fieldschemes/fields.
  * Map of fieldId → { schemeIds: number[] }.
  */
 export type RemoveFieldAssociationsBody = Record<string, { schemeIds: number[] }>;
 
 /**
- * Request body for PUT /rest/api/3/config/fieldschemes/fields.
+ * The request body for PUT /rest/api/3/config/fieldschemes/fields.
  * Map of fieldId → [{ schemeIds: number[], restrictedToWorkTypes?: number[] }].
  */
 export type UpdateFieldAssociationsBody = Record<
@@ -271,7 +274,7 @@ export type UpdateFieldAssociationsBody = Record<
   { schemeIds: number[]; restrictedToWorkTypes?: number[] }[]
 >;
 
-/** A single parameter removal detail. */
+/** One entry that identifies the parameters to remove. */
 export interface ParameterRemovalDetails {
   readonly parameters?: string[];
   readonly schemeId?: number;
@@ -279,12 +282,12 @@ export interface ParameterRemovalDetails {
 }
 
 /**
- * Request body for DELETE /rest/api/3/config/fieldschemes/fields/parameters.
+ * The request body for DELETE /rest/api/3/config/fieldschemes/fields/parameters.
  * Map of fieldId → [ParameterRemovalDetails].
  */
 export type RemoveFieldParametersBody = Record<string, ParameterRemovalDetails[]>;
 
-/** Parameters update payload for a single scheme entry. */
+/** The parameters to update for one scheme entry. */
 export interface FieldSchemeParametersUpdate {
   readonly parameters?: {
     description?: string;
@@ -301,63 +304,69 @@ export interface FieldSchemeParametersUpdate {
 }
 
 /**
- * Request body for PUT /rest/api/3/config/fieldschemes/fields/parameters.
+ * The request body for PUT /rest/api/3/config/fieldschemes/fields/parameters.
  * Map of fieldId → [FieldSchemeParametersUpdate].
  */
 export type UpdateFieldParametersBody = Record<string, FieldSchemeParametersUpdate[]>;
 
 /**
- * Request body for PUT /rest/api/3/config/fieldschemes/projects.
+ * The request body for PUT /rest/api/3/config/fieldschemes/projects.
  * Map of schemeId → { projectIds: number[] }.
  */
 export type AssociateProjectsBody = Record<string, { projectIds: number[] }>;
 
 // ─── Query param interfaces ───────────────────────────────────────────────
 
-/** Query parameters for GET /rest/api/3/config/fieldschemes. */
+/** The query parameters for GET /rest/api/3/config/fieldschemes. */
 export interface ListFieldAssociationSchemesParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter by project IDs. */
+  /** The project IDs to use as a filter. */
   readonly projectId?: number[];
-  /** Text search on scheme name. */
+  /**
+   * A text filter for the name or the description of the scheme. The filter ignores the
+   * difference between uppercase and lowercase letters.
+   */
   readonly query?: string;
 }
 
-/** Query parameters for GET /rest/api/3/config/fieldschemes/{id}/fields. */
+/** The query parameters for GET /rest/api/3/config/fieldschemes/{id}/fields. */
 export interface ListSchemeFieldsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter by field IDs. */
+  /** The field IDs to use as a filter. */
   readonly fieldId?: string[];
 }
 
-/** Query parameters for GET /rest/api/3/config/fieldschemes/{id}/projects. */
+/** The query parameters for GET /rest/api/3/config/fieldschemes/{id}/projects. */
 export interface ListSchemeProjectsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter by project IDs. */
+  /** The project IDs to use as a filter. */
   readonly projectId?: number[];
-  /** Filter to projects whose name, key or ID contains this text (case-insensitive). */
+  /**
+   * A text filter. The results have only the projects that contain this text in the name, the
+   * key, or the ID. The filter ignores the difference between uppercase and lowercase letters.
+   */
   readonly query?: string;
 }
 
-/** Query parameters for GET /rest/api/3/config/fieldschemes/projects. */
+/** The query parameters for GET /rest/api/3/config/fieldschemes/projects. */
 export interface GetProjectsWithFieldSchemesParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Required: filter by project IDs. */
+  /** The project IDs to use as a filter. This property is necessary. */
   readonly projectId: number[];
 }
 
 // ─── Resource class ───────────────────────────────────────────────────────
 
 /**
- * Jira Config Field Association Schemes resource — B367-B381.
+ * The Jira Config Field Association Schemes resource. It includes B367-B381.
  *
- * Covers the `/rest/api/3/config/fieldschemes` surface: paginated listing,
- * CRUD, clone, field associations, per-field parameters, and project
- * association management.
+ * It includes the `/rest/api/3/config/fieldschemes` endpoints: the paginated list, create, get,
+ * update, delete, clone, field associations, the parameters of each field, and the project
+ * associations.
  */
 export class ConfigResource {
   constructor(
@@ -366,7 +375,7 @@ export class ConfigResource {
   ) {}
 
   /**
-   * B367: List field association schemes with offset pagination.
+   * B367: Gets one page of field association schemes. The method uses offset pagination.
    * GET /rest/api/3/config/fieldschemes
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -389,7 +398,7 @@ export class ConfigResource {
   }
 
   /**
-   * B367: Iterate every field association scheme. Delegates to {@link paginateOffset}.
+   * B367: Gets each field association scheme from all the pages. It uses {@link paginateOffset}.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -409,7 +418,7 @@ export class ConfigResource {
   }
 
   /**
-   * B368: Create a field association scheme.
+   * B368: Creates a field association scheme.
    * POST /rest/api/3/config/fieldschemes
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -426,7 +435,7 @@ export class ConfigResource {
   }
 
   /**
-   * B369: Delete a field association scheme by ID.
+   * B369: Deletes the field association scheme that has the specified ID.
    * DELETE /rest/api/3/config/fieldschemes/{id}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -440,7 +449,7 @@ export class ConfigResource {
   }
 
   /**
-   * B370: Get a field association scheme by ID.
+   * B370: Gets the field association scheme that has the specified ID.
    * GET /rest/api/3/config/fieldschemes/{id}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -454,7 +463,7 @@ export class ConfigResource {
   }
 
   /**
-   * B371: Update a field association scheme.
+   * B371: Updates a field association scheme.
    * PUT /rest/api/3/config/fieldschemes/{id}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -475,7 +484,7 @@ export class ConfigResource {
   }
 
   /**
-   * B372: Clone a field association scheme.
+   * B372: Clones a field association scheme.
    * POST /rest/api/3/config/fieldschemes/{id}/clone
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -495,7 +504,7 @@ export class ConfigResource {
   }
 
   /**
-   * B373: List fields associated with a scheme (paginated).
+   * B373: Gets one page of the fields of a scheme.
    * GET /rest/api/3/config/fieldschemes/{id}/fields
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -520,7 +529,7 @@ export class ConfigResource {
   }
 
   /**
-   * B373: Iterate every field in a scheme. Delegates to {@link paginateOffset}.
+   * B373: Gets each field of a scheme from all the pages. It uses {@link paginateOffset}.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -542,7 +551,7 @@ export class ConfigResource {
   }
 
   /**
-   * B374: Get parameters for a specific field within a scheme.
+   * B374: Gets the parameters of the specified field in a scheme.
    * GET /rest/api/3/config/fieldschemes/{id}/fields/{fieldId}/parameters
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -559,7 +568,7 @@ export class ConfigResource {
   }
 
   /**
-   * B375: List projects associated with a scheme (paginated).
+   * B375: Gets one page of the projects of a scheme.
    * GET /rest/api/3/config/fieldschemes/{id}/projects
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -584,7 +593,7 @@ export class ConfigResource {
   }
 
   /**
-   * B375: Iterate every project associated with a scheme. Delegates to {@link paginateOffset}.
+   * B375: Gets each project of a scheme from all the pages. It uses {@link paginateOffset}.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -610,11 +619,11 @@ export class ConfigResource {
   }
 
   /**
-   * B376: Remove field associations from schemes.
+   * B376: Removes field associations from schemes.
    * DELETE /rest/api/3/config/fieldschemes/fields
    * Body: Record<fieldId, { schemeIds: number[] }>
    *
-   * Returns result details on 200 (success) or 207 (partial failure).
+   * Returns the results. The status code is 200 if no entry fails and 207 if some entries fail.
    * Spec: `MinimalFieldSchemeToFieldsResponse`.
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -631,11 +640,11 @@ export class ConfigResource {
   }
 
   /**
-   * B377: Update field associations on schemes.
+   * B377: Updates field associations on schemes.
    * PUT /rest/api/3/config/fieldschemes/fields
    * Body: Record<fieldId, [{ schemeIds: number[], restrictedToWorkTypes?: number[] }]>
    *
-   * Returns result details on 200 (success) or 207 (partial failure).
+   * Returns the results. The status code is 200 if no entry fails and 207 if some entries fail.
    * Spec: `FieldSchemeToFieldsResponse`.
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -652,9 +661,9 @@ export class ConfigResource {
   }
 
   /**
-   * B378: Remove field parameters from schemes, resolving the per-entry
-   * results Jira sends with a 207 (partial failure). Resolves `undefined` on
-   * a body-less 200/204.
+   * B378: Removes field parameters from schemes. The promise resolves to the results for each
+   * entry that Jira sends with a 207 (some entries fail). It resolves to `undefined` for a 200 or
+   * 204 response that has no body.
    * DELETE /rest/api/3/config/fieldschemes/fields/parameters
    * Body: Record<fieldId, [ParameterRemovalDetails]>
    *
@@ -665,8 +674,8 @@ export class ConfigResource {
     options: { readonly returnResults: true },
   ): Promise<RemoveFieldParametersResult | undefined>;
   /**
-   * B378: Remove field parameters from schemes. Pass `{ returnResults: true }`
-   * to get the per-entry results.
+   * B378: Removes field parameters from schemes. To get the results for each entry, pass
+   * `{ returnResults: true }`.
    * DELETE /rest/api/3/config/fieldschemes/fields/parameters
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -685,11 +694,11 @@ export class ConfigResource {
   }
 
   /**
-   * B379: Update field parameters on schemes.
+   * B379: Updates field parameters on schemes.
    * PUT /rest/api/3/config/fieldschemes/fields/parameters
    * Body: Record<fieldId, [FieldSchemeParametersUpdate]>
    *
-   * Returns result details on 200 (success) or 207 (partial failure).
+   * Returns the results. The status code is 200 if no entry fails and 207 if some entries fail.
    * Spec: `UpdateFieldSchemeParametersResponse`.
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -706,9 +715,9 @@ export class ConfigResource {
   }
 
   /**
-   * B380: Get projects associated with field schemes (paginated).
+   * B380: Gets one page of the mappings of projects to field schemes.
    * GET /rest/api/3/config/fieldschemes/projects
-   * Note: projectId is required.
+   * The projectId parameter is necessary.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -730,7 +739,8 @@ export class ConfigResource {
   }
 
   /**
-   * B380: Iterate every project-scheme mapping. Delegates to {@link paginateOffset}.
+   * B380: Gets each mapping of a project to a scheme from all the pages. It uses
+   * {@link paginateOffset}.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -750,11 +760,11 @@ export class ConfigResource {
   }
 
   /**
-   * B381: Associate projects to field association schemes.
+   * B381: Associates projects with field association schemes.
    * PUT /rest/api/3/config/fieldschemes/projects
    * Body: Record<schemeId, { projectIds: number[] }>
    *
-   * Returns result details on 200 (success) or 207 (partial failure).
+   * Returns the results. The status code is 200 if no entry fails and 207 if some entries fail.
    * Spec: `FieldSchemeToProjectsResponse`.
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -772,8 +782,8 @@ export class ConfigResource {
 // ─── Internal helpers (file-private) ──────────────────────────────────────
 
 /**
- * Validate a page size for config/fieldschemes endpoints.
- * Spec maximum is 100 for all four paginated endpoints.
+ * Validates the number of items in one page for the config/fieldschemes endpoints.
+ * The spec maximum is 100 for all four paginated endpoints.
  */
 function validateConfigPageSize(value: number, name: string): void {
   validatePageSize(value, name);
@@ -794,7 +804,7 @@ function buildListQuery(
   return query;
 }
 
-/** Append the repeated `projectId` (`type: array`) params to the list path. */
+/** Adds one query parameter for each `projectId` value (`type: array`) to the list path. */
 function buildListPath(
   basePath: string,
   params: ListFieldAssociationSchemesParams | undefined,
@@ -813,7 +823,9 @@ function buildSchemeFieldsQuery(
   return query;
 }
 
-/** Append the repeated `fieldId` (`type: array`) params to the scheme fields path. */
+/**
+ * Adds one query parameter for each `fieldId` value (`type: array`) to the scheme fields path.
+ */
 function buildSchemeFieldsPath(
   basePath: string,
   params: ListSchemeFieldsParams | undefined,
@@ -833,7 +845,10 @@ function buildSchemeProjectsQuery(
   return query;
 }
 
-/** Append the repeated `projectId` (`type: array`) params to the scheme projects path. */
+/**
+ * Adds one query parameter for each `projectId` value (`type: array`) to the scheme projects
+ * path.
+ */
 function buildSchemeProjectsPath(
   basePath: string,
   params: ListSchemeProjectsParams | undefined,
@@ -855,7 +870,10 @@ function buildProjectsQuery(
   return query;
 }
 
-/** Append the repeated `projectId` (`type: array`, required) params to the projects path. */
+/**
+ * Adds one query parameter for each `projectId` value (`type: array`, necessary) to the
+ * projects path.
+ */
 function buildProjectsPath(
   basePath: string,
   params: Pick<GetProjectsWithFieldSchemesParams, 'projectId'>,

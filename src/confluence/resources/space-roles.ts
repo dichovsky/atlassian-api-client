@@ -35,21 +35,21 @@ function buildRoleFilters(params?: ListSpaceRolesParams): Record<string, string 
 }
 
 /**
- * Resource for the Confluence v2 `space-roles` API.
+ * The resource methods for the Confluence v2 `space-roles` API.
  *
- * Covers the full `/wiki/api/v2/space-roles` surface:
- *  - `GET /space-roles` — list available space roles with optional filters.
- *  - `POST /space-roles` — create a custom space role.
- *  - `GET /space-roles/{id}` — fetch a single role with its `_links.base` site URL.
- *  - `PUT /space-roles/{id}` — update a role; returns 202 with a `taskId` for
- *    the asynchronous permission-rewrite job.
- *  - `DELETE /space-roles/{id}` — delete a role; returns 202 with a `taskId`
- *    for the asynchronous permission-assignment teardown job.
+ * They include all of the `/wiki/api/v2/space-roles` API:
+ *  - `GET /space-roles` — gets the available space roles. You can give optional filters.
+ *  - `POST /space-roles` — creates a custom space role.
+ *  - `GET /space-roles/{id}` — gets one role with its `_links.base` site URL.
+ *  - `PUT /space-roles/{id}` — updates a role. It returns 202 with a `taskId` for the
+ *    asynchronous job that rewrites the permissions.
+ *  - `DELETE /space-roles/{id}` — deletes a role. It returns 202 with a `taskId` for the
+ *    asynchronous job that removes the permission assignments.
  *
- * Available on tenants with Role-Based Access Control. The list endpoint
- * returns the standard `{ results, _links }` cursor-paginated wrapper; both
- * write endpoints return 202 (not 200/204) because the server defers the
- * heavy permission rewrites to a background task.
+ * This API is available on tenants that have Role-Based Access Control. The list endpoint returns
+ * the standard `{ results, _links }` cursor-paginated wrapper. The update endpoint and the delete
+ * endpoint return 202 (not 200/204), because the server moves the heavy permission rewrites to a
+ * background task.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space-roles/
  */
@@ -59,7 +59,7 @@ export class SpaceRolesResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** List available space roles (single page). */
+  /** Gets one page of the available space roles. */
   async list(params?: ListSpaceRolesParams): Promise<CursorPaginatedResponse<SpaceRole>> {
     const query = buildRoleFilters(params);
     if (params?.cursor !== undefined) query['cursor'] = params.cursor;
@@ -72,18 +72,18 @@ export class SpaceRolesResource {
     return response.data;
   }
 
-  /** Iterate over every available space role across all pages. */
+  /** Gets each available space role from all the pages. */
   async *listAll(params?: Omit<ListSpaceRolesParams, 'cursor'>): AsyncGenerator<SpaceRole> {
     const query = buildRoleFilters(params);
     yield* paginateCursor<SpaceRole>(this.transport, `${this.baseUrl}/space-roles`, query);
   }
 
   /**
-   * Create a new custom space role.
+   * Creates a custom space role.
    *
-   * `spacePermissions` is a list of space-permission ids (e.g. `"read/space"`)
-   * obtained from `GET /space-permissions`. Per the v2 spec, the server returns
-   * 201 with the created `SpaceRole` echoed back.
+   * `spacePermissions` is a list of space-permission IDs, for example `"read/space"`. You get the
+   * IDs from `GET /space-permissions`. The v2 spec says that the server returns 201 and the
+   * `SpaceRole` that it created.
    */
   async create(data: CreateSpaceRoleData): Promise<SpaceRole> {
     const response = await this.transport.request<SpaceRole>({
@@ -95,10 +95,10 @@ export class SpaceRolesResource {
   }
 
   /**
-   * Fetch a single space role by id.
+   * Gets the space role that has the specified ID.
    *
-   * The response inlines an optional `_links.base` with the Confluence site
-   * URL alongside the standard {@link SpaceRole} fields.
+   * The response has the standard {@link SpaceRole} properties. It also has an optional
+   * `_links.base` with the Confluence site URL.
    */
   async get(id: string): Promise<SpaceRoleDetail> {
     const response = await this.transport.request<SpaceRoleDetail>({
@@ -109,13 +109,13 @@ export class SpaceRolesResource {
   }
 
   /**
-   * Update a space role.
+   * Updates the space role that has the specified ID.
    *
-   * Returns 202 with `{ id, type, name, description, taskId }` — the `taskId`
-   * is the async job rewriting any per-space assignments to reflect the new
-   * permission set. Pass `anonymousReassignmentRoleId` / `guestReassignmentRoleId`
-   * to migrate anonymous-access / guest assignments away from this role; leave
-   * unset to keep them in place.
+   * Returns 202 with `{ id, type, name, description, taskId }`. The `taskId` is the ID of the
+   * asynchronous job. The job rewrites the assignments of each space to use the new permission
+   * set. To move the anonymous-access assignments away from this role, give
+   * `anonymousReassignmentRoleId`. To move the guest assignments away from this role, give
+   * `guestReassignmentRoleId`. If you do not set them, the assignments do not change.
    */
   async update(id: string, data: UpdateSpaceRoleData): Promise<UpdateSpaceRoleResponse> {
     const response = await this.transport.request<UpdateSpaceRoleResponse>({
@@ -127,10 +127,10 @@ export class SpaceRolesResource {
   }
 
   /**
-   * Delete a space role.
+   * Deletes the space role that has the specified ID.
    *
-   * Returns 202 with `{ taskId }` — the `taskId` is the async job that tears
-   * down any per-space assignments referencing this role.
+   * Returns 202 with `{ taskId }`. The `taskId` is the ID of the asynchronous job that removes the
+   * assignments of each space that use this role.
    */
   async delete(id: string): Promise<DeleteSpaceRoleResponse> {
     const response = await this.transport.request<DeleteSpaceRoleResponse>({

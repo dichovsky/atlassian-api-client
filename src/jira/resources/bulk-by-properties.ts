@@ -2,32 +2,35 @@ import type { Transport } from '../../core/types.js';
 import { ValidationError } from '../../core/errors.js';
 
 /**
- * Parameters for bulkByProperties DELETE operations.
+ * The parameters for the DELETE requests of bulkByProperties.
  *
- * The API accepts arbitrary property key/value pairs as query parameters
- * (e.g. `?accountId=account-123&createdBy=user-456`). Multiple properties
- * are combined with AND logic. At least one property must be supplied.
+ * The caller chooses the keys of the property key and value pairs. The API accepts the pairs as
+ * query parameters, for example `?accountId=account-123&createdBy=user-456`. The server combines
+ * multiple properties with AND logic. The caller must give one or more properties.
  */
 export interface BulkByPropertiesParams {
-  /** Arbitrary property key/value pairs used to match entities for deletion. */
+  /**
+   * Property key and value pairs that the caller chooses. The server uses them to find the
+   * entities to delete.
+   */
   readonly properties: Record<string, string | number>;
 }
 
 /**
- * Parameters for DELETE /rest/devinfo/0.10/bulkByProperties (B962).
+ * The parameters for DELETE /rest/devinfo/0.10/bulkByProperties (B962).
  *
- * Extends the base params with an optional `_updateSequenceId` filter: only
- * stored data with an `updateSequenceId` ≤ the provided value will be deleted.
- * This guard helps ensure submit/delete requests are applied correctly when
- * issued close together.
+ * This interface adds the optional `_updateSequenceId` filter to the base parameters. The server
+ * deletes only the stored data that has an `updateSequenceId` ≤ the specified value. This filter
+ * helps the server apply submit requests and delete requests correctly if the caller sends them
+ * at almost the same time.
  */
 export interface DeleteDevInfoByPropertiesParams extends BulkByPropertiesParams {
-  /** Only delete entities whose updateSequenceId is ≤ this value (optional). */
+  /** Optional. The server deletes only the entities that have an updateSequenceId ≤ this value. */
   readonly _updateSequenceId?: number;
 }
 
 /**
- * Parameters for DELETE /rest/featureflags/0.1/bulkByProperties (B972).
+ * The parameters for DELETE /rest/featureflags/0.1/bulkByProperties (B972).
  *
  * @deprecated The `_updateSequenceId` parameter usage is no longer supported
  * by the server per the spec; it is included here for completeness only.
@@ -41,8 +44,8 @@ export interface DeleteFeatureFlagsByPropertiesParams extends BulkByPropertiesPa
 }
 
 /**
- * Injected base URLs for each of the eight DevOps integration APIs that expose
- * a `DELETE /bulkByProperties` endpoint.
+ * The base URLs for each of the eight DevOps integration APIs that have a
+ * `DELETE /bulkByProperties` endpoint. The constructor of the resource receives these URLs.
  */
 export interface BulkByPropertiesBaseUrls {
   readonly builds: string;
@@ -56,17 +59,17 @@ export interface BulkByPropertiesBaseUrls {
 }
 
 /**
- * Jira Bulk-By-Properties resource — DELETE /bulkByProperties across eight
- * DevOps integration APIs (B953, B957, B962, B968, B972, B981, B990, B994).
+ * The Jira Bulk-By-Properties resource. It sends DELETE /bulkByProperties to eight DevOps
+ * integration APIs (B953, B957, B962, B968, B972, B981, B990, B994).
  *
- * All eight endpoints share the same contract:
+ * All eight endpoints have the same contract:
  *   - Method: DELETE
  *   - Path:   `<product-base>/bulkByProperties`
- *   - Query:  arbitrary property key/value pairs (AND logic)
- *   - Response: 202 Accepted, async deletion (empty body)
+ *   - Query:  property key and value pairs that the caller chooses (AND logic)
+ *   - Response: 202 Accepted, asynchronous deletion (empty body)
  *
- * Each method returns `Promise<void>` because the server responds with 202 and
- * no body — data is eventually removed from Jira asynchronously.
+ * Each method returns `Promise<void>` because the server responds with 202 and no response body.
+ * Jira removes the data asynchronously, after some time.
  */
 export class BulkByPropertiesResource {
   constructor(
@@ -75,7 +78,7 @@ export class BulkByPropertiesResource {
   ) {}
 
   /**
-   * Delete builds matching the given property criteria.
+   * Deletes the builds that have the specified properties.
    * DELETE /rest/builds/0.1/bulkByProperties (B953)
    */
   async deleteBuildsByProperties(params: BulkByPropertiesParams): Promise<void> {
@@ -87,7 +90,7 @@ export class BulkByPropertiesResource {
   }
 
   /**
-   * Delete deployments matching the given property criteria.
+   * Deletes the deployments that have the specified properties.
    * DELETE /rest/deployments/0.1/bulkByProperties (B957)
    */
   async deleteDeploymentsByProperties(params: BulkByPropertiesParams): Promise<void> {
@@ -99,7 +102,7 @@ export class BulkByPropertiesResource {
   }
 
   /**
-   * Delete development information entities matching the given property criteria.
+   * Deletes the development information entities that have the specified properties.
    * DELETE /rest/devinfo/0.10/bulkByProperties (B962)
    */
   async deleteDevInfoByProperties(params: DeleteDevInfoByPropertiesParams): Promise<void> {
@@ -111,7 +114,7 @@ export class BulkByPropertiesResource {
   }
 
   /**
-   * Delete DevOps component entities matching the given property criteria.
+   * Deletes the DevOps component entities that have the specified properties.
    * DELETE /rest/devopscomponents/1.0/bulkByProperties (B968)
    */
   async deleteDevOpsComponentsByProperties(params: BulkByPropertiesParams): Promise<void> {
@@ -123,7 +126,7 @@ export class BulkByPropertiesResource {
   }
 
   /**
-   * Delete feature flag entities matching the given property criteria.
+   * Deletes the feature flag entities that have the specified properties.
    * DELETE /rest/featureflags/0.1/bulkByProperties (B972)
    */
   async deleteFeatureFlagsByProperties(
@@ -137,7 +140,7 @@ export class BulkByPropertiesResource {
   }
 
   /**
-   * Delete operations entities matching the given property criteria.
+   * Deletes the operations entities that have the specified properties.
    * DELETE /rest/operations/1.0/bulkByProperties (B981)
    */
   async deleteOperationsByProperties(params: BulkByPropertiesParams): Promise<void> {
@@ -149,7 +152,7 @@ export class BulkByPropertiesResource {
   }
 
   /**
-   * Delete remote link entities matching the given property criteria.
+   * Deletes the remote link entities that have the specified properties.
    * DELETE /rest/remotelinks/1.0/bulkByProperties (B990)
    */
   async deleteRemoteLinksByProperties(params: BulkByPropertiesParams): Promise<void> {
@@ -161,7 +164,7 @@ export class BulkByPropertiesResource {
   }
 
   /**
-   * Delete security entities matching the given property criteria.
+   * Deletes the security entities that have the specified properties.
    * DELETE /rest/security/1.0/bulkByProperties (B994)
    */
   async deleteSecurityByProperties(params: BulkByPropertiesParams): Promise<void> {
@@ -173,7 +176,10 @@ export class BulkByPropertiesResource {
   }
 }
 
-/** Build the query object from params, mapping property key/value pairs to query params. */
+/**
+ * Builds the query object from the parameters. It maps the property key and value pairs to query
+ * parameters.
+ */
 function buildQuery(
   params: BulkByPropertiesParams & { readonly _updateSequenceId?: number },
 ): Record<string, string> {

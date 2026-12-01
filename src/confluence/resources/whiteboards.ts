@@ -41,20 +41,21 @@ import type {
 } from '../types/whiteboards.js';
 
 /**
- * Resource for Confluence v2 whiteboards.
+ * The resource for Confluence v2 whiteboards.
  *
- * Covers the full `/wiki/api/v2/whiteboards` surface: the singular whiteboard
- * lifecycle (`POST /whiteboards`, `GET|DELETE /whiteboards/{id}`), hierarchical
- * navigation (`ancestors`, `descendants`, `direct-children`), permitted
- * operations, classification-level read / write / reset, and the
- * cursor-paginated content-property collection (`GET|POST /whiteboards/{id}/properties`
- * plus `GET|PUT|DELETE /whiteboards/{whiteboard-id}/properties/{property-id}`).
+ * Its resource methods include the full `/wiki/api/v2/whiteboards` API:
+ *  - The requests for one whiteboard (`POST /whiteboards`, `GET|DELETE /whiteboards/{id}`).
+ *  - The whiteboard hierarchy (`ancestors`, `descendants`, `direct-children`).
+ *  - The permitted operations.
+ *  - The classification level: read, write, and reset.
+ *  - The content properties of a whiteboard, which use cursor pagination:
+ *    `GET|POST /whiteboards/{id}/properties` and
+ *    `GET|PUT|DELETE /whiteboards/{whiteboard-id}/properties/{property-id}`.
  *
- * Pagination uses the standard Confluence v2 cursor model: the response
- * `_links.next` URL embeds the `cursor` query parameter, which the
- * `paginateCursor` helper extracts and threads back through on the next
- * call. `ancestors` is the lone exception — it returns a bare `{ results }`
- * object with no cursor, so the resource exposes a single-shot reader only.
+ * Pagination uses the standard Confluence v2 cursor pagination. The `_links.next` URL in the
+ * response contains the `cursor` query parameter. The `paginateCursor` helper reads this cursor and
+ * sends it in the next request. Only `ancestors` is different. It returns a bare `{ results }`
+ * object that has no cursor, so the resource has only a method that sends one request.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-whiteboard/
  */
@@ -67,11 +68,12 @@ export class WhiteboardsResource {
   // ── lifecycle ─────────────────────────────────────────────────────────────
 
   /**
-   * Create a whiteboard in a space.
+   * Creates a whiteboard in a space.
    *
-   * `params.private` is the lone supported query flag — passing `true`
-   * creates a whiteboard visible only to the creator. SDK callers may omit
-   * it for the default (workspace-visible) behaviour.
+   * `params.private` is the only query parameter that the method supports. If you give `true`,
+   * only the user who creates the whiteboard can see it. If you do not give a value, the
+   * whiteboard has the default visibility. With the default visibility, the workspace can see the
+   * whiteboard.
    */
   async create(data: CreateWhiteboardData, params?: CreateWhiteboardParams): Promise<Whiteboard> {
     const query: Record<string, string | number | boolean | undefined> = {};
@@ -86,7 +88,7 @@ export class WhiteboardsResource {
     return response.data;
   }
 
-  /** Fetch a single whiteboard by ID. */
+  /** Gets the whiteboard that has the specified ID. */
   async get(id: string, params?: GetWhiteboardParams): Promise<Whiteboard> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params?.['include-collaborators'] !== undefined) {
@@ -111,12 +113,11 @@ export class WhiteboardsResource {
   }
 
   /**
-   * Delete (trash) a whiteboard by ID.
+   * Deletes the whiteboard that has the specified ID. The server moves the whiteboard to the trash.
    *
-   * Confluence v2 returns 204; the resource discards the empty response.
-   * Trashing is reversible — there is no `--purge` flag on this endpoint
-   * (unlike pages / blog posts), so deleted whiteboards remain restorable
-   * from the space trash.
+   * Confluence v2 returns 204, and the resource method ignores the empty response. The endpoints
+   * for pages and blog posts have a `--purge` flag, but this endpoint does not. The deleted
+   * whiteboard stays in the space trash, and a user can restore it from there.
    */
   async delete(id: string): Promise<void> {
     await this.transport.request<undefined>({
@@ -128,12 +129,11 @@ export class WhiteboardsResource {
   // ── hierarchy ─────────────────────────────────────────────────────────────
 
   /**
-   * List ancestors of a whiteboard, top-to-bottom (highest ancestor first).
+   * Gets the ancestors of a whiteboard, from the top to the bottom. The highest ancestor is first.
    *
-   * The endpoint returns a bare `{ results }` shape with no `_links.next`
-   * — additional pages are fetched by re-calling with the highest
-   * ancestor's ID, not via a cursor token. This is unlike every other v2
-   * collection on the whiteboard surface.
+   * The endpoint returns a bare `{ results }` object that has no `_links.next`. To get more
+   * ancestors, call this method again with the ID of the highest ancestor. The method does not use
+   * a cursor. All the other v2 collections in the whiteboard API use a cursor.
    */
   async listAncestors(
     id: string,
@@ -151,7 +151,7 @@ export class WhiteboardsResource {
     return response.data;
   }
 
-  /** List descendants of a whiteboard (single page). */
+  /** Gets one page of the descendants of a whiteboard. */
   async listDescendants(
     id: string,
     params?: ListWhiteboardDescendantsParams,
@@ -170,7 +170,7 @@ export class WhiteboardsResource {
     return response.data;
   }
 
-  /** Iterate every descendant across all pages. */
+  /** Gets each descendant of a whiteboard from all the pages. */
   async *listDescendantsAll(
     id: string,
     params?: Omit<ListWhiteboardDescendantsParams, 'cursor'>,
@@ -186,7 +186,7 @@ export class WhiteboardsResource {
     );
   }
 
-  /** List direct children of a whiteboard (single page). */
+  /** Gets one page of the direct children of a whiteboard. */
   async listDirectChildren(
     id: string,
     params?: ListWhiteboardChildrenParams,
@@ -205,7 +205,7 @@ export class WhiteboardsResource {
     return response.data;
   }
 
-  /** Iterate every direct child across all pages. */
+  /** Gets each direct child of a whiteboard from all the pages. */
   async *listDirectChildrenAll(
     id: string,
     params?: Omit<ListWhiteboardChildrenParams, 'cursor'>,
@@ -223,7 +223,7 @@ export class WhiteboardsResource {
 
   // ── operations ────────────────────────────────────────────────────────────
 
-  /** Get the set of operations the calling user may perform on the whiteboard. */
+  /** Gets the operations that the user who sends the request can do on the whiteboard. */
   async getOperations(id: string): Promise<WhiteboardOperationsResponse> {
     const response = await this.transport.request<WhiteboardOperationsResponse>({
       method: 'GET',
@@ -234,7 +234,7 @@ export class WhiteboardsResource {
 
   // ── classification level ──────────────────────────────────────────────────
 
-  /** Get the classification level applied to a whiteboard. */
+  /** Gets the classification level of a whiteboard. */
   async getClassificationLevel(id: string): Promise<ClassificationLevel> {
     const response = await this.transport.request<ClassificationLevel>({
       method: 'GET',
@@ -244,10 +244,10 @@ export class WhiteboardsResource {
   }
 
   /**
-   * Update the classification level applied to a whiteboard.
+   * Updates the classification level of a whiteboard.
    *
-   * The server returns 204 with no body; the resource discards the empty
-   * response. Pass `status: 'current'` — it is the only legal value.
+   * The server returns 204 and no response body, and the resource method ignores the empty
+   * response. Use `status: 'current'`. This is the only value that the server accepts.
    */
   async updateClassificationLevel(
     id: string,
@@ -261,9 +261,9 @@ export class WhiteboardsResource {
   }
 
   /**
-   * Reset the whiteboard classification level to the space default.
+   * Resets the classification level of a whiteboard to the default of the space.
    *
-   * Body is `{ status: 'current' }`; the server returns 204.
+   * The request body is `{ status: 'current' }`. The server returns 204.
    */
   async resetClassificationLevel(
     id: string,
@@ -278,7 +278,7 @@ export class WhiteboardsResource {
 
   // ── content properties ────────────────────────────────────────────────────
 
-  /** List content properties for a whiteboard (single page). */
+  /** Gets one page of the content properties of a whiteboard. */
   async listProperties(
     id: string,
     params?: ListSharedContentPropertiesParams,
@@ -298,7 +298,7 @@ export class WhiteboardsResource {
     return response.data;
   }
 
-  /** Iterate every content property on a whiteboard across all pages. */
+  /** Gets each content property of a whiteboard from all the pages. */
   async *listPropertiesAll(
     id: string,
     params?: Omit<ListSharedContentPropertiesParams, 'cursor'>,
@@ -315,7 +315,7 @@ export class WhiteboardsResource {
     );
   }
 
-  /** Create a content property on a whiteboard. */
+  /** Creates a content property on a whiteboard. */
   async createProperty(id: string, data: CreateContentPropertyData): Promise<ContentProperty> {
     const response = await this.transport.request<ContentProperty>({
       method: 'POST',
@@ -325,7 +325,7 @@ export class WhiteboardsResource {
     return response.data;
   }
 
-  /** Get a single content property on a whiteboard by property ID. */
+  /** Gets the content property that has the specified property ID on a whiteboard. */
   async getProperty(whiteboardId: string, propertyId: string): Promise<ContentProperty> {
     const response = await this.transport.request<ContentProperty>({
       method: 'GET',
@@ -335,11 +335,10 @@ export class WhiteboardsResource {
   }
 
   /**
-   * Update a content property on a whiteboard.
+   * Updates a content property on a whiteboard.
    *
-   * Confluence enforces optimistic concurrency: `data.version.number` must
-   * be exactly one greater than the property's current version, otherwise
-   * the server returns 409.
+   * Confluence uses optimistic concurrency. `data.version.number` must be the current version of
+   * the property plus one. If it is not, the server returns 409.
    */
   async updateProperty(
     whiteboardId: string,
@@ -354,7 +353,7 @@ export class WhiteboardsResource {
     return response.data;
   }
 
-  /** Delete a content property on a whiteboard. */
+  /** Deletes the content property that has the specified property ID on a whiteboard. */
   async deleteProperty(whiteboardId: string, propertyId: string): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',
@@ -365,8 +364,8 @@ export class WhiteboardsResource {
   // ── restriction state & direct permissions ────────────────────────────────
 
   /**
-   * Get the direct restriction state of a whiteboard (spec `getWhiteboardRestrictionState`).
-   * Inherited restrictions are not included.
+   * Gets the direct restriction state of a whiteboard (spec `getWhiteboardRestrictionState`).
+   * The response does not include the inherited restrictions.
    */
   async getRestrictionState(id: string): Promise<RestrictionStateResponse> {
     const response = await this.transport.request<RestrictionStateResponse>({
@@ -377,10 +376,11 @@ export class WhiteboardsResource {
   }
 
   /**
-   * Set the direct restriction state of a whiteboard (spec `setWhiteboardRestrictionState`).
+   * Sets the direct restriction state of a whiteboard (spec `setWhiteboardRestrictionState`).
    *
-   * `params['allow-self-lockout']` is sent only when explicitly set; without it
-   * the server rejects a change that would remove the caller's own edit access.
+   * The client sends `params['allow-self-lockout']` only if the caller sets it. If the caller does
+   * not set it, the server rejects a change that removes the edit access of the user who sends
+   * the request.
    */
   async setRestrictionState(
     id: string,
@@ -397,8 +397,8 @@ export class WhiteboardsResource {
   }
 
   /**
-   * List the direct permissions on a whiteboard (single page; spec `getWhiteboardPermissions`).
-   * `params['principal-id']` must be combined with `params['principal-type']`.
+   * Gets one page of the direct permissions on a whiteboard (spec `getWhiteboardPermissions`).
+   * If you give `params['principal-id']`, you must also give `params['principal-type']`.
    */
   async listPermissions(
     id: string,
@@ -414,7 +414,7 @@ export class WhiteboardsResource {
     return response.data;
   }
 
-  /** Iterate every direct permission on a whiteboard across all pages. */
+  /** Gets each direct permission on a whiteboard from all the pages. */
   async *listPermissionsAll(
     id: string,
     params?: Omit<ListContentPermissionsParams, 'cursor'>,
@@ -427,9 +427,10 @@ export class WhiteboardsResource {
   }
 
   /**
-   * Add or replace direct permissions for the given principals on a whiteboard
-   * (spec `addWhiteboardPermissions`); other principals keep theirs. A principal holds
-   * one `read` or `update` permission; `update` wins within a request.
+   * Adds or replaces the direct permissions of the specified principals on a whiteboard (spec
+   * `addWhiteboardPermissions`). The other principals keep their permissions. A principal has one
+   * `read` or `update` permission. If one request has the two permissions for a principal, the
+   * server uses `update`.
    */
   async addPermissions(
     id: string,
@@ -446,8 +447,8 @@ export class WhiteboardsResource {
   }
 
   /**
-   * Replace ALL direct permissions on a whiteboard with the provided set (spec
-   * `setWhiteboardPermissions`); permissions absent from `data` are removed.
+   * Replaces ALL the direct permissions on a whiteboard with the set that you give (spec
+   * `setWhiteboardPermissions`). The server removes the permissions that are not in `data`.
    */
   async setPermissions(
     id: string,
@@ -464,11 +465,12 @@ export class WhiteboardsResource {
   }
 
   /**
-   * Delete direct permissions from a whiteboard (spec `deleteWhiteboardPermissions`).
+   * Deletes direct permissions from a whiteboard (spec `deleteWhiteboardPermissions`).
    *
-   * Destructive: with no filters ALL direct permissions are deleted. Narrow the
-   * scope with `principal-type` + `principal-id` (optionally plus `operation`);
-   * other filter combinations are rejected by the server with a 400.
+   * This method is destructive. If you give no filters, the server deletes ALL the direct
+   * permissions. To limit the permissions that the server deletes, give `principal-type` and
+   * `principal-id`. You can also give `operation`. The server rejects other combinations of filters
+   * with a 400 response.
    */
   async deletePermissions(id: string, params?: DeleteContentPermissionsParams): Promise<void> {
     await this.transport.request<undefined>({

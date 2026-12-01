@@ -2,11 +2,11 @@ import type { AuthConfig } from './types.js';
 import { ValidationError } from './errors.js';
 
 /**
- * Provider that produces Authorization headers for HTTP requests.
+ * A provider that makes Authorization headers for requests.
  *
- * Implementations handle Basic and Bearer auth strategies. Consumers
- * interact with this interface generically — the transport layer
- * delegates header injection to {@link createAuthProvider}.
+ * The implementations make headers for Basic and Bearer authentication. Callers use this interface
+ * for all types of authentication. The transport layer uses {@link createAuthProvider} to add the
+ * headers to a request.
  *
  * @example
  * ```ts
@@ -16,18 +16,18 @@ import { ValidationError } from './errors.js';
  * ```
  */
 export interface AuthProvider {
-  /** Returns a record of Authorization headers to attach to outgoing requests. */
+  /** Returns a record of Authorization headers to add to the requests that the client sends. */
   getHeaders(): Record<string, string>;
 }
 
 /**
- * Create an {@link AuthProvider} from the given {@link AuthConfig}.
+ * Constructs an {@link AuthProvider} from the {@link AuthConfig} that the caller gives.
  *
- * Produces a provider that injects the appropriate `Authorization` header
- * (`Basic` or `Bearer`) based on the config's `type` discriminator.
+ * The provider adds the correct `Authorization` header (`Basic` or `Bearer`). The `type`
+ * discriminator of the config controls which header the provider adds.
  *
- * @param config - Authentication configuration.
- * @returns An {@link AuthProvider} that produces the correct headers.
+ * @param config - The authentication configuration.
+ * @returns An {@link AuthProvider} that makes the correct headers.
  *
  * @example
  * ```ts
@@ -53,9 +53,10 @@ export function createAuthProvider(config: AuthConfig): AuthProvider {
 }
 
 /**
- * B1041(6): reject an absent or empty credential field with a typed
- * {@link ValidationError} so a misconfigured client fails at construction with
- * a clear message rather than emitting a broken `Authorization` header.
+ * B1041(6): Rejects a missing or empty credential field. The function throws a
+ * {@link ValidationError}. Thus a client that has an incorrect configuration fails with a clear
+ * error message when the caller constructs it. The client does not send a broken `Authorization`
+ * header.
  */
 function assertNonEmptyCredential(value: string, fieldName: string): void {
   if (typeof value !== 'string' || value === '') {

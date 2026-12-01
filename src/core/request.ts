@@ -3,39 +3,34 @@ import { ValidationError } from './errors.js';
 import { hostMatchesExact } from './atlassian-hosts.js';
 
 /**
- * Resolve a request path against the configured base URL and apply query
- * parameters.
+ * Resolves a request path against the base URL and applies the query parameters.
  *
- * Absolute paths (starting with `https://`) bypass `baseUrl` concatenation —
- * Atlassian resources pass fully-qualified URLs for the `agile/1.0`
- * cross-API call. When `allowedHosts` is provided, the absolute URL's
- * hostname MUST match the allowlist; otherwise `ValidationError` is thrown
- * BEFORE the request is dispatched. This prevents an attacker-controlled
- * `path` value from causing the transport to attach the configured
- * `Authorization` header to a foreign host (B021).
+ * An absolute path (a path that starts with `https://`) does not go through the concatenation with
+ * `baseUrl`. The resources pass full URLs for the `agile/1.0` cross-API call. If `allowedHosts` is
+ * provided, the host of the absolute URL MUST be on the allowlist. If the host is not on the
+ * allowlist, the function throws a `ValidationError` BEFORE the transport sends the request. If an
+ * attacker controls `path`, this check prevents a send of the configured `Authorization` header to
+ * a host that is not allowed (B021).
  *
- * `http://` absolute paths are always rejected when `allowedHosts` is
- * supplied — even if the host is allowed — because allowing a downgrade
- * to plaintext transport would expose the auth header on the wire. This
- * matches the HTTPS-only constraint already enforced by {@link resolveConfig}
- * for the `baseUrl` itself.
+ * If `allowedHosts` is supplied, the function always rejects an `http://` absolute path. This
+ * applies also if the host is allowed, because a downgrade to plaintext HTTP exposes the header
+ * that has the credential on the network. This agrees with the HTTPS-only constraint that
+ * {@link resolveConfig} enforces for `baseUrl` itself.
  *
- * Relative paths are concatenated onto `baseUrl` verbatim, so the caller is
- * responsible for the leading slash. Query values of `undefined` are dropped
- * so optional flags do not emit empty `?foo=` pairs.
+ * The function adds a relative path to `baseUrl` without a change. Thus the caller must supply the
+ * leading slash. The function drops query values of `undefined`. Thus an optional flag does not
+ * make an empty `?foo=` pair.
  *
- * Host comparison is **hostname-only** and case-insensitive: the absolute
- * URL's `hostname` (no port, no userinfo) is matched against each entry in
- * `allowedHosts`. Port-bearing entries are REJECTED at config-resolution
- * time (PR review of [[B034]]) so an entry like `host:443` cannot silently
- * authorize `host:8443` — Atlassian Cloud always uses the implicit 443, and
- * forcing the policy to be port-less avoids broadening a port-scoped
- * allowlist into a host-wide one.
+ * The function compares only the host name and ignores uppercase and lowercase differences. It
+ * compares the `hostname` of the absolute URL (no port and no userinfo) with each entry in
+ * `allowedHosts`. The configuration step REJECTS an entry that has a port (PR review of [[B034]]).
+ * Thus an entry such as `host:443` cannot authorize `host:8443` without an indication. Atlassian
+ * Cloud always uses the implicit 443 port. Because the policy has no ports, a port-scoped
+ * allowlist cannot become a host-wide allowlist.
  *
- * @param allowedHosts - When provided, absolute paths must resolve to one of
- *   these hosts (case-insensitive, hostname-only). When omitted, no host
- *   check is performed — legacy callers stay backwards-compatible, but the
- *   transport always passes the resolved list.
+ * @param allowedHosts - If provided, an absolute path must resolve to one of these hosts
+ *   (case-insensitive, hostname-only). If omitted, the function does not check the host. Legacy
+ *   callers continue to operate. The transport always passes the resolved list.
  */
 export function buildUrl(
   baseUrl: string,
@@ -97,15 +92,15 @@ export function buildUrl(
 }
 
 /**
- * Resolve a redirect `Location` against the URL that received it and hold the
- * target to the policy {@link buildUrl} applies to the original request: HTTPS,
- * a host on `allowedHosts`, the default port. It also refuses a target with a
- * username or password: `fetch` cannot request such a URL, and the userinfo is
- * a credential the server chose, so it is neither followed nor echoed.
+ * Resolves a redirect `Location` against the URL that received it. The function applies to the
+ * target the same policy that {@link buildUrl} applies to the request that got the redirect:
+ * HTTPS, a host on `allowedHosts`, and the default port. The function also rejects a target that
+ * has a username or a password. `fetch` cannot request such a URL. The userinfo is a credential
+ * that the server chose, so the function does not follow the URL and does not show the credential.
  *
  * @returns The absolute target URL.
- * @throws {ValidationError} when `location` does not parse or the target fails
- *   any of those checks. The raw `location` is never echoed.
+ * @throws {ValidationError} If `location` does not parse or the target fails one of those checks.
+ *   The error never contains the raw `location`.
  */
 export function resolveRedirectTarget(
   location: string,
@@ -142,13 +137,11 @@ function assertHostAllowed(hostname: string, allowedHosts: readonly string[]): v
 }
 
 /**
- * Refuse non-default ports on the resolved URL. `URL.port` is the empty
- * string for the scheme's default port (443 for https, 80 for http), and
- * a non-empty value otherwise. Since `allowedHosts` entries forbid ports
- * by design (PR review of round 3), the only way to authorize a non-
- * default port would be to weaken the allowlist to "any port on this
- * host" — which is exactly the broadening this guard prevents (PR
- * review of round 4).
+ * Rejects a port that is not the default port on the resolved URL. `URL.port` is the empty string
+ * for the default port of the URL scheme (443 for https, 80 for http). For other ports, it has a
+ * value that is not empty. An entry of `allowedHosts` cannot have a port (PR review of round 3).
+ * Thus you can authorize a port that is not the default port only if you weaken the allowlist to
+ * "any port on this host". This check prevents that weakening (PR review of round 4).
  */
 function assertDefaultPort(url: URL): void {
   if (url.port === '') return;
@@ -161,15 +154,14 @@ function assertDefaultPort(url: URL): void {
 }
 
 /**
- * Render a logging-safe `scheme://host` view of an absolute URL string.
- * Used by the http-downgrade validation error so a userinfo segment
- * (`http://user:pw@…`) or query string (`?token=…`) smuggled into `path`
- * does not get echoed verbatim into log sinks when the thrown error is
- * caught and serialised.
+ * Returns a `scheme://host` string of an absolute URL string. This string is safe for a log. The
+ * validation error for an http downgrade uses this function. Thus a log does not receive a
+ * userinfo segment (`http://user:pw@…`) or a query string (`?token=…`) that is in `path`. This
+ * applies when the code catches the thrown error and serializes it.
  *
- * Only ever called with an `http://` path (the https branch above doesn't
- * reach this code path), so the malformed-input fallback uses the literal
- * `http://` prefix.
+ * The code calls this function only with an `http://` path. The https branch above does
+ * not get to this code. Thus the fallback for input that is not correct uses the literal `http://`
+ * prefix.
  */
 function renderOriginForError(path: string): string {
   try {
@@ -181,10 +173,10 @@ function renderOriginForError(path: string): string {
 }
 
 /**
- * B035: Names that indicate the *next* path segment carries a credential
- * (e.g. `/auth/AAAA-real-token-BBBB/refresh`). Match is whole-segment,
- * case-insensitive, so `/code/SPACE-1` (Jira issue key) stays untouched
- * because `code` is deliberately excluded.
+ * B035: The names that show that the *next* path segment has a credential (for example,
+ * `/auth/AAAA-real-token-BBBB/refresh`). The code compares a name with the full segment and
+ * ignores uppercase and lowercase differences. Thus `/code/SPACE-1` (a Jira issue key) stays the
+ * same, because `code` is not in the set.
  */
 const SENSITIVE_SEGMENT_NAMES: ReadonlySet<string> = new Set([
   'token',
@@ -209,32 +201,32 @@ const SENSITIVE_SEGMENT_NAMES: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * B035: Marker names redacted in `name=VALUE` form anywhere inside a path
- * segment. Covers query-style markers smuggled into the path AND matrix
- * params (`;jsessionid=ABC`) since the regex matches `name=` regardless of
- * preceding separator.
+ * B035: The marker names that the code redacts in the `name=VALUE` pattern in any part of a path
+ * segment. This includes the query-style markers in the path AND the matrix parameters
+ * (`;jsessionid=ABC`), because the regex does not examine the separator before `name=`.
  */
 const SENSITIVE_MARKER_REGEX =
   /(token|key|secret|auth|password|pwd|apikey|api_key|access_token|refresh_token|bearer|jwt|assertion|client_secret|signature|sig|jsessionid|sid|session)=([^/&;?#]+)/gi;
 
 /**
- * B035: JWT compact-serialization shape — three base64url segments joined by
- * dots, starting with `eyJ` (base64 of `{"`, the canonical JWT header start).
- * Catches bearer JWTs accidentally embedded in path even when no `name=`
- * marker is present. False-positive risk is vanishingly small because Atlassian
- * opaque IDs are not base64-shaped and never start with `eyJ`.
+ * B035: The shape of the JWT compact serialization. It is three base64url segments with dots
+ * between them. The first segment starts with `eyJ` (the base64 of `{"`, the canonical start of a
+ * JWT header). This catches bearer JWTs that someone put in the path by mistake, also if the path
+ * has no `name=` marker. The risk of a false positive is very small, because Atlassian opaque IDs
+ * are not base64-shaped and never start with `eyJ`.
  *
- * Matched as maximal dot-separated runs, then searched in {@link redactJwtShapes}:
- * the direct `/eyJ[A-Za-z0-9_-]+\.…/g` rescanned the rest of a run from every
- * `eyJ` in it, which is quadratic on a long run of `eyJ`.
+ * The regex matches the longest runs of segments that have dots between them. Then
+ * {@link redactJwtShapes} searches in each run. If you use `/eyJ[A-Za-z0-9_-]+\.…/g` directly, it
+ * scans the remaining part of a run again from each `eyJ` in the run. This is quadratic on a long
+ * run of `eyJ`.
  */
 const DOT_CHAIN_REGEX = /[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*/g;
 
 /**
- * B035: `user:pass@host` userinfo embedded in an absolute URL. The happy
- * path resolves via `new URL(...).pathname` which already drops userinfo;
- * this regex protects the fallback branch used when URL parsing throws on
- * malformed input, so a logged broken URL containing creds is still scrubbed.
+ * B035: The `user:pass@host` userinfo in an absolute URL. When the URL parses, the code resolves it
+ * with `new URL(...).pathname`, which drops the userinfo. This regex protects the fallback
+ * branch that the code uses if URL parsing throws on malformed input. Thus the code also redacts
+ * the credentials in a broken URL that it writes to a log.
  */
 const USERINFO_REGEX = /\/\/[^/@\s]+@/g;
 
@@ -243,10 +235,10 @@ function redactSensitiveMarkers(value: string): string {
 }
 
 /**
- * Replace each `eyJ<run>.<run>.<run>` with `***.jwt.***`, with the same output as
- * `value.replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, …)` in
- * linear time. A match starts at the first `eyJ` of a run that has a character
- * after it, takes that run and the next two whole, and the scan resumes after them.
+ * Replaces each `eyJ<run>.<run>.<run>` with `***.jwt.***`. The output is the same as the output of
+ * `value.replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, …)`, but the function runs
+ * in linear time. A match starts at the first `eyJ` of a run that has a character after it. The
+ * match takes that run and the next two runs in full, and the scan continues after them.
  */
 function redactJwtShapes(value: string): string {
   return value.replace(DOT_CHAIN_REGEX, (chain) => {
@@ -280,18 +272,21 @@ function redactSensitiveSegments(pathname: string): string {
 }
 
 /**
- * Produce a logging-safe rendering of `path`.
+ * Returns a version of `path` that is safe for a log.
  *
- * Strips query strings (which often carry filter values or cursors), replaces
- * the segment after a sensitive name (e.g. `token`, `password`, `jsessionid`)
- * with `***`, rewrites `name=…`-style markers anywhere in the path or matrix
- * params (`;jsessionid=…`), redacts JWT compact-serialization values
- * (`eyJ…`), and strips `user:pass@host` userinfo from the fallback branch.
+ * The function does these actions:
+ * - It removes the query string (a query string can have filter values or cursors).
+ * - It replaces the segment after a sensitive name (for example `token`, `password`,
+ *   `jsessionid`) with `***`.
+ * - It rewrites `name=…`-style markers anywhere in the path or in the matrix parameters
+ *   (`;jsessionid=…`).
+ * - It redacts JWT compact-serialization values (`eyJ…`).
+ * - It removes the `user:pass@host` userinfo from the fallback branch.
  *
- * Falls back to a best-effort pathname when the input does not parse as a URL
- * so logging never throws.
+ * If the input does not parse as a URL, the function uses a best-effort pathname. Thus the
+ * function never throws when you log a path.
  *
- * @see [[B035]] for the full marker list and rationale.
+ * @see [[B035]] for the full marker list and the explanation.
  */
 export function sanitizePathForLogging(path: string): string {
   try {
@@ -304,11 +299,11 @@ export function sanitizePathForLogging(path: string): string {
 }
 
 /**
- * Cut `value` at its query or fragment exactly as `value.replace(/[?#].*$/, '')`
- * did, in linear time: that regex backtracks quadratically on a long run of `?`
- * that ends in a line break. Because `.` stops at a line terminator and `$` only
- * matches at the end, the cut is the first `?` or `#` after the last line
- * terminator, and nothing is cut if none follows it.
+ * Cuts `value` at its query or fragment, with the same result as
+ * `value.replace(/[?#].*$/, '')`, but in linear time. That regex backtracks quadratically on a
+ * long run of `?` that ends in a line break. `.` stops at a line terminator and `$` matches only
+ * at the end. Thus the cut is at the first `?` or `#` after the last line terminator. If none
+ * follows the last line terminator, the function cuts nothing.
  */
 function stripQueryAndFragment(value: string): string {
   let cut = -1;
@@ -321,16 +316,18 @@ function stripQueryAndFragment(value: string): string {
 }
 
 /**
- * Header names (lower-cased) that callers MUST NOT supply via
- * `RequestOptions.headers`. The transport authenticates exclusively via
- * `config.auth`; any header in this list could either override that identity
- * or smuggle a different one (B029):
+ * The request header names (lowercase) that callers MUST NOT supply in `RequestOptions.headers`.
+ * The transport authenticates only with `config.auth`. Each header in this list can override that
+ * identity or can put a different identity in the request (B029):
  *
- * - `authorization` — primary credential channel; reserved for the auth provider.
- * - `proxy-authorization` — forwarded as-is by HTTP proxies, can authenticate to upstreams.
- * - `cookie` — browser-context Atlassian endpoints accept session cookies, allowing identity injection.
- * - `set-cookie` — nonsensical on the request side, but blocked defensively.
- * - `x-atlassian-websudo` — Atlassian admin sudo mode; reserved for explicit opt-in.
+ * - `authorization` — the primary header for the credential. It is reserved for the
+ *   authentication provider.
+ * - `proxy-authorization` — HTTP proxies forward it without a change, and it can authenticate to
+ *   upstream servers.
+ * - `cookie` — Atlassian endpoints for a browser context accept session cookies. Thus this header
+ *   can add an identity that the caller chose.
+ * - `set-cookie` — it has no meaning in a request, but the transport blocks it as a protection.
+ * - `x-atlassian-websudo` — the Atlassian admin sudo mode. It is reserved for an explicit opt-in.
  */
 const FORBIDDEN_CALLER_HEADERS: ReadonlySet<string> = new Set([
   'authorization',
@@ -341,36 +338,36 @@ const FORBIDDEN_CALLER_HEADERS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Merge caller-supplied headers with the auth provider's headers.
+ * Merges the request headers of the caller with the headers of the authentication provider.
  *
- * Caller-supplied auth-bearing headers ({@link FORBIDDEN_CALLER_HEADERS}, all
- * case-insensitive) are stripped so a misconfigured caller cannot override
- * or smuggle around the configured auth. Other custom headers (for example
- * `X-Atlassian-Token`) pass through. The auth provider's headers are applied
- * over the caller's so they always win.
+ * The function removes the caller headers that carry authentication
+ * ({@link FORBIDDEN_CALLER_HEADERS}, all case-insensitive). Thus a caller with a configuration that
+ * is not correct cannot override the configured authentication or add a different credential. The
+ * function keeps other custom headers (for example `X-Atlassian-Token`). The headers of the
+ * authentication provider replace the headers of the caller, so they always have priority.
  *
- * `authorizationOverride`, when set by an auth middleware in the chain (via
- * {@link RequestOptions.authorizationOverride}, already resolved by the
- * transport with {@link resolveAuthorizationOverride}), is applied AFTER the auth
- * provider's header so a refreshed/signed credential is what reaches the wire
- * (#243). It is a trusted in-chain channel distinct
- * from the stripped caller `Authorization` header, so B029's protection is
- * preserved while the library's middleware stays functional.
+ * If an authentication middleware in the chain sets `authorizationOverride` (with
+ * {@link RequestOptions.authorizationOverride}), the function applies the value AFTER the header of
+ * the authentication provider. Thus the transport sends the refreshed or signed credential (#243).
+ * Before the transport calls this function, it resolves the value with
+ * {@link resolveAuthorizationOverride}. The value comes from a middleware in the chain, so the
+ * transport trusts it. It is different from the caller `Authorization` header, which the function
+ * removes. Thus the protection of B029 stays, and the middleware of the SDK continues to operate.
  *
- * `Accept: application/json` is set as a default and may be overridden by a
- * caller-supplied `Accept` header (matched case-insensitively). `Content-Type:
- * application/json` (when `withJsonBody` is `true`) is applied after the merge
- * and cannot be overridden by callers. When `binaryContentType` is set (raw
- * `Blob` upload), it is applied as `Content-Type` instead. Because HTTP header
- * names are case-insensitive, caller variants that collide with these
- * library-controlled headers are dropped so `fetch` does not merge two
- * differently-cased keys into one comma-joined value.
+ * The function sets `Accept: application/json` as a default. A caller `Accept` header (matched
+ * case-insensitively) can replace it. The function applies `Content-Type:
+ * application/json` (when `withJsonBody` is `true`) after the merge, and a caller cannot replace
+ * it. If `binaryContentType` is set (raw `Blob` upload), the function applies it as
+ * `Content-Type`, and not the JSON type. HTTP header names are case-insensitive. Thus the function
+ * drops the caller variants that collide with these headers that the SDK controls. Then `fetch`
+ * does not merge two keys that have different uppercase or lowercase letters into one value that
+ * has commas.
  *
- * @param callerHeaders - Headers from the {@link RequestOptions.headers} field.
- * @param authHeaders - Headers returned by the configured `AuthProvider`.
- * @param withJsonBody - When `true`, sets `Content-Type: application/json`.
- *   Skip when sending FormData so the runtime sets the multipart boundary.
- * @param binaryContentType - When set, applied as the `Content-Type` for a
+ * @param callerHeaders - The headers from the {@link RequestOptions.headers} property.
+ * @param authHeaders - The headers that the configured `AuthProvider` returns.
+ * @param withJsonBody - If `true`, the function sets `Content-Type: application/json`.
+ *   If the request body is FormData, use false, so that the runtime sets the multipart boundary.
+ * @param binaryContentType - If set, the function applies it as the `Content-Type` for a
  *   raw binary (`Blob`) upload body.
  */
 export function buildHeaders(
@@ -419,12 +416,12 @@ export function buildHeaders(
 }
 
 /**
- * Outcome of {@link buildFetchBody}.
+ * The result of {@link buildFetchBody}.
  *
- * `body` is the value passed to `fetch`. `withJsonBody` signals whether the
- * caller should set `Content-Type: application/json` via {@link buildHeaders}.
- * `binaryContentType` is set when the body is a raw `Blob` so that
- * {@link buildHeaders} can forward the correct `Content-Type`.
+ * `body` is the value that the caller passes to `fetch`. `withJsonBody` shows if the caller is
+ * to set `Content-Type: application/json` with {@link buildHeaders}. The function sets
+ * `binaryContentType` if the body is a raw `Blob`, so that {@link buildHeaders} can apply the
+ * correct `Content-Type`.
  */
 export interface FetchBody {
   readonly body: FormData | Blob | string | undefined;
@@ -433,14 +430,13 @@ export interface FetchBody {
 }
 
 /**
- * Resolve `RequestOptions.body` / `formData` / `binaryBody` into a
- * `fetch`-ready body.
+ * Resolves `RequestOptions.body`, `formData`, and `binaryBody` into a body for `fetch`.
  *
- * `body`, `formData`, and `binaryBody` are mutually exclusive — passing more
- * than one throws {@link ValidationError}. FormData passes through unchanged
- * so the runtime sets the multipart boundary; objects are `JSON.stringify`'d;
- * `binaryBody` (`Blob`) is forwarded directly so the runtime sends the raw
- * bytes with the Blob's declared `Content-Type`.
+ * `body`, `formData`, and `binaryBody` are mutually exclusive. If a caller gives more than one of
+ * them, the function throws {@link ValidationError}. The function does not change FormData, so the
+ * runtime sets the multipart boundary. The function serializes objects with `JSON.stringify`. The
+ * function does not change `binaryBody` (`Blob`), so the runtime sends the raw bytes with the
+ * declared `Content-Type` of the Blob.
  */
 export function buildFetchBody(options: RequestOptions): FetchBody {
   const setCount =
