@@ -839,7 +839,7 @@ EXAMPLES:
   atlas jira webhooks delete --webhook-ids '[10000,10001]'
 `;
 
-/** Get help text for the given level. */
+/** Returns the help text for the specified level. */
 export function getHelpText(api?: string): string {
   switch (api) {
     case 'confluence':

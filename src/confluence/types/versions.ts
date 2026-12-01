@@ -2,8 +2,8 @@ import type { VersionSortOrder } from './common.js';
 export type { DetailedVersion } from './comments.js';
 
 /**
- * A versioned entity referenced within a page or blog post version item.
- * Mirrors the OpenAPI `VersionedEntity` schema.
+ * A versioned entity that a Confluence page version item or a blog post version item references.
+ * The type has the same shape as the OpenAPI `VersionedEntity` schema.
  */
 export interface VersionedEntity {
   readonly title?: string;
@@ -15,10 +15,10 @@ export interface VersionedEntity {
 }
 
 /**
- * A single page version item, as returned in the `results` array of
- * `GET /pages/{id}/versions`. Mirrors the OpenAPI `PageVersion` schema —
- * extends the base `Version` fields with a `page` sub-object carrying the
- * page's title, id, and optional body at the requested format.
+ * One Confluence page version item. It is an item in the `results` array that
+ * `GET /pages/{id}/versions` returns. The type has the same shape as the OpenAPI `PageVersion`
+ * schema. It adds a `page` sub-object to the properties of the base `Version`. The sub-object has
+ * the title and the ID of the Confluence page, and the optional body in the requested format.
  */
 export interface PageVersion {
   readonly number: number;
@@ -26,14 +26,15 @@ export interface PageVersion {
   readonly minorEdit?: boolean;
   readonly authorId?: string;
   readonly createdAt?: string;
-  /** The page entity at this version. */
+  /** The entity of the Confluence page in this version. */
   readonly page?: VersionedEntity;
 }
 
 /**
- * A single blog post version item, as returned in the `results` array of
- * `GET /blogposts/{id}/versions`. Mirrors the OpenAPI `BlogPostVersion` schema —
- * extends the base `Version` fields with a `blogpost` sub-object.
+ * One blog post version item. It is an item in the `results` array that
+ * `GET /blogposts/{id}/versions` returns. The type has the same shape as the OpenAPI
+ * `BlogPostVersion` schema. It adds a `blogpost` sub-object to the properties of the base
+ * `Version`.
  */
 export interface BlogPostVersionItem {
   readonly number: number;
@@ -41,25 +42,30 @@ export interface BlogPostVersionItem {
   readonly minorEdit?: boolean;
   readonly authorId?: string;
   readonly createdAt?: string;
-  /** The blog post entity at this version. */
+  /** The entity of the blog post in this version. */
   readonly blogpost?: VersionedEntity;
 }
 
 /**
- * Kept for backwards compatibility — alias of {@link PageVersion}.
- * @deprecated Use {@link PageVersion} for `listForPage` / `listAllForPage`
- * responses and {@link DetailedVersion} for `getForPage` / `getForBlogPost`.
+ * An alias of {@link PageVersion}. The package keeps it for backwards compatibility.
+ * @deprecated Use {@link PageVersion} for the responses of `listForPage` and `listAllForPage`.
+ * Use {@link DetailedVersion} for the responses of `getForPage` and `getForBlogPost`.
  */
 export type ContentVersion = PageVersion;
 
-/** Parameters for listing page versions (`GET /pages/{id}/versions`). */
+/**
+ * The parameters for the requests that get the versions of a Confluence page
+ * (`GET /pages/{id}/versions`).
+ */
 export interface ListVersionsParams {
   /**
-   * Body format to include in the `page.body` field of each version item.
-   * Maps to `PrimaryBodyRepresentation` (`storage` or `atlas_doc_format`).
+   * The format of the body that the server includes in the `page.body` property of each version
+   * item.
+   * The type has the same values as `PrimaryBodyRepresentation` (`storage` or
+   * `atlas_doc_format`).
    */
   readonly 'body-format'?: 'storage' | 'atlas_doc_format';
-  /** Sort order for versions; defaults to ascending by modified date. */
+  /** The sort order of the versions. The default is ascending order by modified date. */
   readonly sort?: VersionSortOrder;
   readonly limit?: number;
   readonly cursor?: string;

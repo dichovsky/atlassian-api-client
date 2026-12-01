@@ -4,8 +4,8 @@ import { encodePathSegment } from '../../core/path.js';
 /**
  * A Jira issue security level.
  *
- * NOTE: BACKLOG listed filename as `securitylevel.ts`; renamed to
- * `security-level.ts` per the kebab-case filename rule in project-jira-pattern.md.
+ * The BACKLOG gave `securitylevel.ts` as the file name. The file has the name
+ * `security-level.ts` because of the kebab-case file name rule in project-jira-pattern.md.
  */
 export interface SecurityLevel {
   readonly id?: string;
@@ -17,9 +17,9 @@ export interface SecurityLevel {
 }
 
 /**
- * Jira Security Level resource — GET /rest/api/3/securitylevel/{id}.
+ * The Jira Security Level resource for GET /rest/api/3/securitylevel/{id}.
  *
- * Returns the details of an issue security level.
+ * It returns the details of an issue security level.
  */
 export class SecurityLevelResource {
   constructor(
@@ -28,7 +28,7 @@ export class SecurityLevelResource {
   ) {}
 
   /**
-   * Get an issue security level by ID.
+   * Gets the issue security level that has the specified ID.
    * GET /rest/api/3/securitylevel/{id}
    */
   async get(id: string): Promise<SecurityLevel> {

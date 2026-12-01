@@ -1,19 +1,19 @@
-/** Account status of a Confluence user. */
+/** The account status of a Confluence user. */
 export type ConfluenceAccountStatus = 'active' | 'inactive' | 'closed' | 'unknown';
 
-/** Account type of a Confluence user. */
+/** The account type of a Confluence user. */
 export type ConfluenceAccountType = 'atlassian' | 'app' | 'customer' | 'unknown';
 
 /**
- * Profile picture icon for a Confluence user. May be returned as `null` when
- * the user's privacy settings hide it.
+ * The profile picture icon of a Confluence user. The server can return `null` if the privacy
+ * settings of the user hide the icon.
  */
 export interface ConfluenceUserIcon {
   readonly path: string;
   readonly isDefault: boolean;
 }
 
-/** Confluence User as returned by the v2 user-lookup endpoints. */
+/** A Confluence user. The v2 user-lookup endpoints return it. */
 export interface ConfluenceUser {
   readonly accountId?: string;
   readonly accountType?: ConfluenceAccountType;
@@ -28,20 +28,19 @@ export interface ConfluenceUser {
 }
 
 /**
- * Request body for `POST /users-bulk`.
+ * The request body of `POST /users-bulk`.
  *
- * The Confluence REST API enforces 1-250 items on `accountIds`. The resource
- * additionally rejects an empty array client-side so callers fail fast.
+ * The Confluence REST API requires 1-250 items in `accountIds`. The resource method also rejects
+ * an empty array before it sends a request, so the caller gets the error quickly.
  */
 export interface BulkUsersRequest {
   readonly accountIds: readonly string[];
 }
 
 /**
- * Response shape for `POST /users-bulk`. The endpoint returns the
- * `MultiEntityResult<User>` wrapper; `results` may be empty when none of the
- * provided IDs resolve. Although the wrapper carries `_links`, the endpoint
- * is single-shot — `next` is omitted.
+ * The response of `POST /users-bulk`. The endpoint returns the `MultiEntityResult<User>` wrapper.
+ * `results` can be empty if the server finds no user for the IDs in the request. The wrapper has
+ * `_links`. But the endpoint is single-shot, so the response has no `next`.
  */
 export interface BulkUsersResponse {
   readonly results?: readonly ConfluenceUser[];
@@ -52,26 +51,26 @@ export interface BulkUsersResponse {
 }
 
 /**
- * Request body for `POST /user/access/check-access-by-email` and
+ * The request body of `POST /user/access/check-access-by-email` and
  * `POST /user/access/invite-by-email`.
  *
- * The OpenAPI spec marks `emails` as required and enforces 1-100 entries
- * server-side. The resource additionally rejects an empty array client-side
- * so callers fail fast without burning an HTTP round trip.
+ * The OpenAPI spec marks `emails` as required. The server requires 1-100 entries. The resource
+ * method also rejects an empty array before it sends a request. The caller gets the error
+ * quickly, and the SDK does not send an HTTP request.
  */
 export interface CheckAccessOrInviteByEmailRequest {
   readonly emails: readonly string[];
 }
 
 /**
- * Response shape for `POST /user/access/check-access-by-email`.
+ * The response of `POST /user/access/check-access-by-email`.
  *
- * Both arrays are documented as optional by the OpenAPI spec — Confluence
- * may omit a key entirely when the corresponding bucket is empty.
+ * The OpenAPI spec documents the two arrays as optional. Confluence can return no key for an
+ * array that is empty.
  */
 export interface CheckAccessByEmailResponse {
-  /** Emails from the input that do not have access to the site. */
+  /** The email addresses in the request that do not have access to the site. */
   readonly emailsWithoutAccess?: readonly string[];
-  /** Emails from the input that were syntactically invalid. */
+  /** The email addresses in the request that have a syntax error. */
   readonly invalidEmails?: readonly string[];
 }

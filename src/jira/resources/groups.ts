@@ -4,59 +4,59 @@ import { paginateOffset, validatePageSize } from '../../core/pagination.js';
 import { appendRepeatedParams } from '../../core/query.js';
 import type { GroupLabel } from './group-user-picker.js';
 
-/** A group match returned by the group picker. */
+/** A group match that the group picker returns. */
 export interface GroupMatch {
   readonly groupId?: string;
   readonly name?: string;
   readonly html?: string;
-  /** Avatar URL for the group/team if present. */
+  /** The avatar URL of the group or team, if the response has it. */
   readonly avatarUrl?: string;
-  /** Labels associated with the group. */
+  /** The labels of the group. */
   readonly labels?: GroupLabel[];
-  /** Describes who/how the team is managed. */
+  /** Describes who manages the team and how they manage it. */
   readonly managedBy?: 'EXTERNAL' | 'ADMINS' | 'TEAM_MEMBERS' | 'OPEN';
   /** Describes the type of group. */
   readonly usageType?: 'USERBASE_GROUP' | 'TEAM_COLLABORATION' | 'ADMIN_OVERSIGHT';
 }
 
-/** Response envelope for GET /rest/api/3/groups/picker. */
+/** The response envelope of GET /rest/api/3/groups/picker. */
 export interface GroupPickerResponse {
   readonly header?: string;
   readonly total?: number;
   readonly groups?: GroupMatch[];
 }
 
-/** Query parameters for the group picker. */
+/** The query parameters of the group picker. */
 export interface GroupPickerParams {
-  /** Query string to filter groups by name. */
+  /** The query string to filter the groups by name. */
   readonly query?: string;
   /**
-   * Group **names** to exclude from results (ampersand-separated on the wire:
-   * `exclude=group1&exclude=group2`).
+   * The **names** of the groups to exclude from the results. The SDK sends one query parameter for
+   * each name: `exclude=group1&exclude=group2`.
    */
   readonly exclude?: string[];
   /**
-   * Group **IDs** to exclude from results (ampersand-separated on the wire:
-   * `excludeId=id1&excludeId=id2`). Preferred over `exclude` for stable exclusion.
+   * The **IDs** of the groups to exclude from the results. The SDK sends one query parameter for
+   * each ID: `excludeId=id1&excludeId=id2`. This parameter is better than `exclude` for stable
+   * exclusion.
    */
   readonly excludeId?: string[];
-  /** Whether the search for groups should be case insensitive. */
+  /** If true, the search for groups is case insensitive. */
   readonly caseInsensitive?: boolean;
-  /** Maximum number of groups to return (default 20). */
+  /** The maximum number of groups to return. The default is 20. */
   readonly maxResults?: number;
   /**
-   * @deprecated Atlassian removed this parameter ("no longer available"); the
-   * server ignores it, so results are not filtered. Use {@link excludeId}.
+   * @deprecated Atlassian removed this parameter ("no longer available"). The server ignores it,
+   * so the results are not filtered. Use {@link excludeId}.
    */
   readonly userName?: string;
 }
 
 /**
- * A Jira user as returned in group member listings.
+ * A Jira user, as Jira returns it in a list of group members.
  *
- * The `/group/member` endpoint returns paginated user records. `accountId`
- * is the stable identifier; `accountType` disambiguates atlassian / app /
- * customer accounts.
+ * The `/group/member` endpoint returns user records in pages. `accountId` is the stable
+ * identifier. `accountType` identifies the type of the account: atlassian, app, or customer.
  */
 export interface GroupMember {
   readonly self?: string;
@@ -73,25 +73,24 @@ export interface GroupMember {
   readonly active?: boolean;
   readonly timeZone?: string;
   /**
-   * @deprecated No longer available — see Atlassian deprecation notice.
+   * @deprecated This property is no longer available. See the deprecation notice of Atlassian.
    */
   readonly key?: string;
   /**
-   * @deprecated No longer available — see Atlassian deprecation notice.
+   * @deprecated This property is no longer available. See the deprecation notice of Atlassian.
    */
   readonly name?: string;
 }
 
 /**
- * A Jira group with optional inlined member list when `expand=users` is
- * requested. The expanded `users` block contains the first N members plus a
- * paginated envelope; full enumeration should go through `listMembers` /
- * `listAllMembers`.
+ * A Jira group. If the request has `expand=users`, the group has an inlined list of members. The
+ * expanded `users` block contains the first N members and an envelope that has the pagination
+ * data. You should get the full list of members from `listMembers` / `listAllMembers`.
  *
- * Note: the inlined `users` envelope uses kebab-case keys
- * (`max-results`, `start-index`, `end-index`) verbatim from Atlassian's
- * response — preserved as-is rather than remapped so callers can pass the
- * raw payload through without surprises.
+ * Note: the inlined `users` envelope has the kebab-case keys (`max-results`, `start-index`,
+ * `end-index`). The keys are the same as in the response of Atlassian. The SDK keeps them as they
+ * are and does not rename them. Callers can then use the raw data in other code and get no
+ * unexpected results.
  */
 export interface Group {
   readonly name: string;
@@ -107,106 +106,128 @@ export interface Group {
   readonly expand?: string;
 }
 
-/** A bulk-listing entry returned by GET /rest/api/3/group/bulk. */
+/** An entry of the bulk list that GET /rest/api/3/group/bulk returns. */
 export interface BulkGroupDetails {
   readonly groupId: string | null;
   readonly name: string;
 }
 
-/** Query parameters for DELETE /rest/api/3/group. */
+/** The query parameters of DELETE /rest/api/3/group. */
 export interface DeleteGroupParams {
-  /** Name of the group to delete (deprecated by Atlassian — prefer `groupId`). */
+  /**
+   * The name of the group to delete. Atlassian deprecated this parameter and recommends `groupId`.
+   */
   readonly groupname?: string;
-  /** Stable group identifier (preferred over `groupname`). */
+  /** The stable identifier of the group. Atlassian recommends this parameter, not `groupname`. */
   readonly groupId?: string;
-  /** Group name whose membership replaces the deleted group's restrictions. */
+  /**
+   * The name of a group. The membership of this group replaces the restrictions of the deleted
+   * group.
+   */
   readonly swapGroup?: string;
-  /** Group ID whose membership replaces the deleted group's restrictions. */
+  /**
+   * The ID of a group. The membership of this group replaces the restrictions of the deleted
+   * group.
+   */
   readonly swapGroupId?: string;
 }
 
-/** Query parameters for GET /rest/api/3/group. */
+/** The query parameters of GET /rest/api/3/group. */
 export interface GetGroupParams {
-  /** Name of the group (deprecated by Atlassian — prefer `groupId`). */
+  /** The name of the group. Atlassian deprecated this parameter and recommends `groupId`. */
   readonly groupname?: string;
-  /** Stable group identifier (preferred over `groupname`). */
+  /** The stable identifier of the group. Atlassian recommends this parameter, not `groupname`. */
   readonly groupId?: string;
-  /** Comma-separated expand keys; `users` inlines the first member page. */
+  /**
+   * The expand keys, separated by commas. The key `users` adds the first page of members to the
+   * response.
+   */
   readonly expand?: string;
 }
 
-/** Request body for POST /rest/api/3/group. */
+/** The request body of POST /rest/api/3/group. */
 export interface CreateGroupData {
-  /** Name of the group to create. */
+  /** The name of the group to create. */
   readonly name: string;
 }
 
 /**
- * Group access type per Atlassian Jira Cloud REST v3 spec
+ * The group access type in the Atlassian Jira Cloud REST v3 spec
  * (`GET /rest/api/3/group/bulk`).
  *
- * Closed set documented by Atlassian: `'site-admin' | 'admin' | 'user'`.
+ * Atlassian documents this closed set of values: `'site-admin' | 'admin' | 'user'`.
  */
 export type GroupAccessType = 'site-admin' | 'admin' | 'user';
 
-/** Query parameters for GET /rest/api/3/group/bulk. */
+/** The query parameters of GET /rest/api/3/group/bulk. */
 export interface ListBulkGroupsParams {
-  /** Pagination offset (default 0). */
+  /** The pagination offset. The default is 0. */
   readonly startAt?: number;
-  /** Page size (default 50, max 50 per Atlassian). */
+  /** The page size. The default is 50. Atlassian gives 50 as the maximum. */
   readonly maxResults?: number;
-  /** Group IDs to filter the result set (CSV-joined into a single query value). */
+  /**
+   * The IDs of the groups to filter the results. The SDK sends one query parameter for each ID.
+   */
   readonly groupId?: string[];
-  /** Group names to filter the result set (CSV-joined into a single query value). */
+  /**
+   * The names of the groups to filter the results. The SDK sends one query parameter for each
+   * name.
+   */
   readonly groupName?: string[];
-  /** Restrict to groups providing a given access type. */
+  /** The access type. The response has only the groups that have this access type. */
   readonly accessType?: GroupAccessType;
-  /** Application key used in combination with `accessType`. */
+  /** The application key, to use together with `accessType`. */
   readonly applicationKey?: string;
 }
 
-/** Query parameters for GET /rest/api/3/group/member. */
+/** The query parameters of GET /rest/api/3/group/member. */
 export interface ListGroupMembersParams {
-  /** Group name (deprecated by Atlassian — prefer `groupId`). */
+  /** The group name. Atlassian deprecated this parameter and recommends `groupId`. */
   readonly groupname?: string;
-  /** Stable group identifier (preferred over `groupname`). */
+  /** The stable identifier of the group. Atlassian recommends this parameter, not `groupname`. */
   readonly groupId?: string;
-  /** Include inactive (deactivated) users in the result. */
+  /** If true, the result includes inactive (deactivated) users. */
   readonly includeInactiveUsers?: boolean;
-  /** Pagination offset (default 0). */
+  /** The pagination offset. The default is 0. */
   readonly startAt?: number;
-  /** Page size (default 50). */
+  /** The page size. The default is 50. */
   readonly maxResults?: number;
 }
 
-/** Query parameters for DELETE /rest/api/3/group/user. */
+/** The query parameters of DELETE /rest/api/3/group/user. */
 export interface RemoveGroupUserParams {
-  /** Account ID of the user to remove (required). */
+  /** The account ID of the user to remove. This parameter is necessary. */
   readonly accountId: string;
-  /** Group name (deprecated by Atlassian — prefer `groupId`). */
+  /** The group name. Atlassian deprecated this parameter and recommends `groupId`. */
   readonly groupname?: string;
-  /** Stable group identifier (preferred over `groupname`). */
+  /** The stable identifier of the group. Atlassian recommends this parameter, not `groupname`. */
   readonly groupId?: string;
 }
 
-/** Parameters for POST /rest/api/3/group/user. */
+/** The parameters of POST /rest/api/3/group/user. */
 export interface AddGroupUserParams {
-  /** Account ID of the user to add (sent in request body). */
+  /** The account ID of the user to add. The SDK sends it in the request body. */
   readonly accountId: string;
-  /** Group name (deprecated by Atlassian — prefer `groupId`; sent as query). */
+  /**
+   * The group name. Atlassian deprecated this parameter and recommends `groupId`. The SDK sends it
+   * as a query parameter.
+   */
   readonly groupname?: string;
-  /** Stable group identifier (preferred over `groupname`; sent as query). */
+  /**
+   * The stable identifier of the group. Atlassian recommends this parameter, not `groupname`. The
+   * SDK sends it as a query parameter.
+   */
   readonly groupId?: string;
 }
 
 /**
- * Jira Groups resource — group picker (legacy) plus CRUD-style group
- * management endpoints under `/rest/api/3/group{,/bulk,/member,/user}`.
+ * The resource for Jira groups. Its methods include the group picker (legacy) and the CRUD-style
+ * group management endpoints at `/rest/api/3/group{,/bulk,/member,/user}`.
  *
- * Identity flags (`groupname` / `groupId`) are individually optional on the
- * client because Atlassian accepts either form, but at least one MUST be
- * supplied for the singular-group endpoints. The server enforces this — the
- * client does not pre-validate so spec changes don't require a code release.
+ * Each of the identity parameters (`groupname` / `groupId`) is optional in the client, because
+ * Atlassian accepts one or the other. But the caller MUST give one or more of them for the
+ * endpoints of one group. The server makes sure of this. The client does not validate it before the
+ * request, so a change in the spec does not make a code release necessary.
  */
 export class GroupsResource {
   constructor(
@@ -215,7 +236,7 @@ export class GroupsResource {
   ) {}
 
   /**
-   * Find groups by name prefix for autocomplete.
+   * Finds groups by name prefix, for autocomplete.
    * GET /rest/api/3/groups/picker
    */
   async picker(params?: GroupPickerParams): Promise<GroupPickerResponse> {
@@ -239,12 +260,12 @@ export class GroupsResource {
   }
 
   /**
-   * B923: Fetch a single group, with optional `expand=users` for an inline
-   * first-page member list.
+   * B923: Gets one group. The optional `expand=users` parameter adds an inline list of the first
+   * page of members.
    * GET /rest/api/3/group
    *
-   * @deprecated Atlassian deprecated this operation; use {@link listMembers}
-   *   (`GET /rest/api/3/group/member`) to list a group's users.
+   * @deprecated Atlassian deprecated this operation. Use {@link listMembers}
+   *   (`GET /rest/api/3/group/member`) to list the users of a group.
    */
   async get(params?: GetGroupParams): Promise<Group> {
     const query: Record<string, string | number | boolean | undefined> = {};
@@ -261,7 +282,7 @@ export class GroupsResource {
   }
 
   /**
-   * B469: Create a new group with the given name.
+   * B469: Creates a new group that has the specified name.
    * POST /rest/api/3/group
    */
   async create(data: CreateGroupData): Promise<Group> {
@@ -274,9 +295,9 @@ export class GroupsResource {
   }
 
   /**
-   * B468: Delete a group. The caller passes `groupname` and/or `groupId`;
-   * optional `swapGroup` / `swapGroupId` reassigns the deleted group's
-   * restrictions to the swap target.
+   * B468: Deletes a group. The caller gives `groupname` or `groupId`. The optional
+   * `swapGroup` / `swapGroupId` parameter assigns the restrictions of the deleted group to the
+   * swap target.
    * DELETE /rest/api/3/group
    */
   async delete(params?: DeleteGroupParams): Promise<void> {
@@ -294,10 +315,10 @@ export class GroupsResource {
   }
 
   /**
-   * B470: List groups (bulk variant) with offset pagination.
+   * B470: Gets one page of groups (bulk variant) with offset pagination.
    * GET /rest/api/3/group/bulk
    *
-   * Returns the raw page envelope. For full iteration use {@link listAllBulk}.
+   * Returns the raw page envelope. To get each group from all the pages, use {@link listAllBulk}.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -315,9 +336,10 @@ export class GroupsResource {
   }
 
   /**
-   * B470: Iterate every group returned by `/group/bulk`. Delegates to
-   * {@link paginateOffset} so advancement uses delivered row count (never
-   * the server-echoed `maxResults`) and `maxPages` safety guards apply.
+   * B470: Gets each group from all the pages of `/group/bulk`. The method calls
+   * {@link paginateOffset}. The offset of the next page increases by the number of rows that the
+   * server returned. It never increases by the `maxResults` value that the server sends back. The
+   * `maxPages` safety guards apply.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -338,7 +360,7 @@ export class GroupsResource {
   }
 
   /**
-   * B471: List members of a group with offset pagination.
+   * B471: Gets one page of members of a group, with offset pagination.
    * GET /rest/api/3/group/member
    */
   async listMembers(
@@ -355,7 +377,7 @@ export class GroupsResource {
   }
 
   /**
-   * B471: Iterate every member returned by `/group/member`. Delegates to
+   * B471: Gets each member from all the pages of `/group/member`. The method calls
    * {@link paginateOffset}.
    */
   async *listAllMembers(
@@ -375,7 +397,7 @@ export class GroupsResource {
   }
 
   /**
-   * B472: Remove a user from a group.
+   * B472: Removes a user from a group.
    * DELETE /rest/api/3/group/user
    */
   async removeUser(params: RemoveGroupUserParams): Promise<void> {
@@ -393,8 +415,8 @@ export class GroupsResource {
   }
 
   /**
-   * B473: Add a user to a group. `accountId` is sent in the request body;
-   * `groupname` / `groupId` are query parameters (per Atlassian spec).
+   * B473: Adds a user to a group. The SDK sends `accountId` in the request body.
+   * `groupname` / `groupId` are query parameters (in the Atlassian spec).
    * POST /rest/api/3/group/user
    */
   async addUser(params: AddGroupUserParams): Promise<Group> {
@@ -427,7 +449,10 @@ function buildBulkQuery(
   return query;
 }
 
-/** Append the repeated `groupId` and `groupName` (`type: array`) params to the bulk path. */
+/**
+ * Appends one query parameter for each value of `groupId` and `groupName` (`type: array`) to the
+ * bulk path.
+ */
 function buildBulkPath(basePath: string, params: ListBulkGroupsParams | undefined): string {
   let path = appendRepeatedParams(basePath, 'groupId', params?.groupId);
   path = appendRepeatedParams(path, 'groupName', params?.groupName);

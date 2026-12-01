@@ -543,8 +543,8 @@ try {
   await client.issues.get('PROJ-1');
 } catch (error) {
   if (error instanceof CircuitBreakerOpenError) {
-    // msUntilHalfOpen is 0 while a half-open trial is in flight.
-    const wait = error.msUntilHalfOpen > 0 ? `~${error.msUntilHalfOpen}ms` : 'the trial settles';
+    // msUntilHalfOpen is 0 while a half-open trial is in progress.
+    const wait = error.msUntilHalfOpen > 0 ? `~${error.msUntilHalfOpen}ms` : 'the trial completes';
     console.warn(`Circuit breaker rejected the request; retry after ${wait}`);
   }
 }

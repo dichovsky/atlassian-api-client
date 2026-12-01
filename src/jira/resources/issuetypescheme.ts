@@ -13,109 +13,115 @@ export interface IssueTypeScheme {
   readonly isDefault?: boolean;
 }
 
-/** Valid values for the `orderBy` query parameter on GET /rest/api/3/issuetypescheme. */
+/** The values that the `orderBy` query parameter of GET /rest/api/3/issuetypescheme accepts. */
 export type IssueTypeSchemeOrderBy = 'name' | '-name' | '+name' | 'id' | '-id' | '+id';
 
-/** Query parameters for GET /rest/api/3/issuetypescheme. */
+/** The query parameters of GET /rest/api/3/issuetypescheme. */
 export interface ListIssueTypeSchemesParams {
-  /** Pagination offset (default 0). */
+  /** The pagination offset. The default is 0. */
   readonly startAt?: number;
-  /** Page size (default 50). */
+  /** The maximum number of results in one page. The default is 50. */
   readonly maxResults?: number;
-  /** Filter by scheme IDs. */
+  /** The filter for the scheme IDs. */
   readonly id?: string[];
-  /** Order results by field. */
+  /** The field to sort the results by. */
   readonly orderBy?: IssueTypeSchemeOrderBy;
-  /** Expand additional scheme fields. */
+  /** The expand value. It makes the server return more scheme fields. */
   readonly expand?: string;
-  /** Filter by name substring. */
+  /** The filter for a substring of the scheme name. */
   readonly queryString?: string;
 }
 
-/** Request body for POST /rest/api/3/issuetypescheme. */
+/** The request body of POST /rest/api/3/issuetypescheme. */
 export interface CreateIssueTypeSchemeData {
   readonly name: string;
   readonly description?: string;
   readonly defaultIssueTypeId?: string;
-  /** At least one standard issue type ID is required (spec: required). */
+  /**
+   * The issue type IDs. One or more of the IDs must be the ID of a standard issue type. The spec
+   * makes this property necessary.
+   */
   readonly issueTypeIds: string[];
 }
 
-/** Request body for PUT /rest/api/3/issuetypescheme/{issueTypeSchemeId}. */
+/** The request body of PUT /rest/api/3/issuetypescheme/{issueTypeSchemeId}. */
 export interface UpdateIssueTypeSchemeData {
   readonly name?: string;
   readonly description?: string;
   readonly defaultIssueTypeId?: string;
 }
 
-/** Request body for PUT /rest/api/3/issuetypescheme/{issueTypeSchemeId}/issuetype. */
+/** The request body of PUT /rest/api/3/issuetypescheme/{issueTypeSchemeId}/issuetype. */
 export interface AddIssueTypesToSchemeData {
   readonly issueTypeIds: string[];
 }
 
-/** Position sentinel values for moving issue types within a scheme. */
+/** The special position values to move issue types in a scheme. */
 export type IssueTypeMovePosition = 'First' | 'Last';
 
-/** Request body for PUT /rest/api/3/issuetypescheme/{issueTypeSchemeId}/issuetype/move. */
+/** The request body of PUT /rest/api/3/issuetypescheme/{issueTypeSchemeId}/issuetype/move. */
 export interface MoveIssueTypesData {
   readonly issueTypeIds: string[];
   readonly after?: string;
   readonly position?: IssueTypeMovePosition;
 }
 
-/** A mapping entry returned by GET /rest/api/3/issuetypescheme/mapping. */
+/** One mapping entry that GET /rest/api/3/issuetypescheme/mapping returns. */
 export interface IssueTypeSchemeMapping {
   readonly issueTypeSchemeId: string;
   readonly issueTypeId: string;
 }
 
-/** Query parameters for GET /rest/api/3/issuetypescheme/mapping. */
+/** The query parameters of GET /rest/api/3/issuetypescheme/mapping. */
 export interface ListIssueTypeSchemeMappingsParams {
-  /** Pagination offset (default 0). */
+  /** The pagination offset. The default is 0. */
   readonly startAt?: number;
-  /** Page size (default 50). */
+  /** The maximum number of results in one page. The default is 50. */
   readonly maxResults?: number;
-  /** Filter by issue type scheme IDs. */
+  /** The filter for the issue type scheme IDs. */
   readonly issueTypeSchemeId?: string[];
 }
 
-/** A project-scheme mapping entry returned by GET /rest/api/3/issuetypescheme/project. */
+/** One project-scheme mapping entry that GET /rest/api/3/issuetypescheme/project returns. */
 export interface IssueTypeSchemeProjectAssociation {
   readonly issueTypeScheme: IssueTypeScheme;
   readonly projectIds: string[];
 }
 
-/** Query parameters for GET /rest/api/3/issuetypescheme/project. */
+/** The query parameters of GET /rest/api/3/issuetypescheme/project. */
 export interface ListIssueTypeSchemeProjectAssociationParams {
-  /** Pagination offset (default 0). */
+  /** The pagination offset. The default is 0. */
   readonly startAt?: number;
-  /** Page size (default 50). */
+  /** The maximum number of results in one page. The default is 50. */
   readonly maxResults?: number;
-  /** Filter by project IDs (required by the API). */
+  /** The filter for the project IDs. The API makes this parameter necessary. */
   readonly projectId: string[];
 }
 
-/** Request body for PUT /rest/api/3/issuetypescheme/project. */
+/** The request body of PUT /rest/api/3/issuetypescheme/project. */
 export interface AssignIssueTypeSchemeToProjectData {
   readonly issueTypeSchemeId: string;
   readonly projectId: string;
 }
 
 /**
- * Response envelope for POST /rest/api/3/issuetypescheme.
+ * The response of POST /rest/api/3/issuetypescheme.
  *
- * Spec: `IssueTypeSchemeID` — the field is `issueTypeSchemeId`, not `id`.
+ * Spec: `IssueTypeSchemeID`. The property is `issueTypeSchemeId`, not `id`.
  */
 export interface CreatedIssueTypeScheme {
   readonly issueTypeSchemeId: string;
 }
 
 /**
- * Jira Issue Type Schemes resource — B566-B575.
+ * The resource for Jira issue type schemes (B566-B575).
  *
- * Covers the full `/rest/api/3/issuetypescheme` surface: paginated listing,
- * CRUD, mapping queries, project assignments, and issue-type membership
- * management.
+ * It has the resource methods for all the endpoints of `/rest/api/3/issuetypescheme`:
+ * - lists with pagination
+ * - create, update, and delete requests
+ * - mapping queries
+ * - assignments of schemes to projects
+ * - the management of the issue types in a scheme
  */
 export class IssueTypeSchemeResource {
   constructor(
@@ -124,7 +130,7 @@ export class IssueTypeSchemeResource {
   ) {}
 
   /**
-   * B566: List issue type schemes with offset pagination.
+   * B566: Gets one page of issue type schemes with offset pagination.
    * GET /rest/api/3/issuetypescheme
    */
   async list(
@@ -141,7 +147,7 @@ export class IssueTypeSchemeResource {
   }
 
   /**
-   * B566: Iterate every issue type scheme. Delegates to {@link paginateOffset}.
+   * B566: Gets each issue type scheme from all the pages. This method uses {@link paginateOffset}.
    */
   async *listAll(
     params?: Omit<ListIssueTypeSchemesParams, 'startAt'>,
@@ -157,7 +163,7 @@ export class IssueTypeSchemeResource {
   }
 
   /**
-   * B567: Create a new issue type scheme.
+   * B567: Creates a new issue type scheme.
    * POST /rest/api/3/issuetypescheme
    */
   async create(data: CreateIssueTypeSchemeData): Promise<CreatedIssueTypeScheme> {
@@ -173,7 +179,7 @@ export class IssueTypeSchemeResource {
   }
 
   /**
-   * B568: Delete an issue type scheme.
+   * B568: Deletes an issue type scheme.
    * DELETE /rest/api/3/issuetypescheme/{issueTypeSchemeId}
    */
   async delete(issueTypeSchemeId: string): Promise<void> {
@@ -184,7 +190,7 @@ export class IssueTypeSchemeResource {
   }
 
   /**
-   * B569: Update an issue type scheme. Returns void (204 No Content).
+   * B569: Updates an issue type scheme. This method returns void (204 No Content).
    * PUT /rest/api/3/issuetypescheme/{issueTypeSchemeId}
    */
   async update(issueTypeSchemeId: string, data: UpdateIssueTypeSchemeData): Promise<void> {
@@ -200,7 +206,7 @@ export class IssueTypeSchemeResource {
   }
 
   /**
-   * B570: Add issue types to an issue type scheme.
+   * B570: Adds issue types to an issue type scheme.
    * PUT /rest/api/3/issuetypescheme/{issueTypeSchemeId}/issuetype
    */
   async addIssueTypes(issueTypeSchemeId: string, data: AddIssueTypesToSchemeData): Promise<void> {
@@ -212,7 +218,7 @@ export class IssueTypeSchemeResource {
   }
 
   /**
-   * B571: Remove an issue type from an issue type scheme.
+   * B571: Removes an issue type from an issue type scheme.
    * DELETE /rest/api/3/issuetypescheme/{issueTypeSchemeId}/issuetype/{issueTypeId}
    */
   async removeIssueType(issueTypeSchemeId: string, issueTypeId: string): Promise<void> {
@@ -223,7 +229,7 @@ export class IssueTypeSchemeResource {
   }
 
   /**
-   * B572: Move issue types within an issue type scheme.
+   * B572: Moves issue types in an issue type scheme.
    * PUT /rest/api/3/issuetypescheme/{issueTypeSchemeId}/issuetype/move
    */
   async moveIssueTypes(issueTypeSchemeId: string, data: MoveIssueTypesData): Promise<void> {
@@ -238,7 +244,7 @@ export class IssueTypeSchemeResource {
   }
 
   /**
-   * B573: List issue type scheme mappings (scheme → issue type).
+   * B573: Gets one page of issue type scheme mappings (scheme → issue type).
    * GET /rest/api/3/issuetypescheme/mapping
    */
   async listMapping(
@@ -259,7 +265,7 @@ export class IssueTypeSchemeResource {
   }
 
   /**
-   * B573: Iterate every mapping entry. Delegates to {@link paginateOffset}.
+   * B573: Gets each mapping entry from all the pages. This method uses {@link paginateOffset}.
    */
   async *listMappingAll(
     params?: Omit<ListIssueTypeSchemeMappingsParams, 'startAt'>,
@@ -279,10 +285,10 @@ export class IssueTypeSchemeResource {
   }
 
   /**
-   * B574: List issue type schemes with their associated projects.
+   * B574: Gets one page of issue type schemes with their projects.
    * GET /rest/api/3/issuetypescheme/project
    *
-   * `projectId` is required by the Jira API.
+   * The Jira API makes `projectId` necessary.
    */
   async listProject(
     params: ListIssueTypeSchemeProjectAssociationParams,
@@ -304,9 +310,10 @@ export class IssueTypeSchemeResource {
   }
 
   /**
-   * B574: Iterate every project-scheme mapping. Delegates to {@link paginateOffset}.
+   * B574: Gets each project-scheme mapping from all the pages. This method uses
+   * {@link paginateOffset}.
    *
-   * `projectId` is required by the Jira API.
+   * The Jira API makes `projectId` necessary.
    */
   async *listProjectAll(
     params: Omit<ListIssueTypeSchemeProjectAssociationParams, 'startAt'>,
@@ -326,7 +333,7 @@ export class IssueTypeSchemeResource {
   }
 
   /**
-   * B575: Assign an issue type scheme to a project.
+   * B575: Assigns an issue type scheme to a project.
    * PUT /rest/api/3/issuetypescheme/project
    */
   async assignToProject(data: AssignIssueTypeSchemeToProjectData): Promise<void> {

@@ -1,8 +1,8 @@
 /**
- * Built-in v2 Confluence content types. Comment content is split into
- * `inline-comment` and `footer-comment` (distinct from v1, which represented
- * both as the single `comment` type). Custom content types are server-defined
- * strings that fall outside this union — see {@link ConvertContentIdsToTypesResponse}.
+ * The built-in v2 Confluence content types. Comment content has two types: `inline-comment` and
+ * `footer-comment`. v1 used one `comment` type for these two types of comment. Custom content
+ * types are strings that the server gives. These strings are not in this union. See
+ * {@link ConvertContentIdsToTypesResponse}.
  */
 export type ConfluenceContentType =
   | 'page'
@@ -12,22 +12,22 @@ export type ConfluenceContentType =
   | 'inline-comment';
 
 /**
- * Request body for `POST /content/convert-ids-to-types`.
+ * The request body for `POST /content/convert-ids-to-types`.
  *
- * `contentIds` accepts strings or numbers per the OpenAPI spec; the server
- * caps the array at 100 entries (validated server-side — this SDK does not
- * pre-flight the cap to avoid two sources of truth).
+ * The OpenAPI spec lets the entries of `contentIds` be strings or numbers. The array can have a
+ * maximum of 100 entries. The server validates this limit. The SDK does not check the limit before
+ * it sends the request. This gives the limit only one source, the server.
  */
 export interface ConvertContentIdsToTypesData {
   readonly contentIds: readonly (string | number)[];
 }
 
 /**
- * Response shape for `POST /content/convert-ids-to-types`.
+ * The shape of the response for `POST /content/convert-ids-to-types`.
  *
- * `results` maps each requested content id (as a string key) to either a
- * known {@link ConfluenceContentType} or a custom content type identifier
- * (server-defined string).
+ * The `results` property has one entry for each content ID in the request. The key is the content
+ * ID as a string. The value is a known {@link ConfluenceContentType} or a custom content type
+ * identifier (a string from the server).
  */
 export interface ConvertContentIdsToTypesResponse {
   readonly results?: Readonly<Record<string, ConfluenceContentType | string>>;

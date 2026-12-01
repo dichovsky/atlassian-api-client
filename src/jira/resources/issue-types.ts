@@ -8,7 +8,7 @@ export class IssueTypesResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** List all issue types. */
+  /** Gets all the issue types. */
   async list(): Promise<IssueType[]> {
     const response = await this.transport.request<IssueType[]>({
       method: 'GET',
@@ -17,7 +17,7 @@ export class IssueTypesResource {
     return response.data;
   }
 
-  /** Get an issue type by ID. */
+  /** Gets the issue type that has the specified ID. */
   async get(id: string): Promise<IssueType> {
     const response = await this.transport.request<IssueType>({
       method: 'GET',

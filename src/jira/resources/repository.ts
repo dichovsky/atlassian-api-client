@@ -3,7 +3,7 @@ import { encodePathSegment } from '../../core/path.js';
 import { ValidationError } from '../../core/errors.js';
 
 /**
- * A commit entity within a repository.
+ * A commit entity in a repository.
  */
 export interface RepositoryCommit {
   readonly id?: string;
@@ -18,7 +18,7 @@ export interface RepositoryCommit {
 }
 
 /**
- * A branch entity within a repository.
+ * A branch entity in a repository.
  */
 export interface RepositoryBranch {
   readonly id?: string;
@@ -30,7 +30,7 @@ export interface RepositoryBranch {
 }
 
 /**
- * A pull request entity within a repository.
+ * A pull request entity in a repository.
  */
 export interface RepositoryPullRequest {
   readonly id?: string;
@@ -46,7 +46,7 @@ export interface RepositoryPullRequest {
 }
 
 /**
- * A repository entity returned by GET /rest/devinfo/0.10/repository/{repositoryId}.
+ * A repository entity that GET /rest/devinfo/0.10/repository/{repositoryId} returns.
  */
 export interface Repository {
   readonly id?: string;
@@ -63,24 +63,25 @@ export interface Repository {
 }
 
 /**
- * Optional query parameters for delete operations that support sequential update
- * ordering.
+ * Optional query parameters for delete requests that use an update sequence.
  */
 export interface DeleteRepositoryParams {
   /**
-   * Optional update sequence ID used to validate sequential updates.
-   * Only deletes with an `_updateSequenceId` >= this value will be processed.
+   * The optional update sequence ID that validates updates in sequence.
+   * The server deletes only the data that has an update sequence ID that is equal to or less
+   * than the `_updateSequenceId` value.
    */
   readonly updateSequenceId?: number;
 }
 
 /**
- * Jira DevInfo Repository resource — GET and DELETE /rest/devinfo/0.10/repository/{repositoryId},
- * and DELETE /rest/devinfo/0.10/repository/{repositoryId}/{entityType}/{entityId}.
+ * The Jira DevInfo Repository resource. It sends GET and DELETE requests to
+ * /rest/devinfo/0.10/repository/{repositoryId}, and DELETE requests to
+ * /rest/devinfo/0.10/repository/{repositoryId}/{entityType}/{entityId}.
  *
- * @devnotes URL base: `/rest/devinfo/0.10` (not `/rest/api/3`).
+ * @devnotes The URL path starts with `/rest/devinfo/0.10`, not `/rest/api/3`.
  *   This is the Jira Development Information (DevInfo) API.
- *   Used to retrieve and delete repository dev-info entities.
+ *   The resource gets and deletes repository dev-info entities.
  */
 export class RepositoryResource {
   constructor(
@@ -89,8 +90,9 @@ export class RepositoryResource {
   ) {}
 
   /**
-   * Build the optional `_updateSequenceId` query, validating it is a non-negative integer.
-   * Guards the public API boundary against `NaN`, floats, and negative values.
+   * Makes the optional `_updateSequenceId` query. It validates that the value is an integer
+   * that is 0 or more. It throws an error if the caller gives `NaN`, a float, or a negative
+   * number.
    */
   private buildUpdateSequenceIdQuery(params?: DeleteRepositoryParams): Record<string, string> {
     const query: Record<string, string> = {};
@@ -105,7 +107,7 @@ export class RepositoryResource {
   }
 
   /**
-   * Get a repository by ID, including its commits, branches, and pull requests.
+   * Gets the repository that has the specified ID, with its commits, branches, and pull requests.
    * GET /rest/devinfo/0.10/repository/{repositoryId}
    */
   async get(repositoryId: string): Promise<Repository> {
@@ -118,7 +120,7 @@ export class RepositoryResource {
   }
 
   /**
-   * Delete a repository and all its associated dev-info entities by repository ID.
+   * Deletes the repository that has the specified ID and all the related dev-info entities.
    * DELETE /rest/devinfo/0.10/repository/{repositoryId}
    *
    * @param repositoryId - The ID of the repository to delete.
@@ -135,7 +137,7 @@ export class RepositoryResource {
   }
 
   /**
-   * Delete a specific dev-info entity (commit, branch, pull request) from a repository.
+   * Deletes one dev-info entity (commit, branch, or pull request) from a repository.
    * DELETE /rest/devinfo/0.10/repository/{repositoryId}/{entityType}/{entityId}
    *
    * @param repositoryId - The ID of the repository.

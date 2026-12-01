@@ -19,18 +19,17 @@ import type {
 } from '../types/comments.js';
 
 /**
- * Resource for the tenant-wide Confluence v2 footer-comments surface
+ * The resource methods for the Confluence v2 footer comments in the tenant
  * (`/wiki/api/v2/footer-comments` and its `{id}/…` sub-collections).
  *
- * The page- and blog-post-scoped footer comment endpoints (create / list
- * by container) live on {@link CommentsResource} for backwards
- * compatibility with v1 callers; this resource covers the tenant-level
- * read endpoints plus the per-comment children, likes, operations, and
- * versions navigation.
+ * The footer comment endpoints for a page or a blog post (create, and list by container) are in
+ * {@link CommentsResource}. They stay there for compatibility with v1 callers. This resource has
+ * the read endpoints for the tenant. It also has the endpoints for the children, likes,
+ * operations, and versions of each comment.
  *
- * Pagination is cursor-based for every list endpoint. `paginateCursor`
- * powers the `*All` async generators, threading the `_links.next` cursor
- * back into the query on each page.
+ * Each list endpoint uses cursor pagination. The `*All` async generators use `paginateCursor`. For
+ * each page, the helper reads the cursor from `_links.next` and puts it in the query of the next
+ * request.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-footer-comment/
  */
@@ -42,7 +41,7 @@ export class FooterCommentsResource {
 
   // ── tenant-wide list ──────────────────────────────────────────────────────
 
-  /** List footer comments across the tenant (single page). */
+  /** Gets one page of the footer comments in the tenant. */
   async list(
     params?: ListFooterCommentsTenantParams,
   ): Promise<CursorPaginatedResponse<FooterComment>> {
@@ -61,7 +60,7 @@ export class FooterCommentsResource {
     return response.data;
   }
 
-  /** Iterate every tenant-wide footer comment across all pages. */
+  /** Gets each footer comment in the tenant from all the pages. */
   async *listAll(
     params?: Omit<ListFooterCommentsTenantParams, 'cursor'>,
   ): AsyncGenerator<FooterComment> {
@@ -75,7 +74,10 @@ export class FooterCommentsResource {
 
   // ── single comment lookup ─────────────────────────────────────────────────
 
-  /** Fetch a single footer comment by ID with optional inlined sub-resources. */
+  /**
+   * Gets the footer comment that has the specified ID. The response can include optional
+   * sub-resources.
+   */
   async get(commentId: string, params?: GetFooterCommentParams): Promise<FooterComment> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params?.['body-format'] !== undefined) query['body-format'] = params['body-format'];
@@ -106,7 +108,7 @@ export class FooterCommentsResource {
 
   // ── child replies ─────────────────────────────────────────────────────────
 
-  /** List child (reply) comments for a footer comment (single page). */
+  /** Gets one page of the child comments (replies) of a footer comment. */
   async listChildren(
     commentId: string,
     params?: ListFooterCommentChildrenParams,
@@ -126,7 +128,7 @@ export class FooterCommentsResource {
     return response.data;
   }
 
-  /** Iterate every child reply across all pages. */
+  /** Gets each child reply from all the pages. */
   async *listChildrenAll(
     commentId: string,
     params?: Omit<ListFooterCommentChildrenParams, 'cursor'>,
@@ -146,10 +148,10 @@ export class FooterCommentsResource {
   // ── likes ─────────────────────────────────────────────────────────────────
 
   /**
-   * Get the like count for a footer comment.
+   * Gets the like count for a footer comment.
    *
-   * Returns the bare `{ count }` envelope — this endpoint is not paginated
-   * and does not accept query parameters.
+   * Returns the bare `{ count }` envelope. This endpoint is not paginated, and it does not accept
+   * query parameters.
    */
   async getLikeCount(commentId: string): Promise<FooterCommentLikeCount> {
     const response = await this.transport.request<FooterCommentLikeCount>({
@@ -160,9 +162,9 @@ export class FooterCommentsResource {
   }
 
   /**
-   * List the users who liked a footer comment (single page).
+   * Gets one page of the users who liked a footer comment.
    *
-   * The spec allows `limit=0` for this endpoint (minimum=0), matching
+   * The spec allows `limit=0` for this endpoint (minimum=0). This is the same as
    * `InlineCommentsResource.listLikeUsers`.
    */
   async listLikeUsers(
@@ -185,10 +187,10 @@ export class FooterCommentsResource {
   }
 
   /**
-   * Iterate every like author across all pages.
+   * Gets each like author from all the pages.
    *
-   * Unlike {@link listLikeUsers}, `limit` must be at least 1: zero-size
-   * pages return no users, so they cannot drive an iteration.
+   * Unlike {@link listLikeUsers}, `limit` must be 1 or more. If the limit is 0, a page has no
+   * users, so the generator cannot use that value for the iteration.
    */
   async *listLikeUsersAll(
     commentId: string,
@@ -206,7 +208,7 @@ export class FooterCommentsResource {
 
   // ── operations ────────────────────────────────────────────────────────────
 
-  /** Get the set of operations the calling user may perform on the footer comment. */
+  /** Gets the operations that the user who sends the request can do on the footer comment. */
   async getOperations(commentId: string): Promise<FooterCommentOperationsResponse> {
     const response = await this.transport.request<FooterCommentOperationsResponse>({
       method: 'GET',
@@ -217,7 +219,7 @@ export class FooterCommentsResource {
 
   // ── versions ──────────────────────────────────────────────────────────────
 
-  /** List versions of a footer comment (single page). */
+  /** Gets one page of the versions of a footer comment. */
   async listVersions(
     commentId: string,
     params?: ListFooterCommentVersionsParams,
@@ -239,7 +241,7 @@ export class FooterCommentsResource {
     return response.data;
   }
 
-  /** Iterate every footer-comment version across all pages. */
+  /** Gets each version of a footer comment from all the pages. */
   async *listVersionsAll(
     commentId: string,
     params?: Omit<ListFooterCommentVersionsParams, 'cursor'>,
@@ -256,7 +258,7 @@ export class FooterCommentsResource {
     );
   }
 
-  /** Get detailed information about a specific footer-comment version. */
+  /** Gets the details of the specified version of a footer comment. */
   async getVersion(commentId: string, versionNumber: number): Promise<FooterCommentVersionDetail> {
     if (!Number.isInteger(versionNumber) || versionNumber <= 0) {
       throw new ValidationError(`versionNumber must be a positive integer, got: ${versionNumber}`);

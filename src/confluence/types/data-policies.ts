@@ -1,34 +1,33 @@
 /**
- * Workspace-level data-policy metadata, returned by
- * `GET /data-policies/metadata`. The OpenAPI spec exposes a single
- * optional flag indicating whether any content in the workspace is
- * blocked from the requesting client app.
+ * The workspace-level data-policy metadata that `GET /data-policies/metadata` returns. The OpenAPI
+ * spec has only one optional flag. The flag shows if the workspace has content that is blocked from
+ * the client app that sends the request.
  */
 export interface DataPolicyMetadata {
-  /** Whether the workspace contains any content blocked for the caller. */
+  /** If true, the workspace has content that is blocked for the caller. */
   readonly anyContentBlocked?: boolean;
 }
 
-/** Per-space data-policy block returned inside {@link DataPolicySpace}. */
+/** The data-policy object for each space. The server returns it in {@link DataPolicySpace}. */
 export interface DataPolicySpaceFlags {
-  /** Whether the space contains any content blocked for the caller. */
+  /** If true, the space has content that is blocked for the caller. */
   readonly anyContentBlocked?: boolean;
 }
 
 /**
- * A single body representation (`plain` or `view`) returned within the
- * space description object. Mirrors the OpenAPI `BodyType` schema.
+ * One body representation (`plain` or `view`) that the server returns in the space description
+ * object. The interface has the same shape as the OpenAPI `BodyType` schema.
  */
 export interface DataPolicyBodyType {
-  /** Type of content representation used for the value field. */
+  /** The type of content representation that the value field uses. */
   readonly representation?: string;
-  /** Body of the content in the format named by `representation`. */
+  /** The body of the content in the format that `representation` names. */
   readonly value?: string;
 }
 
 /**
- * Description of a space as returned inside {@link DataPolicySpace}. Contains
- * optional `plain` and `view` body representations. Mirrors the OpenAPI
+ * The description of a space. The server returns it in {@link DataPolicySpace}. It contains the
+ * optional `plain` and `view` body representations. The interface has the same shape as the OpenAPI
  * `SpaceDescription` schema.
  */
 export interface DataPolicySpaceDescription {
@@ -37,32 +36,31 @@ export interface DataPolicySpaceDescription {
 }
 
 /**
- * Icon of a space as returned inside {@link DataPolicySpace}. Mirrors the
- * OpenAPI `SpaceIcon` schema.
+ * The icon of a space. The server returns it in {@link DataPolicySpace}. The interface has the same
+ * shape as the OpenAPI `SpaceIcon` schema.
  */
 export interface DataPolicySpaceIcon {
-  /** Path (relative to base URL) at which the space icon can be retrieved. */
+  /** The path (relative to the base URL) where a client can get the space icon. */
   readonly path?: string;
   /**
-   * Path (relative to base URL) to retrieve a download link for the icon.
-   * 3LO apps should prefer this over `path`.
+   * The path (relative to the base URL) where a client can get a download link for the icon. 3LO
+   * apps should use this property and not `path`.
    */
   readonly apiDownloadLink?: string;
 }
 
 /**
- * Links object for a space returned inside {@link DataPolicySpace}. Mirrors the
- * OpenAPI `SpaceLinks` schema.
+ * The links object for a space. The server returns it in {@link DataPolicySpace}. The interface has
+ * the same shape as the OpenAPI `SpaceLinks` schema.
  */
 export interface DataPolicySpaceLinks {
-  /** Web UI link of the space. */
+  /** The web UI link of the space. */
   readonly webui?: string;
 }
 
 /**
- * A space entry returned by `GET /data-policies/spaces`. All fields are
- * declared optional in the OpenAPI spec; callers should treat missing
- * properties as "not surfaced for this caller".
+ * A space entry that `GET /data-policies/spaces` returns. The OpenAPI spec makes all fields
+ * optional. Callers should read missing properties as "not surfaced for this caller".
  */
 export interface DataPolicySpace {
   readonly id?: string;
@@ -75,27 +73,28 @@ export interface DataPolicySpace {
 }
 
 /**
- * Sort order tokens accepted by `/data-policies/spaces`. Mirrors the
- * `SpaceSortOrder` enum in the OpenAPI spec — `-` prefix flips direction.
+ * The sort order values that `/data-policies/spaces` accepts. The type has the same values as the
+ * `SpaceSortOrder` enum in the OpenAPI spec. The `-` prefix reverses the direction.
  */
 export type DataPolicySpaceSortOrder = 'id' | '-id' | 'key' | '-key' | 'name' | '-name';
 
 /**
- * Query parameters for `GET /data-policies/spaces`.
- * The default ID type is numeric. Use `string | number` for filters that include exact decimal strings.
+ * The query parameters for `GET /data-policies/spaces`.
+ * The default ID type is numeric. Use `string | number` for filters that contain decimal strings
+ * that keep all the digits.
  */
 export interface ListDataPolicySpacesParams<Id extends string | number = number> {
   /**
-   * Filter to specific space IDs (up to 250). Pass IDs outside the
-   * safe-integer range as decimal int64 strings.
+   * A filter for space IDs. The maximum is 250 IDs. Give IDs outside the safe-integer range as
+   * decimal int64 strings.
    */
   readonly ids?: readonly Id[];
-  /** Filter to specific space keys. Server caps at 250 entries. */
+  /** A filter for space keys. The server sets a maximum of 250 entries. */
   readonly keys?: readonly string[];
-  /** Sort field; prefix with `-` to reverse direction. */
+  /** The sort field. To reverse the direction, put `-` before the field. */
   readonly sort?: DataPolicySpaceSortOrder;
-  /** Opaque cursor obtained from a previous page's `_links.next`. */
+  /** An opaque cursor from `_links.next` of a previous page. */
   readonly cursor?: string;
-  /** Maximum number of spaces to return (1-250, server default 25). */
+  /** The maximum number of spaces to return, from 1 to 250. The server default is 25. */
   readonly limit?: number;
 }

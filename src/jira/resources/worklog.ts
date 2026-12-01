@@ -2,8 +2,8 @@ import type { Transport } from '../../core/types.js';
 import { ValidationError } from '../../core/errors.js';
 
 /**
- * A single changed worklog entry in a {@link ChangedWorklogs} page.
- * Fields: `worklogId` (int64), `updatedTime` (int64 epoch ms), `properties`.
+ * One changed worklog entry in a {@link ChangedWorklogs} page. The entry has these properties:
+ * `worklogId` (int64), `updatedTime` (int64 epoch ms), and `properties`.
  */
 export interface ChangedWorklog {
   readonly worklogId?: number;
@@ -12,12 +12,14 @@ export interface ChangedWorklog {
 }
 
 /**
- * Response for GET /worklog/deleted and GET /worklog/updated.
+ * The response of GET /worklog/deleted and GET /worklog/updated.
  *
- * Uses a custom `since`/`until`/`lastPage`/`nextPage` cursor — NOT compatible
- * with `paginateOffset` or `paginateCursor`. To iterate all pages, check
- * `lastPage`; if `false`, call again with `since = until` from this response.
- * The `nextPage` field contains the full URL for the next page as a convenience.
+ * These endpoints use a custom cursor that has the properties `since`, `until`, `lastPage`, and
+ * `nextPage`. This cursor does NOT work with `paginateOffset` or with `paginateCursor`.
+ *
+ * To get all the pages, examine `lastPage`. If it is `false`, call the method again with
+ * `since = until` from this response. The `nextPage` property also contains the full URL of the
+ * next page, for the caller to use.
  */
 export interface ChangedWorklogs {
   readonly values?: ChangedWorklog[];
@@ -29,8 +31,8 @@ export interface ChangedWorklogs {
 }
 
 /**
- * Avatar URL set for a Jira user. Spec: `AvatarUrlsBean`.
- * Keys use numeric-size prefixes.
+ * The set of avatar URLs for a Jira user (spec component `AvatarUrlsBean`). The keys start with
+ * numeric dimensions.
  */
 export interface WorklogAvatarUrls {
   readonly '16x16'?: string;
@@ -40,8 +42,8 @@ export interface WorklogAvatarUrls {
 }
 
 /**
- * Full user details on a worklog. Spec: `UserDetails`.
- * Superset of the previous sparse inline type.
+ * The full user details of a worklog (spec component `UserDetails`). This type includes all the
+ * properties of the previous inline type. That type had a small number of properties.
  */
 export interface WorklogUserDetails {
   readonly accountId?: string;
@@ -50,16 +52,22 @@ export interface WorklogUserDetails {
   readonly avatarUrls?: WorklogAvatarUrls;
   readonly displayName?: string;
   readonly emailAddress?: string;
-  /** @deprecated — removed from Jira v3 user model; kept for legacy compatibility. */
+  /**
+   * @deprecated Atlassian removed this property from the Jira v3 user model. The type keeps it so
+   * that the code that uses it does not get type errors.
+   */
   readonly key?: string;
-  /** @deprecated — removed from Jira v3 user model; kept for legacy compatibility. */
+  /**
+   * @deprecated Atlassian removed this property from the Jira v3 user model. The type keeps it so
+   * that the code that uses it does not get type errors.
+   */
   readonly name?: string;
   readonly self?: string;
   readonly timeZone?: string;
 }
 
 /**
- * Visibility restriction on a worklog. Spec: `Visibility`.
+ * A restriction on the visibility of a worklog (spec component `Visibility`).
  */
 export interface WorklogVisibility {
   readonly type?: 'group' | 'role';
@@ -68,8 +76,8 @@ export interface WorklogVisibility {
 }
 
 /**
- * A full Jira worklog record as returned by POST /worklog/list.
- * Spec: `Worklog` — `additionalProperties: true` so extra fields may be present.
+ * A full Jira worklog record that POST /worklog/list returns. The spec component `Worklog` has
+ * `additionalProperties: true`, so the record can have more properties.
  */
 export interface Worklog {
   readonly id?: string;
@@ -83,18 +91,18 @@ export interface Worklog {
   readonly timeSpent?: string;
   readonly timeSpentSeconds?: number;
   readonly self?: string;
-  /** Visibility restriction on the worklog. Spec: `Visibility`. */
+  /** A restriction on the visibility of the worklog (spec component `Visibility`). */
   readonly visibility?: WorklogVisibility;
-  /** Entity properties attached to the worklog. Spec: `EntityProperty[]`. */
+  /** The entity properties of the worklog (spec type `EntityProperty[]`). */
   readonly properties?: { readonly key?: string; readonly value?: unknown }[];
   [key: string]: unknown;
 }
 
 /**
- * Jira global worklog resource — cross-issue surface under
- * `/rest/api/3/worklog` (B890-B892).
+ * The Jira global worklog resource. Its resource methods work across issues. The URL paths start
+ * with `/rest/api/3/worklog` (B890-B892).
  *
- * DISTINCT from the per-issue worklog methods on `IssuesResource`
+ * This resource is DIFFERENT from the worklog methods for one issue on `IssuesResource`
  * (`/rest/api/3/issue/{id}/worklog`).
  */
 export class WorklogResource {
@@ -104,13 +112,13 @@ export class WorklogResource {
   ) {}
 
   /**
-   * B890: Get IDs of deleted worklogs.
+   * B890: Gets the IDs of the deleted worklogs.
    * GET /rest/api/3/worklog/deleted
    *
-   * Returns a single page of `ChangedWorklogs`. The `since` parameter is an
-   * epoch timestamp in milliseconds; omit to fetch from the beginning.
+   * Returns one page of `ChangedWorklogs`. The `since` parameter is an epoch timestamp in
+   * milliseconds. To get the first page, do not give this parameter.
    *
-   * To iterate all pages: check `lastPage`; if `false`, call again with
+   * To get all the pages, examine `lastPage`. If it is `false`, call the method again with
    * `since = result.until`.
    */
   async getDeleted(since?: number): Promise<ChangedWorklogs> {
@@ -126,14 +134,15 @@ export class WorklogResource {
   }
 
   /**
-   * B891: Get worklogs by IDs.
+   * B891: Gets the worklogs that have the specified IDs.
    * POST /rest/api/3/worklog/list
    *
-   * Returns a bare `Worklog[]` (NOT wrapped, NOT paginated).
-   * Spec constraints: `ids` must have 1–1000 entries.
+   * Returns a bare `Worklog[]`. The array is NOT wrapped in an object and is NOT paginated.
+   * The spec limits `ids` to 1–1000 entries.
    *
-   * @param ids   Array of worklog IDs (int64). Must be non-empty and ≤ 1000.
-   * @param expand Optional comma-separated list of fields to expand.
+   * @param ids   The array of worklog IDs (int64). It must not be empty and must not have more than
+   *   1000 IDs.
+   * @param expand The optional comma-separated list of fields to expand.
    */
   async getList(ids: number[], expand?: string): Promise<Worklog[]> {
     if (ids.length === 0) {
@@ -156,17 +165,18 @@ export class WorklogResource {
   }
 
   /**
-   * B892: Get IDs of updated worklogs.
+   * B892: Gets the IDs of the updated worklogs.
    * GET /rest/api/3/worklog/updated
    *
-   * Returns a single page of `ChangedWorklogs`. The `since` parameter is an
-   * epoch timestamp in milliseconds; omit to fetch from the beginning.
+   * Returns one page of `ChangedWorklogs`. The `since` parameter is an epoch timestamp in
+   * milliseconds. To get the first page, do not give this parameter.
    *
-   * To iterate all pages: check `lastPage`; if `false`, call again with
+   * To get all the pages, examine `lastPage`. If it is `false`, call the method again with
    * `since = result.until`.
    *
-   * @param params.since  Epoch ms timestamp; only worklogs updated after this are returned.
-   * @param params.expand Optional comma-separated list of fields to expand.
+   * @param params.since  The epoch timestamp in milliseconds. The server returns only the worklogs
+   *   that were updated after this time.
+   * @param params.expand The optional comma-separated list of fields to expand.
    */
   async getUpdated(params?: { since?: number; expand?: string }): Promise<ChangedWorklogs> {
     const query: Record<string, string> = {};

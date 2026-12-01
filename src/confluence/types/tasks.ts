@@ -1,13 +1,13 @@
 import type { ContentBody } from './common.js';
 
 /**
- * The body-format values accepted by the Confluence v2 task endpoints.
- * Maps to `PrimaryBodyRepresentation` in the OpenAPI spec — only `storage`
- * and `atlas_doc_format` are allowed (not `view` or `raw`).
+ * The body-format values that the Confluence v2 task endpoints accept. The type has the same
+ * values as `PrimaryBodyRepresentation` in the OpenAPI spec. That enum allows only `storage` and
+ * `atlas_doc_format`, not `view` or `raw`.
  */
 export type TaskBodyFormat = 'storage' | 'atlas_doc_format';
 
-/** Confluence Task. */
+/** A Confluence task. */
 export interface ConfluenceTask {
   readonly id: string;
   readonly localId?: string;
@@ -26,66 +26,93 @@ export interface ConfluenceTask {
 }
 
 /**
- * Parameters for listing Confluence tasks.
- * The default ID type is numeric. Use `string | number` for filters that include exact decimal strings.
+ * The parameters for the requests that get Confluence tasks.
+ * The default ID type is numeric. Use `string | number` for filters that include decimal strings
+ * that keep all the digits.
  */
 export interface ListTasksParams<Id extends string | number = number> {
   readonly 'body-format'?: TaskBodyFormat;
   readonly includeBlankTasks?: boolean;
   readonly status?: 'incomplete' | 'complete';
   /**
-   * Filter to specific task IDs. Multiple IDs can be specified (up to 250).
-   * Pass IDs outside the safe-integer range as decimal int64 strings.
+   * A filter for task IDs. You can give up to 250 IDs. Give IDs outside the safe-integer range as
+   * decimal int64 strings.
    */
   readonly taskId?: readonly Id[];
   /**
-   * Filter to specific space IDs. Multiple IDs can be specified (up to 250).
-   * Pass IDs outside the safe-integer range as decimal int64 strings.
+   * A filter for space IDs. You can give up to 250 IDs. Give IDs outside the safe-integer range as
+   * decimal int64 strings.
    */
   readonly spaceId?: readonly Id[];
   /**
-   * Filter to specific page IDs. Multiple IDs can be specified (up to 250).
-   * Pass IDs outside the safe-integer range as decimal int64 strings.
+   * A filter for page IDs. You can give up to 250 IDs. Give IDs outside the safe-integer range as
+   * decimal int64 strings.
    */
   readonly pageId?: readonly Id[];
   /**
-   * Filter to specific blog post IDs. Multiple IDs can be specified (up to 250).
-   * Pass IDs outside the safe-integer range as decimal int64 strings.
+   * A filter for blog post IDs. You can give up to 250 IDs. Give IDs outside the safe-integer
+   * range as decimal int64 strings.
    */
   readonly blogPostId?: readonly Id[];
-  /** Filter by creator account IDs. Multiple IDs can be specified (up to 250). */
+  /**
+   * A filter for the account IDs of the users who created the tasks. You can give up to 250 IDs.
+   */
   readonly createdBy?: readonly string[];
-  /** Filter by assignee account IDs. Multiple IDs can be specified (up to 250). */
+  /**
+   * A filter for the account IDs of the users that the tasks are assigned to. You can give up to
+   * 250 IDs.
+   */
   readonly assignedTo?: readonly string[];
-  /** Filter by completer account IDs. Multiple IDs can be specified (up to 250). */
+  /**
+   * A filter for the account IDs of the users who completed the tasks. You can give up to 250
+   * IDs.
+   */
   readonly completedBy?: readonly string[];
-  /** Start of creation date-time range (inclusive), epoch milliseconds. */
+  /**
+   * The start of the date-time range of when the tasks were created, in epoch milliseconds. The
+   * range includes the start.
+   */
   readonly createdAtFrom?: number;
-  /** End of creation date-time range (inclusive), epoch milliseconds. */
+  /**
+   * The end of the date-time range of when the tasks were created, in epoch milliseconds. The
+   * range includes the end.
+   */
   readonly createdAtTo?: number;
-  /** Start of due date-time range (inclusive), epoch milliseconds. */
+  /**
+   * The start of the date-time range of when the tasks are due, in epoch milliseconds. The range
+   * includes the start.
+   */
   readonly dueAtFrom?: number;
-  /** End of due date-time range (inclusive), epoch milliseconds. */
+  /**
+   * The end of the date-time range of when the tasks are due, in epoch milliseconds. The range
+   * includes the end.
+   */
   readonly dueAtTo?: number;
-  /** Start of completion date-time range (inclusive), epoch milliseconds. */
+  /**
+   * The start of the date-time range of when the tasks were completed, in epoch milliseconds. The
+   * range includes the start.
+   */
   readonly completedAtFrom?: number;
-  /** End of completion date-time range (inclusive), epoch milliseconds. */
+  /**
+   * The end of the date-time range of when the tasks were completed, in epoch milliseconds. The
+   * range includes the end.
+   */
   readonly completedAtTo?: number;
   readonly cursor?: string;
   readonly limit?: number;
 }
 
-/** Parameters for retrieving a single Confluence task. */
+/** The parameters of the request that gets one Confluence task. */
 export interface GetTaskParams {
   readonly 'body-format'?: TaskBodyFormat;
 }
 
-/** Query parameters for updating a Confluence task (`PUT /tasks/{id}`). */
+/** The query parameters of the request that updates a Confluence task (`PUT /tasks/{id}`). */
 export interface UpdateTaskParams {
   readonly 'body-format'?: TaskBodyFormat;
 }
 
-/** Request body for updating a Confluence task. */
+/** The request body of the request that updates a Confluence task. */
 export interface UpdateTaskData {
   readonly status: 'incomplete' | 'complete';
 }

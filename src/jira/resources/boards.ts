@@ -7,78 +7,84 @@ import { appendRepeatedParams } from '../../core/query.js';
 import type { Sprint } from './sprints.js';
 import type { ListSoftwareIssuesParams, SoftwareIssueResults } from './software-issues.js';
 
-/** An agile board in Jira Software. The spec returns `type` as a plain string. */
+/** An agile board in Jira Software. The spec returns `type` as a string, and not as an enum. */
 export interface Board {
   readonly id: number;
   readonly self: string;
   readonly name: string;
-  /** Board type as returned by the API. Typical values: 'scrum', 'kanban', 'simple'. */
+  /**
+   * The type of the board, as the API returns it. The values are usually 'scrum', 'kanban', or
+   * 'simple'.
+   */
   readonly type: string;
   readonly location?: {
     readonly projectId?: number;
     readonly projectKey?: string;
     readonly projectName?: string;
     readonly displayName?: string;
-    /** URI of the project avatar. */
+    /** The URI of the project avatar. */
     readonly avatarURI?: string;
-    /** Name of the location (project or user). */
+    /** The name of the location (project or user). */
     readonly name?: string;
-    /** Project type key (e.g. 'software'). */
+    /** The project type key, for example 'software'. */
     readonly projectTypeKey?: string;
-    /** Account ID when location type is 'user'. */
+    /** The account ID if the location type is 'user'. */
     readonly userAccountId?: string;
-    /** User ID when location type is 'user'. */
+    /** The user ID if the location type is 'user'. */
     readonly userId?: number;
   };
-  /** Users and groups who own the board. Read-only. */
+  /** The users and groups that own the board. Read-only. */
   readonly admins?: {
     readonly users?: readonly Record<string, unknown>[];
     readonly groups?: readonly Record<string, unknown>[];
   };
-  /** Whether the board can be edited. Read-only. */
+  /** If true, the board can be edited. Read-only. */
   readonly canEdit?: boolean;
-  /** Whether the board is selected as a favorite. Read-only. */
+  /** If true, the board is selected as a favorite. Read-only. */
   readonly favourite?: boolean;
-  /** Whether the board is private. Read-only. */
+  /** If true, the board is private. Read-only. */
   readonly isPrivate?: boolean;
 }
 
-/** A minimal board item returned by the listByFilter endpoint (`{id, name, self}`). */
+/** A minimal board item that the listByFilter endpoint returns (`{id, name, self}`). */
 export interface BoardSummary {
   readonly id: number;
   readonly name: string;
   readonly self: string;
 }
 
-/** Query parameters for listing agile boards (`GET /board`). */
+/** The query parameters to get a list of agile boards (`GET /board`). */
 export interface ListBoardsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Board type filter. */
+  /** A filter for the board type. */
   readonly type?: 'scrum' | 'kanban' | 'simple';
   readonly name?: string;
   readonly projectKeyOrId?: string;
-  /** Filter by the account ID of the board location owner. */
+  /** A filter for the account ID of the owner of the board location. */
   readonly accountIdLocation?: string;
-  /** Filter by the project key or ID of the board location. */
+  /** A filter for the project key or ID of the board location. */
   readonly projectLocation?: string;
-  /** Whether to include private boards. */
+  /** If true, the server includes private boards in the response. */
   readonly includePrivate?: boolean;
-  /** Whether to negate the location filter. */
+  /** If true, the server uses the opposite of the location filter. */
   readonly negateLocationFiltering?: boolean;
-  /** Field to order results by. */
+  /** The field by which the server sorts the results. */
   readonly orderBy?: 'name' | '-name' | '+name';
-  /** A comma-separated list of fields to expand. */
+  /** A comma-separated list of the fields to expand. */
   readonly expand?: string;
-  /** Filter by project type key(s). Spec `type: array` → repeated params. */
+  /**
+   * A filter for the project type keys. The spec has `type: array`, so the client sends one query
+   * parameter for each value.
+   */
   readonly projectTypeLocation?: string[];
-  /** Filter boards by filter ID. */
+  /** The ID of the filter that the server uses to filter the boards. */
   readonly filterId?: number;
 }
 
 export interface CreateBoardData {
   readonly name: string;
-  /** Board type. Spec-allowed values: 'kanban', 'scrum', 'agility'. */
+  /** The board type. The spec allows these values: 'kanban', 'scrum', 'agility'. */
   readonly type: 'kanban' | 'scrum' | 'agility';
   readonly filterId: number;
   readonly location?: {
@@ -87,19 +93,22 @@ export interface CreateBoardData {
   };
 }
 
-/** Approximate issue count returned by Jira Software board count endpoints. */
+/** The approximate issue count that the Jira Software board count endpoints return. */
 export interface ApproximateIssueCount {
-  /** Number of issues matching the board scope and optional JQL filter. */
+  /**
+   * The number of issues in the board scope. If the caller gives a JQL filter, the number includes
+   * only the issues that agree with the filter.
+   */
   readonly count?: number;
 }
 
-/** Query parameters accepted by Jira Software board count endpoints. */
+/** The query parameters that the Jira Software board count endpoints accept. */
 export interface ApproximateIssueCountParams {
-  /** Optional JQL filter applied within the board or backlog scope. */
+  /** An optional JQL filter. It applies in the board scope or the backlog scope. */
   readonly jql?: string;
 }
 
-/** A Jira issue as returned by board-scoped issue listing endpoints. */
+/** A Jira issue, as the board-scoped issue list endpoints return it. */
 export interface BoardIssue {
   readonly id: string;
   readonly key: string;
@@ -107,15 +116,15 @@ export interface BoardIssue {
   readonly fields: Record<string, unknown>;
 }
 
-/** Query parameters for listing issues on a board. */
+/** The query parameters to get a list of the issues on a board. */
 export interface ListBoardIssuesParams {
   readonly startAt?: number;
   readonly maxResults?: number;
   readonly jql?: string;
   readonly fields?: string[];
-  /** Whether to validate the JQL query (default: true). */
+  /** If true, the server validates the JQL query. The default is true. */
   readonly validateQuery?: boolean;
-  /** A comma-separated list of fields to expand in the response. */
+  /** A comma-separated list of the fields to expand in the response. */
   readonly expand?: string;
 }
 
@@ -163,11 +172,11 @@ export interface BoardConfiguration {
   readonly estimation?: Record<string, unknown>;
   readonly ranking?: Record<string, unknown>;
   readonly columnConfig?: Record<string, unknown>;
-  /** The sub-query used for Scrum boards. Note: the wire key is `subQuery` (camelCase Q). */
+  /** The sub-query that Scrum boards use. Note: the JSON key is `subQuery` (camelCase Q). */
   readonly subQuery?: { readonly query?: string };
-  /** The filter associated with this board. */
+  /** The filter of this board. */
   readonly filter?: { readonly id?: string; readonly self?: string };
-  /** The location this board is in. */
+  /** The location of this board. */
   readonly location?: { readonly type?: 'project' | 'user'; readonly projectKeyOrId?: string };
 }
 
@@ -185,16 +194,16 @@ export interface ListEpicIssuesParams {
   readonly maxResults?: number;
   readonly jql?: string;
   readonly fields?: string[];
-  /** Whether to validate the JQL query (default: true). */
+  /** If true, the server validates the JQL query. The default is true. */
   readonly validateQuery?: boolean;
-  /** A comma-separated list of fields to expand in the response. */
+  /** A comma-separated list of the fields to expand in the response. */
   readonly expand?: string;
 }
 
 export interface BoardFeature {
   readonly boardFeature: string;
   readonly boardId: number;
-  /** Feature state. Possible values: ENABLED, DISABLED, COMING_SOON. */
+  /** The state of the feature. The possible values are ENABLED, DISABLED, and COMING_SOON. */
   readonly state: 'ENABLED' | 'DISABLED' | 'COMING_SOON';
   readonly togglable: boolean;
   readonly featureId?: string;
@@ -219,9 +228,9 @@ export interface BoardProject {
   readonly name: string;
   readonly avatarUrls?: Record<string, string>;
   readonly projectCategory?: Record<string, unknown>;
-  /** Project type key (e.g. 'software'). Present in spec example. */
+  /** The project type key, for example 'software'. The spec example includes this property. */
   readonly projectTypeKey?: string;
-  /** Whether this is a simplified (next-gen) project. Present in spec example. */
+  /** If true, the project is a simplified (next-gen) project. The spec example includes it. */
   readonly simplified?: boolean;
 }
 
@@ -240,13 +249,13 @@ export interface ListBoardVersionsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
   /**
-   * Filters results to versions that are either released or unreleased.
-   * The spec declares this as `type: string` with valid values: 'true', 'false'.
+   * Filters the results to the versions that are released or to the versions that are unreleased.
+   * The spec gives this as `type: string` and the valid values are 'true' and 'false'.
    */
   readonly released?: string;
 }
 
-/** Internal wire shape for the agile SearchResults envelope. */
+/** The internal shape of the agile SearchResults envelope in the response body. */
 interface SearchResults {
   readonly issues: BoardIssue[];
   readonly startAt: number;
@@ -262,10 +271,10 @@ export class BoardsResource {
     private readonly transport: Transport,
     private readonly baseUrl: string,
     /**
-     * Base URL for the Jira Software "enhanced" (JSIS) endpoints
-     * (`/rest/software/1.0`). Optional for backwards-compatible direct
-     * instantiation; when omitted it is derived from `baseUrl` by
-     * swapping the agile segment (`/rest/agile/1.0` → `/rest/software/1.0`).
+     * The API URL for the Jira Software "enhanced" (JSIS) endpoints (`/rest/software/1.0`). This
+     * parameter is optional so that code that constructs the resource without a client stays
+     * compatible with earlier versions. If the caller omits it, the constructor replaces the agile
+     * segment of `baseUrl` (`/rest/agile/1.0` → `/rest/software/1.0`) and uses the result.
      */
     softwareBaseUrl?: string,
   ) {
@@ -273,7 +282,7 @@ export class BoardsResource {
       softwareBaseUrl ?? baseUrl.replace('/rest/agile/1.0', '/rest/software/1.0');
   }
 
-  /** List boards with optional filtering. */
+  /** Gets one page of the boards. The caller can use optional filters. */
   async list(params?: ListBoardsParams): Promise<OffsetPaginatedResponse<Board>> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
     const query: Record<string, string | number | boolean | undefined> = {};
@@ -307,7 +316,7 @@ export class BoardsResource {
     return response.data;
   }
 
-  /** Create a new board (B238). */
+  /** Creates a new board (B238). */
   async create(data: CreateBoardData): Promise<Board> {
     if (!data.name || typeof data.name !== 'string') {
       throw new ValidationError('name must be a non-empty string');
@@ -326,7 +335,7 @@ export class BoardsResource {
     return response.data;
   }
 
-  /** Get a board by ID. */
+  /** Gets the board that has the specified ID. */
   async get(boardId: number): Promise<Board> {
     if (!Number.isInteger(boardId) || boardId <= 0) {
       throw new ValidationError('boardId must be a positive integer');
@@ -338,7 +347,7 @@ export class BoardsResource {
     return response.data;
   }
 
-  /** Delete a board (B239). */
+  /** Deletes a board (B239). */
   async delete(boardId: number): Promise<void> {
     if (!Number.isInteger(boardId) || boardId <= 0) {
       throw new ValidationError('boardId must be a positive integer');
@@ -350,10 +359,11 @@ export class BoardsResource {
   }
 
   /**
-   * Get backlog issues for a board (B896).
+   * Gets one page of the backlog issues of a board (B896).
    *
    * The agile endpoint returns `SearchResults` (`{ issues, startAt, maxResults, total }`).
-   * This method maps `.issues` → `.values` for a consistent `OffsetPaginatedResponse` shape.
+   * This method maps `.issues` → `.values`. The result then has the `OffsetPaginatedResponse`
+   * shape.
    *
    * @deprecated Use {@link getBacklogEnhanced} for token-paginated issue data and
    * {@link getBacklogApproximateCount} when only an approximate total is needed.
@@ -394,7 +404,7 @@ export class BoardsResource {
     };
   }
 
-  /** Get configuration of a board (B242). */
+  /** Gets the configuration of a board (B242). */
   async getConfiguration(boardId: number): Promise<BoardConfiguration> {
     if (!Number.isInteger(boardId) || boardId <= 0) {
       throw new ValidationError('boardId must be a positive integer');
@@ -406,15 +416,15 @@ export class BoardsResource {
     return response.data;
   }
 
-  /** List epics on a board (B243). */
+  /** Gets one page of the epics on a board (B243). */
   async listEpics(
     boardId: number,
     params?: {
       readonly startAt?: number;
       readonly maxResults?: number;
       /**
-       * Filters results to epics that are either done or not done.
-       * The spec declares this as `type: string`; valid values: 'true', 'false'.
+       * Filters the results to the epics that are done or to the epics that are not done.
+       * The spec gives this as `type: string`. The valid values are 'true' and 'false'.
        */
       readonly done?: string;
     },
@@ -439,10 +449,11 @@ export class BoardsResource {
   }
 
   /**
-   * List issues in a specific epic on a board (B897).
+   * Gets one page of the issues in a specified epic on a board (B897).
    *
    * The agile endpoint returns `SearchResults` (`{ issues, startAt, maxResults, total }`).
-   * This method maps `.issues` → `.values` for a consistent `OffsetPaginatedResponse` shape.
+   * This method maps `.issues` → `.values`. The result then has the `OffsetPaginatedResponse`
+   * shape.
    *
    * @deprecated Use {@link getEpicIssuesEnhanced} for new integrations.
    */
@@ -486,10 +497,11 @@ export class BoardsResource {
   }
 
   /**
-   * List issues not belonging to any epic on a board (B898).
+   * Gets one page of the issues on a board that do not belong to an epic (B898).
    *
    * The agile endpoint returns `SearchResults` (`{ issues, startAt, maxResults, total }`).
-   * This method maps `.issues` → `.values` for a consistent `OffsetPaginatedResponse` shape.
+   * This method maps `.issues` → `.values`. The result then has the `OffsetPaginatedResponse`
+   * shape.
    *
    * @deprecated Use {@link getIssuesWithoutEpicEnhanced} for new integrations.
    */
@@ -528,7 +540,7 @@ export class BoardsResource {
     };
   }
 
-  /** Get features enabled/disabled for a board (B244). */
+  /** Gets the state (enabled or disabled) of the features of a board (B244). */
   async getFeatures(boardId: number): Promise<BoardFeaturesResponse> {
     if (!Number.isInteger(boardId) || boardId <= 0) {
       throw new ValidationError('boardId must be a positive integer');
@@ -540,7 +552,7 @@ export class BoardsResource {
     return response.data;
   }
 
-  /** Toggle a feature on/off for a board (B245). */
+  /** Enables or disables a feature of a board (B245). */
   async toggleFeature(boardId: number, data: ToggleFeatureData): Promise<BoardFeaturesResponse> {
     if (!Number.isInteger(boardId) || boardId <= 0) {
       throw new ValidationError('boardId must be a positive integer');
@@ -560,10 +572,11 @@ export class BoardsResource {
   }
 
   /**
-   * Get issues for a board.
+   * Gets one page of the issues of a board.
    *
    * The agile endpoint returns `SearchResults` (`{ issues, startAt, maxResults, total }`).
-   * This method maps `.issues` → `.values` for a consistent `OffsetPaginatedResponse` shape.
+   * This method maps `.issues` → `.values`. The result then has the `OffsetPaginatedResponse`
+   * shape.
    *
    * @deprecated Use {@link getIssuesEnhanced} for token-paginated issue data and
    * {@link getIssueApproximateCount} when only an approximate total is needed.
@@ -603,7 +616,7 @@ export class BoardsResource {
     };
   }
 
-  /** Move issues onto a board (B246). */
+  /** Moves issues onto a board (B246). */
   async moveIssues(
     boardId: number,
     issues: readonly string[],
@@ -638,7 +651,7 @@ export class BoardsResource {
     });
   }
 
-  /** List projects associated with a board (B248). */
+  /** Gets one page of the projects of a board (B248). */
   async listProjects(
     boardId: number,
     params?: { readonly startAt?: number; readonly maxResults?: number },
@@ -661,7 +674,7 @@ export class BoardsResource {
     return response.data;
   }
 
-  /** List projects (full details) associated with a board (B249). */
+  /** Gets one page of the projects of a board, with full details (B249). */
   async listProjectsFull(
     boardId: number,
     params?: { readonly startAt?: number; readonly maxResults?: number },
@@ -684,7 +697,7 @@ export class BoardsResource {
     return response.data;
   }
 
-  /** List sprints associated with a board (B257). */
+  /** Gets one page of the sprints of a board (B257). */
   async listSprints(
     boardId: number,
     params?: ListBoardSprintsParams,
@@ -708,7 +721,7 @@ export class BoardsResource {
     return response.data;
   }
 
-  /** List versions for a board (B258). */
+  /** Gets one page of the versions of a board (B258). */
   async listVersions(
     boardId: number,
     params?: ListBoardVersionsParams,
@@ -733,10 +746,11 @@ export class BoardsResource {
   }
 
   /**
-   * List issues for a sprint within a board (B900).
+   * Gets one page of the issues of a sprint on a board (B900).
    *
    * The agile endpoint returns `SearchResults` (`{ issues, startAt, maxResults, total }`).
-   * This method maps `.issues` → `.values` for a consistent `OffsetPaginatedResponse` shape.
+   * This method maps `.issues` → `.values`. The result then has the `OffsetPaginatedResponse`
+   * shape.
    *
    * @deprecated Use {@link getSprintIssuesEnhanced} for new integrations.
    */
@@ -785,8 +799,8 @@ export class BoardsResource {
   // to fetch the next page. See `software-issues.ts` for the response shape.
 
   /**
-   * Get backlog issues for a board via the enhanced (token-paginated) software
-   * endpoint (B1023). Non-deprecated replacement for {@link getBacklog}.
+   * Gets one page of the backlog issues of a board with the enhanced (cursor-paginated) software
+   * endpoint (B1023). This method replaces {@link getBacklog}, and it is not deprecated.
    */
   async getBacklogEnhanced(
     boardId: number,
@@ -799,8 +813,8 @@ export class BoardsResource {
   }
 
   /**
-   * Get issues for a board via the enhanced (token-paginated) software
-   * endpoint (B1024). Non-deprecated replacement for {@link getIssues}.
+   * Gets one page of the issues of a board with the enhanced (cursor-paginated) software endpoint
+   * (B1024). This method replaces {@link getIssues}, and it is not deprecated.
    */
   async getIssuesEnhanced(
     boardId: number,
@@ -813,9 +827,9 @@ export class BoardsResource {
   }
 
   /**
-   * Get issues without an epic for a board via the enhanced (token-paginated)
-   * software endpoint (B1025). Non-deprecated replacement for
-   * {@link getIssuesWithoutEpic}.
+   * Gets one page of the issues of a board that have no epic, with the enhanced
+   * (cursor-paginated) software endpoint (B1025). This method replaces
+   * {@link getIssuesWithoutEpic}, and it is not deprecated.
    */
   async getIssuesWithoutEpicEnhanced(
     boardId: number,
@@ -831,9 +845,9 @@ export class BoardsResource {
   }
 
   /**
-   * Get issues in a specific epic on a board via the enhanced (token-paginated)
-   * software endpoint (B1026). Non-deprecated replacement for
-   * {@link getEpicIssues}.
+   * Gets one page of the issues in a specified epic on a board, with the enhanced
+   * (cursor-paginated) software endpoint (B1026). This method replaces {@link getEpicIssues}, and
+   * it is not deprecated.
    */
   async getEpicIssuesEnhanced(
     boardId: number,
@@ -853,9 +867,9 @@ export class BoardsResource {
   }
 
   /**
-   * Get issues for a sprint within a board via the enhanced (token-paginated)
-   * software endpoint (B1027). Non-deprecated replacement for
-   * {@link getSprintIssues}.
+   * Gets one page of the issues of a sprint on a board, with the enhanced (cursor-paginated)
+   * software endpoint (B1027). This method replaces {@link getSprintIssues}, and it is not
+   * deprecated.
    */
   async getSprintIssuesEnhanced(
     boardId: number,
@@ -875,8 +889,8 @@ export class BoardsResource {
   }
 
   /**
-   * Get the approximate number of issues in a board backlog, optionally
-   * restricted by JQL.
+   * Gets the approximate number of issues in the backlog of a board. The caller can limit the
+   * count with JQL.
    */
   async getBacklogApproximateCount(
     boardId: number,
@@ -894,8 +908,7 @@ export class BoardsResource {
   }
 
   /**
-   * Get the approximate number of issues on a board, optionally restricted by
-   * JQL.
+   * Gets the approximate number of issues on a board. The caller can limit the count with JQL.
    */
   async getIssueApproximateCount(
     boardId: number,
@@ -913,12 +926,13 @@ export class BoardsResource {
   }
 
   /**
-   * Shared request builder for the enhanced (JSIS) board issue endpoints.
-   * Both `reconcileIssues` and `fields` are `type: array` query params on the
-   * `/rest/software/1.0` issue endpoints → emit repeated `name=a&name=b` pairs
-   * built into the path (the scalar `query` bag would collapse them to a single
-   * CSV value the server parses as one nonexistent token, dropping the filter —
-   * B1049). `expand` is `type: string` so it stays in the scalar `query` bag.
+   * The shared request builder for the enhanced (JSIS) board issue endpoints.
+   * The query parameters `reconcileIssues` and `fields` are `type: array` on the
+   * `/rest/software/1.0` issue endpoints. The method puts `name=a&name=b` pairs in the URL path,
+   * with one pair for each value. If the method used the scalar `query` object, that object can
+   * only put the values together in one CSV value. The server then parses that value as one
+   * unknown item, and the filter has no effect (B1049). `expand` is `type: string`, so it stays in
+   * the scalar `query` object.
    */
   private async requestSoftwareIssues(
     path: string,
@@ -943,7 +957,7 @@ export class BoardsResource {
     return response.data;
   }
 
-  /** List property keys for a board (B250). */
+  /** Gets the property keys of a board (B250). */
   async listProperties(boardId: number): Promise<BoardPropertyKeys> {
     if (!Number.isInteger(boardId) || boardId <= 0) {
       throw new ValidationError('boardId must be a positive integer');
@@ -955,7 +969,7 @@ export class BoardsResource {
     return response.data;
   }
 
-  /** Delete a board property (B251). */
+  /** Deletes a board property (B251). */
   async deleteProperty(boardId: number, propertyKey: string): Promise<void> {
     if (!Number.isInteger(boardId) || boardId <= 0) {
       throw new ValidationError('boardId must be a positive integer');
@@ -969,7 +983,7 @@ export class BoardsResource {
     });
   }
 
-  /** Get a board property (B252). */
+  /** Gets a board property (B252). */
   async getProperty(boardId: number, propertyKey: string): Promise<BoardProperty> {
     if (!Number.isInteger(boardId) || boardId <= 0) {
       throw new ValidationError('boardId must be a positive integer');
@@ -984,7 +998,10 @@ export class BoardsResource {
     return response.data;
   }
 
-  /** Set/overwrite a board property (B253). Body is arbitrary JSON. */
+  /**
+   * Sets a board property, or overwrites it (B253). The request body is a JSON value that the
+   * caller chooses.
+   */
   async setProperty(boardId: number, propertyKey: string, value: unknown): Promise<void> {
     if (!Number.isInteger(boardId) || boardId <= 0) {
       throw new ValidationError('boardId must be a positive integer');
@@ -999,7 +1016,7 @@ export class BoardsResource {
     });
   }
 
-  /** List quick filters for a board (B254). */
+  /** Gets one page of the quick filters of a board (B254). */
   async listQuickFilters(
     boardId: number,
     params?: ListQuickFiltersParams,
@@ -1021,7 +1038,7 @@ export class BoardsResource {
     return response.data;
   }
 
-  /** Get a quick filter by ID (B255). */
+  /** Gets the quick filter that has the specified ID (B255). */
   async getQuickFilter(boardId: number, quickFilterId: number): Promise<QuickFilter> {
     if (!Number.isInteger(boardId) || boardId <= 0) {
       throw new ValidationError('boardId must be a positive integer');
@@ -1036,7 +1053,7 @@ export class BoardsResource {
     return response.data;
   }
 
-  /** Get reports for a board (B256). */
+  /** Gets the reports of a board (B256). */
   async getReports(boardId: number): Promise<BoardReports> {
     if (!Number.isInteger(boardId) || boardId <= 0) {
       throw new ValidationError('boardId must be a positive integer');
@@ -1049,9 +1066,10 @@ export class BoardsResource {
   }
 
   /**
-   * List boards for a filter (B259).
+   * Gets one page of the boards for a filter (B259).
    *
-   * Note: the spec response items only have `{id, name, self}` — typed as `BoardSummary`.
+   * Note: the response items in the spec have only `{id, name, self}`. The TypeScript type of the
+   * items is `BoardSummary`.
    */
   async listByFilter(
     filterId: number,
@@ -1075,7 +1093,7 @@ export class BoardsResource {
     return response.data;
   }
 
-  /** Iterate over all boards across all result pages. */
+  /** Gets each board from all the pages. */
   async *listAll(params?: Omit<ListBoardsParams, 'startAt'>): AsyncGenerator<Board> {
     if (params?.maxResults !== undefined) validatePageSize(params.maxResults, 'maxResults');
     const query: Record<string, string | number | boolean | undefined> = {};

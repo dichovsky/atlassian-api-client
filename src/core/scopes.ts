@@ -1,23 +1,23 @@
 /**
- * Atlassian Cloud OAuth 2.0 scope detection.
+ * Detects Atlassian Cloud OAuth 2.0 scopes.
  *
- * Maps operation names (e.g. `'jira.issues.get'`) to the minimal set of
- * OAuth 2.0 scopes required to perform them.
+ * This module maps operation names (for example `'jira.issues.get'`) to the minimal set of
+ * OAuth 2.0 scopes that are necessary for the operations.
  *
- * The SDK now advises **granular scopes throughout** for all three surfaces:
+ * For all three surfaces, the SDK now recommends **granular scopes throughout**:
  *  - `spec/confluence-v2.json`   → `oAuthDefinitions` array (granular GA)
- *  - `spec/jira-software.json`   → `OAuth2` array (granular, no classic fallback)
+ *  - `spec/jira-software.json`   → `OAuth2` array (granular, no classic alternative)
  *  - `spec/jira-platform-v3.json`→ `x-atlassian-oauth2-scopes[state=Beta]`
- *    (granular Beta scopes; Atlassian has annotated every platform v3 operation
- *    with its granular equivalents — see the Beta entries in the extension)
+ *    (granular Beta scopes. Atlassian has added the granular equivalent scopes to each platform v3
+ *    operation. See the Beta entries in the extension.)
  *
- * Note: Jira Platform granular scopes are currently **Beta** per Atlassian.
- * They can be requested today but Atlassian may adjust them before GA.
+ * Note: The Jira Platform granular scopes are currently **Beta** (Atlassian gives this status).
+ * You can request them today, but Atlassian can change them before GA.
  */
 
 /**
- * Granular scopes advertised by the pinned Confluence v2 OpenAPI document's
- * `oAuthDefinitions` security requirements.
+ * The granular scopes that the `oAuthDefinitions` security requirements of the pinned
+ * Confluence v2 OpenAPI document list.
  */
 const CONFLUENCE_GRANULAR_SCOPES = [
   'delete:attachment:confluence',
@@ -60,7 +60,7 @@ const CONFLUENCE_GRANULAR_SCOPES = [
   'write:whiteboard:confluence',
 ] as const;
 
-/** Granular scopes advertised by the pinned Jira Software OpenAPI document. */
+/** The granular scopes that the pinned Jira Software OpenAPI document lists. */
 const JIRA_SOFTWARE_GRANULAR_SCOPES = [
   'delete:board-scope.admin:jira-software',
   'delete:build-info:jira',
@@ -98,11 +98,11 @@ const JIRA_SOFTWARE_GRANULAR_SCOPES = [
 ] as const;
 
 /**
- * Granular Jira Platform scopes from `x-atlassian-oauth2-scopes` entries whose
- * state is `Beta`. Classic scopes also present in `Current` entries are
- * intentionally excluded. `read:bulk-job:jira` and `write:bulk-job:jira` are
- * the exception: they appear only in `components.securitySchemes.OAuth2`, not
- * on any operation, and are kept here as catalog-only entries.
+ * The granular Jira Platform scopes from the `x-atlassian-oauth2-scopes` entries that have the
+ * state `Beta`. The list does not include the classic scopes that are also in `Current` entries.
+ * This is a decision. `read:bulk-job:jira` and `write:bulk-job:jira` are the exception. They are
+ * only in `components.securitySchemes.OAuth2`, and not on any operation. The list keeps them as
+ * catalog-only entries.
  */
 const JIRA_PLATFORM_GRANULAR_SCOPES = [
   'delete:async-task:jira',
@@ -290,11 +290,11 @@ const JIRA_PLATFORM_GRANULAR_SCOPES = [
 ] as const;
 
 /**
- * Additional scopes recognized by the pinned security-scheme catalogs.
+ * The additional scopes that the pinned security-scheme catalogs include.
  *
- * These stay separate from the operation-level granular catalogs above:
- * `validateScopes` accepts every scope Atlassian advertises, while
- * `detectRequiredScopes` continues to recommend only granular operation scopes.
+ * These scopes are separate from the operation-level granular catalogs above.
+ * `validateScopes` accepts each scope that Atlassian lists. `detectRequiredScopes` continues to
+ * recommend only granular operation scopes.
  */
 const ADDITIONAL_RECOGNIZED_SCOPES = [
   // Granular catalog entries not selected by current operation annotations.
@@ -326,14 +326,14 @@ const ADDITIONAL_RECOGNIZED_SCOPES = [
   'write:source-code:jira-software',
 ] as const;
 
-/** Well-known Atlassian Cloud OAuth 2.0 scopes. */
+/** The well-known Atlassian Cloud OAuth 2.0 scopes. */
 export type AtlassianScope =
   | (typeof CONFLUENCE_GRANULAR_SCOPES)[number]
   | (typeof JIRA_SOFTWARE_GRANULAR_SCOPES)[number]
   | (typeof JIRA_PLATFORM_GRANULAR_SCOPES)[number]
   | (typeof ADDITIONAL_RECOGNIZED_SCOPES)[number];
 
-/** Registry mapping operation names to their required OAuth scopes. */
+/** The registry that maps operation names to the OAuth scopes that are necessary for them. */
 const OPERATION_SCOPES: Readonly<Record<string, readonly AtlassianScope[]>> = {
   // ── Confluence — Pages ──────────────────────────────────────────────────────
   // GET  /pages        → oAuthDefinitions: ['read:page:confluence']
@@ -1044,13 +1044,16 @@ const OPERATION_SCOPES: Readonly<Record<string, readonly AtlassianScope[]>> = {
 };
 
 /**
- * Returns the deduplicated, sorted list of OAuth 2.0 scopes required for the given operations.
+ * Returns the sorted list of the OAuth 2.0 scopes that are necessary for the specified
+ * operations. The list has no duplicates.
  *
- * Unknown operation names are silently ignored so callers can safely pass operation lists
- * that may contain names not yet in the registry.
+ * The function ignores unknown operation names and gives no error. Because of this, a caller can
+ * safely pass a list that has names that are not yet in the registry.
  *
- * @param operations - Operation names such as `'jira.issues.get'` or `'confluence.pages.create'`.
- * @returns Sorted array of required {@link AtlassianScope} values with duplicates removed.
+ * @param operations - The operation names, for example `'jira.issues.get'` or
+ *   `'confluence.pages.create'`.
+ * @returns The sorted array of the required {@link AtlassianScope} values. The array has no
+ *   duplicates.
  *
  * @example
  * detectRequiredScopes(['jira.issues.get', 'confluence.pages.create'])
@@ -1079,17 +1082,17 @@ export function detectRequiredScopes(operations: readonly string[]): AtlassianSc
 }
 
 /**
- * Returns all registered operation names in alphabetical order.
- * Useful for validation tooling and documentation generation.
+ * Returns all the registered operation names in alphabetical order.
+ * You can use it in tools that validate and in tools that generate documentation.
  */
 export function listKnownOperations(): readonly string[] {
   return Object.keys(OPERATION_SCOPES).sort();
 }
 
 /**
- * Complete validator catalog. The scope type and runtime set share these
- * canonical arrays so a spec-derived scope cannot be added to one without the
- * other.
+ * The complete catalog for the validator. The scope type and the runtime set use these same
+ * canonical arrays. Because of this, a scope that comes from a spec cannot be added to one of
+ * them without the other.
  */
 const KNOWN_SCOPES: ReadonlySet<AtlassianScope> = new Set([
   ...CONFLUENCE_GRANULAR_SCOPES,
@@ -1098,23 +1101,23 @@ const KNOWN_SCOPES: ReadonlySet<AtlassianScope> = new Set([
   ...ADDITIONAL_RECOGNIZED_SCOPES,
 ]);
 
-/** Result of validating a set of scope strings. */
+/** The result that the function returns when it validates a set of scope strings. */
 export interface ScopeValidationResult {
-  /** Scope strings that are present in the known-scope catalog. */
+  /** The scope strings that are in the known-scope catalog. */
   readonly valid: readonly AtlassianScope[];
-  /** Scope strings that are NOT in the known-scope catalog. */
+  /** The scope strings that are NOT in the known-scope catalog. */
   readonly unknown: readonly string[];
 }
 
 /**
- * Validates a list of scope strings against the known Atlassian OAuth 2.0
- * scope catalog. Returns two partitions: `valid` (recognised) and `unknown`
- * (not in the catalog). Order within each partition follows the input order.
+ * Validates a list of scope strings against the known Atlassian OAuth 2.0 scope catalog.
+ * Returns two partitions: `valid` (recognized) and `unknown` (not in the catalog). The order in
+ * each partition is the same as the input order.
  *
- * This is a read-only utility; it does not affect authorization state.
+ * This is a read-only utility. It does not change the authorization state.
  *
- * @param scopes - Arbitrary strings to validate.
- * @returns {@link ScopeValidationResult} with `valid` and `unknown` partitions.
+ * @param scopes - The strings to validate. They can be any strings.
+ * @returns A {@link ScopeValidationResult} with the `valid` and `unknown` partitions.
  *
  * @example
  * validateScopes(['read:issue:jira', 'write:made-up'])
@@ -1134,8 +1137,8 @@ export function validateScopes(scopes: readonly string[]): ScopeValidationResult
 }
 
 /**
- * Returns all known Atlassian OAuth 2.0 scope strings in alphabetical order.
- * Useful for listing available scopes in help output and validation tooling.
+ * Returns all the known Atlassian OAuth 2.0 scope strings in alphabetical order.
+ * You can use it to show the available scopes in help output and in tools that validate.
  */
 export function listKnownScopes(): readonly AtlassianScope[] {
   return [...KNOWN_SCOPES].sort();

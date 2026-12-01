@@ -1,7 +1,7 @@
 import type { Transport } from '../../core/types.js';
 import { encodePathSegment } from '../../core/path.js';
 
-/** A Jira status category reference embedded in a workflow status (StatusCategory schema). */
+/** A Jira status category in a workflow status (StatusCategory schema). */
 export interface JiraStatusCategoryRef {
   readonly id?: number;
   readonly key?: string;
@@ -10,13 +10,13 @@ export interface JiraStatusCategoryRef {
   readonly self?: string;
 }
 
-/** Scope of a status — associated project and scope type (Scope schema). */
+/** The scope of a status: the project of the status and the scope type (Scope schema). */
 export interface JiraStatusScope {
   readonly type?: 'PROJECT' | 'TEMPLATE';
   readonly project?: Record<string, unknown>;
 }
 
-/** A Jira workflow status returned by GET /rest/api/3/status (StatusDetails schema). */
+/** A Jira workflow status that GET /rest/api/3/status returns (StatusDetails schema). */
 export interface JiraStatus {
   readonly id?: string;
   readonly name?: string;
@@ -27,14 +27,14 @@ export interface JiraStatus {
   readonly scope?: JiraStatusScope;
 }
 
-/** Jira Status resource — GET /rest/api/3/status. */
+/** The resource for the Jira statuses at GET /rest/api/3/status. */
 export class StatusResource {
   constructor(
     private readonly transport: Transport,
     private readonly baseUrl: string,
   ) {}
 
-  /** List all statuses for the authenticated Jira instance. */
+  /** Gets all the statuses of the Jira site that the client is authenticated to. */
   async list(): Promise<JiraStatus[]> {
     const response = await this.transport.request<JiraStatus[]>({
       method: 'GET',
@@ -43,7 +43,7 @@ export class StatusResource {
     return response.data;
   }
 
-  /** Get a specific status by its id or name. */
+  /** Gets the status that has the specified ID or name. */
   async get(idOrName: string): Promise<JiraStatus> {
     const response = await this.transport.request<JiraStatus>({
       method: 'GET',

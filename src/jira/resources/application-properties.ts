@@ -2,42 +2,46 @@ import type { Transport } from '../../core/types.js';
 import { encodePathSegment } from '../../core/path.js';
 
 /**
- * A Jira application property — a server-wide configuration key/value pair
- * exposed via `/rest/api/3/application-properties`. Some entries are
- * administrative read-only (returned by `advanced-settings`); others can be
- * updated with PUT `/application-properties/{id}`.
+ * A Jira application property. This is a configuration pair of a key and a value that applies to
+ * all of the server. The URL path `/rest/api/3/application-properties` gives access to the
+ * properties. Some properties are read-only and are for administrators. The `advanced-settings`
+ * endpoint returns them. The caller can update the other properties with PUT
+ * `/application-properties/{id}`.
  */
 export interface ApplicationProperty {
-  /** Stable identifier (mirrors `key`). */
+  /** The stable ID of the property. The value is the same as `key`. */
   readonly id: string;
-  /** Property key (e.g. `jira.home`). */
+  /** The key of the property, for example `jira.home`. */
   readonly key: string;
-  /** Current value as a string (booleans / numbers serialised by the server). */
+  /**
+   * The value that the property has at this time, as a string. The server serializes Boolean
+   * values and numbers to strings.
+   */
   readonly value: string;
-  /** Display name; absent for some advanced settings. */
+  /** The display name. This property is missing for some advanced settings. */
   readonly name?: string;
-  /** Description text. */
+  /** The description text. */
   readonly desc?: string;
-  /** Value type: typically `string`, `boolean`, `integer`, or `enum`. */
+  /** The type of the value. The type is usually `string`, `boolean`, `integer`, or `enum`. */
   readonly type?: string;
-  /** Server-side default value if the caller has not customised it. */
+  /** The default value on the server. It applies if the caller has not changed the property. */
   readonly defaultValue?: string;
-  /** Example value documenting the expected format. */
+  /** An example value that shows the correct format. */
   readonly example?: string;
-  /** For `enum`-typed properties, the closed set of accepted values. */
+  /** For a property of the type `enum`, the closed set of accepted values. */
   readonly allowedValues?: readonly string[];
 }
 
 /**
- * Query parameters for GET /rest/api/3/application-properties.
+ * The query parameters for GET /rest/api/3/application-properties.
  *
- * - `key` filters to a single property by id; takes precedence over the
- *   other filters when supplied.
- * - `permissionLevel` filters by visibility tier. Free-form string per the
- *   Atlassian REST v3 spec (schema: `{ type: 'string' }` — no closed enum);
- *   passed through unchanged so the server can evolve accepted values
- *   without a client release.
- * - `keyFilter` is a regex applied to keys (server-side filter).
+ * - `key` filters the result to one property, by ID. If the caller gives this filter, it has
+ *   priority over the other filters.
+ * - `permissionLevel` filters the properties by their permission level. The Atlassian REST v3 spec
+ *   gives the type as a string (schema: `{ type: 'string' }`) and not as a closed enum. The client
+ *   sends the value without a change, so the server can add accepted values without a client
+ *   release.
+ * - `keyFilter` is a regular expression that the server applies to the keys.
  */
 export interface ListApplicationPropertiesParams {
   readonly key?: string;
@@ -46,10 +50,10 @@ export interface ListApplicationPropertiesParams {
 }
 
 /**
- * Request body for PUT /rest/api/3/application-properties/{id}.
+ * The request body for PUT /rest/api/3/application-properties/{id}.
  *
- * Per the spec the body echoes the id and ships a new `value`; only `value`
- * is functionally significant for the update.
+ * In the spec, the body includes the ID again and a new `value`. Only `value` has an effect on the
+ * update.
  */
 export interface UpdateApplicationPropertyData {
   readonly id: string;
@@ -57,9 +61,9 @@ export interface UpdateApplicationPropertyData {
 }
 
 /**
- * Jira application properties resource — global key/value settings under
- * `/rest/api/3/application-properties`. Covers B331 (list), B332 (update),
- * B333 (advanced-settings).
+ * The Jira application properties resource. The properties are configuration pairs of a key and a
+ * value that apply to all of the server, at `/rest/api/3/application-properties`. The resource
+ * includes B331 (list), B332 (update), and B333 (advanced-settings).
  */
 export class ApplicationPropertiesResource {
   constructor(
@@ -68,12 +72,14 @@ export class ApplicationPropertiesResource {
   ) {}
 
   /**
-   * GET /rest/api/3/application-properties — list application properties,
-   * optionally filtered by `key`, `permissionLevel`, or a `keyFilter` regex.
-   * Always resolves an array: the spec's 200 schema is an array, but its
-   * description says a `key` lookup returns the single property as an object,
-   * so a bare object response is wrapped in a one-element array, and an
-   * empty body resolves `[]`.
+   * Gets the application properties. The caller can filter the result with `key`,
+   * `permissionLevel`, or a `keyFilter` regular expression.
+   * GET /rest/api/3/application-properties
+   *
+   * The method always returns an array. The 200 schema in the spec is an array. But the
+   * description in the spec states that a request with `key` returns the one property as an
+   * object. If the response body is an object, the method puts it in an array that has one item.
+   * If the response body is empty, the method returns `[]`.
    */
   async list(
     params: ListApplicationPropertiesParams = {},
@@ -96,8 +102,8 @@ export class ApplicationPropertiesResource {
   }
 
   /**
-   * PUT /rest/api/3/application-properties/{id} — update the value of an
-   * application property. Returns the updated `ApplicationProperty`.
+   * Updates the value of an application property. Returns the updated `ApplicationProperty`.
+   * PUT /rest/api/3/application-properties/{id}
    */
   async update(id: string, data: UpdateApplicationPropertyData): Promise<ApplicationProperty> {
     const response = await this.transport.request<ApplicationProperty>({
@@ -109,9 +115,9 @@ export class ApplicationPropertiesResource {
   }
 
   /**
-   * GET /rest/api/3/application-properties/advanced-settings — list the
-   * subset of application properties that are administrator-only (the
-   * "advanced settings" sub-page of the Jira admin UI).
+   * Gets the application properties that are for administrators only. The "advanced settings"
+   * sub-page of the Jira administration UI shows these properties.
+   * GET /rest/api/3/application-properties/advanced-settings
    */
   async listAdvancedSettings(): Promise<readonly ApplicationProperty[]> {
     const response = await this.transport.request<readonly ApplicationProperty[]>({

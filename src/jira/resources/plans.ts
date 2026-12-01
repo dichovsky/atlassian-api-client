@@ -3,39 +3,42 @@ import { encodePathSegment } from '../../core/path.js';
 
 // ─── Enum types ────────────────────────────────────────────────────────────
 
-/** Plan status values. */
+/** The plan status values. */
 export type PlanStatus = 'Active' | 'Trashed' | 'Archived';
 
-/** Planning style values for teams. */
+/** The planning style values for teams. */
 export type PlanningStyle = 'Scrum' | 'Kanban';
 
-/** Scheduling dependencies values. */
+/** The scheduling dependencies values. */
 export type SchedulingDependencies = 'Sequential' | 'Concurrent';
 
-/** Scheduling estimation values. */
+/** The scheduling estimation values. */
 export type SchedulingEstimation = 'StoryPoints' | 'Days' | 'Hours';
 
-/** Date inference modes accepted when creating a plan and returned in its scheduling settings. */
+/**
+ * The date inference modes. The server accepts them on the request that creates a plan. The server
+ * returns them in the scheduling settings of the plan.
+ */
 export type SchedulingInferredDates = 'None' | 'SprintDates' | 'ReleaseDates' | 'AnySprintDates';
 
-/** Date field type values. */
+/** The date field type values. */
 export type DateFieldType = 'DueDate' | 'TargetStartDate' | 'TargetEndDate' | 'DateCustomField';
 
-/** Issue source type values. */
+/** The issue source type values. */
 export type IssueSourceType = 'Board' | 'Project' | 'Filter' | 'Custom';
 
-/** Permission holder type values. */
+/** The permission holder type values. */
 export type PermissionHolderType = 'Group' | 'AccountId';
 
-/** Permission type values. */
+/** The permission type values. */
 export type PermissionType = 'View' | 'Edit';
 
-/** Team type values for the list-teams response. */
+/** The team type values for the list-teams response. */
 export type PlanTeamType = 'PlanOnly' | 'Atlassian';
 
 // ─── Pagination ────────────────────────────────────────────────────────────
 
-/** Cursor-paginated response for GET /rest/api/3/plans/plan. */
+/** The response of GET /rest/api/3/plans/plan. It uses cursor pagination. */
 export interface PlanPage {
   readonly cursor?: string;
   readonly last?: boolean;
@@ -45,7 +48,7 @@ export interface PlanPage {
   readonly values: PlanSummary[];
 }
 
-/** Cursor-paginated response for GET /rest/api/3/plans/plan/{planId}/team. */
+/** The response of GET /rest/api/3/plans/plan/{planId}/team. It uses cursor pagination. */
 export interface PlanTeamPage {
   readonly cursor?: string;
   readonly last?: boolean;
@@ -57,7 +60,7 @@ export interface PlanTeamPage {
 
 // ─── Response types ────────────────────────────────────────────────────────
 
-/** A plan summary as returned by the list endpoint (GetPlanResponseForPage). */
+/** A plan summary that the list endpoint returns (GetPlanResponseForPage). */
 export interface PlanSummary {
   readonly id: string;
   readonly issueSources?: PlanIssueSource[];
@@ -66,20 +69,20 @@ export interface PlanSummary {
   readonly status: PlanStatus;
 }
 
-/** A team summary as returned by the list teams endpoint (GetTeamResponseForPage). */
+/** A team summary that the list teams endpoint returns (GetTeamResponseForPage). */
 export interface PlanTeamSummary {
   readonly id: string;
   readonly name?: string;
   readonly type: PlanTeamType;
 }
 
-/** Date field configuration returned in a plan. */
+/** The date field configuration that the server returns in a plan. */
 export interface PlanDateField {
   readonly dateCustomFieldId?: number;
   readonly type: DateFieldType;
 }
 
-/** Scheduling configuration returned in a plan. */
+/** The scheduling configuration that the server returns in a plan. */
 export interface PlanScheduling {
   readonly dependencies: SchedulingDependencies;
   readonly endDate: PlanDateField;
@@ -88,7 +91,7 @@ export interface PlanScheduling {
   readonly startDate: PlanDateField;
 }
 
-/** Exclusion rules returned in a plan. */
+/** The exclusion rules that the server returns in a plan. */
 export interface PlanExclusionRules {
   readonly issueIds?: number[];
   readonly issueTypeIds?: number[];
@@ -98,37 +101,37 @@ export interface PlanExclusionRules {
   readonly workStatusIds?: number[];
 }
 
-/** Cross-project release returned in a plan. */
+/** The cross-project release that the server returns in a plan. */
 export interface PlanCrossProjectRelease {
   readonly name?: string;
   readonly releaseIds?: number[];
 }
 
-/** Custom field returned in a plan. */
+/** The custom field that the server returns in a plan. */
 export interface PlanCustomField {
   readonly customFieldId: number;
   readonly filter?: boolean;
 }
 
-/** Issue source returned in a plan. */
+/** The issue source that the server returns in a plan. */
 export interface PlanIssueSource {
   readonly type: IssueSourceType;
   readonly value: number;
 }
 
-/** Permission holder returned in a plan. */
+/** The permission holder that the server returns in a plan. */
 export interface PlanPermissionHolder {
   readonly type: PermissionHolderType;
   readonly value: string;
 }
 
-/** Permission returned in a plan. */
+/** The permission that the server returns in a plan. */
 export interface PlanPermission {
   readonly holder: PlanPermissionHolder;
   readonly type: PermissionType;
 }
 
-/** Full plan response from GET /rest/api/3/plans/plan/{planId}. */
+/** The full plan response from GET /rest/api/3/plans/plan/{planId}. */
 export interface PlanResponse {
   readonly crossProjectReleases?: PlanCrossProjectRelease[];
   readonly customFields?: PlanCustomField[];
@@ -166,8 +169,8 @@ export interface PlanOnlyTeamResponse {
 // ─── JSON Patch ───────────────────────────────────────────────────────────
 
 /**
- * A single JSON Patch operation as defined by RFC 6902.
- * Used for PUT endpoints that accept `application/json-patch+json`.
+ * One JSON Patch operation, as RFC 6902 defines it.
+ * The PUT endpoints that accept `application/json-patch+json` use this type.
  */
 export interface JsonPatchOperation {
   readonly op: 'add' | 'remove' | 'replace' | 'move' | 'copy' | 'test';
@@ -178,13 +181,13 @@ export interface JsonPatchOperation {
 
 // ─── Request body types ───────────────────────────────────────────────────
 
-/** Date field configuration for plan creation. */
+/** The date field configuration for the request that creates a plan. */
 export interface CreateDateFieldData {
   readonly dateCustomFieldId?: number;
   readonly type: DateFieldType;
 }
 
-/** Scheduling configuration for plan creation. */
+/** The scheduling configuration for the request that creates a plan. */
 export interface CreateSchedulingData {
   readonly dependencies?: SchedulingDependencies;
   readonly endDate?: CreateDateFieldData;
@@ -193,7 +196,7 @@ export interface CreateSchedulingData {
   readonly startDate?: CreateDateFieldData;
 }
 
-/** Exclusion rules configuration for plan creation. */
+/** The exclusion rules configuration for the request that creates a plan. */
 export interface CreateExclusionRulesData {
   readonly issueIds?: number[];
   readonly issueTypeIds?: number[];
@@ -203,41 +206,41 @@ export interface CreateExclusionRulesData {
   readonly workStatusIds?: number[];
 }
 
-/** Cross-project release for plan creation. */
+/** The cross-project release for the request that creates a plan. */
 export interface CreateCrossProjectReleaseData {
   readonly name: string;
   readonly releaseIds?: number[];
 }
 
-/** Custom field for plan creation. */
+/** The custom field for the request that creates a plan. */
 export interface CreateCustomFieldData {
   readonly customFieldId: number;
   readonly filter?: boolean;
 }
 
-/** Issue source for plan creation. */
+/** The issue source for the request that creates a plan. */
 export interface CreateIssueSourceData {
   /**
-   * `Board`, `Project` or `Filter`. `Custom` appears only in responses: Jira
-   * rejects it on create (spec `CreateIssueSourceRequest`).
+   * `Board`, `Project`, or `Filter`. `Custom` occurs only in responses. Jira rejects it on a
+   * create request (spec `CreateIssueSourceRequest`).
    */
   readonly type: IssueSourceType;
   readonly value: number;
 }
 
-/** Permission holder for plan creation. */
+/** The permission holder for the request that creates a plan. */
 export interface CreatePermissionHolderData {
   readonly type: PermissionHolderType;
   readonly value: string;
 }
 
-/** Permission for plan creation. */
+/** The permission for the request that creates a plan. */
 export interface CreatePermissionData {
   readonly holder: CreatePermissionHolderData;
   readonly type: PermissionType;
 }
 
-/** Request body for POST /rest/api/3/plans/plan. */
+/** The request body of POST /rest/api/3/plans/plan. */
 export interface CreatePlanData {
   readonly crossProjectReleases?: CreateCrossProjectReleaseData[];
   readonly customFields?: CreateCustomFieldData[];
@@ -249,12 +252,12 @@ export interface CreatePlanData {
   readonly scheduling: CreateSchedulingData;
 }
 
-/** Request body for POST /rest/api/3/plans/plan/{planId}/duplicate. */
+/** The request body of POST /rest/api/3/plans/plan/{planId}/duplicate. */
 export interface DuplicatePlanData {
   readonly name: string;
 }
 
-/** Request body for POST /rest/api/3/plans/plan/{planId}/team/atlassian. */
+/** The request body of POST /rest/api/3/plans/plan/{planId}/team/atlassian. */
 export interface AddAtlassianTeamData {
   readonly capacity?: number;
   readonly id: string;
@@ -263,7 +266,7 @@ export interface AddAtlassianTeamData {
   readonly sprintLength?: number;
 }
 
-/** Request body for POST /rest/api/3/plans/plan/{planId}/team/planonly. */
+/** The request body of POST /rest/api/3/plans/plan/{planId}/team/planonly. */
 export interface CreatePlanOnlyTeamData {
   readonly capacity?: number;
   readonly issueSourceId?: number;
@@ -275,7 +278,7 @@ export interface CreatePlanOnlyTeamData {
 
 // ─── Query param interfaces ───────────────────────────────────────────────
 
-/** Query parameters for GET /rest/api/3/plans/plan. */
+/** The query parameters of GET /rest/api/3/plans/plan. */
 export interface ListPlansParams {
   readonly cursor?: string;
   readonly includeTrashed?: boolean;
@@ -283,12 +286,12 @@ export interface ListPlansParams {
   readonly maxResults?: number;
 }
 
-/** Query parameters for GET /rest/api/3/plans/plan/{planId}. */
+/** The query parameters of GET /rest/api/3/plans/plan/{planId}. */
 export interface GetPlanParams {
   readonly useGroupId?: boolean;
 }
 
-/** Query parameters for GET /rest/api/3/plans/plan/{planId}/team. */
+/** The query parameters of GET /rest/api/3/plans/plan/{planId}/team. */
 export interface ListPlanTeamsParams {
   readonly cursor?: string;
   readonly maxResults?: number;
@@ -297,10 +300,11 @@ export interface ListPlanTeamsParams {
 // ─── Resource class ───────────────────────────────────────────────────────
 
 /**
- * Jira Plans resource — B625-B640.
+ * The Jira Plans resource (B625-B640).
  *
- * Covers the `/rest/api/3/plans/plan` surface: cursor-paginated listing,
- * CRUD, archive/trash/duplicate, and team management (Atlassian and plan-only).
+ * It has the resource methods for the `/rest/api/3/plans/plan` endpoints. They get pages of plans
+ * (cursor pagination). They create, get, update, archive, trash, and duplicate a plan. They also
+ * add, create, get, update, and remove the teams of a plan (Atlassian teams and plan-only teams).
  */
 export class PlansResource {
   constructor(
@@ -309,7 +313,7 @@ export class PlansResource {
   ) {}
 
   /**
-   * B625: List plans with cursor pagination.
+   * B625: Gets one page of plans. The method uses cursor pagination.
    * GET /rest/api/3/plans/plan
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -329,7 +333,7 @@ export class PlansResource {
   }
 
   /**
-   * B625: Iterate every plan across all cursor pages.
+   * B625: Gets each plan from all the pages. The generator uses cursor pagination.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -360,7 +364,7 @@ export class PlansResource {
   }
 
   /**
-   * B626: Create a plan.
+   * B626: Creates a plan.
    * POST /rest/api/3/plans/plan
    * Returns the new plan ID (integer).
    *
@@ -390,7 +394,7 @@ export class PlansResource {
   }
 
   /**
-   * B627: Get a plan by ID.
+   * B627: Gets the plan that has the specified ID.
    * GET /rest/api/3/plans/plan/{planId}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -407,16 +411,16 @@ export class PlansResource {
   }
 
   /**
-   * B628: Update a plan (JSON-patch).
+   * B628: Updates a plan (JSON-patch).
    * PUT /rest/api/3/plans/plan/{planId}
    *
-   * Spec media type is `application/json-patch+json`. The patch is serialised
-   * to JSON and sent as a raw binary blob so the transport sets the correct
-   * `Content-Type` header instead of the default `application/json`.
+   * The spec media type is `application/json-patch+json`. The method serializes the patch to JSON
+   * and sends it as a raw binary blob. Because of this, the transport sets the correct
+   * `Content-Type` request header and does not use the default `application/json`.
    *
-   * Pass a `JsonPatchOperation[]` array (RFC 6902). A single operation object
-   * is still accepted for backward compatibility and is sent wrapped in an
-   * array; callers should migrate to the array form.
+   * Give a `JsonPatchOperation[]` array (RFC 6902). The method continues to accept one operation
+   * object for backward compatibility, and it sends the object in an array. The SDK recommends
+   * that callers use an array.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -436,7 +440,7 @@ export class PlansResource {
   }
 
   /**
-   * B629: Archive a plan.
+   * B629: Archives a plan.
    * PUT /rest/api/3/plans/plan/{planId}/archive
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -449,7 +453,7 @@ export class PlansResource {
   }
 
   /**
-   * B630: Duplicate a plan.
+   * B630: Duplicates a plan.
    * POST /rest/api/3/plans/plan/{planId}/duplicate
    * Returns the new plan ID (integer).
    *
@@ -465,7 +469,7 @@ export class PlansResource {
   }
 
   /**
-   * B631: List teams for a plan with cursor pagination.
+   * B631: Gets one page of the teams of a plan. The method uses cursor pagination.
    * GET /rest/api/3/plans/plan/{planId}/team
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -483,7 +487,7 @@ export class PlansResource {
   }
 
   /**
-   * B631: Iterate every team for a plan across all cursor pages.
+   * B631: Gets each team of a plan from all the pages. The generator uses cursor pagination.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -517,7 +521,7 @@ export class PlansResource {
   }
 
   /**
-   * B632: Add an Atlassian team to a plan.
+   * B632: Adds an Atlassian team to a plan.
    * POST /rest/api/3/plans/plan/{planId}/team/atlassian
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -538,7 +542,7 @@ export class PlansResource {
   }
 
   /**
-   * B633: Remove an Atlassian team from a plan.
+   * B633: Removes an Atlassian team from a plan.
    * DELETE /rest/api/3/plans/plan/{planId}/team/atlassian/{atlassianTeamId}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -551,7 +555,7 @@ export class PlansResource {
   }
 
   /**
-   * B634: Get an Atlassian team from a plan.
+   * B634: Gets an Atlassian team from a plan.
    * GET /rest/api/3/plans/plan/{planId}/team/atlassian/{atlassianTeamId}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -565,12 +569,12 @@ export class PlansResource {
   }
 
   /**
-   * B635: Update an Atlassian team in a plan (JSON-patch).
+   * B635: Updates an Atlassian team in a plan (JSON-patch).
    * PUT /rest/api/3/plans/plan/{planId}/team/atlassian/{atlassianTeamId}
    *
-   * Spec media type is `application/json-patch+json`. Pass a `JsonPatchOperation[]`
-   * array (RFC 6902). A single operation object is still accepted for backward
-   * compatibility and is sent wrapped in an array.
+   * The spec media type is `application/json-patch+json`. Give a `JsonPatchOperation[]` array
+   * (RFC 6902). The method continues to accept one operation object for backward compatibility,
+   * and it sends the object in an array.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -587,7 +591,7 @@ export class PlansResource {
   }
 
   /**
-   * B636: Create a plan-only team in a plan.
+   * B636: Creates a plan-only team in a plan.
    * POST /rest/api/3/plans/plan/{planId}/team/planonly
    * Returns the new team ID (integer).
    *
@@ -611,7 +615,7 @@ export class PlansResource {
   }
 
   /**
-   * B637: Remove a plan-only team from a plan.
+   * B637: Removes a plan-only team from a plan.
    * DELETE /rest/api/3/plans/plan/{planId}/team/planonly/{planOnlyTeamId}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -624,7 +628,7 @@ export class PlansResource {
   }
 
   /**
-   * B638: Get a plan-only team from a plan.
+   * B638: Gets a plan-only team from a plan.
    * GET /rest/api/3/plans/plan/{planId}/team/planonly/{planOnlyTeamId}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -638,12 +642,12 @@ export class PlansResource {
   }
 
   /**
-   * B639: Update a plan-only team in a plan (JSON-patch).
+   * B639: Updates a plan-only team in a plan (JSON-patch).
    * PUT /rest/api/3/plans/plan/{planId}/team/planonly/{planOnlyTeamId}
    *
-   * Spec media type is `application/json-patch+json`. Pass a `JsonPatchOperation[]`
-   * array (RFC 6902). A single operation object is still accepted for backward
-   * compatibility and is sent wrapped in an array.
+   * The spec media type is `application/json-patch+json`. Give a `JsonPatchOperation[]` array
+   * (RFC 6902). The method continues to accept one operation object for backward compatibility,
+   * and it sends the object in an array.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -660,7 +664,7 @@ export class PlansResource {
   }
 
   /**
-   * B640: Move a plan to trash.
+   * B640: Moves a plan to the trash.
    * PUT /rest/api/3/plans/plan/{planId}/trash
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -674,8 +678,8 @@ export class PlansResource {
 }
 
 /**
- * Serialise a JSON Patch for an `application/json-patch+json` body. RFC 6902
- * requires an array, so a single operation object is wrapped in one.
+ * Serializes a JSON Patch for an `application/json-patch+json` request body. RFC 6902 makes an
+ * array necessary, so the function puts one operation object in an array.
  */
 function jsonPatchBlob(patch: JsonPatchOperation[] | Record<string, unknown>): Blob {
   const document = Array.isArray(patch) ? patch : [patch];

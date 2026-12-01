@@ -56,10 +56,10 @@ const FILTER_RANGE_OPERATORS: ReadonlySet<string> = new Set(['gte', 'lte', 'gt',
 type Query = Record<string, string | number | boolean | undefined>;
 
 /**
- * Flatten an entry filter into the bracket-scoped query keys the API expects
- * (`filter[fieldId]=v`, `filter[fieldId][gte]=v`). The query bag has no
- * deepObject support, so the keys are built here. Field IDs and operators are
- * validated because they become part of the query-key structure.
+ * Converts an entry filter into the query keys that have brackets and that the API expects
+ * (`filter[fieldId]=v`, `filter[fieldId][gte]=v`). The query object cannot hold a deepObject, so
+ * the function makes the keys. The function validates the field IDs and the operators, because
+ * they become part of the structure of the query keys.
  */
 function filterQuery(filter: DatabaseEntryFilter): Query {
   const query: Query = {};
@@ -105,7 +105,10 @@ function filterQuery(filter: DatabaseEntryFilter): Query {
   return query;
 }
 
-/** Query shared by the database list endpoints; validates `limit` before any request. */
+/**
+ * Returns the query that the database list endpoints use. The function validates `limit` before
+ * the SDK sends a request.
+ */
 function databasePageQuery(params?: ListDatabaseEntriesParams): Query {
   if (params?.limit !== undefined) validatePageSize(params.limit, 'limit');
   const query: Query = {};
@@ -116,7 +119,7 @@ function databasePageQuery(params?: ListDatabaseEntriesParams): Query {
   return query;
 }
 
-/** The `If-None-Match` request header, or `undefined` when the caller did not set it. */
+/** Returns the `If-None-Match` request header, or `undefined` if the caller did not set it. */
 function ifNoneMatchHeaders(
   params?: DatabaseConditionalParams,
 ): Readonly<Record<string, string>> | undefined {
@@ -124,20 +127,23 @@ function ifNoneMatchHeaders(
 }
 
 /**
- * Resource for Confluence v2 databases.
+ * The resource methods for Confluence v2 databases.
  *
- * Covers the full `/wiki/api/v2/databases` surface: the singular database
- * lifecycle (`POST /databases`, `GET|DELETE /databases/{id}`), hierarchical
- * navigation (`ancestors`, `descendants`, `direct-children`), permitted
- * operations, classification-level read / write / reset, and the
- * cursor-paginated content-property collection (`GET|POST /databases/{id}/properties`
- * plus `GET|PUT|DELETE /databases/{database-id}/properties/{property-id}`).
+ * The methods work with all the `/wiki/api/v2/databases` endpoints. The first group is the
+ * lifecycle of one database (`POST /databases` and `GET|DELETE /databases/{id}`). The other groups
+ * are navigation in the hierarchy (`ancestors`, `descendants`, `direct-children`), the operations
+ * that the user can do, and the classification level (read, write, and reset). The last group is
+ * the content properties (`GET|POST /databases/{id}/properties` and
+ * `GET|PUT|DELETE /databases/{database-id}/properties/{property-id}`). The content properties use
+ * cursor pagination.
  *
- * Pagination uses the standard Confluence v2 cursor model: the response
- * `_links.next` URL embeds the `cursor` query parameter, which the
- * `paginateCursor` helper extracts and threads back through on the next
- * call. `ancestors` is the lone exception — it returns a bare `{ results }`
- * object with no cursor, so the resource exposes a single-shot reader only.
+ * Pagination uses the standard cursor pagination of Confluence v2. The `_links.next` URL of the
+ * response has the `cursor` query parameter. The `paginateCursor` function gets this parameter from
+ * the URL and sends it again in the next request.
+ *
+ * `ancestors` is different. It returns an object that has only `{ results }` and no cursor. Because
+ * of this, the resource has no generator for the ancestors. It has only a method that sends one
+ * request.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-database/
  */
@@ -150,12 +156,12 @@ export class DatabasesResource {
   // ── lifecycle ─────────────────────────────────────────────────────────────
 
   /**
-   * Create a database in a space.
+   * Creates a database in a space.
    *
-   * `params.private` is the lone supported query flag — passing `true`
-   * creates the database visible only to the creator. The CLI exposes it as
-   * `--private`; SDK callers may omit it for the default (workspace-visible)
-   * behaviour.
+   * `params.private` is the only query flag that this method accepts. If you give `true`, only the
+   * creator can see the database. The CLI has the flag `--private` for this parameter. An SDK
+   * caller does not have to give it. The default is that users in the workspace can see the
+   * database.
    */
   async create(data: CreateDatabaseData, params?: CreateDatabaseParams): Promise<Database> {
     const query: Record<string, string | number | boolean | undefined> = {};
@@ -170,7 +176,7 @@ export class DatabasesResource {
     return response.data;
   }
 
-  /** Fetch a single database by ID. */
+  /** Gets the database that has the specified ID. */
   async get(id: string, params?: GetDatabaseParams): Promise<Database> {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (params?.['include-collaborators'] !== undefined) {
@@ -195,12 +201,12 @@ export class DatabasesResource {
   }
 
   /**
-   * Delete (trash) a database by ID.
+   * Deletes the database that has the specified ID. This moves the database to the trash.
    *
-   * Confluence v2 returns 204; the resource discards the empty response.
-   * Trashing is reversible — there is no `--purge` flag on this endpoint
-   * (unlike pages / blog posts), so deleted databases remain restorable
-   * from the space trash.
+   * Confluence v2 returns 204, and the resource discards the empty response. The move to the trash
+   * is reversible. This endpoint has no `--purge` flag, unlike the endpoints for pages and blog
+   * posts. Because of this, a deleted database stays in the space trash, and you can restore it
+   * from there.
    */
   async delete(id: string): Promise<void> {
     await this.transport.request<undefined>({
@@ -212,12 +218,11 @@ export class DatabasesResource {
   // ── hierarchy ─────────────────────────────────────────────────────────────
 
   /**
-   * List ancestors of a database, top-to-bottom (highest ancestor first).
+   * Gets the ancestors of a database, from the top to the bottom. The highest ancestor is first.
    *
-   * The endpoint returns a bare `{ results }` shape with no `_links.next`
-   * — additional pages are fetched by re-calling with the highest
-   * ancestor's ID, not via a cursor token. This is unlike every other v2
-   * collection on the database surface.
+   * The endpoint returns a response that has only `{ results }` and no `_links.next`. To get more
+   * pages, call this method again with the ID of the highest ancestor. The method does not use a
+   * cursor. This is different from all the other v2 lists on the database endpoints.
    */
   async listAncestors(
     id: string,
@@ -235,7 +240,7 @@ export class DatabasesResource {
     return response.data;
   }
 
-  /** List descendants of a database (single page). */
+  /** Gets one page of the descendants of a database. */
   async listDescendants(
     id: string,
     params?: ListDatabaseDescendantsParams,
@@ -254,7 +259,7 @@ export class DatabasesResource {
     return response.data;
   }
 
-  /** Iterate every descendant across all pages. */
+  /** Gets each descendant of a database from all the pages. */
   async *listDescendantsAll(
     id: string,
     params?: Omit<ListDatabaseDescendantsParams, 'cursor'>,
@@ -270,7 +275,7 @@ export class DatabasesResource {
     );
   }
 
-  /** List direct children of a database (single page). */
+  /** Gets one page of the direct children of a database. */
   async listDirectChildren(
     id: string,
     params?: ListDatabaseChildrenParams,
@@ -289,7 +294,7 @@ export class DatabasesResource {
     return response.data;
   }
 
-  /** Iterate every direct child across all pages. */
+  /** Gets each direct child of a database from all the pages. */
   async *listDirectChildrenAll(
     id: string,
     params?: Omit<ListDatabaseChildrenParams, 'cursor'>,
@@ -314,8 +319,8 @@ export class DatabasesResource {
   // so entity tags are not exposed on the return value).
 
   /**
-   * List the field definitions of a database, in user-defined column order
-   * (single page). **Experimental.** Spec `getDatabaseFields`.
+   * Gets one page of the field definitions of a database. The fields are in the sequence of the
+   * columns that the user defined. **Experimental.** Spec `getDatabaseFields`.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -333,7 +338,7 @@ export class DatabasesResource {
   }
 
   /**
-   * Iterate every field definition of a database across all pages. **Experimental.**
+   * Gets each field definition of a database from all the pages. **Experimental.**
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -349,7 +354,7 @@ export class DatabasesResource {
   }
 
   /**
-   * List the views defined on a database (single page; id, name and type only).
+   * Gets one page of the views of a database. Each view has only an ID, a name, and a type.
    * **Experimental.** Spec `getDatabaseViews`.
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -365,7 +370,7 @@ export class DatabasesResource {
   }
 
   /**
-   * Iterate every view of a database across all pages. **Experimental.**
+   * Gets each view of a database from all the pages. **Experimental.**
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -381,11 +386,10 @@ export class DatabasesResource {
   }
 
   /**
-   * List the entries (rows) of a database (single page). Entry values are keyed
-   * by field ID; use {@link DatabasesResource.listFields} to map IDs to names.
-   * `params.filter` maps field IDs to conditions (see `DatabaseEntryFilter`);
-   * `params.sort` is one field ID, `-`-prefixed for descending. **Experimental.**
-   * Spec `getDatabaseEntries`.
+   * Gets one page of the entries (rows) of a database. Entry values use field IDs as keys. To map
+   * the field IDs to field names, use {@link DatabasesResource.listFields}. `params.filter` maps
+   * field IDs to conditions (see `DatabaseEntryFilter`). `params.sort` is one field ID. For a
+   * descending sequence, put `-` before the field ID. **Experimental.** Spec `getDatabaseEntries`.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -403,9 +407,9 @@ export class DatabasesResource {
   }
 
   /**
-   * Iterate every entry of a database across all pages. Pagination is best
-   * effort while the database is changing: concurrent writes can duplicate or
-   * omit rows. **Experimental.**
+   * Gets each entry of a database from all the pages. Pagination is not always accurate while the
+   * database changes. If there is a concurrent write, the generator can return a row two times, or
+   * it can omit a row. **Experimental.**
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -421,7 +425,8 @@ export class DatabasesResource {
   }
 
   /**
-   * Get a single database entry by ID. **Experimental.** Spec `getDatabaseEntryById`.
+   * Gets the database entry that has the specified ID. **Experimental.** Spec
+   * `getDatabaseEntryById`.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -440,7 +445,7 @@ export class DatabasesResource {
 
   // ── operations ────────────────────────────────────────────────────────────
 
-  /** Get the set of operations the calling user may perform on the database. */
+  /** Gets the set of operations that the user who sends the request can do on the database. */
   async getOperations(id: string): Promise<DatabaseOperationsResponse> {
     const response = await this.transport.request<DatabaseOperationsResponse>({
       method: 'GET',
@@ -451,7 +456,7 @@ export class DatabasesResource {
 
   // ── classification level ──────────────────────────────────────────────────
 
-  /** Get the classification level applied to a database. */
+  /** Gets the classification level of a database. */
   async getClassificationLevel(id: string): Promise<ClassificationLevel> {
     const response = await this.transport.request<ClassificationLevel>({
       method: 'GET',
@@ -461,10 +466,10 @@ export class DatabasesResource {
   }
 
   /**
-   * Update the classification level applied to a database.
+   * Updates the classification level of a database.
    *
-   * The server returns 204 with no body; the resource discards the empty
-   * response. Pass `status: 'current'` — it is the only legal value.
+   * The server returns 204 with no response body, and the resource discards the empty response.
+   * Give `status: 'current'`. It is the only permitted value.
    */
   async updateClassificationLevel(
     id: string,
@@ -478,9 +483,9 @@ export class DatabasesResource {
   }
 
   /**
-   * Reset the database classification level to the space default.
+   * Resets the classification level of a database to the default of the space.
    *
-   * Body is `{ status: 'current' }`; the server returns 204.
+   * The request body is `{ status: 'current' }`. The server returns 204.
    */
   async resetClassificationLevel(
     id: string,
@@ -495,7 +500,7 @@ export class DatabasesResource {
 
   // ── content properties ────────────────────────────────────────────────────
 
-  /** List content properties for a database (single page). */
+  /** Gets one page of the content properties of a database. */
   async listProperties(
     id: string,
     params?: ListDatabasePropertiesParams,
@@ -515,7 +520,7 @@ export class DatabasesResource {
     return response.data;
   }
 
-  /** Iterate every content property on a database across all pages. */
+  /** Gets each content property of a database from all the pages. */
   async *listPropertiesAll(
     id: string,
     params?: Omit<ListDatabasePropertiesParams, 'cursor'>,
@@ -532,7 +537,7 @@ export class DatabasesResource {
     );
   }
 
-  /** Create a content property on a database. */
+  /** Creates a content property on a database. */
   async createProperty(id: string, data: CreateContentPropertyData): Promise<ContentProperty> {
     const response = await this.transport.request<ContentProperty>({
       method: 'POST',
@@ -542,7 +547,7 @@ export class DatabasesResource {
     return response.data;
   }
 
-  /** Get a single content property on a database by property ID. */
+  /** Gets the content property of a database that has the specified property ID. */
   async getProperty(databaseId: string, propertyId: string): Promise<ContentProperty> {
     const response = await this.transport.request<ContentProperty>({
       method: 'GET',
@@ -552,11 +557,10 @@ export class DatabasesResource {
   }
 
   /**
-   * Update a content property on a database.
+   * Updates a content property on a database.
    *
-   * Confluence enforces optimistic concurrency: `data.version.number` must
-   * be exactly one greater than the property's current version, otherwise
-   * the server returns 409.
+   * Confluence uses optimistic concurrency. The value of `data.version.number` must be one more
+   * than the current version of the property. If it is not, the server returns 409.
    */
   async updateProperty(
     databaseId: string,
@@ -571,7 +575,7 @@ export class DatabasesResource {
     return response.data;
   }
 
-  /** Delete a content property on a database. */
+  /** Deletes a content property on a database. */
   async deleteProperty(databaseId: string, propertyId: string): Promise<void> {
     await this.transport.request<undefined>({
       method: 'DELETE',
@@ -582,8 +586,8 @@ export class DatabasesResource {
   // ── restriction state & direct permissions ────────────────────────────────
 
   /**
-   * Get the direct restriction state of a database (spec `getDatabaseRestrictionState`).
-   * Inherited restrictions are not included.
+   * Gets the direct restriction state of a database (spec `getDatabaseRestrictionState`).
+   * The result does not include inherited restrictions.
    */
   async getRestrictionState(id: string): Promise<RestrictionStateResponse> {
     const response = await this.transport.request<RestrictionStateResponse>({
@@ -594,10 +598,11 @@ export class DatabasesResource {
   }
 
   /**
-   * Set the direct restriction state of a database (spec `setDatabaseRestrictionState`).
+   * Sets the direct restriction state of a database (spec `setDatabaseRestrictionState`).
    *
-   * `params['allow-self-lockout']` is sent only when explicitly set; without it
-   * the server rejects a change that would remove the caller's own edit access.
+   * The method sends `params['allow-self-lockout']` only if the caller gives a value for it. If the
+   * caller gives no value, the server rejects a change that removes the edit access that the caller
+   * has.
    */
   async setRestrictionState(
     id: string,
@@ -614,8 +619,8 @@ export class DatabasesResource {
   }
 
   /**
-   * List the direct permissions on a database (single page; spec `getDatabasePermissions`).
-   * `params['principal-id']` must be combined with `params['principal-type']`.
+   * Gets one page of the direct permissions on a database (spec `getDatabasePermissions`).
+   * `params['principal-id']` must be used with `params['principal-type']`.
    */
   async listPermissions(
     id: string,
@@ -631,7 +636,7 @@ export class DatabasesResource {
     return response.data;
   }
 
-  /** Iterate every direct permission on a database across all pages. */
+  /** Gets each direct permission on a database from all the pages. */
   async *listPermissionsAll(
     id: string,
     params?: Omit<ListContentPermissionsParams, 'cursor'>,
@@ -644,9 +649,9 @@ export class DatabasesResource {
   }
 
   /**
-   * Add or replace direct permissions for the given principals on a database
-   * (spec `addDatabasePermissions`); other principals keep theirs. A principal holds
-   * one `read` or `update` permission; `update` wins within a request.
+   * Adds or replaces direct permissions for the specified principals on a database (spec
+   * `addDatabasePermissions`). The other principals keep their permissions. A principal holds one
+   * `read` permission or one `update` permission. In one request, `update` has priority.
    */
   async addPermissions(
     id: string,
@@ -663,8 +668,8 @@ export class DatabasesResource {
   }
 
   /**
-   * Replace ALL direct permissions on a database with the provided set (spec
-   * `setDatabasePermissions`); permissions absent from `data` are removed.
+   * Replaces ALL direct permissions on a database with the specified set (spec
+   * `setDatabasePermissions`). The server removes the permissions that are not in `data`.
    */
   async setPermissions(
     id: string,
@@ -681,11 +686,11 @@ export class DatabasesResource {
   }
 
   /**
-   * Delete direct permissions from a database (spec `deleteDatabasePermissions`).
+   * Deletes direct permissions from a database (spec `deleteDatabasePermissions`).
    *
-   * Destructive: with no filters ALL direct permissions are deleted. Narrow the
-   * scope with `principal-type` + `principal-id` (optionally plus `operation`);
-   * other filter combinations are rejected by the server with a 400.
+   * This method is destructive. If you give no filters, the server deletes ALL direct permissions.
+   * To make the scope smaller, give `principal-type` and `principal-id`. You can also give
+   * `operation`. The server rejects other combinations of filters with a 400 response.
    */
   async deletePermissions(id: string, params?: DeleteContentPermissionsParams): Promise<void> {
     await this.transport.request<undefined>({

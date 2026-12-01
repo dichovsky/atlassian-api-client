@@ -18,21 +18,24 @@ import type {
 } from '../types/comments.js';
 
 /**
- * Resource for the tenant-wide Confluence v2 inline-comments surface.
+ * The resource methods for the Confluence v2 inline comments in the tenant.
  *
- * Covers the `/wiki/api/v2/inline-comments…` collection (top-level list,
- * threaded children, likes count + users, permitted operations, and the
- * version history). The per-page list (`GET /pages/{id}/inline-comments`) and
- * the create / get / update / delete lifecycle live on
- * {@link CommentsResource} — Confluence groups those under the unified
- * `comments` API. This resource is purely additive: it surfaces the v2
- * endpoints whose path starts with `/inline-comments/…` and that the unified
- * comments resource does not already cover.
+ * They include the `/wiki/api/v2/inline-comments…` collection:
+ *  - The list of top-level comments.
+ *  - The children, in threads.
+ *  - The likes count and the users who liked.
+ *  - The permitted operations.
+ *  - The version history.
  *
- * Pagination follows the standard Confluence v2 cursor model: each list
- * response embeds the next cursor in `_links.next?cursor=…`, which the
- * `paginateCursor` helper extracts and threads back through on the next
- * call.
+ * {@link CommentsResource} has the list for each page (`GET /pages/{id}/inline-comments`) and the
+ * requests to create, get, update, and delete. Confluence groups those requests in the unified
+ * `comments` API. This resource only adds endpoints. Its methods send the v2 requests that have a
+ * path that starts with `/inline-comments/…` and that the unified comments resource does not
+ * include.
+ *
+ * Pagination uses the standard Confluence v2 cursor pagination. Each list response has the next
+ * cursor in `_links.next?cursor=…`. The `paginateCursor` helper reads this cursor and sends it in
+ * the next request.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-inline-comment/
  */
@@ -45,12 +48,12 @@ export class InlineCommentsResource {
   // ── list (tenant-wide) ────────────────────────────────────────────────────
 
   /**
-   * List inline comments across the tenant (single page).
+   * Gets one page of the inline comments in the tenant.
    *
-   * Unlike {@link CommentsResource.listInline}, which scopes the listing to a
-   * single page or blog post, this endpoint walks every inline comment the
-   * caller can view. Use the optional `--body-format` flag to control the
-   * representation of the embedded `body`; omit it for the server default.
+   * Unlike {@link CommentsResource.listInline}, which limits the list to one page or blog post,
+   * this endpoint includes each inline comment that the caller can view. To control the format of
+   * the embedded `body`, use the optional `--body-format` flag. If you do not use the flag, the
+   * server uses its default format.
    */
   async list(
     params?: ListInlineCommentsAllParams,
@@ -70,7 +73,7 @@ export class InlineCommentsResource {
     return response.data;
   }
 
-  /** Iterate every inline comment across all pages. */
+  /** Gets each inline comment in the tenant from all the pages. */
   async *listAll(
     params?: Omit<ListInlineCommentsAllParams, 'cursor'>,
   ): AsyncGenerator<InlineComment> {
@@ -85,11 +88,11 @@ export class InlineCommentsResource {
   // ── children ──────────────────────────────────────────────────────────────
 
   /**
-   * List child inline-comment replies for a given inline comment (single page).
+   * Gets one page of the child replies of an inline comment.
    *
-   * The spec returns `InlineCommentChildrenModel` for this endpoint, which
-   * differs from `InlineCommentModel`: it uses `BodyBulk` (no `view` field)
-   * and omits `resolutionLastModifierId`/`resolutionLastModifiedAt`.
+   * The spec returns `InlineCommentChildrenModel` for this endpoint. It is different from
+   * `InlineCommentModel`. It uses `BodyBulk`, which has no `view` property. It does not have the
+   * properties `resolutionLastModifierId` and `resolutionLastModifiedAt`.
    */
   async listChildren(
     commentId: string,
@@ -110,7 +113,7 @@ export class InlineCommentsResource {
     return response.data;
   }
 
-  /** Iterate every child reply of an inline comment across all pages. */
+  /** Gets each child reply of an inline comment from all the pages. */
   async *listChildrenAll(
     commentId: string,
     params?: Omit<ListInlineCommentChildrenParams, 'cursor'>,
@@ -129,7 +132,7 @@ export class InlineCommentsResource {
 
   // ── likes ─────────────────────────────────────────────────────────────────
 
-  /** Get the count of likes on an inline comment. */
+  /** Gets the number of likes on an inline comment. */
   async getLikesCount(commentId: string): Promise<InlineCommentLikesCount> {
     const response = await this.transport.request<InlineCommentLikesCount>({
       method: 'GET',
@@ -139,10 +142,10 @@ export class InlineCommentsResource {
   }
 
   /**
-   * List the users who have liked an inline comment (single page).
+   * Gets one page of the users who have liked an inline comment.
    *
-   * The spec allows `limit=0` for this endpoint (minimum=0); the standard
-   * `validatePageSize` helper (minimum=1) is therefore not applied here.
+   * The spec allows `limit=0` for this endpoint (minimum=0), so this method does not use the
+   * standard `validatePageSize` helper (minimum=1).
    */
   async listLikeUsers(
     commentId: string,
@@ -164,10 +167,10 @@ export class InlineCommentsResource {
   }
 
   /**
-   * Iterate every user who has liked an inline comment, across all pages.
+   * Gets each user who has liked an inline comment from all the pages.
    *
-   * Unlike {@link listLikeUsers}, `limit` must be at least 1: zero-size
-   * pages return no users, so they cannot drive an iteration.
+   * Unlike {@link listLikeUsers}, `limit` must be 1 or more. If the limit is 0, a page has no
+   * users, so the generator cannot use that value for the iteration.
    */
   async *listLikeUsersAll(
     commentId: string,
@@ -185,7 +188,7 @@ export class InlineCommentsResource {
 
   // ── operations ────────────────────────────────────────────────────────────
 
-  /** Get the set of operations the calling user may perform on an inline comment. */
+  /** Gets the operations that the user who sends the request can do on an inline comment. */
   async getOperations(commentId: string): Promise<InlineCommentOperationsResponse> {
     const response = await this.transport.request<InlineCommentOperationsResponse>({
       method: 'GET',
@@ -197,10 +200,10 @@ export class InlineCommentsResource {
   // ── versions ──────────────────────────────────────────────────────────────
 
   /**
-   * List versions for an inline comment (single page).
+   * Gets one page of the versions of an inline comment.
    *
-   * The spec returns `CommentVersion` entries — which include a `comment`
-   * sub-object — rather than the generic `ContentVersion`.
+   * The spec returns `CommentVersion` entries and not the generic `ContentVersion`. Each entry
+   * includes a `comment` sub-object.
    */
   async listVersions(
     commentId: string,
@@ -221,7 +224,7 @@ export class InlineCommentsResource {
     return response.data;
   }
 
-  /** Iterate every version of an inline comment across all pages. */
+  /** Gets each version of an inline comment from all the pages. */
   async *listVersionsAll(
     commentId: string,
     params?: Omit<ListInlineCommentVersionsParams, 'cursor'>,
@@ -239,15 +242,15 @@ export class InlineCommentsResource {
   }
 
   /**
-   * Get a specific version of an inline comment by version number.
+   * Gets the version of an inline comment that has the specified version number.
    *
-   * The spec returns `DetailedVersion` for this endpoint, which includes
-   * `collaborators`, `prevVersion`, `nextVersion`, and `contentTypeModified`
-   * fields absent from the generic `ContentVersion`.
+   * The spec returns `DetailedVersion` for this endpoint. It includes the properties
+   * `collaborators`, `prevVersion`, `nextVersion`, and `contentTypeModified`. The generic
+   * `ContentVersion` does not have these properties.
    *
-   * The version number is path-positional and must be a positive integer; the
-   * client rejects non-integers and non-positive values before issuing the
-   * request to keep error messages out of the wire path.
+   * The version number is a path parameter, and it must be a positive integer. Before the client
+   * sends the request, it rejects a value that is not an integer or is not positive. This keeps
+   * error messages out of the wire path.
    */
   async getVersion(commentId: string, versionNumber: number): Promise<DetailedVersion> {
     if (!Number.isInteger(versionNumber) || versionNumber <= 0) {

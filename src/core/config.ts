@@ -15,17 +15,16 @@ const DEFAULT_MAX_RETRY_DELAY = 30_000;
 const MAX_TIMER_DELAY = 2_147_483_647;
 
 /**
- * Resolve the set of hosts that may receive the configured `Authorization`
- * header. Returns the explicit allowlist when provided; otherwise returns just
- * the `baseUrl` host so absolute paths can only target the configured tenant.
+ * Resolves the set of hosts that can receive the configured `Authorization` header. If the caller
+ * gives an allowlist, the function returns it. If not, the function returns only the `baseUrl`
+ * host, so the transport can send a request with an absolute URL only to the configured tenant.
  *
- * Defence-in-depth pair to {@link buildUrl}'s origin check: even if a caller
- * smuggles an absolute URL into `RequestOptions.path`, the transport refuses
- * to send credentials anywhere outside this list. The OAuth side has its own
- * separate allowlist (see `OAuthRefreshConfig.allowedTokenEndpointHosts` —
- * B036) because the credential model differs: this guards
- * `Authorization: Basic/Bearer` for the tenant API surface, while the OAuth
- * one guards `refresh_token` + `client_secret` for the central auth endpoint.
+ * This list and the origin check of {@link buildUrl} are a defense-in-depth pair. A caller can put
+ * an absolute URL in `RequestOptions.path`. In that case too, the transport does not send
+ * credentials to a host that is not on this list. The OAuth refresh has its own allowlist (B036,
+ * see `OAuthRefreshConfig.allowedTokenEndpointHosts`), because the credential model is different.
+ * This list guards `Authorization: Basic/Bearer` for the tenant API. The OAuth list guards
+ * `refresh_token` + `client_secret` for the central token endpoint.
  */
 function resolveAllowedHosts(
   baseUrlHostname: string,
@@ -38,15 +37,17 @@ function resolveAllowedHosts(
 }
 
 /**
- * Validate and resolve a {@link ClientConfig} into a {@link ResolvedConfig} with defaults applied.
+ * Validates a {@link ClientConfig} and resolves it into a {@link ResolvedConfig} that has the
+ * defaults applied.
  *
- * Validates `baseUrl` (must be a valid HTTPS URL), `auth` (must be present and valid),
- * and optional numeric fields (must be positive when provided). Throws {@link ValidationError}
- * for invalid input.
+ * The function validates `baseUrl` (it must be a correct HTTPS URL), `auth` (it must be set and
+ * correct), and the optional numeric fields that the caller gives. Each numeric field must be
+ * positive, but the number of retries can also be 0. The function throws {@link ValidationError}
+ * for incorrect input.
  *
- * @param config - Raw client configuration to validate and resolve.
- * @returns Resolved configuration with all defaults applied.
- * @throws {ValidationError} if the config is invalid.
+ * @param config - The raw client configuration to validate and resolve.
+ * @returns The resolved configuration with all the defaults applied.
+ * @throws {ValidationError} if the config is incorrect.
  */
 export function resolveConfig(config: ClientConfig): ResolvedConfig {
   validateConfig(config);
@@ -273,16 +274,18 @@ function validateAllowedHosts(hosts: readonly string[]): void {
 }
 
 /**
- * Render a rejected `allowedHosts` entry safely for inclusion in a
- * `ValidationError` message. `JSON.stringify` escapes C0 (0x00–0x1F),
- * backslash, and quote — but leaves DEL (0x7F) and C1 (0x80–0x9F) raw.
- * This validation branch is reached SPECIFICALLY when one of those bytes
- * is present, so without explicit escaping the error message would
- * carry the raw terminal control byte itself (PR review of round 4).
+ * Renders a rejected `allowedHosts` entry so that it is safe to put in the message of a
+ * `ValidationError`. `JSON.stringify` escapes C0 (0x00–0x1F), backslash, and the quotation mark,
+ * but it does not escape DEL (0x7F) and C1 (0x80–0x9F). The validation calls this function for an
+ * entry that has a port or a character that a bare hostname cannot contain. Such an entry can
+ * contain DEL or a C1 byte. Without this escaping, the error message then carries the unescaped
+ * terminal control byte (PR review of round 4).
  *
- * We escape any byte outside `[0x20, 0x7E]` (printable ASCII) as
- * `\uNNNN` — the same shape `JSON.stringify` uses for C0 — and wrap the
- * result in double quotes so the rendering is unambiguous to the reader.
+ * The function escapes each C0, DEL, and C1 byte as `\uNNNN`. This is the same format that
+ * `JSON.stringify` uses for C0. The function puts a backslash before each double quotation mark and
+ * each backslash. It does not escape the other characters outside `[0x20, 0x7E]` (printable ASCII),
+ * for example a character above 0x9F. The function puts the result in double quotation marks, so
+ * the result is clear to the reader.
  */
 function renderHostForError(host: string): string {
   let out = '"';

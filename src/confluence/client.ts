@@ -28,7 +28,7 @@ import { UsersResource } from './resources/users.js';
 import { UsersBulkResource } from './resources/users-bulk.js';
 
 /**
- * Client for the Atlassian Confluence Cloud REST API v2.
+ * The client for the Atlassian Confluence Cloud REST API v2.
  *
  * @example
  * ```ts
@@ -42,77 +42,105 @@ import { UsersBulkResource } from './resources/users-bulk.js';
  * ```
  */
 export class ConfluenceClient {
-  /** Pages resource — CRUD and sub-resources for Confluence pages. */
+  /**
+   * The resource for Confluence pages. Its methods create, get, update, and delete a page. Other
+   * methods work with the sub-resources of a page.
+   */
   readonly pages: PagesResource;
-  /** Spaces resource — list and manage Confluence spaces. */
+  /** The resource for Confluence spaces. Its methods get lists of spaces and manage spaces. */
   readonly spaces: SpacesResource;
-  /** Blog posts resource — CRUD and sub-resources for Confluence blog posts. */
+  /**
+   * The resource for Confluence blog posts. Its methods create, get, update, and delete a blog
+   * post. Other methods work with the sub-resources of a blog post.
+   */
   readonly blogPosts: BlogPostsResource;
-  /** Comments resource — footer and inline comments for pages and blog posts. */
+  /** The resource for the footer comments and the inline comments of pages and blog posts. */
   readonly comments: CommentsResource;
   /**
-   * Attachments resource — list, get, upload and delete attachments; their
-   * properties, versions, footer comments, labels and operations; download a
-   * thumbnail (the attachment content itself has no download method).
+   * The resource for attachments. Its methods get lists of attachments, get one attachment, upload
+   * an attachment, and delete an attachment. Other methods work with the properties, the versions,
+   * the footer comments, the labels, and the operations of an attachment. One method downloads a
+   * thumbnail. The resource has no method that downloads the content of an attachment.
    */
   readonly attachments: AttachmentsResource;
-  /** Labels resource — read-only: list labels and the pages, blog posts and attachments carrying a label. */
+  /**
+   * The resource for labels. It is read-only. Its methods get lists of labels and get the pages,
+   * blog posts, and attachments that have a label.
+   */
   readonly labels: LabelsResource;
-  /** Custom content resource. */
+  /** The resource for custom content. */
   readonly customContent: CustomContentResource;
-  /** Whiteboards resource. */
+  /** The resource for whiteboards. */
   readonly whiteboards: WhiteboardsResource;
-  /** Tasks resource. */
+  /** The resource for tasks. */
   readonly tasks: TasksResource;
-  /** Versions resource. */
+  /** The resource for versions. */
   readonly versions: VersionsResource;
-  /** Admin key resource. */
+  /** The resource for the admin key. */
   readonly adminKey: AdminKeyResource;
   /**
-   * Forge `asApp()` property storage (requires a Forge-aware transport).
-   * @experimental Atlassian marks all operations in this group experimental.
+   * The resource for the Forge `asApp()` property storage. A Forge-aware transport is necessary.
+   * @experimental Atlassian marks all the operations in this group as experimental.
    */
   readonly app: AppResource;
-  /** Classification levels resource. */
+  /** The resource for classification levels. */
   readonly classificationLevels: ClassificationLevelsResource;
-  /** Content resource (v1 → v2 id-to-type conversion). */
+  /** The resource for content. Its method converts content IDs from v1 to content types of v2. */
   readonly content: ContentResource;
-  /** Data policies resource (`/data-policies/metadata` + `/data-policies/spaces`). */
+  /**
+   * The resource for data policies. It sends requests to the URL paths `/data-policies/metadata`
+   * and `/data-policies/spaces`.
+   */
   readonly dataPolicies: DataPoliciesResource;
-  /** Databases resource (v2 `/databases` surface). */
+  /** The resource for databases. It covers the v2 `/databases` endpoints. */
   readonly databases: DatabasesResource;
-  /** Embeds resource (v2 `/embeds` Smart Link surface — lifecycle, hierarchy, properties). */
+  /**
+   * The resource for embeds (Smart Links). It covers the v2 `/embeds` endpoints: the
+   * lifecycle, the hierarchy, and the properties of an embed.
+   */
   readonly embeds: EmbedsResource;
-  /** Folders resource (v2 `/folders` surface — lifecycle, hierarchy, properties). */
+  /**
+   * The resource for folders. It covers the v2 `/folders` endpoints: the lifecycle, the
+   * hierarchy, and the properties of a folder.
+   */
   readonly folders: FoldersResource;
   /**
-   * Footer comments resource — tenant-wide listing plus per-comment
-   * navigation (`/footer-comments`, `/footer-comments/{id}/{children,likes,operations,versions}`).
+   * The resource for footer comments. It has methods for tenant-wide lists of footer comments and
+   * methods for the data of one comment (`/footer-comments`,
+   * `/footer-comments/{id}/{children,likes,operations,versions}`).
    */
   readonly footerComments: FooterCommentsResource;
   /**
-   * Inline comments resource — tenant-wide list, children, likes, operations,
-   * and version history (`/wiki/api/v2/inline-comments/…`). Per-page list and
-   * the comment lifecycle (create / get / update / delete) live on
-   * {@link CommentsResource}.
+   * The resource for inline comments. Its methods get the tenant-wide list of inline comments and
+   * the children, likes, operations, and version history of an inline comment
+   * (`/wiki/api/v2/inline-comments/…`). {@link CommentsResource} has the methods that get the
+   * list for one page and the methods for the comment lifecycle (create, get, update, and
+   * delete).
    */
   readonly inlineComments: InlineCommentsResource;
-  /** Available space permissions resource. */
+  /** The resource for the available space permissions. */
   readonly spacePermissions: SpacePermissionsResource;
-  /** Space role mode resource. */
+  /** The resource for the space role mode. */
   readonly spaceRoleMode: SpaceRoleModeResource;
-  /** Space roles resource (`/space-roles` CRUD surface). */
+  /**
+   * The resource for space roles (`/space-roles`). Its methods create, get, update, and delete a
+   * space role. Other methods get the list of space roles.
+   */
   readonly spaceRoles: SpaceRolesResource;
-  /** Single-user access resource (check-access / invite by email). */
+  /**
+   * The resource for the access of users to the site. Its methods check the access of users and
+   * invite users. Each method uses a list of email addresses.
+   */
   readonly users: UsersResource;
-  /** Users bulk lookup resource. */
+  /** The resource for the bulk lookup of users. */
   readonly usersBulk: UsersBulkResource;
 
   /**
-   * Create a new Confluence API v2 client.
+   * Constructs a new Confluence API v2 client.
    *
-   * @param config - Client configuration including `baseUrl`, `auth`, and optional transport/middleware.
-   * @throws {ValidationError} if the configuration is invalid.
+   * @param config - The client configuration. It has `baseUrl`, `auth`, and the optional transport
+   *   and middleware.
+   * @throws {ValidationError} if the configuration is not valid.
    */
   constructor(config: ClientConfig) {
     const resolved = resolveConfig(config);

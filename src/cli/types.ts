@@ -9,15 +9,15 @@ export interface GlobalOptions {
   readonly token: string;
   readonly format: OutputFormat;
   /**
-   * Optional opt-in for self-hosted / proxy deployments. Comma-separated
-   * list of bare hostnames; surfaces as `ClientConfig.allowedHosts` so
-   * users outside the default Atlassian suffix allowlist can still call
-   * their tenant. PR review (round 3).
+   * An optional opt-in for self-hosted deployments and proxy deployments. The value is a list of
+   * bare hostnames, which the CLI gets from a comma-separated flag or environment variable. The CLI
+   * passes it to `ClientConfig.allowedHosts`. Then users that have a tenant outside the default
+   * Atlassian suffix allowlist can send requests to the tenant. PR review (round 3).
    */
   readonly allowedHosts?: readonly string[];
   /**
-   * Jira-only opt-in for Atlassian's Software integration OAuth proxy.
-   * Maps to `JiraClientConfig.softwareIntegrationProxy.cloudId`.
+   * An opt-in for the Software integration OAuth proxy of Atlassian. It is for Jira only. The CLI
+   * puts the value in `JiraClientConfig.softwareIntegrationProxy.cloudId`.
    */
   readonly softwareCloudId?: string;
 }

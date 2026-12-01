@@ -34,7 +34,7 @@ export interface Sprint {
   readonly goal?: string;
 }
 
-/** Request body for creating a new sprint. */
+/** The request body to create a new sprint. */
 export interface CreateSprintData {
   readonly name: string;
   readonly originBoardId: number;
@@ -44,10 +44,10 @@ export interface CreateSprintData {
 }
 
 /**
- * Request body for updating an existing sprint (PUT = full replace).
- * All fields are optional for partial update (POST semantics); the spec
- * PUT body includes additional read-only-in-practice fields (`id`, `self`,
- * `createdDate`, `completeDate`) that may be supplied for round-trip fidelity.
+ * The request body to update a sprint that exists (PUT does a full replace). All properties
+ * are optional for a partial update (POST semantics). The spec PUT body has more properties that
+ * are read-only in practice (`id`, `self`, `createdDate`, `completeDate`). The caller can send
+ * them, so that a sprint from a response can go back in a request with no changes.
  */
 export interface UpdateSprintData {
   readonly id?: number;
@@ -62,15 +62,15 @@ export interface UpdateSprintData {
   readonly goal?: string;
 }
 
-/** Query parameters for listing issues in a sprint. */
+/** The query parameters for the request that gets the issues in a sprint. */
 export interface ListSprintIssuesParams {
   readonly startAt?: number;
   readonly maxResults?: number;
   readonly jql?: string;
   readonly fields?: string[];
-  /** Whether to validate the JQL query (default: true). */
+  /** If true, the server validates the JQL query. The default is true. */
   readonly validateQuery?: boolean;
-  /** A comma-separated list of fields to expand in the response. */
+  /** A CSV list of the fields to expand in the response. */
   readonly expand?: string;
 }
 
@@ -81,10 +81,10 @@ export class SprintsResource {
     private readonly transport: Transport,
     private readonly baseUrl: string,
     /**
-     * Base URL for the Jira Software "enhanced" (JSIS) endpoints
-     * (`/rest/software/1.0`). Optional for backwards-compatible direct
-     * instantiation; when omitted it is derived from `baseUrl` by
-     * swapping the agile segment (`/rest/agile/1.0` → `/rest/software/1.0`).
+     * The API URL for the Jira Software "enhanced" (JSIS) endpoints (`/rest/software/1.0`). This
+     * parameter is optional so that code that constructs the resource directly stays compatible
+     * with previous versions. If the caller does not give it, the constructor replaces the agile
+     * segment of `baseUrl` (`/rest/agile/1.0` → `/rest/software/1.0`) and uses the result.
      */
     softwareBaseUrl?: string,
   ) {
@@ -92,7 +92,7 @@ export class SprintsResource {
       softwareBaseUrl ?? baseUrl.replace('/rest/agile/1.0', '/rest/software/1.0');
   }
 
-  /** Get a sprint by ID. */
+  /** Gets the sprint that has the specified ID. */
   async get(sprintId: number): Promise<Sprint> {
     if (!Number.isInteger(sprintId) || sprintId <= 0) {
       throw new ValidationError('sprintId must be a positive integer');
@@ -104,7 +104,7 @@ export class SprintsResource {
     return response.data;
   }
 
-  /** Create a new sprint. */
+  /** Creates a new sprint. */
   async create(data: CreateSprintData): Promise<Sprint> {
     const response = await this.transport.request<Sprint>({
       method: 'POST',
@@ -114,7 +114,7 @@ export class SprintsResource {
     return response.data;
   }
 
-  /** Update a sprint. */
+  /** Updates a sprint. */
   async update(sprintId: number, data: UpdateSprintData): Promise<Sprint> {
     if (!Number.isInteger(sprintId) || sprintId <= 0) {
       throw new ValidationError('sprintId must be a positive integer');
@@ -127,7 +127,7 @@ export class SprintsResource {
     return response.data;
   }
 
-  /** Delete a sprint. */
+  /** Deletes a sprint. */
   async delete(sprintId: number): Promise<void> {
     if (!Number.isInteger(sprintId) || sprintId <= 0) {
       throw new ValidationError('sprintId must be a positive integer');
@@ -138,7 +138,10 @@ export class SprintsResource {
     });
   }
 
-  /** Partially update a sprint (B316). POST verb is patch semantics per Atlassian Agile API. */
+  /**
+   * Makes a partial update to a sprint (B316). In the Atlassian Agile API, the POST HTTP method has
+   * patch semantics.
+   */
   async partialUpdate(sprintId: number, data: UpdateSprintData): Promise<Sprint> {
     if (!Number.isInteger(sprintId) || sprintId <= 0) {
       throw new ValidationError('sprintId must be a positive integer');
@@ -152,9 +155,9 @@ export class SprintsResource {
   }
 
   /**
-   * Move issues into a sprint (B318). Max 50 issues per call.
-   * Optional rank control fields (`rankBeforeIssue`, `rankAfterIssue`, `rankCustomFieldId`)
-   * are forwarded to the spec request body when provided.
+   * Moves issues into a sprint (B318). The caller can move at most 50 issues in one method call.
+   * If the caller gives the optional rank control parameters (`rankBeforeIssue`,
+   * `rankAfterIssue`, `rankCustomFieldId`), the method sends them in the request body of the spec.
    */
   async moveIssues(
     sprintId: number,
@@ -190,7 +193,7 @@ export class SprintsResource {
     });
   }
 
-  /** List property keys for a sprint (B319). */
+  /** Gets the property keys of a sprint (B319). */
   async listProperties(sprintId: number): Promise<SprintPropertyKeys> {
     if (!Number.isInteger(sprintId) || sprintId <= 0) {
       throw new ValidationError('sprintId must be a positive integer');
@@ -202,7 +205,7 @@ export class SprintsResource {
     return response.data;
   }
 
-  /** Get a sprint property (B321). */
+  /** Gets a sprint property (B321). */
   async getProperty(sprintId: number, propertyKey: string): Promise<SprintProperty> {
     if (!Number.isInteger(sprintId) || sprintId <= 0) {
       throw new ValidationError('sprintId must be a positive integer');
@@ -217,7 +220,7 @@ export class SprintsResource {
     return response.data;
   }
 
-  /** Set/overwrite a sprint property (B322). Body is arbitrary JSON. */
+  /** Sets a sprint property, or replaces it if it exists (B322). The request body is any JSON. */
   async setProperty(sprintId: number, propertyKey: string, value: unknown): Promise<void> {
     if (!Number.isInteger(sprintId) || sprintId <= 0) {
       throw new ValidationError('sprintId must be a positive integer');
@@ -232,7 +235,7 @@ export class SprintsResource {
     });
   }
 
-  /** Delete a sprint property (B320). */
+  /** Deletes a sprint property (B320). */
   async deleteProperty(sprintId: number, propertyKey: string): Promise<void> {
     if (!Number.isInteger(sprintId) || sprintId <= 0) {
       throw new ValidationError('sprintId must be a positive integer');
@@ -246,7 +249,9 @@ export class SprintsResource {
     });
   }
 
-  /** Swap rank of two sprints (B323). Reject self-swap. */
+  /**
+   * Swaps the rank of two sprints (B323). The method throws an error if the two IDs are the same.
+   */
   async swap(sprintId: number, sprintToSwapWith: number): Promise<void> {
     if (!Number.isInteger(sprintId) || sprintId <= 0) {
       throw new ValidationError('sprintId must be a positive integer');
@@ -265,12 +270,13 @@ export class SprintsResource {
   }
 
   /**
-   * Get issues for a sprint (deprecated agile endpoint).
-   * The spec response schema (`SearchResults`) uses `.issues` as the array key;
-   * this method maps it to the `OffsetPaginatedResponse` `.values` envelope so
-   * callers get a consistent pagination shape.
+   * Gets one page of the issues of a sprint with the deprecated agile endpoint. The response
+   * schema in the spec (`SearchResults`) uses `.issues` as the array key. This method maps that key
+   * to the `.values` envelope of `OffsetPaginatedResponse`. The caller then gets the standard
+   * pagination shape.
    *
-   * @deprecated Use {@link getIssuesEnhanced} (non-deprecated JSIS endpoint) for new integrations.
+   * @deprecated Use {@link getIssuesEnhanced} (the JSIS endpoint that is not deprecated) for new
+   * integrations.
    */
   async getIssues(
     sprintId: number,
@@ -317,9 +323,10 @@ export class SprintsResource {
   // ── Enhanced (JSIS) sprint issue endpoint (B1030) ────────────────────────
 
   /**
-   * Get issues for a sprint (token-paginated, non-deprecated) — operationId
-   * `getIssuesForSprintJSIS` (B1030). Hits `/rest/software/1.0/sprint/{sprintId}/issue`.
-   * Use instead of the deprecated agile `getIssues` for new integrations.
+   * Gets one page of the issues of a sprint with cursor pagination. The method is not deprecated.
+   * The operationId is `getIssuesForSprintJSIS` (B1030). The method sends the request to
+   * `/rest/software/1.0/sprint/{sprintId}/issue`. For new integrations, use this method and not
+   * the deprecated agile `getIssues`.
    */
   async getIssuesEnhanced(
     sprintId: number,

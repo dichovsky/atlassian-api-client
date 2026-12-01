@@ -9,19 +9,23 @@ export interface Avatar {
   readonly isDeletable?: boolean;
   readonly fileName?: string;
   readonly urls?: Record<string, string>;
-  /** The owner of the avatar. Null for system avatars; entity ID for custom avatars. */
+  /**
+   * The owner of the avatar. For system avatars, the value is null. For custom avatars, the value
+   * is the entity ID.
+   */
   readonly owner?: string;
 }
 
-/** Response for system avatar listing. */
+/** The response that gives the list of system avatars. */
 export interface AvatarSystemResponse {
   readonly system: Avatar[];
 }
 
 /**
- * Jira Avatar resource — GET /rest/api/3/avatar/{type}/system.
+ * The Jira Avatar resource. It uses GET /rest/api/3/avatar/{type}/system.
  *
- * Returns the system avatars for the given avatar type (e.g. "issuetype", "project", "user").
+ * The resource returns the system avatars for the specified avatar type, for example "issuetype",
+ * "project", or "user".
  */
 export class AvatarResource {
   constructor(
@@ -30,7 +34,7 @@ export class AvatarResource {
   ) {}
 
   /**
-   * List all system avatars of the given type.
+   * Gets all the system avatars of the specified type.
    * GET /rest/api/3/avatar/{type}/system
    */
   async listSystem(type: string): Promise<AvatarSystemResponse> {

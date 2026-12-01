@@ -1,19 +1,19 @@
 import type { Transport } from '../../core/types.js';
 
-/** A Jira column (navigator column configuration) as returned by GET /settings/columns. */
+/** A Jira column (navigator column configuration) that GET /settings/columns returns. */
 export interface Column {
   readonly label?: string;
   readonly value?: string;
 }
 
-/** Jira Settings resource — GET and PUT /rest/api/3/settings/columns. */
+/** The Jira Settings resource for GET and PUT /rest/api/3/settings/columns. */
 export class SettingsResource {
   constructor(
     private readonly transport: Transport,
     private readonly baseUrl: string,
   ) {}
 
-  /** Get the default issue navigator columns. */
+  /** Gets the default issue navigator columns. */
   async getColumns(): Promise<Column[]> {
     const response = await this.transport.request<Column[]>({
       method: 'GET',
@@ -23,13 +23,13 @@ export class SettingsResource {
   }
 
   /**
-   * Set the default columns for the issue navigator.
-   * Requires Jira admin permissions.
+   * Sets the default columns for the issue navigator.
+   * Jira admin permissions are necessary.
    *
-   * @param columns - Array of column field IDs (e.g. `['issuekey', 'summary']`).
-   *   Spec: PUT /rest/api/3/settings/columns accepts `multipart/form-data` with
-   *   repeated `columns` form fields — one entry per column ID string. An empty
-   *   array removes all default columns.
+   * @param columns - An array of column field IDs, for example `['issuekey', 'summary']`.
+   *   In the spec, PUT /rest/api/3/settings/columns accepts `multipart/form-data` with
+   *   one `columns` form field for each column ID string. An empty
+   *   array removes all the default columns.
    */
   async setColumns(columns: string[]): Promise<void> {
     const formData = new FormData();

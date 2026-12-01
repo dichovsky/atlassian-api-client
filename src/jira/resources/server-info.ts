@@ -15,25 +15,25 @@ export interface ServerInfo {
   readonly serverTimeZone?: string;
   readonly scmInfo?: string;
   readonly serverTitle?: string;
-  /** @deprecated Deprecated and no longer returned. */
+  /** @deprecated This property is deprecated. The server no longer returns it. */
   readonly healthChecks?: readonly ServerHealthCheck[];
 }
 
-/** A single server health check result. */
+/** A server health check result. */
 export interface ServerHealthCheck {
   readonly name: string;
   readonly description: string;
   readonly passed: boolean;
 }
 
-/** Jira Server Info resource — GET /rest/api/3/serverInfo. */
+/** The Jira Server Info resource for GET /rest/api/3/serverInfo. */
 export class ServerInfoResource {
   constructor(
     private readonly transport: Transport,
     private readonly baseUrl: string,
   ) {}
 
-  /** Get Jira server information. */
+  /** Gets the Jira server information. */
   async get(): Promise<ServerInfo> {
     const response = await this.transport.request<ServerInfo>({
       method: 'GET',

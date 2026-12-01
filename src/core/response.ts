@@ -2,7 +2,10 @@ import { isArrayBuffer } from 'node:util/types';
 import type { ApiResponse, RateLimitInfo, RequestOptions } from './types.js';
 import { ResponseTooLargeError, ValidationError } from './errors.js';
 
-/** Give a cache entry or coalesced caller its own transferable bytes. */
+/**
+ * Gives a cache entry, or a caller that the batch middleware deduplicated, its own transferable
+ * bytes.
+ */
 export function copyResponseBuffer(response: ApiResponse<unknown>): ApiResponse<unknown> {
   // HttpTransport validates the middleware result after the chain returns.
   const data = response?.data;
@@ -19,7 +22,7 @@ export function copyResponseBuffer(response: ApiResponse<unknown>): ApiResponse<
   };
 }
 
-/** JSON-serialisable projection of {@link ApiResponse}. */
+/** The JSON-serializable version of {@link ApiResponse}. */
 export interface SerializableApiResponse<T> {
   readonly data: T;
   readonly status: number;
@@ -29,33 +32,30 @@ export interface SerializableApiResponse<T> {
 }
 
 /**
- * Convert an {@link ApiResponse} into a plain JSON-serialisable object.
+ * Converts an {@link ApiResponse} into a plain JSON-serializable object.
  *
- * `ApiResponse.headers` is a WHATWG `Headers` instance, which `JSON.stringify`
- * serialises to `{}`. This helper materialises the header entries into a plain
- * `Record<string, string>` so the full response can be logged or persisted.
+ * `ApiResponse.headers` is a WHATWG `Headers` instance, and `JSON.stringify` serializes it to `{}`.
+ * This function puts the header entries into a plain `Record<string, string>`. Thus you can write
+ * the full response to a log or to storage.
  *
- * `Headers.prototype.entries()` yields ONE entry per header name for ordinary
- * headers, but a SEPARATE entry per `Set-Cookie` — that header is exempt from
- * the WHATWG combining rule precisely because its values may contain commas.
- * A plain `headers[key] = value` assignment therefore kept only the LAST cookie
- * and silently discarded every earlier one, so a response setting a session
- * cookie plus a CSRF cookie serialised with the session cookie missing.
- * Duplicate names are joined with `', '` so no value is lost.
+ * `Headers.prototype.entries()` returns ONE entry for each header name for ordinary headers. But it
+ * returns a SEPARATE entry for each `Set-Cookie`. The WHATWG combining rule does not apply to that
+ * header, because its values can contain commas. A plain `headers[key] = value` assignment kept
+ * only the LAST cookie and discarded all the earlier cookies without an indication. Thus a
+ * response that set a session cookie and a CSRF cookie serialized without the session cookie. The
+ * function joins duplicate names with `', '`, so each value stays in the output.
  *
- * That joined string is for LOGGING and PERSISTENCE, not for re-parsing: a
- * cookie's own `Expires` attribute contains a comma
- * (`Expires=Mon, 09 Sep 2026 …`), so splitting the result back apart on `', '`
- * is ambiguous. Callers needing the individual cookies should read
- * `response.headers.getSetCookie()` from the live `Headers` object rather than
- * this projection.
+ * The joined string is for LOGGING and STORAGE, NOT for parsing it again. The `Expires` attribute
+ * of a cookie contains a comma (`Expires=Mon, 09 Sep 2026 …`). Thus it is ambiguous to divide the
+ * result at `', '`. To get the individual cookies, use `response.headers.getSetCookie()` on the
+ * live `Headers` object, and not the result of this function.
  *
- * SENSITIVITY: `set-cookie` may carry session or auth-adjacent values, and this
- * helper exists to make a response easy to log or persist. Before this fix only
- * the last cookie survived; now every one does, so a sink that previously
- * captured one value may capture several. Callers writing this output to logs
- * or storage should redact or drop the `set-cookie` entry — mirroring
- * {@link HttpError.toJSON}, which omits `responseBody` for the same reason.
+ * SENSITIVITY: `set-cookie` can carry session values or values that are close to authentication.
+ * This function makes a response easy to write to a log or to storage. Before this change, only the
+ * last cookie stayed. After this change, all the cookies stay. Thus a destination that kept one
+ * value before can keep more than one. If you write this output to a log or to storage, redact or
+ * remove the `set-cookie` entry. This agrees with {@link HttpError.toJSON}, which omits
+ * `responseBody` because of the same risk.
  */
 export function toJSON<T>(response: ApiResponse<T>): SerializableApiResponse<T> {
   // Null-prototype: header names are server-controlled, and a plain `{}` gets
@@ -83,17 +83,18 @@ export function toJSON<T>(response: ApiResponse<T>): SerializableApiResponse<T> 
 }
 
 /**
- * Parse a response body as JSON, swallowing parse failures.
+ * Parses a response body as JSON. The function catches parse failures and does not throw them.
  *
- * Used on the error path where the body may be empty, HTML, or otherwise
- * non-JSON. Returns `undefined` for any failure so callers can still surface
- * the HTTP status without an unrelated parse error eclipsing it.
+ * The function is for the error path, where the body can be empty, HTML, or other non-JSON data. It
+ * returns `undefined` for a read failure or a parse failure. Thus callers can continue to show the
+ * HTTP status, and an unrelated parse error does not hide it. The function throws an abort error
+ * again.
  *
- * When `maxBytes` is supplied (B026), the read is capped at that many bytes
- * via {@link readBodyWithCap}. A cap overflow throws {@link ResponseTooLargeError}
- * — this error is NOT swallowed by the try/catch, because the whole point is
- * to surface DoS-shaped responses instead of silently proceeding. Plain JSON
- * parse failures still return `undefined` as before.
+ * If `maxBytes` is supplied (B026), the function reads at most that number of bytes with
+ * {@link readBodyWithCap}. If the body is larger than the limit, the function throws
+ * {@link ResponseTooLargeError}. The try/catch does NOT catch this error, because the limit is
+ * there to show a response that can cause a DoS. Without the error, the function continues and
+ * gives no indication. Plain JSON parse failures still return `undefined`, as before.
  */
 export async function safeParseBody(response: Response, maxBytes?: number): Promise<unknown> {
   let text: string;
@@ -117,18 +118,17 @@ function isAbortError(error: unknown): boolean {
 }
 
 /**
- * Parse a successful response body according to the caller-supplied
- * `responseType`.
+ * Parses the body of a response that has a 2xx status, according to the `responseType` that the
+ * caller supplies.
  *
- * 204 responses always yield `undefined` regardless of mode — there is no
- * body to parse. For `'stream'` the raw `ReadableStream` is handed to the
- * caller without consumption so large downloads do not buffer in memory; the
- * caller must drain or cancel the stream — the cap is intentionally NOT
- * applied to streams (B026).
+ * A 204 response always gives `undefined` for each mode, because it has no body to parse. For
+ * `'stream'`, the function gives the raw `ReadableStream` to the caller without a read. Thus a
+ * large download does not go into a buffer in memory. The caller must read the stream to the end
+ * or cancel it. The function does NOT apply the limit to streams. B026 made this decision.
  *
- * When `maxBytes` is supplied, buffered modes (`'json'`, `'arrayBuffer'`,
- * undefined) read through {@link readBodyWithCap}, which enforces both a
- * `content-length` fast-fail and a running stream-read tally; overflow
+ * If `maxBytes` is supplied, the buffered modes (`'json'`, `'arrayBuffer'`, undefined) read through
+ * {@link readBodyWithCap}. This function enforces the limit with a `content-length` fast-fail and
+ * with a tally that it updates as it reads the stream. If the body is larger than the limit, it
  * throws {@link ResponseTooLargeError}.
  */
 export async function parseResponseBody(
@@ -173,15 +173,15 @@ export async function parseResponseBody(
 }
 
 /**
- * Parse a 2xx body as JSON, wrapping a malformed-JSON failure in the taxonomy
- * {@link ValidationError} (B1041(2)).
+ * Parses a 2xx body as JSON. The function wraps a malformed-JSON failure in a
+ * {@link ValidationError} from the error taxonomy (B1041(2)).
  *
- * On the success path a malformed body is a server contract violation: the
- * native `JSON.parse` throws a raw `SyntaxError`, which sits OUTSIDE the
- * `AtlassianError` hierarchy and so escapes any `catch (e) { if (e instanceof
- * AtlassianError) … }` consumer. Re-throwing as `ValidationError` (chaining the
- * original `SyntaxError` via `cause`) gives callers a typed, catchable error
- * without losing the root cause for debugging.
+ * On the success path, a malformed body is a server contract violation. The native `JSON.parse`
+ * throws a raw `SyntaxError`. This error is OUTSIDE the `AtlassianError` hierarchy. Thus it escapes
+ * any `catch (e) { if (e instanceof AtlassianError) … }` block in the caller code. The function
+ * catches this error and throws a `ValidationError` that has the `SyntaxError` as its
+ * `cause`. Thus callers get a typed error that they can catch, and the root cause stays available
+ * for debugging.
  */
 function parseJsonOrThrow(text: string): unknown {
   try {
@@ -192,17 +192,16 @@ function parseJsonOrThrow(text: string): unknown {
 }
 
 /**
- * Assemble an {@link ApiResponse} from a successful `fetch` Response and the
- * parsed body.
+ * Makes an {@link ApiResponse} from a `fetch` Response that has a 2xx status and from the parsed
+ * body.
  *
- * The `rateLimit` parameter is always set on the returned response. Pass the
- * full {@link RateLimitInfo} produced by `parseRateLimitHeaders` — individual
- * fields inside it are undefined when the corresponding header is absent.
- * {@link ApiResponse.rateLimit} remains optional at the type level so custom
- * `Transport` implementations may omit it entirely.
+ * The function always puts the `rateLimit` parameter in the returned response. Give the full
+ * {@link RateLimitInfo} that `parseRateLimitHeaders` returns. Each field in it is undefined if the
+ * response header for that field is not there. {@link ApiResponse.rateLimit} is optional at the
+ * type level, so a custom `Transport` does not have to set it at all.
  *
- * The `requestId` parameter carries the server-assigned request id captured
- * from the response headers (B011). Pass `undefined` when the header was absent.
+ * The `requestId` parameter has the request ID that the server assigned, from the response headers
+ * (B011). Give `undefined` if the header is not there.
  */
 export function buildApiResponse(
   response: Response,
@@ -220,20 +219,19 @@ export function buildApiResponse(
 }
 
 /**
- * Read the response body as bytes under an optional size cap (B026).
+ * Reads the response body as bytes, with an optional size limit (B026).
  *
- * Cap enforcement is two-stage:
- * 1. If `Content-Length` is present and exceeds `maxBytes`, throw
- *    immediately without touching the body — protects against multi-GB
- *    responses where streaming the body just to count bytes would still
- *    waste socket time and memory pressure.
- * 2. Otherwise drain the body via `response.body.getReader()`, summing
- *    chunk sizes and cancelling (`reader.cancel()`) the moment the running
- *    tally exceeds `maxBytes`. Handles chunked transfers, missing headers,
- *    and servers that lie about `content-length`.
+ * The function enforces the limit in two stages:
+ * 1. If `Content-Length` is in the response and larger than `maxBytes`, the function throws
+ *    immediately and does not touch the body. This protects against responses of many GB. A read
+ *    of the body only to count the bytes wastes socket time and memory.
+ * 2. If not, the function reads the body to the end with `response.body.getReader()`. It adds the
+ *    size of each chunk, and it cancels (`reader.cancel()`) when the total is larger than
+ *    `maxBytes`. This handles chunked transfers, missing headers, and servers that give a
+ *    `content-length` that is not correct.
  *
- * When `maxBytes` is `undefined`, falls back to `response.arrayBuffer()` —
- * preserves prior behaviour for callers who never set the cap.
+ * If `maxBytes` is `undefined`, the function uses `response.arrayBuffer()`. This is the same
+ * behavior as before for callers that never set the limit.
  */
 async function readBodyWithCap(response: Response, maxBytes?: number): Promise<Uint8Array> {
   if (maxBytes === undefined) {
@@ -313,10 +311,10 @@ async function readBodyWithCap(response: Response, maxBytes?: number): Promise<U
 }
 
 /**
- * Read the response body as a UTF-8 string under an optional size cap.
+ * Reads the response body as a UTF-8 string, with an optional size limit.
  *
- * Decodes via {@link TextDecoder} after the capped byte read so multi-byte
- * sequences split across chunks are reassembled correctly.
+ * The function decodes with {@link TextDecoder} after the byte read with the limit. Thus multi-byte
+ * sequences that are divided across chunks are put together correctly.
  */
 async function readBodyAsText(response: Response, maxBytes?: number): Promise<string> {
   if (maxBytes === undefined) {
@@ -327,10 +325,10 @@ async function readBodyAsText(response: Response, maxBytes?: number): Promise<st
 }
 
 /**
- * Best-effort `ReadableStream.cancel()` that never throws. Used to release the
- * socket of a body nobody will read: the content-length fast-fail path before
- * throwing `ResponseTooLargeError`, and the transport when it follows a
- * redirect itself. Rejections from buggy custom streams must not mask the
+ * A best-effort `ReadableStream.cancel()` that never throws. The code uses it to release the
+ * socket of a body that nobody reads. The two uses are the content-length fast-fail path before the
+ * function throws `ResponseTooLargeError`, and the transport when it follows a redirect itself. A
+ * custom stream that has a defect can reject when the function cancels it. This must not hide the
  * documented overflow contract (PR #21 review).
  */
 export async function cancelBodyQuietly(body: ReadableStream<Uint8Array> | null): Promise<void> {
@@ -343,11 +341,11 @@ export async function cancelBodyQuietly(body: ReadableStream<Uint8Array> | null)
 }
 
 /**
- * Parse a `Content-Length` header value into a non-negative finite integer.
+ * Parses a `Content-Length` response header value into a non-negative finite integer.
  *
- * Returns `undefined` for missing, malformed, or non-finite headers — the
- * header is advisory, so anything we can't interpret cleanly falls through
- * to the stream-tally enforcement path.
+ * The function returns `undefined` for a header that is missing, malformed, or not finite. The
+ * header is advisory. Thus a value that the function cannot interpret correctly goes to the
+ * stream-tally enforcement path.
  */
 function parseContentLength(value: string | null): number | undefined {
   if (value === null) return undefined;

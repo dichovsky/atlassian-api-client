@@ -1,11 +1,11 @@
 import type { Transport } from '../../core/types.js';
 
-/** Locale object returned by GET /rest/api/3/mypreferences/locale. */
+/** The locale object that GET /rest/api/3/mypreferences/locale returns. */
 export interface Locale {
   readonly locale: string;
 }
 
-/** Jira My Preferences resource — B601-B604, B925. */
+/** The Jira My Preferences resource (B601-B604, B925). */
 export class MyPreferencesResource {
   constructor(
     private readonly transport: Transport,
@@ -13,7 +13,7 @@ export class MyPreferencesResource {
   ) {}
 
   /**
-   * Get a preference value for the current user.
+   * Gets the value of a preference of the current user.
    * B602: GET /rest/api/3/mypreferences
    */
   async getPreference(key: string): Promise<string> {
@@ -26,12 +26,12 @@ export class MyPreferencesResource {
   }
 
   /**
-   * Set a preference value for the current user.
+   * Sets the value of a preference of the current user.
    * B603: PUT /rest/api/3/mypreferences
    *
-   * The body is the raw string value serialised as JSON (i.e. a JSON string).
-   * `buildFetchBody` calls `JSON.stringify(body)`, so passing the string value
-   * directly results in a properly JSON-encoded string body on the wire.
+   * The request body is the raw string value, serialized as JSON. The result is a JSON string.
+   * `buildFetchBody` calls `JSON.stringify(body)`, so a string value that you give directly
+   * becomes a correct JSON-encoded string in the request body that the transport sends.
    */
   async setPreference(key: string, value: string): Promise<void> {
     await this.transport.request<undefined>({
@@ -43,7 +43,7 @@ export class MyPreferencesResource {
   }
 
   /**
-   * Delete a preference for the current user.
+   * Deletes a preference of the current user.
    * B601: DELETE /rest/api/3/mypreferences
    */
   async removePreference(key: string): Promise<void> {
@@ -55,7 +55,7 @@ export class MyPreferencesResource {
   }
 
   /**
-   * Get the locale for the current user.
+   * Gets the locale of the current user.
    * B604: GET /rest/api/3/mypreferences/locale
    */
   async getLocale(): Promise<Locale> {
@@ -67,7 +67,7 @@ export class MyPreferencesResource {
   }
 
   /**
-   * Set the locale for the current user.
+   * Sets the locale of the current user.
    * B925: PUT /rest/api/3/mypreferences/locale
    *
    * @deprecated This endpoint is deprecated per the Jira platform v3 spec.

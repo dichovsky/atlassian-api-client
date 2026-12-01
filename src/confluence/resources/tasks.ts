@@ -17,17 +17,16 @@ type TaskFilters = ListTasksParams<string | number>;
 type Query = Record<string, string | number | boolean | undefined>;
 
 /**
- * Map the ergonomic camelCase `ListTasksParams` filters onto the kebab-case
- * query parameters the Confluence v2 `GET /tasks` endpoint expects. Sending
- * the camelCase names (`spaceId`, `pageId`, ...) is silently ignored by the
- * server, which then returns tasks from every space/page instead of the
- * requested ones. Keys already in wire form (`body-format`, `status`,
- * `cursor`, `limit`) pass through unchanged.
+ * Changes the camelCase `ListTasksParams` filters to the kebab-case query parameters that the
+ * Confluence v2 `GET /tasks` endpoint expects. The server ignores the camelCase names (`spaceId`,
+ * `pageId`, and others) and returns no error. Then it returns tasks from all the spaces and pages
+ * and not from the requested ones. A key that is in the request format (`body-format`, `status`,
+ * `cursor`, `limit`) does not change.
  *
- * Array-typed params (`task-id`, `space-id`, `page-id`, `blogpost-id`,
- * `created-by`, `assigned-to`, `completed-by`) are baked directly into the
- * path as repeated query segments via {@link appendRepeatedParams} — the scalar
- * query bag collapses duplicate keys, silently dropping all but one value.
+ * The array parameters are `task-id`, `space-id`, `page-id`, `blogpost-id`, `created-by`,
+ * `assigned-to`, and `completed-by`. The function puts them in the URL path, with one query
+ * parameter for each value, with {@link appendRepeatedParams}. A scalar query object collapses
+ * duplicate keys. It keeps one value and drops the other values without an error.
  */
 function buildTasksQuery(
   basePath: string,
@@ -83,7 +82,7 @@ export class TasksResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** List tasks with optional filtering. */
+  /** Gets one page of tasks. The caller can give optional filters. */
   list(params?: TaskFilters): Promise<CursorPaginatedResponse<ConfluenceTask>>;
   // oxlint-disable-next-line typescript/unified-signatures -- Parameters<> must retain numeric IDs.
   list(params?: ListTasksParams): Promise<CursorPaginatedResponse<ConfluenceTask>>;
@@ -99,7 +98,7 @@ export class TasksResource {
     return response.data;
   }
 
-  /** Get a task by ID. */
+  /** Gets the task that has the specified ID. */
   async get(id: string, params?: GetTaskParams): Promise<ConfluenceTask> {
     const response = await this.transport.request<ConfluenceTask>({
       method: 'GET',
@@ -109,7 +108,7 @@ export class TasksResource {
     return response.data;
   }
 
-  /** Update a task. */
+  /** Updates the task that has the specified ID. */
   async update(
     id: string,
     data: UpdateTaskData,
@@ -124,7 +123,7 @@ export class TasksResource {
     return response.data;
   }
 
-  /** Iterate over all tasks across all result pages. */
+  /** Gets each task from all the pages. */
   listAll(params?: Omit<TaskFilters, 'cursor'>): AsyncGenerator<ConfluenceTask>;
   // oxlint-disable-next-line typescript/unified-signatures -- Parameters<> must retain numeric IDs.
   listAll(params?: Omit<ListTasksParams, 'cursor'>): AsyncGenerator<ConfluenceTask>;

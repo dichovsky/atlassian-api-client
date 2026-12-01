@@ -8,7 +8,7 @@ export interface CustomFieldOption {
 }
 
 /**
- * Jira Custom Field Option resource — GET /rest/api/3/customFieldOption/{id}.
+ * The Jira Custom Field Option resource. It sends GET /rest/api/3/customFieldOption/{id}.
  *
  * Returns the details of a custom field option value.
  */
@@ -19,7 +19,7 @@ export class CustomFieldOptionResource {
   ) {}
 
   /**
-   * Get a custom field option by ID.
+   * Gets the custom field option that has the specified ID.
    * GET /rest/api/3/customFieldOption/{id}
    */
   async get(id: string): Promise<CustomFieldOption> {

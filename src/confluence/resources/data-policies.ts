@@ -13,23 +13,26 @@ type SpaceFilters = ListDataPolicySpacesParams<string | number>;
 
 type Query = Record<string, string | number | boolean | undefined>;
 
-/** A request target split into its repeated-param-bearing path and its scalar
- * query bag (the `type: array` `ids`/`keys` filters live in `path`). */
+/**
+ * A request target in two parts: a path and a query object. The path has the repeated query
+ * parameters. The query object has the query parameters that have one value each. The
+ * `type: array` filters `ids` and `keys` are in `path`.
+ */
 interface PathAndQuery {
   readonly path: string;
   readonly query: Query;
 }
 
 /**
- * Resource for the Confluence v2 `data-policies` API.
+ * The resource methods for the Confluence v2 `data-policies` API.
  *
  * Endpoints:
- *  - `GET /data-policies/metadata` — workspace-level data-policy metadata.
- *  - `GET /data-policies/spaces` — cursor-paginated list of spaces that have
- *    data policies applied (filterable by `ids` / `keys` / `sort`).
+ *  - `GET /data-policies/metadata` — gets the data-policy metadata of the workspace.
+ *  - `GET /data-policies/spaces` — gets a list of the spaces that have data policies. The list
+ *    uses cursor pagination. You can filter it with `ids` and `keys`, and sort it with `sort`.
  *
- * Both endpoints are app-only (Forge / Connect) — user-token callers receive
- * `403 Forbidden`. The site must also have the data-policies entitlement.
+ * The two endpoints are only for apps (Forge or Connect). If a caller uses a user token, the
+ * response is `403 Forbidden`. The site must also have the data-policies entitlement.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-data-policies/
  */
@@ -40,7 +43,7 @@ export class DataPoliciesResource {
   ) {}
 
   /**
-   * Fetch workspace-level data-policy metadata.
+   * Gets the data-policy metadata of the workspace.
    * @experimental Atlassian marks this operation experimental.
    */
   async getMetadata(): Promise<DataPolicyMetadata> {
@@ -52,7 +55,7 @@ export class DataPoliciesResource {
   }
 
   /**
-   * List a single page of spaces with data policies applied.
+   * Gets one page of the spaces that have data policies.
    * @experimental Atlassian marks this operation experimental.
    */
   listSpaces(params?: SpaceFilters): Promise<CursorPaginatedResponse<DataPolicySpace>>;
@@ -73,7 +76,7 @@ export class DataPoliciesResource {
   }
 
   /**
-   * Iterate over every space with data policies across all pages.
+   * Gets each space that has data policies from all the pages.
    * @experimental Uses Atlassian's experimental `data-policies/spaces` operation.
    */
   listAllSpaces(params?: Omit<SpaceFilters, 'cursor'>): AsyncGenerator<DataPolicySpace>;
@@ -93,12 +96,13 @@ export class DataPoliciesResource {
 }
 
 /**
- * Serialise `ListDataPolicySpacesParams` to the wire format expected by the
- * Confluence server. The `ids` / `keys` filters are `type: array` → emitted as
- * repeated params baked into the path (`?ids=1&ids=2`), not comma-joined: a CSV
- * value is parsed by the server as one nonexistent token, dropping the filter
- * (B1049). Scalar params stay in the query bag; unset values are omitted so
- * query equality assertions stay tight.
+ * Serializes `ListDataPolicySpacesParams` into the format that the Confluence server uses.
+ * The `ids` and `keys` filters have `type: array`. The function puts them in the path as repeated
+ * query parameters (`?ids=1&ids=2`), and it does not write them as one comma-separated value. The
+ * server parses a CSV value as one ID or key that no space has. The server then drops the filter
+ * (B1049). The query parameters that have one value each stay in the query object. The function
+ * does not put unset values in the query, so that the equality checks of the query in tests stay
+ * accurate.
  */
 function buildSpaces(basePath: string, params?: SpaceFilters): PathAndQuery {
   const query: Query = {};
@@ -113,12 +117,13 @@ function buildSpaces(basePath: string, params?: SpaceFilters): PathAndQuery {
 }
 
 /**
- * Build the seed path + query for `listAllSpaces`. Strips any caller-supplied
- * `cursor` immutably (no build-then-mutate) so the generator always starts
- * at the head of the collection. The `Omit<…, 'cursor'>` signature blocks
- * this at the TS layer; this guard catches JS callers that smuggle a
- * `cursor` through `as any` / `as object` casts (`cursor` only ever lands in
- * the scalar query bag, never the repeated-param path).
+ * Returns the first path and query for `listAllSpaces`. The function removes the cursor that the
+ * caller gives, so the generator always starts at the first page. To remove the cursor, the
+ * function makes a new object, and it does not change the original object. The
+ * `Omit<…, 'cursor'>` signature does not let a TypeScript caller give a `cursor`. The function also
+ * removes a `cursor` that a JavaScript caller gives through the casts `as any` or `as object`. A
+ * `cursor` is only in the query object that has the single-value parameters. It is never in the
+ * path that has the repeated parameters.
  */
 function buildListAll(basePath: string, params?: Omit<SpaceFilters, 'cursor'>): PathAndQuery {
   // `params` may carry a smuggled `cursor` at runtime; the spread below

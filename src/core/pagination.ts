@@ -2,8 +2,9 @@ import type { Transport, RequestOptions, Logger } from './types.js';
 import { PaginationError, ValidationError } from './errors.js';
 
 /**
- * Validate a pagination size value (maxResults / pageSize / limit).
- * Throws {@link ValidationError} for zero, negative, non-integer, or non-finite values.
+ * Validates a pagination size value (maxResults / pageSize / limit).
+ * The function throws {@link ValidationError} for a value that is 0, negative, non-integer, or
+ * non-finite.
  */
 export function validatePageSize(value: number, name = 'pageSize'): void {
   if (!Number.isFinite(value) || !Number.isInteger(value) || value <= 0) {
@@ -11,7 +12,7 @@ export function validatePageSize(value: number, name = 'pageSize'): void {
   }
 }
 
-/** Confluence v2 cursor-based paginated response. */
+/** The paginated response of Confluence v2 (cursor pagination). */
 export interface CursorPaginatedResponse<T> {
   readonly results: T[];
   readonly _links: {
@@ -20,20 +21,20 @@ export interface CursorPaginatedResponse<T> {
   };
 }
 
-/** Jira v3 offset-based paginated response. */
+/** The paginated response of Jira v3 (offset pagination). */
 export interface OffsetPaginatedResponse<T> {
   readonly values: T[];
   readonly startAt: number;
   readonly maxResults: number;
   readonly total?: number;
   readonly isLast?: boolean;
-  /** Cursor URL of the next page, present on some `PageBean*` responses. */
+  /** The cursor URL of the next page. Some `PageBean*` responses have this property. */
   readonly nextPage?: string;
-  /** Self URL of this page, present on some `PageBean*` responses. */
+  /** The self URL of this page. Some `PageBean*` responses have this property. */
   readonly self?: string;
 }
 
-/** Jira search uses 'issues' instead of 'values'. */
+/** Jira search uses 'issues' and not 'values'. */
 export interface SearchPaginatedResponse<T> {
   readonly issues: T[];
   readonly startAt: number;
@@ -42,20 +43,24 @@ export interface SearchPaginatedResponse<T> {
 }
 
 /**
- * Options for the `paginate*` async generators.
+ * The options for the `paginate*` async generators.
  *
- * `maxPages` caps the number of pages the generator will request before
- * stopping cleanly (default {@link DEFAULT_MAX_PAGES}). A single warning is
- * emitted via `logger.warn` once the page count crosses 80% of the limit so
- * runaway iteration is observable before it terminates.
+ * `maxPages` sets the maximum number of pages that the generator requests before it stops
+ * without an error. The default is {@link DEFAULT_MAX_PAGES}. The generator emits one warning with
+ * `logger.warn` when the page count gets to 80% of the limit. Thus you can see a runaway iteration
+ * before it ends.
  */
 export interface PaginateOptions {
   /**
-   * Maximum number of pages to fetch before iteration stops cleanly.
+   * The maximum number of pages that the generator gets before the iteration stops without an
+   * error.
    * @default 10000
    */
   readonly maxPages?: number;
-  /** Logger used for warnings (e.g. nearing maxPages, unparsable cursor). */
+  /**
+   * The logger that the generator uses for warnings (for example, the page count is near maxPages,
+   * or a cursor cannot be parsed).
+   */
   readonly logger?: Logger;
 }
 
@@ -67,15 +72,14 @@ interface ResolvedPaginateOptions {
 }
 
 /**
- * Normalize the 4th argument of `paginateCursor`, which historically accepted
- * a bare `Logger`. New callers may pass `PaginateOptions` instead. The legacy
- * form is detected by duck-typing: a value whose `warn` is a function and that
- * lacks both `maxPages` and `logger` keys is treated as a `Logger`.
+ * Normalizes the 4th argument of `paginateCursor`. This argument accepted a bare `Logger` in
+ * earlier versions, and it continues to accept it. New callers can pass `PaginateOptions` for this
+ * argument. The function detects the legacy call with duck-typing. It treats a value as a `Logger`
+ * if its `warn` is a function and it has no `maxPages` key and no `logger` key.
  *
- * Throws {@link ValidationError} when the argument is neither `undefined` nor
- * an object (e.g. `null`, a number, or a string) so JS callers that pass the
- * wrong shape get a descriptive failure instead of a `TypeError` from the
- * `in` operator.
+ * The function throws {@link ValidationError} if the argument is not `undefined` and is not an
+ * object (for example `null`, a number, or a string). Thus JS callers that pass an incorrect shape
+ * get a descriptive failure and do not get a `TypeError` from the `in` operator.
  */
 function resolvePaginateOptions(
   arg: Logger | PaginateOptions | undefined,
@@ -110,7 +114,7 @@ function normalizeMaxPages(value: number | undefined): number {
   return value;
 }
 
-/** Extract the cursor value from a Confluence _links.next URL. */
+/** Returns the cursor value from a Confluence _links.next URL. */
 export function extractCursor(nextUrl: string | undefined): string | undefined {
   if (!nextUrl) return undefined;
 
@@ -124,8 +128,8 @@ export function extractCursor(nextUrl: string | undefined): string | undefined {
 }
 
 /**
- * Emit a single "nearing maxPages" warning the first time the page count
- * crosses 80% of the cap. Subsequent pages do not re-warn.
+ * Emits one "nearing maxPages" warning the first time that the page count gets to 80% of the
+ * limit. The next pages do not give the warning again.
  */
 function maybeWarnNearLimit(
   pageCount: number,
@@ -146,22 +150,22 @@ function maybeWarnNearLimit(
 }
 
 /**
- * Async generator for Confluence cursor-based pagination.
- * Yields individual items across all pages.
+ * An async generator for Confluence cursor pagination.
+ * It yields each item from all the pages.
  *
- * If a non-empty `_links.next` URL is returned but no `cursor` query parameter
- * can be extracted, iteration stops and `logger?.warn` is called so the silent
- * termination is observable (Confluence v2 always includes `cursor`, so an
- * un-parsable next URL typically signals an upstream schema change).
+ * If the server returns a non-empty `_links.next` URL but the generator cannot get a `cursor` query
+ * parameter from it, the iteration stops. The generator then calls `logger?.warn`. Thus, if the
+ * caller gives a logger, the stop is not silent. Confluence v2 always includes `cursor`. Thus a
+ * next URL that cannot be parsed usually shows that the schema of the server changed.
  *
- * Safety guards:
- * - Throws {@link PaginationError} if the server returns the same `cursor`
- *   value on consecutive responses (would otherwise loop forever).
- * - Stops cleanly once {@link PaginateOptions.maxPages} pages have been
- *   fetched (default 10000), emitting a single `warn` at the 80% threshold.
+ * Safety protections:
+ * - The generator throws {@link PaginationError} if the server returns the same `cursor` value in
+ *   responses one after the other. Without this, the generator loops forever.
+ * - The generator stops without an error when it gets {@link PaginateOptions.maxPages} pages. The
+ *   default is 10000. It emits one `warn` at the 80% threshold.
  *
- * The 4th argument accepts either a bare {@link Logger} (legacy positional
- * form) or {@link PaginateOptions}. New code should pass `PaginateOptions`.
+ * The 4th argument accepts a bare {@link Logger} (the legacy positional argument) or
+ * {@link PaginateOptions}. In new code, pass `PaginateOptions`.
  */
 export async function* paginateCursor<T>(
   transport: Transport,
@@ -235,22 +239,27 @@ export async function* paginateCursor<T>(
 }
 
 /**
- * Async generator for Jira offset-based pagination.
- * Yields individual items across all pages.
+ * An async generator for Jira offset pagination.
+ * It yields each item from all the pages.
  *
- * Stops cleanly once {@link PaginateOptions.maxPages} pages have been fetched
- * (default 10000), emitting a single `warn` at the 80% threshold.
+ * The generator stops without an error when it gets {@link PaginateOptions.maxPages} pages. The
+ * default is 10000. It emits one `warn` at the 80% threshold.
  *
- * **Server-value hardening:** advancement uses `values.length` (rows actually
- * delivered), never the server-echoed `maxResults`. Jira may clamp `maxResults`
- * below the requested `pageSize`, or echo a different value entirely; trusting
- * it for cursor advancement would skip or duplicate rows. The server's
- * `maxResults` is retained only as a short-page hint for early termination.
+ * **Server-value hardening:** The generator moves forward by `values.length` (the rows that the
+ * server delivered), and never by the `maxResults` that the server returns. Jira can limit
+ * `maxResults` to a value below the requested `pageSize`, or it can return a different value. If
+ * the generator uses this value to move forward, it skips or duplicates rows.
  *
- * **Forward-progress guard:** throws {@link PaginationError} if the server
- * returns an empty page while still signalling more data (`isLast === false`
- * or `total > startAt`). Without this, callers silently receive truncated
- * datasets when the upstream API misbehaves.
+ * **Stop conditions:** After a page that has rows, the generator stops if `isLast` is true, or if
+ * the number of rows that it received is equal to or more than `total`. If neither condition
+ * stops it, the generator uses the `maxResults` of the server only to find a short page. A short
+ * page ends the iteration only if the response does not set `isLast` to false and has no `total`.
+ * In all other cases, the generator requests the next page.
+ *
+ * **Forward-progress guard:** The generator throws {@link PaginationError} if the server returns an
+ * empty page and the response also signals more data (`isLast === false` or `total > startAt`).
+ * Without this, callers receive truncated datasets without a warning when the server does not
+ * operate correctly.
  */
 export async function* paginateOffset<T>(
   transport: Transport,
@@ -347,18 +356,18 @@ export async function* paginateOffset<T>(
 }
 
 /**
- * Async generator for Jira search pagination (uses 'issues' key).
- * Yields individual items across all pages.
+ * An async generator for Jira search pagination (uses the 'issues' key).
+ * It yields each item from all the pages.
  *
- * Stops cleanly once {@link PaginateOptions.maxPages} pages have been fetched
- * (default 10000), emitting a single `warn` at the 80% threshold.
+ * The generator stops without an error when it gets {@link PaginateOptions.maxPages} pages. The
+ * default is 10000. It emits one `warn` at the 80% threshold.
  *
- * **Server-value hardening:** advancement uses `issues.length` (rows actually
- * delivered), never the server-echoed `maxResults`. See {@link paginateOffset}
- * for details — the same reasoning applies to search responses.
+ * **Server-value hardening:** The generator moves forward by `issues.length` (the rows that the
+ * server delivered), and never by the `maxResults` that the server returns. See
+ * {@link paginateOffset} for details. The same logic applies to search responses.
  *
- * **Forward-progress guard:** throws {@link PaginationError} if the server
- * returns an empty page while `total` indicates more issues remain.
+ * **Forward-progress guard:** The generator throws {@link PaginationError} if the server returns an
+ * empty page while `total` shows that there are more issues.
  */
 export async function* paginateSearch<T>(
   transport: Transport,

@@ -31,22 +31,25 @@ import type {
 } from '../types/custom-content.js';
 import type { ContentVersion } from '../types/versions.js';
 
-/** Query bag accepted by the underlying transport. Scalars only. */
+/**
+ * The query object that the underlying transport accepts. Each value is a string, a number, a
+ * Boolean, or undefined.
+ */
 type Query = Record<string, string | number | boolean | undefined>;
 
 /**
- * Resource for Confluence v2 custom content.
+ * The resource methods for Confluence v2 custom content.
  *
- * Covers `/custom-content` lifecycle (`list` / `get` / `create` / `update` /
- * `delete`) plus the `/custom-content/{id}/…` sub-resource family — content
- * properties (cursor-paginated, optimistic-concurrency on update), version
- * history (single and listing), attachments, children, footer comments,
- * labels, and permitted operations.
+ * The methods work with the `/custom-content` lifecycle (`list`, `get`, `create`, `update`, and
+ * `delete`). They also work with the `/custom-content/{id}/…` sub-resources. These are content
+ * properties, the version history (one version and a list of versions), attachments, children,
+ * footer comments, labels, and the operations that the user can do. Content properties use cursor
+ * pagination, and an update of a content property uses optimistic concurrency.
  *
- * Pagination uses Confluence's standard cursor model: every `list*` method
- * returns a `CursorPaginatedResponse` whose `_links.next` URL embeds the
- * `cursor` parameter, and `paginateCursor` powers the `listAll*` async
- * generators that thread the cursor back through on each page.
+ * Pagination uses the standard cursor pagination of Confluence. Each `list*` method returns a
+ * `CursorPaginatedResponse`. The `_links.next` URL of this response has the `cursor` parameter. The
+ * `listAll*` async generators call `paginateCursor`. This function puts the cursor in the request
+ * for each page.
  *
  * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/
  */
@@ -59,9 +62,9 @@ export class CustomContentResource {
   // ── lifecycle ─────────────────────────────────────────────────────────────
 
   /**
-   * List custom content of one type. `params.type` is required by the spec
-   * (`getCustomContentByType`); a missing or empty type throws
-   * {@link ValidationError} instead of sending a request the server rejects.
+   * Gets one page of the custom content of one type. The spec (`getCustomContentByType`) makes
+   * `params.type` necessary. If the type is missing or empty, the method throws
+   * {@link ValidationError}. The method does not send a request that the server rejects.
    */
   async list(params?: ListCustomContentParams): Promise<CursorPaginatedResponse<CustomContent>> {
     const { path, query } = this.buildListRequest(params);
@@ -74,8 +77,9 @@ export class CustomContentResource {
   }
 
   /**
-   * Get a custom content item by ID. Use `params.include-*` to inline
-   * sub-resources (labels, properties, operations, versions, collaborators).
+   * Gets the custom content item that has the specified ID. Use `params.include-*` to put the
+   * sub-resources in the response. The sub-resources are labels, properties, operations, versions,
+   * and collaborators.
    */
   async get(id: string, params?: GetCustomContentParams): Promise<CustomContent> {
     const response = await this.transport.request<CustomContent>({
@@ -86,7 +90,7 @@ export class CustomContentResource {
     return response.data;
   }
 
-  /** Create a new custom content item. */
+  /** Creates a custom content item. */
   async create(data: CreateCustomContentData): Promise<CustomContent> {
     const response = await this.transport.request<CustomContent>({
       method: 'POST',
@@ -96,7 +100,7 @@ export class CustomContentResource {
     return response.data;
   }
 
-  /** Update an existing custom content item. */
+  /** Updates a custom content item. */
   async update(id: string, data: UpdateCustomContentData): Promise<CustomContent> {
     const response = await this.transport.request<CustomContent>({
       method: 'PUT',
@@ -107,8 +111,8 @@ export class CustomContentResource {
   }
 
   /**
-   * Delete a custom content item. Pass `params.purge=true` to permanently
-   * delete a previously-trashed item.
+   * Deletes a custom content item. To permanently delete an item that is in the trash, give
+   * `params.purge=true`.
    */
   async delete(id: string, params?: DeleteCustomContentParams): Promise<void> {
     await this.transport.request<undefined>({
@@ -118,7 +122,7 @@ export class CustomContentResource {
     });
   }
 
-  /** Iterate over all custom content items of one type across all result pages. */
+  /** Gets each custom content item of one type from all the pages. */
   async *listAll(params?: Omit<ListCustomContentParams, 'cursor'>): AsyncGenerator<CustomContent> {
     const { path, query } = this.buildListRequest(params);
     yield* paginateCursor<CustomContent>(this.transport, path, query);
@@ -133,7 +137,7 @@ export class CustomContentResource {
   // than the current value, otherwise the server returns 409).
 
   /**
-   * List content properties for a custom content item (single page).
+   * Gets one page of the content properties of a custom content item.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-custom-content-id-properties-get
    */
@@ -157,7 +161,7 @@ export class CustomContentResource {
   }
 
   /**
-   * Iterate every content property on a custom content item across all pages.
+   * Gets each content property of a custom content item from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-custom-content-id-properties-get
    */
@@ -178,7 +182,7 @@ export class CustomContentResource {
   }
 
   /**
-   * Create a content property on a custom content item.
+   * Creates a content property on a custom content item.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-custom-content-id-properties-post
    */
@@ -195,7 +199,7 @@ export class CustomContentResource {
   }
 
   /**
-   * Get a single content property on a custom content item by property ID.
+   * Gets the content property of a custom content item that has the specified property ID.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-custom-content-id-properties-property-id-get
    */
@@ -208,11 +212,10 @@ export class CustomContentResource {
   }
 
   /**
-   * Update a content property on a custom content item.
+   * Updates a content property on a custom content item.
    *
-   * Confluence enforces optimistic concurrency: `data.version.number` must
-   * be exactly one greater than the property's current version, otherwise
-   * the server returns 409.
+   * Confluence uses optimistic concurrency. The value of `data.version.number` must be one more
+   * than the current version of the property. If it is not, the server returns 409.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-custom-content-id-properties-property-id-put
    */
@@ -230,7 +233,7 @@ export class CustomContentResource {
   }
 
   /**
-   * Delete a content property on a custom content item.
+   * Deletes a content property on a custom content item.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-custom-content-id-properties-property-id-delete
    */
@@ -244,7 +247,7 @@ export class CustomContentResource {
   // ── versions (B099-B100) ──────────────────────────────────────────────────
 
   /**
-   * List versions of a custom content item (single page).
+   * Gets one page of the versions of a custom content item.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-custom-content-id-versions-get
    */
@@ -267,7 +270,7 @@ export class CustomContentResource {
   }
 
   /**
-   * Iterate over every custom content version across all pages.
+   * Gets each version of a custom content item from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-custom-content-id-versions-get
    */
@@ -288,7 +291,7 @@ export class CustomContentResource {
   }
 
   /**
-   * Get a specific version of a custom content item by version number.
+   * Gets the version of a custom content item that has the specified version number.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-custom-content-id-versions-version-number-get
    */
@@ -306,7 +309,7 @@ export class CustomContentResource {
   // ── attachments (B104) ────────────────────────────────────────────────────
 
   /**
-   * List attachments on a custom content item (single page).
+   * Gets one page of the attachments on a custom content item.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-id-attachments-get
    */
@@ -328,7 +331,7 @@ export class CustomContentResource {
   }
 
   /**
-   * Iterate over every attachment on a custom content item across all pages.
+   * Gets each attachment on a custom content item from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-id-attachments-get
    */
@@ -347,7 +350,7 @@ export class CustomContentResource {
   // ── children (B105) ───────────────────────────────────────────────────────
 
   /**
-   * List child custom content for a custom content item (single page).
+   * Gets one page of the child custom content of a custom content item.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-id-children-get
    */
@@ -369,7 +372,7 @@ export class CustomContentResource {
   }
 
   /**
-   * Iterate over every child custom content item across all pages.
+   * Gets each child custom content item of a custom content item from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-id-children-get
    */
@@ -391,7 +394,7 @@ export class CustomContentResource {
   // ── footer comments (B106) ────────────────────────────────────────────────
 
   /**
-   * List footer comments on a custom content item (single page).
+   * Gets one page of the footer comments on a custom content item.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-id-footer-comments-get
    */
@@ -410,7 +413,7 @@ export class CustomContentResource {
   }
 
   /**
-   * Iterate every footer comment on a custom content item across all pages.
+   * Gets each footer comment on a custom content item from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-id-footer-comments-get
    */
@@ -430,7 +433,7 @@ export class CustomContentResource {
   // ── labels (B107) ─────────────────────────────────────────────────────────
 
   /**
-   * List labels on a custom content item (single page).
+   * Gets one page of the labels on a custom content item.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-id-labels-get
    */
@@ -453,7 +456,7 @@ export class CustomContentResource {
   }
 
   /**
-   * Iterate over every label on a custom content item across all pages.
+   * Gets each label on a custom content item from all the pages.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-id-labels-get
    */
@@ -476,7 +479,8 @@ export class CustomContentResource {
   // ── operations (B108) ─────────────────────────────────────────────────────
 
   /**
-   * Get the set of operations the calling user may perform on the custom content item.
+   * Gets the set of operations that the user who sends the request can do on the custom content
+   * item.
    *
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-custom-content/#api-custom-content-id-operations-get
    */
@@ -491,8 +495,9 @@ export class CustomContentResource {
   // ── internals ─────────────────────────────────────────────────────────────
 
   /**
-   * Build `GET /custom-content`: `type` is required; `id` / `space-id` are
-   * spec `type: array` params baked into the path as repeated pairs (B1049).
+   * Returns the path and the query object for `GET /custom-content`. The request must have `type`.
+   * In the spec, `id` and `space-id` have `type: array`, so the function puts them in the path as
+   * repeated query parameters (B1049).
    */
   private buildListRequest(
     params: ListCustomContentParams | Omit<ListCustomContentParams, 'cursor'> | undefined,
@@ -511,7 +516,7 @@ export class CustomContentResource {
     return { path, query };
   }
 
-  /** Build the query bag for `GET /custom-content/{id}`. */
+  /** Returns the query object for `GET /custom-content/{id}`. */
   private buildGetQuery(params: GetCustomContentParams | undefined): Query | undefined {
     if (params === undefined) return undefined;
     const query: Query = {};
@@ -536,16 +541,17 @@ export class CustomContentResource {
     return nonEmptyQuery(query);
   }
 
-  /** Build the query bag for `DELETE /custom-content/{id}`. */
+  /** Returns the query object for `DELETE /custom-content/{id}`. */
   private buildDeleteQuery(params: DeleteCustomContentParams | undefined): Query | undefined {
     if (params?.purge === undefined) return undefined;
     return { purge: params.purge };
   }
 
   /**
-   * Build the path + scalar query bag for `GET /custom-content/{id}/attachments`.
-   * `status` is `type: array` → repeated params baked into the path (not CSV,
-   * which the server parses as one nonexistent token — B1049).
+   * Returns the path and the query object for `GET /custom-content/{id}/attachments`. The query
+   * object has the parameters that have one value each. `status` has `type: array`, so the
+   * function puts it in the path as repeated query parameters. It does not write a CSV value,
+   * because the server parses a CSV value as one unknown value (B1049).
    */
   private buildAttachments(
     basePath: string,
@@ -562,7 +568,7 @@ export class CustomContentResource {
     return { path, query };
   }
 
-  /** Build the query bag for `GET /custom-content/{id}/footer-comments`. */
+  /** Returns the query object for `GET /custom-content/{id}/footer-comments`. */
   private buildFooterCommentsQuery(
     params: ListCustomContentFooterCommentsParams | undefined,
   ): Record<string, string | number | boolean | undefined> {

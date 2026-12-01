@@ -2,14 +2,14 @@ import type { Transport } from '../../core/types.js';
 import { encodePathSegment } from '../../core/path.js';
 
 /**
- * Tier values for a DevOps component.
- * Verified against jira-software.json `DevOpsComponentData.tier` enum.
+ * The tier values of a DevOps component.
+ * The values agree with the `DevOpsComponentData.tier` enum in jira-software.json.
  */
 export type DevopsComponentTier = 'Tier 1' | 'Tier 2' | 'Tier 3' | 'Tier 4';
 
 /**
- * Component type values for a DevOps component.
- * Verified against jira-software.json `DevOpsComponentData.componentType` enum.
+ * The component type values of a DevOps component.
+ * The values agree with the `DevOpsComponentData.componentType` enum in jira-software.json.
  */
 export type DevopsComponentType =
   | 'Service'
@@ -26,10 +26,11 @@ export type DevopsComponentType =
 /**
  * A Jira DevOps component record.
  *
- * NOTE: Base URL deviates from the standard `/rest/api/3/…` — this resource
- * uses `/rest/devopscomponents/1.0/…` (Jira DevOps Components API).
+ * NOTE: The URL paths of this resource do not start with the standard `/rest/api/3/…`. They
+ * start with `/rest/devopscomponents/1.0/…` (the Jira DevOps Components API).
  *
- * Verified required fields against jira-software.json `DevOpsComponentData` schema.
+ * The necessary fields agree with the `DevOpsComponentData` schema in jira-software.json, but the
+ * schema version is optional in this type.
  */
 export interface DevopsComponent {
   readonly schemaVersion?: '1.0';
@@ -46,9 +47,10 @@ export interface DevopsComponent {
 }
 
 /**
- * Jira DevOps Components resource — DELETE and GET /rest/devopscomponents/1.0/devopscomponents/{componentId}.
+ * The resource for Jira DevOps Components.
+ * Its routes are DELETE and GET /rest/devopscomponents/1.0/devopscomponents/{componentId}.
  *
- * @devnotes URL base: `/rest/devopscomponents/1.0` (not `/rest/api/3`).
+ * @devnotes The URL paths start with `/rest/devopscomponents/1.0` (not `/rest/api/3`).
  *   This is the Jira DevOps Components integration API.
  *   Spec: https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-devops/
  */
@@ -59,7 +61,7 @@ export class DevopscomponentsResource {
   ) {}
 
   /**
-   * Delete a DevOps component by ID.
+   * Deletes the DevOps component that has the specified ID.
    * DELETE /rest/devopscomponents/1.0/devopscomponents/{componentId}
    */
   async delete(componentId: string): Promise<void> {
@@ -70,7 +72,7 @@ export class DevopscomponentsResource {
   }
 
   /**
-   * Get a DevOps component by ID.
+   * Gets the DevOps component that has the specified ID.
    * GET /rest/devopscomponents/1.0/devopscomponents/{componentId}
    */
   async get(componentId: string): Promise<DevopsComponent> {

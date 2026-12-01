@@ -1,41 +1,47 @@
 /**
- * A definition of an available space permission, as returned by
- * `GET /space-permissions`. These describe the permissions the platform
- * supports; per-space assignments live under `/spaces/{id}/permissions`.
+ * A definition of an available space permission. `GET /space-permissions` returns it. These
+ * definitions give the permissions that the platform has. The permission assignments for each
+ * space are at `/spaces/{id}/permissions`.
  */
 export interface SpacePermission {
-  /** The identifier for the space permission. */
+  /** The ID of the space permission. */
   readonly id?: string;
-  /** The display name for the space permission. */
+  /** The display name of the space permission. */
   readonly displayName?: string;
-  /** Describes the space permission's usage. */
+  /** A description of how the space permission is used. */
   readonly description?: string;
-  /** IDs of other space permissions that must be granted for this one to take effect. */
+  /**
+   * The IDs of other space permissions. If these permissions are not granted, this space
+   * permission has no effect.
+   */
   readonly requiredPermissionIds?: readonly string[];
 }
 
-/** Query parameters for `GET /space-permissions`. */
+/** The query parameters of `GET /space-permissions`. */
 export interface ListSpacePermissionsParams {
-  /** Maximum number of permissions to return (1-250, server default 25). */
+  /**
+   * The maximum number of permissions that the server returns. The range is 1-250. The server
+   * default is 25.
+   */
   readonly limit?: number;
-  /** Opaque cursor obtained from a previous page's `_links.next`. */
+  /** A cursor from `_links.next` of a previous page. The value has no meaning for the caller. */
   readonly cursor?: string;
 }
 
 // ── Space Permission Transition API (B1031–B1035) ────────────────────────────
 
 /**
- * Space selection scope for bulk transition operations.
- * Used in `BulkRemoveAccessRequest` and `BulkAssignRolesRequest`.
+ * The scope of the space selection for bulk transition operations.
+ * `BulkRemoveAccessRequest` and `BulkAssignRolesRequest` use this type.
  */
 export interface BulkTransitionSpaceSelection {
   /**
-   * The space selection type.
-   * - `ALL` — all spaces.
-   * - `ALL_EXCEPT_PERSONAL` — all non-personal spaces.
-   * - `ALL_EXCEPT_SPECIFIC` — all spaces except those listed in `selectedSpaces`.
-   * - `PERSONAL` — only personal spaces.
-   * - `SPECIFIC` — only the spaces listed in `selectedSpaces`.
+   * The type of the space selection.
+   * - `ALL`: all spaces.
+   * - `ALL_EXCEPT_PERSONAL`: all spaces that are not personal spaces.
+   * - `ALL_EXCEPT_SPECIFIC`: all spaces that are not in `selectedSpaces`.
+   * - `PERSONAL`: only personal spaces.
+   * - `SPECIFIC`: only the spaces that are in `selectedSpaces`.
    */
   readonly spaceType:
     | 'ALL'
@@ -43,11 +49,11 @@ export interface BulkTransitionSpaceSelection {
     | 'ALL_EXCEPT_SPECIFIC'
     | 'PERSONAL'
     | 'SPECIFIC';
-  /** Required when `spaceType` is `SPECIFIC` or `ALL_EXCEPT_SPECIFIC`. */
+  /** This property is necessary if `spaceType` is `SPECIFIC` or `ALL_EXCEPT_SPECIFIC`. */
   readonly selectedSpaces?: readonly BulkTransitionSpaceTarget[];
 }
 
-/** Identifies a single Confluence space by ID and key. */
+/** Identifies one Confluence space by its ID and its key. */
 export interface BulkTransitionSpaceTarget {
   /** The space ID. */
   readonly id: string;
@@ -56,25 +62,25 @@ export interface BulkTransitionSpaceTarget {
 }
 
 /**
- * Request body for `POST /space-permissions/transition/access-removals` (B1031,
- * `bulkRemoveSpacePermissionAccess`). Submits an async task that removes the
- * specified permission combinations across the selected spaces.
+ * The request body of `POST /space-permissions/transition/access-removals` (B1031,
+ * `bulkRemoveSpacePermissionAccess`). The request starts an asynchronous task. The task removes
+ * the specified permission combinations in the selected spaces.
  */
 export interface BulkRemoveAccessRequest {
-  /** List of permission combination IDs to remove access for. */
+  /** The list of IDs of the permission combinations. The task removes access for these. */
   readonly permissionCombinationIds: readonly string[];
-  /** Scope of spaces to target. */
+  /** The scope of the spaces that the request applies to. */
   readonly spaceSelection: BulkTransitionSpaceSelection;
 }
 
 /**
- * A single principal-type assignment within a `BulkAssignRolesRequest`.
- * Either assigns a role (`removeAccess: false`, `roleId` required) or removes
- * access (`removeAccess: true`).
+ * One principal-type assignment in a `BulkAssignRolesRequest`. The assignment does one of two
+ * things. It gives a role (`removeAccess: false`, and `roleId` is necessary) or it removes access
+ * (`removeAccess: true`).
  */
 export interface BulkTransitionPrincipalTypeAssignment {
   /**
-   * The type of principal to assign.
+   * The type of the principal for this assignment.
    */
   readonly principalType:
     | 'USER'
@@ -84,47 +90,51 @@ export interface BulkTransitionPrincipalTypeAssignment {
     | 'ALL_LICENSED_USERS_USER_CLASS'
     | 'ALL_PRODUCT_ADMINS_USER_CLASS'
     | 'APP';
-  /** When `true`, access is removed instead of assigning a role. */
+  /** If `true`, the assignment removes access and does not give a role. */
   readonly removeAccess: boolean;
-  /** The UUID of the space role to assign. Required when `removeAccess` is `false`. */
+  /**
+   * The UUID of the space role that the assignment gives. This property is necessary if
+   * `removeAccess` is `false`.
+   */
   readonly roleId?: string | null;
 }
 
-/** A single role-assignment entry within a `BulkAssignRolesRequest`. */
+/** One role-assignment entry in a `BulkAssignRolesRequest`. */
 export interface BulkTransitionRoleAssignment {
-  /** The ID of the permission combination to assign a role for. */
+  /** The ID of the permission combination that this role assignment is for. */
   readonly permissionCombinationId: string;
-  /** Per-principal-type role assignments for this combination. */
+  /** The role assignments of this combination, for each principal type. */
   readonly principalTypeAssignments: readonly BulkTransitionPrincipalTypeAssignment[];
 }
 
 /**
- * Request body for `POST /space-permissions/transition/role-assignments` (B1034,
- * `bulkAssignSpacePermissionRoles`). Submits an async task that assigns roles to
- * principals across the selected spaces.
+ * The request body of `POST /space-permissions/transition/role-assignments` (B1034,
+ * `bulkAssignSpacePermissionRoles`). The request starts an asynchronous task. The task gives
+ * roles to principals in the selected spaces.
  */
 export interface BulkAssignRolesRequest {
-  /** List of role assignments to apply. */
+  /** The list of role assignments that the task applies. */
   readonly assignments: readonly BulkTransitionRoleAssignment[];
-  /** Scope of spaces to target. */
+  /** The scope of the spaces that the request applies to. */
   readonly spaceSelection: BulkTransitionSpaceSelection;
 }
 
 /**
- * Response body for async POST transition endpoints (B1031, B1033, B1034).
- * The task runs asynchronously; poll `getTransitionTaskStatus` with `taskId`.
+ * The response body of the asynchronous POST transition endpoints (B1031, B1033, B1034).
+ * The task runs asynchronously. To monitor the task, call `getTransitionTaskStatus` with `taskId`
+ * again and again.
  */
 export interface BulkTransitionTaskResponse {
-  /** The ID of the async task. Poll this via `getTransitionTaskStatus`. */
+  /** The ID of the asynchronous task. Use `getTransitionTaskStatus` to monitor the task. */
   readonly taskId: string;
-  /** Current task status at submission time (typically `IN_PROGRESS`). */
+  /** The status of the task at the time of the request. The status is usually `IN_PROGRESS`. */
   readonly status: 'IN_PROGRESS' | 'COMPLETED' | 'FAILED';
-  /** URL to poll for task progress. */
+  /** The URL to monitor for the progress of the task. */
   readonly statusUrl: string;
 }
 
 /**
- * Response body for `GET /space-permissions/transition/tasks/{taskId}` (B1035,
+ * The response body of `GET /space-permissions/transition/tasks/{taskId}` (B1035,
  * `getSpacePermissionTransitionTaskStatus`).
  */
 export interface BulkTransitionTaskStatusResponse {
@@ -132,39 +142,40 @@ export interface BulkTransitionTaskStatusResponse {
   readonly taskId: string;
   /** The current status of the task. */
   readonly status: 'IN_PROGRESS' | 'COMPLETED' | 'FAILED';
-  /** Human-readable error message. Only present when `status` is `FAILED`. */
+  /**
+   * An error message that a person can read. The property is in the response only if `status` is
+   * `FAILED`.
+   */
   readonly errorMessage?: string | null;
 }
 
 /**
- * A decoded space permission included in a
- * `SpacePermissionCombinationEntry`. Identifies a single platform permission
- * by its machine id and human display name.
+ * A decoded space permission in a `SpacePermissionCombinationEntry`. It identifies one platform
+ * permission with its platform ID and with a display name that a person can read.
  */
 export interface BulkTransitionDecodedPermission {
-  /** Platform id of the permission (e.g. `VIEW_CONTENT`). */
+  /** The platform ID of the permission (for example `VIEW_CONTENT`). */
   readonly id: string;
-  /** Human-readable name of the permission. */
+  /** A name of the permission that a person can read. */
   readonly displayName: string;
 }
 
 /**
- * A single entry in the combinations page returned by
- * `listCombinations` (B1032).
+ * One entry in the page of combinations that `listCombinations` returns (B1032).
  */
 export interface SpacePermissionCombinationEntry {
   /**
-   * Opaque id identifying this unique combination. Pass directly to
-   * `bulkAssignRoles` or `bulkRemoveAccess`.
+   * An ID that identifies this unique combination. The value has no meaning for the caller. Give
+   * the ID as it is to `bulkAssignRoles` or `bulkRemoveAccess`.
    */
   readonly combinationId: string;
-  /** Number of spaces that currently have this combination. */
+  /** The number of spaces that have this combination at this time. */
   readonly spaceCount: number;
-  /** Number of principals (users / groups / etc.) that hold this combination. */
+  /** The number of principals (users, groups, and other types) that have this combination. */
   readonly principalCount: number;
-  /** The decoded space permissions that make up this combination. */
+  /** The decoded space permissions that are in this combination. */
   readonly permissions: readonly BulkTransitionDecodedPermission[];
-  /** Principal types that currently hold this combination. */
+  /** The principal types that have this combination at this time. */
   readonly principalTypes: readonly (
     | 'USER'
     | 'GROUP'
@@ -178,26 +189,38 @@ export interface SpacePermissionCombinationEntry {
 }
 
 /**
- * Response body for `GET /space-permissions/transition/combinations` (B1032,
- * `listSpacePermissionCombinations`). Cursor-paginated; use `cursor` for the
- * next page and `listAllCombinations()` for full iteration.
+ * The response body of `GET /space-permissions/transition/combinations` (B1032,
+ * `listSpacePermissionCombinations`). The endpoint uses cursor pagination. Use `cursor` to get
+ * the next page. Use `listAllCombinations()` to get each combination from all the pages.
  */
 export interface ListSpacePermissionCombinationsResponse {
-  /** One page of permission combinations sorted by `principalCount` descending. */
+  /**
+   * One page of permission combinations. The combinations are sorted by `principalCount`, with
+   * the highest value first.
+   */
   readonly results: readonly SpacePermissionCombinationEntry[];
   /**
-   * ISO-8601 timestamp of the last audit run that populated the combinations
-   * table. Absent if no audit has ever run on this tenant.
+   * An ISO-8601 timestamp of the last audit run that filled the combinations table. If no audit
+   * ran on this tenant, the property has no value.
    */
   readonly generatedAt?: string | null;
-  /** Opaque cursor for the next page. Absent when no further results exist. */
+  /**
+   * A cursor for the next page. The value has no meaning for the caller. If there are no more
+   * results, the property has no value.
+   */
   readonly cursor?: string | null;
 }
 
-/** Query parameters for `GET /space-permissions/transition/combinations`. */
+/** The query parameters of `GET /space-permissions/transition/combinations`. */
 export interface ListSpacePermissionCombinationsParams {
-  /** Maximum number of combinations to return (1-250, server default 25). */
+  /**
+   * The maximum number of combinations that the server returns. The range is 1-250. The server
+   * default is 25.
+   */
   readonly limit?: number;
-  /** Opaque cursor obtained from a previous page's `cursor` field. */
+  /**
+   * A cursor from the `cursor` property of a previous page. The value has no meaning for the
+   * caller.
+   */
   readonly cursor?: string;
 }

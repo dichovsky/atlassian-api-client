@@ -7,10 +7,10 @@ import { ValidationError } from '../../core/errors.js';
 // ─── Response types ────────────────────────────────────────────────────────
 
 /**
- * Details about a workflow scheme.
+ * The details of a workflow scheme.
  *
- * Mirrors spec component `WorkflowScheme`. Read-only fields are typed
- * as such — callers should not set them when sending request bodies.
+ * This type has the same properties as the spec component `WorkflowScheme`. The type marks the
+ * read-only properties as read-only. Callers should not set them when they send request bodies.
  */
 export interface WorkflowScheme {
   readonly defaultWorkflow?: string;
@@ -28,20 +28,24 @@ export interface WorkflowScheme {
   readonly updateDraftIfNeeded?: boolean;
 }
 
-/** Details about the default workflow (B862 response, B863 body). */
+/** The details of the default workflow (the B862 response and the B863 request body). */
 export interface DefaultWorkflow {
   readonly workflow: string;
   readonly updateDraftIfNeeded?: boolean;
 }
 
-/** Mapping between an issue type and a workflow (B878 response, B879 body). */
+/**
+ * The mapping between an issue type and a workflow (the B878 response and the B879 request body).
+ */
 export interface IssueTypeWorkflowMapping {
   readonly issueType?: string;
   readonly updateDraftIfNeeded?: boolean;
   readonly workflow?: string;
 }
 
-/** Mapping between issue types and a workflow (B881 response, B882 body). */
+/**
+ * The mapping between issue types and a workflow (the B881 response and the B882 request body).
+ */
 export interface IssueTypesWorkflowMapping {
   readonly defaultMapping?: boolean;
   readonly issueTypes?: string[];
@@ -49,47 +53,47 @@ export interface IssueTypesWorkflowMapping {
   readonly workflow?: string;
 }
 
-/** A project ID entry inside a project-usage page (B883 sub-schema). */
+/** A project ID entry in a project-usage page (B883 sub-schema). */
 export interface ProjectUsage {
   readonly id?: string;
 }
 
-/** A page of projects using a workflow scheme (B883 sub-schema). */
+/** A page of the projects that use a workflow scheme (B883 sub-schema). */
 export interface ProjectUsagePage {
   readonly nextPageToken?: string;
   readonly values?: ProjectUsage[];
 }
 
-/** Response from GET /rest/api/3/workflowscheme/{workflowSchemeId}/projectUsages (B883). */
+/** The response of GET /rest/api/3/workflowscheme/{workflowSchemeId}/projectUsages (B883). */
 export interface WorkflowSchemeProjectUsageDTO {
   readonly projects?: ProjectUsagePage;
   readonly workflowSchemeId?: string;
 }
 
-/** A workflow scheme paired with the projects that use it (B884 sub-schema). */
+/** A workflow scheme with the projects that use it (B884 sub-schema). */
 export interface WorkflowSchemeAssociations {
   readonly projectIds: string[];
   readonly workflowScheme: WorkflowScheme;
 }
 
-/** Response from GET /rest/api/3/workflowscheme/project (B884). */
+/** The response of GET /rest/api/3/workflowscheme/project (B884). */
 export interface ContainerOfWorkflowSchemeAssociations {
   readonly values: WorkflowSchemeAssociations[];
 }
 
-/** A status-mapping override used by the project switch operation (B886 sub-schema). */
+/** A status-mapping override that the project switch endpoint uses (B886 sub-schema). */
 export interface WorkflowAssociationStatusMapping {
   readonly newStatusId?: string;
   readonly oldStatusId?: string;
 }
 
-/** A per-issue-type override entry for switch (B886 sub-schema). */
+/** An override entry for one issue type, for the project switch endpoint (B886 sub-schema). */
 export interface MappingsByIssueTypeOverride {
   readonly issueTypeId?: string;
   readonly statusMappings?: WorkflowAssociationStatusMapping[];
 }
 
-/** Long-running task progress envelope returned by switch (B886 response). */
+/** A progress envelope for a long-running task. The project switch endpoint returns it (B886). */
 export interface TaskProgressBeanObject {
   readonly description?: string;
   readonly elapsedRuntime: number;
@@ -116,12 +120,12 @@ export interface TaskProgressBeanObject {
 // ─── Request body types ───────────────────────────────────────────────────
 
 /**
- * Request body for POST /rest/api/3/workflowscheme (B856).
+ * The request body for POST /rest/api/3/workflowscheme (B856).
  *
- * Per the spec narrative, `name` is required when creating; other fields are
- * optional. Read-only properties from `WorkflowScheme` (id, draft, self,
- * issueTypes, lastModified, lastModifiedUser, originalDefaultWorkflow,
- * originalIssueTypeMappings) are intentionally omitted.
+ * The spec text makes `name` necessary when a caller creates a workflow scheme. The other
+ * properties are optional. This type does not have the read-only properties of `WorkflowScheme`
+ * (id, draft, self, issueTypes, lastModified, lastModifiedUser, originalDefaultWorkflow,
+ * originalIssueTypeMappings). This is on purpose.
  */
 export interface CreateWorkflowSchemeData {
   readonly name: string;
@@ -131,7 +135,7 @@ export interface CreateWorkflowSchemeData {
   readonly updateDraftIfNeeded?: boolean;
 }
 
-/** Request body for PUT /rest/api/3/workflowscheme/{id} (B859). */
+/** The request body for PUT /rest/api/3/workflowscheme/{id} (B859). */
 export interface UpdateWorkflowSchemeData {
   readonly defaultWorkflow?: string;
   readonly description?: string;
@@ -140,20 +144,20 @@ export interface UpdateWorkflowSchemeData {
   readonly updateDraftIfNeeded?: boolean;
 }
 
-/** Request body for PUT /rest/api/3/workflowscheme/{id}/default (B863). */
+/** The request body for PUT /rest/api/3/workflowscheme/{id}/default (B863). */
 export interface UpdateDefaultWorkflowData {
   readonly workflow: string;
   readonly updateDraftIfNeeded?: boolean;
 }
 
-/** Request body for PUT /rest/api/3/workflowscheme/{id}/issuetype/{issueType} (B879). */
+/** The request body for PUT /rest/api/3/workflowscheme/{id}/issuetype/{issueType} (B879). */
 export interface SetIssueTypeMappingData {
   readonly issueType?: string;
   readonly updateDraftIfNeeded?: boolean;
   readonly workflow?: string;
 }
 
-/** Request body for PUT /rest/api/3/workflowscheme/{id}/workflow (B882). */
+/** The request body for PUT /rest/api/3/workflowscheme/{id}/workflow (B882). */
 export interface UpdateWorkflowMappingData {
   readonly defaultMapping?: boolean;
   readonly issueTypes?: string[];
@@ -161,15 +165,15 @@ export interface UpdateWorkflowMappingData {
   readonly workflow?: string;
 }
 
-/** Request body for PUT /rest/api/3/workflowscheme/project (B885). */
+/** The request body for PUT /rest/api/3/workflowscheme/project (B885). */
 export interface AssignSchemeToProjectData {
-  /** Required. */
+  /** This property is necessary. */
   readonly projectId: string;
-  /** When null, assigns the default workflow scheme. */
+  /** If the value is null, the server assigns the default workflow scheme. */
   readonly workflowSchemeId?: string;
 }
 
-/** Request body for POST /rest/api/3/workflowscheme/project/switch (B886). */
+/** The request body for POST /rest/api/3/workflowscheme/project/switch (B886). */
 export interface SwitchSchemeForProjectData {
   readonly projectId?: string;
   readonly targetSchemeId?: string;
@@ -178,25 +182,25 @@ export interface SwitchSchemeForProjectData {
 
 // ─── Draft + bulk schema types (B860, B864–B876, B887–B889) ───────────────
 
-/** Status-mapping element used when publishing a draft (B873 sub-schema). */
+/** A status-mapping element for the request that publishes a draft (B873 sub-schema). */
 export interface StatusMapping {
   readonly issueTypeId: string;
   readonly newStatusId: string;
   readonly statusId: string;
 }
 
-/** Request body for POST /rest/api/3/workflowscheme/{id}/draft/publish (B873). */
+/** The request body for POST /rest/api/3/workflowscheme/{id}/draft/publish (B873). */
 export interface PublishDraftWorkflowSchemeData {
   readonly statusMappings?: StatusMapping[];
 }
 
-/** Document version envelope for bulk workflow scheme operations (B888/B889 sub-schema). */
+/** The document version envelope for the bulk workflow scheme endpoints (B888/B889 sub-schema). */
 export interface DocumentVersion {
   readonly id?: string;
   readonly versionNumber?: number;
 }
 
-/** Workflow metadata + version (B887 sub-schema). */
+/** The metadata and the version of a workflow (B887 sub-schema). */
 export interface WorkflowMetadataRestModel {
   readonly description: string;
   readonly id: string;
@@ -204,47 +208,53 @@ export interface WorkflowMetadataRestModel {
   readonly version: DocumentVersion;
 }
 
-/** Workflow metadata paired with the issue type IDs that use it (B887 sub-schema). */
+/** The metadata of a workflow and the IDs of the issue types that use it (B887 sub-schema). */
 export interface WorkflowMetadataAndIssueTypeRestModel {
   readonly issueTypeIds: string[];
   readonly workflow: WorkflowMetadataRestModel;
 }
 
 /**
- * Project ID reference inside a {@link WorkflowScope}.
- * Mirrors spec ProjectId: id is required, and the project field is nullable.
+ * An object that refers to a project by ID, in a {@link WorkflowScope}.
+ * This type has the same properties as the spec ProjectId. The id is necessary, and the project
+ * property can be null.
  */
 export interface ProjectIdRef {
   readonly id: string;
 }
 
-/** Scope of a workflow scheme (B887 sub-schema). */
+/** The scope of a workflow scheme (B887 sub-schema). */
 export interface WorkflowScope {
-  /** Nullable per spec: project reference may be absent. */
+  /**
+   * The spec makes this property nullable. The object that refers to the project can be missing.
+   */
   readonly project?: ProjectIdRef | null;
   readonly type?: 'PROJECT' | 'GLOBAL';
 }
 
-/** Explicit issue-type-to-workflow association used by bulk updates (B888/B889 sub-schema). */
+/**
+ * An explicit association of issue types with a workflow, for the bulk workflow scheme endpoints
+ * (B888/B889 sub-schema).
+ */
 export interface WorkflowSchemeAssociation {
   readonly issueTypeIds: string[];
   readonly workflowId: string;
 }
 
-/** Status mappings between an old and new workflow (B888 sub-schema). */
+/** The status mappings between the previous workflow and the new workflow (B888 sub-schema). */
 export interface MappingsByWorkflow {
   readonly newWorkflowId: string;
   readonly oldWorkflowId: string;
   readonly statusMappings: WorkflowAssociationStatusMapping[];
 }
 
-/** Request body for POST /rest/api/3/workflowscheme/read (B887). */
+/** The request body for POST /rest/api/3/workflowscheme/read (B887). */
 export interface ReadWorkflowSchemesData {
   readonly projectIds?: readonly string[];
   readonly workflowSchemeIds?: readonly string[];
 }
 
-/** Single entry returned from POST /rest/api/3/workflowscheme/read (B887 response item). */
+/** One entry that POST /rest/api/3/workflowscheme/read returns (B887 response item). */
 export interface WorkflowSchemeReadResponse {
   readonly defaultWorkflow?: WorkflowMetadataRestModel;
   readonly description?: string | null;
@@ -256,7 +266,7 @@ export interface WorkflowSchemeReadResponse {
   readonly workflowsForIssueTypes: WorkflowMetadataAndIssueTypeRestModel[];
 }
 
-/** Request body for POST /rest/api/3/workflowscheme/update (B888). */
+/** The request body for POST /rest/api/3/workflowscheme/update (B888). */
 export interface BulkUpdateWorkflowSchemeData {
   readonly id: string;
   readonly name: string;
@@ -268,41 +278,41 @@ export interface BulkUpdateWorkflowSchemeData {
   readonly workflowsForIssueTypes?: WorkflowSchemeAssociation[];
 }
 
-/** Request body for POST /rest/api/3/workflowscheme/update/mappings (B889). */
+/** The request body for POST /rest/api/3/workflowscheme/update/mappings (B889). */
 export interface BulkRequiredMappingsData {
   readonly id: string;
   readonly workflowsForIssueTypes: WorkflowSchemeAssociation[];
   readonly defaultWorkflowId?: string | null;
 }
 
-/** Required status mapping grouped by issue type (B889 response sub-schema). */
+/** A necessary status mapping that is grouped by issue type (B889 response sub-schema). */
 export interface RequiredMappingByIssueType {
   readonly issueTypeId?: string;
   readonly statusIds?: string[];
 }
 
-/** Required status mapping grouped by workflow (B889 response sub-schema). */
+/** A necessary status mapping that is grouped by workflow (B889 response sub-schema). */
 export interface RequiredMappingByWorkflows {
   readonly sourceWorkflowId?: string;
   readonly statusIds?: string[];
   readonly targetWorkflowId?: string;
 }
 
-/** Status metadata returned by bulk-mappings (B889 response sub-schema). */
+/** The status metadata that bulk-mappings returns (B889 response sub-schema). */
 export interface StatusMetadata {
   readonly category?: 'TODO' | 'IN_PROGRESS' | 'DONE';
   readonly id?: string;
   readonly name?: string;
 }
 
-/** Statuses associated with each workflow (B889 response sub-schema). */
+/** The statuses of each workflow (B889 response sub-schema). */
 export interface StatusesPerWorkflow {
   readonly initialStatusId?: string;
   readonly statuses?: string[];
   readonly workflowId?: string;
 }
 
-/** Response from POST /rest/api/3/workflowscheme/update/mappings (B889). */
+/** The response of POST /rest/api/3/workflowscheme/update/mappings (B889). */
 export interface RequiredWorkflowSchemeMappingsResponse {
   readonly statusMappingsByIssueTypes?: RequiredMappingByIssueType[];
   readonly statusMappingsByWorkflows?: RequiredMappingByWorkflows[];
@@ -312,74 +322,85 @@ export interface RequiredWorkflowSchemeMappingsResponse {
 
 // ─── Query param interfaces ───────────────────────────────────────────────
 
-/** Query parameters for GET /rest/api/3/workflowscheme (B855). */
+/** The query parameters for GET /rest/api/3/workflowscheme (B855). */
 export interface ListWorkflowSchemesParams {
   readonly startAt?: number;
   readonly maxResults?: number;
 }
 
-/** Query parameters for GET /rest/api/3/workflowscheme/{id} (B858). */
+/** The query parameters for GET /rest/api/3/workflowscheme/{id} (B858). */
 export interface GetWorkflowSchemeParams {
   readonly returnDraftIfExists?: boolean;
 }
 
-/** Query parameters for DELETE /rest/api/3/workflowscheme/{id}/default (B861). */
+/** The query parameters for DELETE /rest/api/3/workflowscheme/{id}/default (B861). */
 export interface DeleteDefaultWorkflowParams {
   readonly updateDraftIfNeeded?: boolean;
 }
 
-/** Query parameters for GET /rest/api/3/workflowscheme/{id}/default (B862). */
+/** The query parameters for GET /rest/api/3/workflowscheme/{id}/default (B862). */
 export interface GetDefaultWorkflowParams {
   readonly returnDraftIfExists?: boolean;
 }
 
-/** Query parameters for DELETE /rest/api/3/workflowscheme/{id}/issuetype/{issueType} (B877). */
+/** The query parameters for DELETE /rest/api/3/workflowscheme/{id}/issuetype/{issueType} (B877). */
 export interface DeleteIssueTypeMappingParams {
   readonly updateDraftIfNeeded?: boolean;
 }
 
-/** Query parameters for GET /rest/api/3/workflowscheme/{id}/issuetype/{issueType} (B878). */
+/** The query parameters for GET /rest/api/3/workflowscheme/{id}/issuetype/{issueType} (B878). */
 export interface GetIssueTypeMappingParams {
   readonly returnDraftIfExists?: boolean;
 }
 
-/** Query parameters for DELETE /rest/api/3/workflowscheme/{id}/workflow (B880). */
+/** The query parameters for DELETE /rest/api/3/workflowscheme/{id}/workflow (B880). */
 export interface DeleteWorkflowMappingParams {
-  /** Required: the name of the workflow whose mapping is removed. */
+  /**
+   * The name of the workflow. The server removes the mapping of this workflow. This property is
+   * necessary.
+   */
   readonly workflowName: string;
   readonly updateDraftIfNeeded?: boolean;
 }
 
-/** Query parameters for GET /rest/api/3/workflowscheme/{id}/workflow (B881). */
+/** The query parameters for GET /rest/api/3/workflowscheme/{id}/workflow (B881). */
 export interface GetWorkflowMappingParams {
   readonly workflowName?: string;
   readonly returnDraftIfExists?: boolean;
 }
 
-/** Query parameters for GET /rest/api/3/workflowscheme/{workflowSchemeId}/projectUsages (B883). */
+/**
+ * The query parameters for GET /rest/api/3/workflowscheme/{workflowSchemeId}/projectUsages (B883).
+ */
 export interface GetProjectUsagesParams {
   readonly nextPageToken?: string;
   readonly maxResults?: number;
 }
 
-/** Query parameters for GET /rest/api/3/workflowscheme/project (B884). */
+/** The query parameters for GET /rest/api/3/workflowscheme/project (B884). */
 export interface GetSchemeProjectAssociationsParams {
-  /** Required: one or more project IDs (min 1, max 100). Spec type:array, items:integer. */
+  /**
+   * One or more project IDs (minimum 1, maximum 100). This property is necessary. The spec has
+   * type:array and items:integer.
+   */
   readonly projectId: readonly number[];
 }
 
-/** Query parameters for POST /rest/api/3/workflowscheme/{id}/draft/publish (B873). */
+/** The query parameters for POST /rest/api/3/workflowscheme/{id}/draft/publish (B873). */
 export interface PublishDraftWorkflowSchemeParams {
   readonly validateOnly?: boolean;
 }
 
-/** Query parameters for DELETE /rest/api/3/workflowscheme/{id}/draft/workflow (B874). */
+/** The query parameters for DELETE /rest/api/3/workflowscheme/{id}/draft/workflow (B874). */
 export interface DeleteDraftWorkflowMappingParams {
-  /** Required: the name of the workflow whose mapping is removed. */
+  /**
+   * The name of the workflow. The server removes the mapping of this workflow. This property is
+   * necessary.
+   */
   readonly workflowName: string;
 }
 
-/** Query parameters for GET /rest/api/3/workflowscheme/{id}/draft/workflow (B875). */
+/** The query parameters for GET /rest/api/3/workflowscheme/{id}/draft/workflow (B875). */
 export interface GetDraftWorkflowMappingParams {
   readonly workflowName?: string;
 }
@@ -387,15 +408,19 @@ export interface GetDraftWorkflowMappingParams {
 // ─── Resource class ───────────────────────────────────────────────────────
 
 /**
- * Jira Workflow Schemes resource — B855–B889.
+ * The resource for Jira workflow schemes (B855–B889).
  *
- * Covers the full `/rest/api/3/workflowscheme` surface:
- *   - live: listing, CRUD on schemes, default-workflow management,
- *     issue-type/workflow mappings, project usages, project association/switch
- *     (B855–B859, B861–B863, B877–B886).
- *   - draft: create/get/update/delete draft, draft default workflow, draft
- *     issue-type mappings, draft workflow mappings, publish (B860, B864–B876).
- *   - bulk: read, update, required-mappings (B887–B889).
+ * The URL paths start with `/rest/api/3/workflowscheme`. The resource includes all the endpoints
+ * that have these URL paths:
+ *   - live: Resource methods that get a list of schemes, and create, get, update, and delete a
+ *     scheme. They also work with the default workflow, the issue-type/workflow
+ *     mappings, the project usages, and the project associations. They also assign a scheme to a
+ *     project and switch a project to a new scheme (B855–B859, B861–B863, B877–B886).
+ *   - draft: Resource methods that create, get, update, and delete a draft. They also work with
+ *     the draft default workflow, the draft issue-type mappings, and the draft workflow mappings.
+ *     They also publish a draft (B860, B864–B876).
+ *   - bulk: Resource methods that get schemes, update a scheme, and get the necessary mappings
+ *     (B887–B889).
  */
 export class WorkflowSchemeResource {
   constructor(
@@ -404,7 +429,7 @@ export class WorkflowSchemeResource {
   ) {}
 
   /**
-   * B855: Get all workflow schemes (paginated).
+   * B855: Gets one page of the workflow schemes. The method uses offset pagination.
    * GET /rest/api/3/workflowscheme
    */
   async list(params?: ListWorkflowSchemesParams): Promise<OffsetPaginatedResponse<WorkflowScheme>> {
@@ -419,7 +444,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B855: Iterate every workflow scheme. Delegates to {@link paginateOffset}.
+   * B855: Gets each workflow scheme from all the pages. It uses {@link paginateOffset}.
    */
   async *listAll(
     params?: Omit<ListWorkflowSchemesParams, 'startAt'>,
@@ -434,7 +459,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B856: Create a workflow scheme.
+   * B856: Creates a workflow scheme.
    * POST /rest/api/3/workflowscheme
    */
   async create(data: CreateWorkflowSchemeData): Promise<WorkflowScheme> {
@@ -453,7 +478,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B857: Delete a workflow scheme.
+   * B857: Deletes a workflow scheme.
    * DELETE /rest/api/3/workflowscheme/{id}
    */
   async delete(id: string | number): Promise<void> {
@@ -464,7 +489,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B858: Get a workflow scheme by ID.
+   * B858: Gets the workflow scheme that has the specified ID.
    * GET /rest/api/3/workflowscheme/{id}
    */
   async get(id: string | number, params?: GetWorkflowSchemeParams): Promise<WorkflowScheme> {
@@ -481,7 +506,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B859: Classic update a workflow scheme.
+   * B859: Updates a workflow scheme (classic update).
    * PUT /rest/api/3/workflowscheme/{id}
    */
   async update(id: string | number, data: UpdateWorkflowSchemeData): Promise<WorkflowScheme> {
@@ -502,7 +527,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B861: Reset the default workflow for a scheme.
+   * B861: Resets the default workflow of a scheme.
    * DELETE /rest/api/3/workflowscheme/{id}/default
    */
   async deleteDefault(
@@ -522,7 +547,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B862: Get the default workflow for a scheme.
+   * B862: Gets the default workflow of a scheme.
    * GET /rest/api/3/workflowscheme/{id}/default
    */
   async getDefault(
@@ -542,7 +567,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B863: Set the default workflow for a scheme.
+   * B863: Sets the default workflow of a scheme.
    * PUT /rest/api/3/workflowscheme/{id}/default
    */
   async setDefault(id: string | number, data: UpdateDefaultWorkflowData): Promise<WorkflowScheme> {
@@ -559,7 +584,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B877: Delete the workflow for an issue type in a scheme.
+   * B877: Deletes the mapping between an issue type and a workflow in a scheme.
    * DELETE /rest/api/3/workflowscheme/{id}/issuetype/{issueType}
    */
   async deleteIssueTypeMapping(
@@ -580,7 +605,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B878: Get the workflow for an issue type in a scheme.
+   * B878: Gets the workflow for an issue type in a scheme.
    * GET /rest/api/3/workflowscheme/{id}/issuetype/{issueType}
    */
   async getIssueTypeMapping(
@@ -601,7 +626,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B879: Set the workflow for an issue type in a scheme.
+   * B879: Sets the workflow for an issue type in a scheme.
    * PUT /rest/api/3/workflowscheme/{id}/issuetype/{issueType}
    */
   async setIssueTypeMapping(
@@ -624,7 +649,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B880: Delete the workflow-issue-type mapping for a workflow in a scheme.
+   * B880: Deletes the workflow-issue-type mapping for a workflow in a scheme.
    * DELETE /rest/api/3/workflowscheme/{id}/workflow
    */
   async deleteWorkflowMapping(
@@ -645,7 +670,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B881: Get workflow-to-issue-type mappings for a scheme.
+   * B881: Gets the workflow-to-issue-type mappings for a scheme.
    * GET /rest/api/3/workflowscheme/{id}/workflow
    */
   async getWorkflowMapping(
@@ -666,7 +691,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B882: Set the workflow-to-issue-type mapping for a workflow in a scheme.
+   * B882: Sets the workflow-to-issue-type mapping for a workflow in a scheme.
    * PUT /rest/api/3/workflowscheme/{id}/workflow
    */
   async setWorkflowMapping(
@@ -691,12 +716,13 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B883: Get projects using a given workflow scheme (cursor-paginated).
+   * B883: Gets one page of the projects that use a given workflow scheme. The method uses cursor
+   * pagination.
    * GET /rest/api/3/workflowscheme/{workflowSchemeId}/projectUsages
    *
-   * Pagination is via `nextPageToken` — this endpoint exposes the single-page
-   * surface only. Callers iterate by re-invoking with the returned
-   * `projects.nextPageToken`.
+   * Pagination uses the cursor `nextPageToken`. The SDK has only a method that gets one page for
+   * this endpoint. Callers get the next page when they call the method again with the
+   * `projects.nextPageToken` that the response contains.
    */
   async getProjectUsages(
     workflowSchemeId: string,
@@ -715,10 +741,11 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B884: Get workflow scheme associations for one or more projects.
+   * B884: Gets the workflow scheme associations for one or more projects.
    * GET /rest/api/3/workflowscheme/project
    *
-   * `projectId` is a required, repeatable query parameter (min 1, max 100).
+   * `projectId` is a necessary query parameter (minimum 1, maximum 100). The request sends one
+   * query parameter for each value.
    */
   async getProjectAssociations(
     params: GetSchemeProjectAssociationsParams,
@@ -741,7 +768,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B885: Assign a workflow scheme to a project.
+   * B885: Assigns a workflow scheme to a project.
    * PUT /rest/api/3/workflowscheme/project
    */
   async assignToProject(data: AssignSchemeToProjectData): Promise<void> {
@@ -755,11 +782,11 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B886: Switch a project to a new workflow scheme.
+   * B886: Switches a project to a new workflow scheme.
    * POST /rest/api/3/workflowscheme/project/switch
    *
-   * Returns a {@link TaskProgressBeanObject} describing the long-running task
-   * (HTTP 303 in the spec; the transport surfaces the body).
+   * Returns a {@link TaskProgressBeanObject} that describes the long-running task. The spec gives
+   * HTTP 303 for the response. The transport returns the response body.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -781,7 +808,7 @@ export class WorkflowSchemeResource {
   // ─── Draft endpoints (B860, B864–B876) ──────────────────────────────────
 
   /**
-   * B860: Create a draft workflow scheme from an active workflow scheme.
+   * B860: Creates a draft workflow scheme from an active workflow scheme.
    * POST /rest/api/3/workflowscheme/{id}/createdraft
    */
   async createDraft(id: string | number): Promise<WorkflowScheme> {
@@ -793,7 +820,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B864: Delete a draft workflow scheme.
+   * B864: Deletes a draft workflow scheme.
    * DELETE /rest/api/3/workflowscheme/{id}/draft
    */
   async deleteDraft(id: string | number): Promise<void> {
@@ -804,7 +831,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B865: Get the draft workflow scheme for an active workflow scheme.
+   * B865: Gets the draft workflow scheme for an active workflow scheme.
    * GET /rest/api/3/workflowscheme/{id}/draft
    */
   async getDraft(id: string | number): Promise<WorkflowScheme> {
@@ -816,11 +843,11 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B866: Update a draft workflow scheme.
+   * B866: Updates a draft workflow scheme.
    * PUT /rest/api/3/workflowscheme/{id}/draft
    *
-   * Spec accepts the full WorkflowScheme shape; we mirror the
-   * {@link UpdateWorkflowSchemeData} shape used by the live update.
+   * The spec accepts the full WorkflowScheme shape. This method uses the same
+   * {@link UpdateWorkflowSchemeData} shape as the method that updates a live workflow scheme.
    */
   async updateDraft(id: string | number, data: UpdateWorkflowSchemeData): Promise<WorkflowScheme> {
     const body: Record<string, unknown> = {};
@@ -840,7 +867,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B867: Reset the default workflow for a draft workflow scheme.
+   * B867: Resets the default workflow of a draft workflow scheme.
    * DELETE /rest/api/3/workflowscheme/{id}/draft/default
    */
   async deleteDraftDefault(id: string | number): Promise<WorkflowScheme> {
@@ -852,7 +879,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B868: Get the default workflow for a draft workflow scheme.
+   * B868: Gets the default workflow of a draft workflow scheme.
    * GET /rest/api/3/workflowscheme/{id}/draft/default
    */
   async getDraftDefault(id: string | number): Promise<DefaultWorkflow> {
@@ -864,7 +891,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B869: Set the default workflow for a draft workflow scheme.
+   * B869: Sets the default workflow of a draft workflow scheme.
    * PUT /rest/api/3/workflowscheme/{id}/draft/default
    */
   async setDraftDefault(
@@ -884,7 +911,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B870: Delete the workflow for an issue type in a draft scheme.
+   * B870: Deletes the mapping between an issue type and a workflow in a draft scheme.
    * DELETE /rest/api/3/workflowscheme/{id}/draft/issuetype/{issueType}
    */
   async deleteDraftIssueTypeMapping(
@@ -899,7 +926,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B871: Get the workflow for an issue type in a draft scheme.
+   * B871: Gets the workflow for an issue type in a draft scheme.
    * GET /rest/api/3/workflowscheme/{id}/draft/issuetype/{issueType}
    */
   async getDraftIssueTypeMapping(
@@ -914,7 +941,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B872: Set the workflow for an issue type in a draft scheme.
+   * B872: Sets the workflow for an issue type in a draft scheme.
    * PUT /rest/api/3/workflowscheme/{id}/draft/issuetype/{issueType}
    */
   async setDraftIssueTypeMapping(
@@ -937,11 +964,12 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B873: Publish a draft workflow scheme.
+   * B873: Publishes a draft workflow scheme.
    * POST /rest/api/3/workflowscheme/{id}/draft/publish
    *
-   * Spec returns 204 on publish or 303 with {@link TaskProgressBeanObject}.
-   * When `validateOnly=true` the request only performs validation.
+   * In the spec, the server returns 303 with {@link TaskProgressBeanObject} if it publishes the
+   * draft. If `validateOnly=true`, the server only validates the request. Then, if the request is
+   * correct, the server returns 204.
    */
   async publishDraft(
     id: string | number,
@@ -962,7 +990,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B874: Delete the workflow-issue-type mapping for a workflow in a draft scheme.
+   * B874: Deletes the workflow-issue-type mapping for a workflow in a draft scheme.
    * DELETE /rest/api/3/workflowscheme/{id}/draft/workflow
    */
   async deleteDraftWorkflowMapping(
@@ -980,7 +1008,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B875: Get the workflow-to-issue-type mapping for a draft scheme.
+   * B875: Gets the workflow-to-issue-type mapping for a draft scheme.
    * GET /rest/api/3/workflowscheme/{id}/draft/workflow
    */
   async getDraftWorkflowMapping(
@@ -998,10 +1026,10 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B876: Set the workflow-to-issue-type mapping for a workflow in a draft scheme.
+   * B876: Sets the workflow-to-issue-type mapping for a workflow in a draft scheme.
    * PUT /rest/api/3/workflowscheme/{id}/draft/workflow
    *
-   * `workflowName` is a required query parameter per spec.
+   * The spec makes `workflowName` a necessary query parameter.
    */
   async setDraftWorkflowMapping(
     id: string | number,
@@ -1027,7 +1055,8 @@ export class WorkflowSchemeResource {
   // ─── Bulk endpoints (B887–B889) ─────────────────────────────────────────
 
   /**
-   * B887: Bulk read workflow schemes by project IDs and/or workflow scheme IDs.
+   * B887: Gets workflow schemes in bulk by project IDs, by workflow scheme IDs, or by project IDs
+   * and workflow scheme IDs together.
    * POST /rest/api/3/workflowscheme/read
    */
   async bulkRead(data?: ReadWorkflowSchemesData): Promise<WorkflowSchemeReadResponse[]> {
@@ -1043,10 +1072,11 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B888: Bulk update a workflow scheme.
+   * B888: Updates a workflow scheme in bulk.
    * POST /rest/api/3/workflowscheme/update
    *
-   * Spec returns 200 with empty body or 303 with {@link TaskProgressBeanObject}.
+   * In the spec, the server returns 200 with an empty body or 303 with
+   * {@link TaskProgressBeanObject}.
    */
   async bulkUpdate(
     data: BulkUpdateWorkflowSchemeData,
@@ -1076,7 +1106,7 @@ export class WorkflowSchemeResource {
   }
 
   /**
-   * B889: Get the required status mappings for a bulk workflow scheme update.
+   * B889: Gets the status mappings that are necessary to update a workflow scheme in bulk.
    * POST /rest/api/3/workflowscheme/update/mappings
    */
   async bulkRequiredMappings(

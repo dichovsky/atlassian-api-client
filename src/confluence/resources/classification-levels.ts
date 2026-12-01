@@ -2,10 +2,11 @@ import type { Transport } from '../../core/types.js';
 import type { ListClassificationLevelsResponse } from '../types/classification-levels.js';
 
 /**
- * Resource for the Confluence v2 classification-levels API.
+ * The resource methods for the Confluence v2 classification-levels API.
  *
  * Endpoints:
- *  - `GET /classification-levels` — list classification levels available in the organization.
+ *  - `GET /classification-levels` — gets the classification levels that are available in the
+ *    organization.
  *
  * See https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-classification-levels/
  */
@@ -15,7 +16,7 @@ export class ClassificationLevelsResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** List classification levels available in the organization. */
+  /** Gets the classification levels that are available in the organization. */
   async list(): Promise<ListClassificationLevelsResponse> {
     const response = await this.transport.request<ListClassificationLevelsResponse>({
       method: 'GET',

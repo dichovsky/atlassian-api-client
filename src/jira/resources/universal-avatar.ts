@@ -7,10 +7,10 @@ import type { Avatar } from './avatar.js';
 export type { Avatar };
 
 /**
- * Collection of system and custom avatars for a project, issue type, or
- * priority. Mirrors `Avatars` in the Jira REST v3 OpenAPI spec.
+ * The system avatars and the custom avatars for a project, an issue type, or a priority. This type
+ * is the same as `Avatars` in the Jira REST v3 OpenAPI spec.
  *
- * Both arrays are optional per spec (no required fields on Avatars).
+ * The spec makes the two arrays optional. The Avatars schema has no necessary property.
  */
 export interface Avatars {
   readonly system?: Avatar[];
@@ -18,32 +18,38 @@ export interface Avatars {
 }
 
 /**
- * Query params for {@link UniversalAvatarResource.storeAvatar} crop region.
- * `size` is required; `x` and `y` default to 0 on the server side.
+ * The query parameters for the crop region of {@link UniversalAvatarResource.storeAvatar}.
+ * `size` is necessary. The server uses the default 0 for `x` and `y`.
  */
 export interface StoreAvatarParams {
-  /** The length (px) of each side of the crop region. Required. */
+  /** The length (px) of each side of the crop region. This property is necessary. */
   readonly size: number;
-  /** X coordinate of the top-left corner of the crop region. */
+  /** The X coordinate of the top-left corner of the crop region. */
   readonly x?: number;
-  /** Y coordinate of the top-left corner of the crop region. */
+  /** The Y coordinate of the top-left corner of the crop region. */
   readonly y?: number;
 }
 
-/** Valid values for the `type` path parameter across the universal-avatar surface. */
+/** The values that the `type` path parameter accepts in all the universal-avatar endpoints. */
 export type AvatarEntityType = 'project' | 'issuetype' | 'priority';
 
-/** Valid values for the `size` query parameter on image-view endpoints. */
+/** The values that the `size` query parameter accepts on the image-view endpoints. */
 export type AvatarViewSize = 'xsmall' | 'small' | 'medium' | 'large' | 'xlarge';
 
-/** Valid values for the `format` query parameter on image-view endpoints. */
+/** The values that the `format` query parameter accepts on the image-view endpoints. */
 export type AvatarViewFormat = 'png' | 'svg';
 
-/** Optional query params for the three avatar-image-view endpoints. */
+/** The optional query parameters for the three avatar-image-view endpoints. */
 export interface GetAvatarImageParams {
-  /** Desired render size. Server uses its default when omitted. */
+  /**
+   * The size that the caller wants for the image. If the caller does not give a size, the server
+   * uses its default size.
+   */
   readonly size?: AvatarViewSize;
-  /** Desired image format. Server returns the original format when omitted. */
+  /**
+   * The format that the caller wants for the image. If the caller does not give a format, the
+   * server returns the image in its initial format.
+   */
   readonly format?: AvatarViewFormat;
 }
 
@@ -75,10 +81,11 @@ function asAvatarViewFormat(value: string): AvatarViewFormat {
 }
 
 /**
- * Jira Universal Avatar resource — manage and view avatars for projects,
- * issue types, and priorities via `/rest/api/3/universal_avatar`.
+ * The Jira universal avatar resource. It gets, uploads, and deletes the avatars of projects, issue
+ * types, and priorities, and it gets the avatar images. Its URL paths start with
+ * `/rest/api/3/universal_avatar`.
  *
- * Covers B791–B796.
+ * It includes B791–B796.
  */
 export class UniversalAvatarResource {
   constructor(
@@ -87,11 +94,11 @@ export class UniversalAvatarResource {
   ) {}
 
   /**
-   * Get system and custom avatars for a project, issue type, or priority.
+   * Gets the system avatars and the custom avatars for a project, an issue type, or a priority.
    *
    * B791 — `GET /rest/api/3/universal_avatar/type/{type}/owner/{entityId}`
-   * @param type - Avatar entity type (`project`, `issuetype`, `priority`).
-   * @param entityId - ID of the owning entity.
+   * @param type - The avatar entity type (`project`, `issuetype`, `priority`).
+   * @param entityId - The ID of the entity that owns the avatar.
    */
   async getAvatars(type: AvatarEntityType, entityId: string): Promise<Avatars> {
     asAvatarEntityType(type); // validate
@@ -103,17 +110,17 @@ export class UniversalAvatarResource {
   }
 
   /**
-   * Upload a custom avatar for a project, issue type, or priority.
+   * Uploads a custom avatar for a project, an issue type, or a priority.
    *
-   * The image bytes are sent as a raw binary request body with content-type
-   * `image/*` (NOT multipart/FormData). The `size` crop parameter is required;
-   * `x` and `y` default to 0.
+   * The SDK sends the image bytes as a raw binary request body with the content-type `image/*`
+   * (NOT multipart/FormData). The `size` crop parameter is necessary. The server uses the default 0
+   * for `x` and `y`.
    *
    * B792 — POST /rest/api/3/universal_avatar/type/{type}/owner/{entityId}
-   * @param type - Avatar entity type.
-   * @param entityId - ID of the owning entity.
-   * @param content - Raw image bytes as a `Blob`.
-   * @param params - Crop params: required `size`; optional `x`, `y`.
+   * @param type - The avatar entity type.
+   * @param entityId - The ID of the entity that owns the avatar.
+   * @param content - The raw image bytes as a `Blob`.
+   * @param params - The crop parameters: `size` is necessary, and `x` and `y` are optional.
    */
   async storeAvatar(
     type: AvatarEntityType,
@@ -150,12 +157,12 @@ export class UniversalAvatarResource {
   }
 
   /**
-   * Delete a custom avatar for a project, issue type, or priority.
+   * Deletes a custom avatar for a project, an issue type, or a priority.
    *
    * B793 — `DELETE /rest/api/3/universal_avatar/type/{type}/owner/{owningObjectId}/avatar/{id}`
-   * @param type - Avatar entity type.
-   * @param owningObjectId - ID of the owning entity.
-   * @param id - Numeric avatar ID.
+   * @param type - The avatar entity type.
+   * @param owningObjectId - The ID of the entity that owns the avatar.
+   * @param id - The avatar ID (a number).
    */
   async deleteAvatar(type: AvatarEntityType, owningObjectId: string, id: number): Promise<void> {
     asAvatarEntityType(type); // validate
@@ -166,14 +173,14 @@ export class UniversalAvatarResource {
   }
 
   /**
-   * Get the default avatar image for a given entity type.
+   * Gets the default avatar image for the specified entity type.
    *
-   * Returns binary image bytes (`ArrayBuffer`). Mirror of
-   * {@link IssueAttachmentsResource.downloadContent}.
+   * The method returns binary image bytes (`ArrayBuffer`). It works as
+   * {@link IssueAttachmentsResource.downloadContent} does.
    *
    * B794 — `GET /rest/api/3/universal_avatar/view/type/{type}`
-   * @param type - Avatar icon type (`issuetype`, `project`, `priority`).
-   * @param params - Optional `size` and `format` query params.
+   * @param type - The avatar icon type (`issuetype`, `project`, `priority`).
+   * @param params - The optional `size` and `format` query parameters.
    */
   async getAvatarImageByType(
     type: AvatarEntityType,
@@ -199,14 +206,14 @@ export class UniversalAvatarResource {
   }
 
   /**
-   * Get an avatar image by ID for a given entity type.
+   * Gets the avatar image that has the specified ID for an entity type.
    *
-   * Returns binary image bytes (`ArrayBuffer`).
+   * The method returns binary image bytes (`ArrayBuffer`).
    *
    * B795 — `GET /rest/api/3/universal_avatar/view/type/{type}/avatar/{id}`
-   * @param type - Avatar icon type.
-   * @param id - Numeric avatar ID.
-   * @param params - Optional `size` and `format` query params.
+   * @param type - The avatar icon type.
+   * @param id - The avatar ID (a number).
+   * @param params - The optional `size` and `format` query parameters.
    */
   async getAvatarImageByID(
     type: AvatarEntityType,
@@ -233,14 +240,14 @@ export class UniversalAvatarResource {
   }
 
   /**
-   * Get the avatar image for a specific owner entity (by entityId).
+   * Gets the avatar image of the owner entity that has the specified entityId.
    *
-   * Returns binary image bytes (`ArrayBuffer`).
+   * The method returns binary image bytes (`ArrayBuffer`).
    *
    * B796 — `GET /rest/api/3/universal_avatar/view/type/{type}/owner/{entityId}`
-   * @param type - Avatar icon type.
-   * @param entityId - ID of the owning entity.
-   * @param params - Optional `size` and `format` query params.
+   * @param type - The avatar icon type.
+   * @param entityId - The ID of the entity that owns the avatar.
+   * @param params - The optional `size` and `format` query parameters.
    */
   async getAvatarImageByOwner(
     type: AvatarEntityType,

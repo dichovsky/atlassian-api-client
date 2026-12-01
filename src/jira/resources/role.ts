@@ -3,10 +3,10 @@ import { ValidationError } from '../../core/errors.js';
 import { encodePathSegment } from '../../core/path.js';
 
 /**
- * A user reference appearing in project-role actor listings.
+ * An object that identifies a user in the lists of project-role actors.
  *
- * Note: `Actor` does not collide with any existing name in `src/jira/types.ts`;
- * unprefixed form used.
+ * No name in `src/jira/types.ts` is the same as `Actor`.
+ * The SDK uses the unprefixed name.
  */
 export interface Actor {
   readonly id?: number;
@@ -28,8 +28,8 @@ export interface Actor {
 /**
  * A Jira global project role definition (`/rest/api/3/role`).
  *
- * Note: `Role` does not collide with any existing name in `src/jira/types.ts`;
- * unprefixed form used.
+ * No name in `src/jira/types.ts` is the same as `Role`.
+ * The SDK uses the unprefixed name.
  */
 export interface Role {
   readonly self?: string;
@@ -50,11 +50,17 @@ export interface Role {
   };
   readonly translatedName?: string;
   readonly currentUserRole?: boolean;
-  /** Whether this role is configurable. */
+  /** If true, the role can be configured. */
   readonly roleConfigurable?: boolean;
-  /** Whether this role is the default for newly created projects. Spec: `default`. */
+  /**
+   * If true, this role is the default role for new projects.
+   * In the spec, the name of this property is `default`.
+   */
   readonly default?: boolean;
-  /** Whether this role is the admin role. Spec: `admin`. */
+  /**
+   * If true, this role is the admin role.
+   * In the spec, the name of this property is `admin`.
+   */
   readonly admin?: boolean;
 }
 
@@ -78,39 +84,55 @@ export interface PartialUpdateRoleData {
 
 /** Query parameters for `DELETE /rest/api/3/role/{id}`. */
 export interface DeleteRoleParams {
-  /** ID of another role to reassign permissions to when this role is deleted. */
+  /**
+   * The ID of a different role.
+   * When the server deletes this role, it moves the permissions to that role.
+   */
   readonly swap?: number;
 }
 
 /** Request body for `POST /rest/api/3/role/{id}/actors` (add actors). */
 export interface AddActorsData {
-  /** Account IDs of users to add as actors. */
+  /** The account IDs of the users to add as actors. */
   readonly user?: readonly string[];
-  /** Group names to add as actors (deprecated — prefer groupId). */
+  /**
+   * The names of the groups to add as actors.
+   * This property is deprecated. Atlassian recommends that you use groupId.
+   */
   readonly group?: readonly string[];
-  /** Group IDs to add as actors (preferred over group). */
+  /**
+   * The IDs of the groups to add as actors.
+   * Atlassian recommends that you use this property and not group.
+   */
   readonly groupId?: readonly string[];
 }
 
 /** Query parameters for `DELETE /rest/api/3/role/{id}/actors` (remove actors). */
 export interface DeleteActorsParams {
-  /** Account ID of a user to remove from the role. */
+  /** The account ID of a user to remove from the role. */
   readonly user?: string;
-  /** Name of a group to remove from the role (deprecated — prefer groupId). */
+  /**
+   * The name of a group to remove from the role.
+   * This property is deprecated. Atlassian recommends that you use groupId.
+   */
   readonly group?: string;
-  /** ID of a group to remove from the role (preferred over group). */
+  /**
+   * The ID of a group to remove from the role.
+   * Atlassian recommends that you use this property and not group.
+   */
   readonly groupId?: string;
 }
 
 /**
- * Jira global project-role definitions resource — top-level `/rest/api/3/role` surface.
+ * The Jira global project-role definitions resource for the endpoints of the top-level
+ * `/rest/api/3/role` URL path.
  *
- * Covers B737–B745: list, create, get, update (PUT), partialUpdate (POST),
- * delete, getWithActors, addActors, deleteActors.
+ * This resource has the methods for B737–B745: list, create, get, update (PUT),
+ * partialUpdate (POST), delete, getWithActors, addActors, deleteActors.
  *
- * This resource is scoped to **global** role definitions only. Per-project role
- * assignments at `/rest/api/3/project/{projectKeyOrId}/role/*` (B682–B687) are
- * a separate concern belonging to the projects resource.
+ * This resource has methods for only **global** role definitions. The projects resource has the
+ * methods for the role assignments of each project, at
+ * `/rest/api/3/project/{projectKeyOrId}/role/*` (B682–B687).
  */
 export class RoleResource {
   constructor(
@@ -118,7 +140,7 @@ export class RoleResource {
     private readonly baseUrl: string,
   ) {}
 
-  /** B737: List all global project roles. GET /rest/api/3/role */
+  /** B737: Gets all the global project roles. GET /rest/api/3/role */
   async list(): Promise<Role[]> {
     const response = await this.transport.request<Role[]>({
       method: 'GET',
@@ -127,7 +149,7 @@ export class RoleResource {
     return response.data;
   }
 
-  /** B738: Create a new global project role. POST /rest/api/3/role */
+  /** B738: Creates a new global project role. POST /rest/api/3/role */
   async create(data: CreateRoleData): Promise<Role> {
     const body: Record<string, unknown> = { name: data.name };
     if (data.description !== undefined) body['description'] = data.description;
@@ -139,7 +161,7 @@ export class RoleResource {
     return response.data;
   }
 
-  /** B740: Get a global project role by ID. GET /rest/api/3/role/{id} */
+  /** B740: Gets the global project role that has the specified ID. GET /rest/api/3/role/{id} */
   async get(roleId: number): Promise<Role> {
     if (!Number.isInteger(roleId) || roleId <= 0) {
       throw new ValidationError('roleId must be a positive integer');
@@ -152,7 +174,8 @@ export class RoleResource {
   }
 
   /**
-   * B742: Fully update a global project role (name and/or description).
+   * B742: Does a full update of a global project role. The update changes the name and the
+   * description. The spec makes a name and a description necessary in the request.
    * PUT /rest/api/3/role/{id}
    */
   async update(roleId: number, data: UpdateRoleData): Promise<Role> {
@@ -171,11 +194,12 @@ export class RoleResource {
   }
 
   /**
-   * B741: Partially update a global project role (name and/or description).
+   * B741: Does a partial update of a global project role. The update changes the name or the
+   * description. If the request has a name and a description, the server updates only the name.
    * POST /rest/api/3/role/{id}
    *
-   * Jira distinguishes this from PUT: POST supports partial-field updates while
-   * PUT requires the complete representation. Both return the updated Role.
+   * In Jira, POST and PUT are different. POST can update some of the fields. PUT must have
+   * the full representation. POST and PUT return the updated Role.
    */
   async partialUpdate(roleId: number, data: PartialUpdateRoleData): Promise<Role> {
     if (!Number.isInteger(roleId) || roleId <= 0) {
@@ -193,11 +217,11 @@ export class RoleResource {
   }
 
   /**
-   * B739: Delete a global project role.
+   * B739: Deletes a global project role.
    * DELETE /rest/api/3/role/{id}
    *
-   * @param swap - Optional ID of another role to which permissions will be
-   *   reassigned before deletion.
+   * @param swap - The optional ID of a different role. The server moves the permissions to
+   *   that role before it deletes this role.
    */
   async delete(roleId: number, params?: DeleteRoleParams): Promise<void> {
     if (!Number.isInteger(roleId) || roleId <= 0) {
@@ -213,10 +237,10 @@ export class RoleResource {
   }
 
   /**
-   * B744: Get the actors (users/groups) for a global project role.
+   * B744: Gets the actors (users and groups) of a global project role.
    * GET /rest/api/3/role/{id}/actors
    *
-   * Returns the full role object including its `actors` array per Jira spec.
+   * Returns the full role object with its `actors` array, as the Jira spec shows.
    */
   async getWithActors(roleId: number): Promise<Role> {
     if (!Number.isInteger(roleId) || roleId <= 0) {
@@ -230,10 +254,10 @@ export class RoleResource {
   }
 
   /**
-   * B745: Add default actors to a global project role.
+   * B745: Adds default actors to a global project role.
    * POST /rest/api/3/role/{id}/actors
    *
-   * Returns the updated role with its full actors list.
+   * Returns the updated role with its full list of actors.
    */
   async addActors(roleId: number, data: AddActorsData): Promise<Role> {
     if (!Number.isInteger(roleId) || roleId <= 0) {
@@ -252,10 +276,11 @@ export class RoleResource {
   }
 
   /**
-   * B743: Delete default actors from a global project role.
+   * B743: Deletes default actors from a global project role.
    * DELETE /rest/api/3/role/{id}/actors
    *
-   * Returns the updated role with remaining actors per Jira spec 200 response.
+   * Returns the updated role with the remaining actors, as the Jira spec shows for the 200
+   * response.
    */
   async deleteActors(roleId: number, params?: DeleteActorsParams): Promise<Role> {
     if (!Number.isInteger(roleId) || roleId <= 0) {

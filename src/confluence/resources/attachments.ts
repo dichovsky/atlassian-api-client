@@ -28,13 +28,17 @@ import type {
   UpdateSharedContentPropertyData,
 } from '../types/common.js';
 
-/** Query bag accepted by the underlying transport. Scalars only. */
+/**
+ * The query object that the underlying transport accepts. Each value is a string, a number, a
+ * Boolean, or undefined.
+ */
 type Query = Record<string, string | number | boolean | undefined>;
 
 /**
- * Choose the upload body for `POST /pages/{id}/attachments`. If the caller
- * passed an explicit `mimeType` that differs from the blob's own `type`, wrap
- * the bytes in a new `Blob` so the multipart part carries the override.
+ * Returns the upload body for an attachment upload. The upload uses the v1 endpoint, because v2 has
+ * no `POST /pages/{id}/attachments`. If the caller gives a `mimeType` that is different from the
+ * `type` of the blob, the function puts the bytes in a new `Blob`. The multipart part then has the
+ * type that the caller gave.
  */
 function wrapUploadContent(content: Blob, mimeType: string | undefined): Blob {
   const needsOverride = mimeType !== undefined && content.type !== mimeType;
@@ -43,9 +47,9 @@ function wrapUploadContent(content: Blob, mimeType: string | undefined): Blob {
 }
 
 /**
- * Validate that `versionNumber` is a positive integer before dispatching.
- * Mirrors the CLI's `--version-number` guard so SDK callers fail fast
- * instead of round-tripping to the server.
+ * Validates that `versionNumber` is a positive integer before the SDK sends a request. This is the
+ * same check that the CLI does for `--version-number`. Because of this, an SDK caller gets an error
+ * before a request goes to the server.
  */
 function validateVersionNumber(versionNumber: number): void {
   if (!Number.isInteger(versionNumber) || versionNumber <= 0) {
@@ -53,7 +57,10 @@ function validateVersionNumber(versionNumber: number): void {
   }
 }
 
-/** Confluence Attachments resource — list, get, delete, and upload attachments on pages. */
+/**
+ * The resource methods for Confluence attachments. These methods get a list of attachments, get
+ * one attachment, delete an attachment, and upload an attachment to a page.
+ */
 export class AttachmentsResource {
   constructor(
     private readonly transport: Transport,
@@ -62,7 +69,7 @@ export class AttachmentsResource {
   ) {}
 
   /**
-   * List attachments for a page.
+   * Gets one page of the attachments of a Confluence page.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-attachment/#api-pages-id-attachments-get
    */
   async listForPage(
@@ -79,8 +86,9 @@ export class AttachmentsResource {
   }
 
   /**
-   * Get an attachment by ID. Use `params.include-*` to inline sub-resources
-   * (labels, properties, operations, versions, collaborators).
+   * Gets the attachment that has the specified ID. Use `params.include-*` to put the sub-resources
+   * in the response. The sub-resources are labels, properties, operations, versions, and
+   * collaborators.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-attachment/#api-attachments-id-get
    */
   async get(id: string, params?: GetAttachmentParams): Promise<Attachment> {
@@ -93,8 +101,8 @@ export class AttachmentsResource {
   }
 
   /**
-   * Delete an attachment by ID. Pass `params.purge=true` to permanently
-   * delete a previously-trashed attachment.
+   * Deletes the attachment that has the specified ID. To permanently delete an attachment that is
+   * in the trash, give `params.purge=true`.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-attachment/#api-attachments-id-delete
    */
   async delete(id: string, params?: DeleteAttachmentParams): Promise<void> {
@@ -106,29 +114,30 @@ export class AttachmentsResource {
   }
 
   /**
-   * Upload an attachment to a page using the Confluence REST v1 endpoint.
+   * Uploads an attachment to a Confluence page. The method uses the Confluence REST v1 endpoint.
    *
-   * The Confluence Cloud REST v2 API has **no write path for attachments** —
-   * `GET /pages/{id}/attachments` is read-only and there is no `POST`
-   * equivalent in v2. Every real-site call to the v2 path returns 404/405.
+   * The Confluence Cloud REST v2 API has **no write path for attachments**.
+   * `GET /pages/{id}/attachments` is read-only, and v2 has no `POST` equivalent. Each request to
+   * the v2 path on an Atlassian site returns 404 or 405.
    *
-   * This method dispatches to the v1 endpoint instead:
+   * This method sends the request to this v1 endpoint, not to a v2 endpoint:
    * `POST /wiki/rest/api/content/{pageId}/child/attachment`
    *
-   * The `X-Atlassian-Token: nocheck` header is required by Atlassian to
-   * bypass XSRF validation on multipart upload requests.
+   * Atlassian makes the `X-Atlassian-Token: nocheck` request header necessary on multipart upload
+   * requests. With this header, the server does not do XSRF validation.
    *
-   * **Note:** This method's return type changed from `CursorPaginatedResponse<Attachment>`
-   * (the non-existent v2 shape) to {@link UploadAttachmentResult} (the real v1
-   * envelope). This correction was documented as a 3.0.0 breaking change.
+   * **Note:** The return type of this method changed from `CursorPaginatedResponse<Attachment>` to
+   * {@link UploadAttachmentResult}. The type before the change is a v2 shape, but the v2 API has no
+   * such response. The type after the change is the structure that the v1 endpoint returns. This
+   * correction is documented as a breaking change in 3.0.0.
    *
-   * @param pageId - The page to attach to.
-   * @param filename - The filename as it should appear in Confluence.
-   * @param content - The file content as a {@link Blob}. Node ESM callers can
-   *   wrap a `Buffer`, a `Uint8Array`, or a `fs.ReadStream`-derived buffer in
-   *   a `Blob` before passing it here; raw `ReadableStream` is not accepted
-   *   by the current signature.
-   * @param mimeType - Optional MIME type override (e.g. `'image/png'`).
+   * @param pageId - The Confluence page that gets the attachment.
+   * @param filename - The filename that Confluence shows for the attachment.
+   * @param content - The file content as a {@link Blob}. A Node ESM caller can put a `Buffer`, a
+   *   `Uint8Array`, or a buffer from a `fs.ReadStream` in a `Blob`. Then the caller gives the
+   *   result to this method. The current signature does not accept a raw `ReadableStream`.
+   * @param mimeType - An optional MIME type that replaces the MIME type of the file content. For
+   *   example, `'image/png'`.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v1/api-group-content---attachments/#api-wiki-rest-api-content-id-child-attachment-post
    */
   async upload(
@@ -151,7 +160,7 @@ export class AttachmentsResource {
   }
 
   /**
-   * Iterate over all attachments for a page.
+   * Gets each attachment of a Confluence page from all the pages.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-attachment/#api-pages-id-attachments-get
    */
   async *listAllForPage(
@@ -169,9 +178,9 @@ export class AttachmentsResource {
   // ── tenant-wide listing ───────────────────────────────────────────────────
 
   /**
-   * List attachments across the tenant (`GET /attachments`). Supports the
-   * `status` array filter (comma-joined on the wire), plus `mediaType`,
-   * `filename`, `sort`, `limit`, `cursor`.
+   * Gets one page of the attachments in the tenant (`GET /attachments`). You can use the `status`
+   * array filter. The SDK sends one query parameter for each value. You can also use `mediaType`,
+   * `filename`, `sort`, `limit`, and `cursor`.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-attachment/#api-attachments-get
    */
   async list(params?: ListAllAttachmentsParams): Promise<CursorPaginatedResponse<Attachment>> {
@@ -185,7 +194,7 @@ export class AttachmentsResource {
   }
 
   /**
-   * Iterate over every attachment in the tenant, transparently following
+   * Gets each attachment in the tenant from all the pages. The caller does not have to follow the
    * cursors.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-attachment/#api-attachments-get
    */
@@ -201,7 +210,7 @@ export class AttachmentsResource {
   // ── content properties ───────────────────────────────────────────────────
 
   /**
-   * List content properties on an attachment (single page).
+   * Gets one page of the content properties of an attachment.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-content-properties/#api-attachments-attachment-id-properties-get
    */
   async listProperties(
@@ -218,7 +227,7 @@ export class AttachmentsResource {
   }
 
   /**
-   * Iterate every content property on an attachment across all pages.
+   * Gets each content property of an attachment from all the pages.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-content-properties/#api-attachments-attachment-id-properties-get
    */
   async *listPropertiesAll(
@@ -234,7 +243,7 @@ export class AttachmentsResource {
   }
 
   /**
-   * Create a content property on an attachment.
+   * Creates a content property on an attachment.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-content-properties/#api-attachments-attachment-id-properties-post
    */
   async createProperty(
@@ -250,7 +259,7 @@ export class AttachmentsResource {
   }
 
   /**
-   * Get a single content property on an attachment by property ID.
+   * Gets the content property of an attachment that has the specified property ID.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-content-properties/#api-attachments-attachment-id-properties-property-id-get
    */
   async getProperty(attachmentId: string, propertyId: string): Promise<ContentProperty> {
@@ -262,11 +271,10 @@ export class AttachmentsResource {
   }
 
   /**
-   * Update a content property on an attachment.
+   * Updates a content property on an attachment.
    *
-   * Confluence enforces optimistic concurrency: `data.version.number` must be
-   * exactly one greater than the property's current version, otherwise the
-   * server returns 409.
+   * Confluence uses optimistic concurrency. The value of `data.version.number` must be one more
+   * than the current version of the property. If it is not, the server returns 409.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-content-properties/#api-attachments-attachment-id-properties-property-id-put
    */
   async updateProperty(
@@ -283,7 +291,7 @@ export class AttachmentsResource {
   }
 
   /**
-   * Delete a content property on an attachment.
+   * Deletes a content property on an attachment.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-content-properties/#api-attachments-attachment-id-properties-property-id-delete
    */
   async deleteProperty(attachmentId: string, propertyId: string): Promise<void> {
@@ -296,7 +304,7 @@ export class AttachmentsResource {
   // ── versions ─────────────────────────────────────────────────────────────
 
   /**
-   * List versions for an attachment (single page).
+   * Gets one page of the versions of an attachment.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-attachment/#api-attachments-id-versions-get
    */
   async listVersions(
@@ -313,7 +321,7 @@ export class AttachmentsResource {
   }
 
   /**
-   * Iterate every version of an attachment across all pages.
+   * Gets each version of an attachment from all the pages.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-attachment/#api-attachments-id-versions-get
    */
   async *listAllVersions(
@@ -329,8 +337,8 @@ export class AttachmentsResource {
   }
 
   /**
-   * Get a specific version of an attachment. `versionNumber` must be a
-   * positive integer; values that fail that guard reject without a request.
+   * Gets the specified version of an attachment. `versionNumber` must be a positive integer. If a
+   * value fails this check, the promise rejects and the method sends no request.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-attachment/#api-attachments-id-versions-version-number-get
    */
   async getVersion(
@@ -348,7 +356,7 @@ export class AttachmentsResource {
   // ── footer comments ──────────────────────────────────────────────────────
 
   /**
-   * List footer comments associated with an attachment (single page).
+   * Gets one page of the footer comments of an attachment.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-comment/#api-attachments-id-footer-comments-get
    */
   async listFooterComments(
@@ -367,7 +375,7 @@ export class AttachmentsResource {
   }
 
   /**
-   * Iterate every footer comment on an attachment across all pages.
+   * Gets each footer comment of an attachment from all the pages.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-comment/#api-attachments-id-footer-comments-get
    */
   async *listAllFooterComments(
@@ -385,7 +393,7 @@ export class AttachmentsResource {
   // ── labels ───────────────────────────────────────────────────────────────
 
   /**
-   * List labels applied to an attachment (single page).
+   * Gets one page of the labels on an attachment.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-label/#api-attachments-id-labels-get
    */
   async listLabels(
@@ -402,7 +410,7 @@ export class AttachmentsResource {
   }
 
   /**
-   * Iterate every label on an attachment across all pages.
+   * Gets each label on an attachment from all the pages.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-label/#api-attachments-id-labels-get
    */
   async *listAllLabels(
@@ -420,7 +428,7 @@ export class AttachmentsResource {
   // ── operations ───────────────────────────────────────────────────────────
 
   /**
-   * Get the set of operations the calling user may perform on the attachment.
+   * Gets the set of operations that the user who sends the request can do on the attachment.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-operation/#api-attachments-id-operations-get
    */
   async getOperations(attachmentId: string): Promise<AttachmentOperationsResponse> {
@@ -434,23 +442,23 @@ export class AttachmentsResource {
   // ── thumbnail ────────────────────────────────────────────────────────────
 
   /**
-   * Download an attachment thumbnail by id.
+   * Downloads the thumbnail of the attachment that has the specified ID.
    *
-   * The endpoint responds with `302 Found` redirecting to a media-CDN URL
-   * that serves the actual thumbnail bytes. The runtime `fetch` follows the
-   * redirect transparently (default `redirect: 'follow'`), so this method
-   * returns the rendered thumbnail body as an `ArrayBuffer` ready to be
-   * written to disk, piped to an HTTP response, or wrapped in a `Blob`.
+   * The endpoint returns `302 Found` and redirects to a media-CDN URL. That URL has the thumbnail
+   * bytes. The runtime `fetch` follows the redirect, and the caller does not have to follow it. The
+   * default is `redirect: 'follow'`. Because of this, this method returns the thumbnail body as an
+   * `ArrayBuffer`. The caller can write the body to disk, pipe it to an HTTP response, or put it in
+   * a `Blob`.
    *
-   * `width` and `height` are optional render hints; omitting both returns
-   * the server's default size. `version` pins the thumbnail to a specific
-   * attachment version (default is latest).
+   * `width` and `height` are optional hints for the dimensions of the thumbnail. If you do not give
+   * these two parameters, the thumbnail has the default dimensions of the server. `version` gives
+   * the attachment version that the thumbnail is for. The default is the newest version.
    *
    * @remarks
-   * The response is a binary `ArrayBuffer`. If {@link ClientConfig.maxResponseBytes}
-   * is configured, the transport enforces that bound on the buffer size;
-   * oversized thumbnails will be rejected at the transport layer before
-   * being returned to the caller.
+   * The response is a binary `ArrayBuffer`. If you set {@link ClientConfig.maxResponseBytes}, the
+   * transport applies that limit to the number of bytes in the buffer. The transport rejects
+   * a thumbnail that has more bytes than the limit. This occurs before the transport returns the
+   * thumbnail to the caller.
    * @see https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-attachment/#api-attachments-id-thumbnail-download-get
    */
   async downloadThumbnail(
@@ -468,8 +476,10 @@ export class AttachmentsResource {
 
   // ── internals ────────────────────────────────────────────────────────────
 
-  /** Build the scalar query bag for `GET /attachments` (the `type: array`
-   * `status` filter is baked into the path by {@link buildListPath} — B1049). */
+  /**
+   * Returns the query object of the single-value parameters for `GET /attachments`.
+   * {@link buildListPath} puts the `type: array` `status` filter in the path (B1049).
+   */
   private buildListQuery(params: ListAllAttachmentsParams | undefined): Query {
     const query: Query = {};
     if (params === undefined) return query;
@@ -481,14 +491,16 @@ export class AttachmentsResource {
     return query;
   }
 
-  /** Bake the `type: array` `status` filter into the `GET /attachments` path as
-   * repeated params (`?status=current&status=archived`) — a CSV value is parsed
-   * by the server as one nonexistent token, dropping the filter (B1049). */
+  /**
+   * Puts the `type: array` `status` filter in the path of `GET /attachments` as repeated query
+   * parameters (`?status=current&status=archived`). The server parses a CSV value as one unknown
+   * status value. The server then drops the filter (B1049).
+   */
   private buildListPath(params: ListAllAttachmentsParams | undefined): string {
     return appendScalarOrArrayParam(`${this.baseUrl}/attachments`, 'status', params?.status);
   }
 
-  /** Build the query bag for `GET /pages/{pageId}/attachments`. */
+  /** Returns the query object for `GET /pages/{pageId}/attachments`. */
   private buildPageAttachmentsQuery(params: ListAttachmentsParams | undefined): Query {
     const query: Query = {};
     if (params === undefined) return query;
@@ -500,7 +512,9 @@ export class AttachmentsResource {
     return query;
   }
 
-  /** Build `GET /pages/{id}/attachments`, preserving repeated status values. */
+  /**
+   * Returns the path of `GET /pages/{id}/attachments`. The path keeps the repeated status values.
+   */
   private buildPageAttachmentsPath(
     pageId: string,
     params: ListAttachmentsParams | undefined,
@@ -512,7 +526,7 @@ export class AttachmentsResource {
     );
   }
 
-  /** Build the query bag for `GET /attachments/{id}`. */
+  /** Returns the query object for `GET /attachments/{id}`. */
   private buildGetQuery(params: GetAttachmentParams | undefined): Query | undefined {
     const query: Query = {};
     if (params === undefined) return undefined;
@@ -536,13 +550,13 @@ export class AttachmentsResource {
     return nonEmptyQuery(query);
   }
 
-  /** Build the query bag for `DELETE /attachments/{id}`. */
+  /** Returns the query object for `DELETE /attachments/{id}`. */
   private buildDeleteQuery(params: DeleteAttachmentParams | undefined): Query | undefined {
     if (params?.purge === undefined) return undefined;
     return { purge: params.purge };
   }
 
-  /** Build the query bag for `GET /attachments/{id}/properties`. */
+  /** Returns the query object for `GET /attachments/{id}/properties`. */
   private buildPropertiesQuery(params: ListSharedContentPropertiesParams | undefined): Query {
     const query: Query = {};
     if (params === undefined) return query;
@@ -553,7 +567,7 @@ export class AttachmentsResource {
     return query;
   }
 
-  /** Build the query bag for `GET /attachments/{id}/versions`. */
+  /** Returns the query object for `GET /attachments/{id}/versions`. */
   private buildVersionsQuery(params: ListAttachmentVersionsParams | undefined): Query {
     const query: Query = {};
     if (params === undefined) return query;
@@ -563,7 +577,7 @@ export class AttachmentsResource {
     return query;
   }
 
-  /** Build the query bag for `GET /attachments/{id}/footer-comments`. */
+  /** Returns the query object for `GET /attachments/{id}/footer-comments`. */
   private buildFooterCommentsQuery(params: ListAttachmentFooterCommentsParams | undefined): Query {
     const query: Query = {};
     if (params === undefined) return query;
@@ -575,7 +589,7 @@ export class AttachmentsResource {
     return query;
   }
 
-  /** Build the query bag for `GET /attachments/{id}/labels`. */
+  /** Returns the query object for `GET /attachments/{id}/labels`. */
   private buildLabelsQuery(params: ListAttachmentLabelsParams | undefined): Query {
     const query: Query = {};
     if (params === undefined) return query;
@@ -586,7 +600,7 @@ export class AttachmentsResource {
     return query;
   }
 
-  /** Build the query bag for `GET /attachments/{id}/thumbnail/download`. */
+  /** Returns the query object for `GET /attachments/{id}/thumbnail/download`. */
   private buildThumbnailQuery(params: GetAttachmentThumbnailParams | undefined): Query | undefined {
     const query: Query = {};
     if (params === undefined) return undefined;

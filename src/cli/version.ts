@@ -3,8 +3,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
- * Filesystem surface used by {@link resolvePackageVersion}. Kept minimal so
- * unit tests can stub the lookup deterministically without touching disk.
+ * The file system functions that {@link resolvePackageVersion} uses. The interface is minimal so
+ * that unit tests can replace the lookup with a stub. Then the tests get the same result each time
+ * and do not read the disk.
  */
 export interface VersionFsDeps {
   readonly exists: (path: string) => boolean;
@@ -17,9 +18,9 @@ const realFs: VersionFsDeps = {
 };
 
 /**
- * Raised when the package version cannot be resolved. Carries a plain Error
- * shape so the caller can wrap it in a domain-specific error (e.g.
- * {@link InstallSkillError}) without losing the underlying reason.
+ * The error that the version lookup throws if it cannot resolve the package version. It has the
+ * shape of a plain Error. A caller can put it in a domain-specific error (for example
+ * {@link InstallSkillError}) and keep the underlying cause.
  */
 export class VersionResolutionError extends Error {
   constructor(message: string) {
@@ -28,22 +29,21 @@ export class VersionResolutionError extends Error {
   }
 }
 
-/** Maximum ancestor directories searched before giving up. */
+/** The maximum number of ancestor directories that the lookup searches before it stops. */
 const MAX_WALK_DEPTH = 6;
 
 /**
- * Resolve the package version by walking up from a module's URL until a
- * `package.json` with a non-empty `version` string is found.
+ * Resolves the package version. The function starts at the URL of a module and goes up the
+ * directory tree. It reads the nearest `package.json` and returns its non-empty `version` string.
  *
- * Used by the CLI entry (`--version` output) and by the skill installer
- * (frontmatter stamping). Both call sites need the same lookup; centralising
- * it here keeps the version source-of-truth in `package.json` and avoids the
- * drift that produced B031 (CLI hardcoded `0.1.0` while the package shipped
- * at `0.7.0`).
+ * The CLI entry (`--version` output) and the skill installer (frontmatter stamping) use this
+ * function. The two uses have the same lookup. One function for both keeps `package.json` as the
+ * only source of the version. This prevents the difference that caused B031 (the CLI had the
+ * hardcoded version `0.1.0` but the package had the version `0.7.0`).
  *
- * @throws {VersionResolutionError} when no `package.json` is found within
- *   {@link MAX_WALK_DEPTH} ancestor directories, or when the nearest
- *   `package.json` has no usable `version` field.
+ * @throws {VersionResolutionError} if the function finds no `package.json` after it searches
+ *   {@link MAX_WALK_DEPTH} ancestor directories, or if the nearest `package.json` has no usable
+ *   `version` field.
  */
 export function resolvePackageVersion(moduleUrl: string, fs: VersionFsDeps = realFs): string {
   const start = dirname(fileURLToPath(moduleUrl));
@@ -61,10 +61,10 @@ export function resolvePackageVersion(moduleUrl: string, fs: VersionFsDeps = rea
 }
 
 /**
- * Read and validate a single `package.json` candidate. Every failure mode
- * — read errors, malformed JSON, non-object payloads, and missing/invalid
- * `version` fields — is normalised to {@link VersionResolutionError} so
- * callers can rely on a single domain error type. PR #24 review (Copilot).
+ * Reads and validates one `package.json` candidate. The function throws
+ * {@link VersionResolutionError} for a read error and for malformed JSON. It throws the same error
+ * for a JSON value that is not an object, and for a missing or invalid `version` field. Then the
+ * caller gets the same domain error type for all of these problems. PR #24 review (Copilot).
  */
 function readVersionFrom(candidate: string, fs: VersionFsDeps): string {
   let raw: string;

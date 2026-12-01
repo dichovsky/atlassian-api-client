@@ -1,18 +1,20 @@
 import type { Transport } from '../../core/types.js';
 
-/** Jira instance license information. */
+/** The license information of the Jira instance. */
 export interface InstanceLicense {
   readonly applications: readonly LicensedApplication[];
 }
 
-/** A licensed Jira application. */
+/** A Jira application that has a license. */
 export interface LicensedApplication {
   readonly id: string;
-  /** The licensing plan. Spec enum: `UNLICENSED`, `FREE`, `PAID`. */
+  /** The plan of the license. The spec enum has the values `UNLICENSED`, `FREE`, and `PAID`. */
   readonly plan: 'UNLICENSED' | 'FREE' | 'PAID';
 }
 
-/** Jira Instance Information resource — GET /rest/api/3/instance/license. */
+/**
+ * The resource for Jira instance information. Its method sends GET /rest/api/3/instance/license.
+ */
 export class InstanceResource {
   constructor(
     private readonly transport: Transport,
@@ -20,7 +22,7 @@ export class InstanceResource {
   ) {}
 
   /**
-   * Get the instance license information.
+   * Gets the license information of the Jira instance.
    *
    * @experimental Atlassian marks this operation as experimental.
    */

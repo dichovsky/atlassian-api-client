@@ -6,13 +6,13 @@ import { ValidationError } from '../../core/errors.js';
 import { appendRepeatedParams } from '../../core/query.js';
 
 /**
- * A Jira issue resolution (e.g. Fixed, Won't Fix, Duplicate).
+ * A Jira issue resolution, for example Fixed, Won't Fix, or Duplicate.
  *
- * Resolutions are global per-site; any issue can be resolved with any
- * resolution regardless of project or issue type.
+ * Resolutions are global for each Jira site. All resolutions are available for all
+ * issues, in all projects and for all issue types.
  *
- * Corresponds to the spec `Resolution` schema used by GET /resolution and
- * GET /resolution/{id}. Note: the deprecated GET /resolution list endpoint
+ * The spec `Resolution` schema has this shape. GET /resolution and
+ * GET /resolution/{id} use it. The deprecated GET /resolution list endpoint
  * also returns this shape.
  */
 export interface Resolution {
@@ -23,10 +23,10 @@ export interface Resolution {
 }
 
 /**
- * A resolution as returned by the search endpoint (GET /resolution/search).
+ * A resolution that the search endpoint returns (GET /resolution/search).
  *
- * Corresponds to the spec `ResolutionJsonBean` schema. Note the field name
- * is `default` (not `isDefault`) and the schema includes `iconUrl`.
+ * The spec `ResolutionJsonBean` schema has this shape. The name of the
+ * property is `default`, not `isDefault`. The schema includes `iconUrl`.
  */
 export interface ResolutionJsonBean {
   readonly id?: string;
@@ -34,15 +34,18 @@ export interface ResolutionJsonBean {
   readonly self?: string;
   readonly description?: string;
   readonly iconUrl?: string;
-  /** Whether this is the default resolution. Field name in spec is `default`. */
+  /**
+   * If true, this is the default resolution.
+   * In the spec, the name of this property is `default`.
+   */
   readonly default?: boolean;
 }
 
 /**
- * The ID of a newly created resolution.
+ * The ID of a new resolution.
  *
- * Corresponds to the spec `ResolutionId` schema returned by
- * POST /resolution (201 response).
+ * The spec `ResolutionId` schema has this shape. POST /resolution
+ * returns it in a 201 response.
  */
 export interface ResolutionId {
   /** The ID of the issue resolution. */
@@ -50,10 +53,10 @@ export interface ResolutionId {
 }
 
 /**
- * A running task for an async operation.
+ * A task that runs for an asynchronous operation.
  *
- * Corresponds to the spec `TaskProgressBeanObject` schema returned by
- * DELETE /resolution/{id} (303 response).
+ * The spec `TaskProgressBeanObject` schema has this shape. DELETE /resolution/{id}
+ * returns it in a 303 response.
  */
 export interface ResolutionTaskProgress {
   readonly id: string;
@@ -78,7 +81,7 @@ export interface CreateResolutionData {
 
 /** Request body for PUT /rest/api/3/resolution/{id}. */
 export interface UpdateResolutionData {
-  /** Required by spec (UpdateResolutionDetails: required: ["name"]). */
+  /** The spec makes this property necessary (UpdateResolutionDetails: required: ["name"]). */
   readonly name: string;
   readonly description?: string;
 }
@@ -86,9 +89,9 @@ export interface UpdateResolutionData {
 /** Query parameters for DELETE /rest/api/3/resolution/{id}. */
 export interface DeleteResolutionParams {
   /**
-   * ID of the resolution to migrate issues to when deleting.
-   * Required by the Jira v3 spec (replaceWith: required: true); kept optional
-   * here so the public signature stays unchanged (the CLI always sends it).
+   * The ID of the resolution to which the server moves the issues of the deleted resolution.
+   * The Jira v3 spec makes this property necessary (replaceWith: required: true). The SDK keeps
+   * it optional so that the public signature does not change. The CLI always sends it.
    */
   readonly replaceWith?: string;
 }
@@ -96,45 +99,52 @@ export interface DeleteResolutionParams {
 /** Request body for PUT /rest/api/3/resolution/default. */
 export interface SetDefaultResolutionData {
   /**
-   * ID of the resolution to set as the default, or `null` to erase the
-   * default resolution setting (sent as JSON `null`).
+   * The ID of the resolution to set as the default. Use `null` so that no resolution is the
+   * default. The SDK sends it as JSON `null`.
    */
   readonly id: string | null;
 }
 
 /** Request body for PUT /rest/api/3/resolution/move. */
 export interface MoveResolutionData {
-  /** IDs of the resolutions to reorder, in the desired new order. */
+  /** The IDs of the resolutions to move, in the new sequence that you want. */
   readonly ids: string[];
-  /** After: the resolution ID after which the moved items are placed; mutually exclusive with `position`. */
+  /**
+   * The ID of the resolution after which the server puts the moved resolutions.
+   * You cannot use this property and `position` together.
+   */
   readonly after?: string;
   /**
-   * Position: a named position to move resolutions to ("First", "Last", etc.).
-   * Required if `after` isn't provided. Spec: ReorderIssueResolutionsRequest.position.
+   * A named position to move the resolutions to, for example "First" or "Last".
+   * You must give this property if you do not give `after`.
+   * In the spec, this is ReorderIssueResolutionsRequest.position.
    */
   readonly position?: string;
 }
 
 /** Query parameters for GET /rest/api/3/resolution/search. */
 export interface SearchResolutionsParams {
-  /** Pagination start offset (default 0). */
+  /** The pagination start offset. The default is 0. */
   readonly startAt?: number;
-  /** Maximum number of resolutions to return per page. */
+  /** The maximum number of resolutions to return in each page. */
   readonly maxResults?: number;
-  /** Filter to specific resolution IDs (sent as repeated `id` query params). */
+  /**
+   * A filter for the specified resolution IDs.
+   * The SDK sends one `id` query parameter for each ID.
+   */
   readonly id?: string[];
-  /** When true, only the default resolution is returned. */
+  /** If true, the server returns only the default resolution. */
   readonly onlyDefault?: boolean;
 }
 
 /**
- * Jira Issue Resolutions resource — CRUD endpoints under
- * `/rest/api/3/resolution` plus the `default` and `move` sub-resources.
+ * The Jira Issue Resolutions resource. It has the CRUD endpoints for
+ * `/rest/api/3/resolution` and for the `default` and `move` sub-resources.
  *
- * B931 (`list`) is deprecated in the Jira Cloud REST v3 spec; prefer
- * `search` (B718) for production use. The `list` method is retained here
- * for completeness so that clients targeting older API behaviour or
- * needing a full unsorted dump still work without workarounds.
+ * B931 (`list`) is deprecated in the Jira Cloud REST v3 spec. This SDK recommends the `search`
+ * method (B718) for production use. The SDK keeps the `list` method for completeness. A caller
+ * for the previous API behavior, or a caller that must have a full unsorted list, can use it
+ * without workarounds.
  */
 export class ResolutionResource {
   constructor(
@@ -143,12 +153,11 @@ export class ResolutionResource {
   ) {}
 
   /**
-   * B931 (deprecated): List all resolutions.
+   * B931 (deprecated): Gets all the resolutions.
    *
-   * @deprecated Use {@link search} / {@link searchAll} instead. The
-   * `/resolution` bare GET is deprecated by Atlassian in the v3 spec and
-   * may be removed in a future API version. It does not support pagination
-   * or filtering.
+   * @deprecated Use {@link search} / {@link searchAll} and not this method. Atlassian
+   * deprecates the `/resolution` bare GET in the v3 spec. Atlassian can remove it in a future
+   * API version. It cannot paginate or filter the results.
    *
    * GET /rest/api/3/resolution
    */
@@ -161,7 +170,7 @@ export class ResolutionResource {
   }
 
   /**
-   * B714: Get a single resolution by ID.
+   * B714: Gets the resolution that has the specified ID.
    * GET /rest/api/3/resolution/{id}
    */
   async get(id: string): Promise<Resolution> {
@@ -173,7 +182,7 @@ export class ResolutionResource {
   }
 
   /**
-   * B712: Create a new resolution.
+   * B712: Creates a new resolution.
    * POST /rest/api/3/resolution
    *
    * Returns the ID of the new resolution (spec 201: ResolutionId).
@@ -193,10 +202,10 @@ export class ResolutionResource {
   }
 
   /**
-   * B715: Update a resolution.
+   * B715: Updates a resolution.
    * PUT /rest/api/3/resolution/{id}
    *
-   * Returns void (204 No Content on success).
+   * Returns void. The server returns 204 No Content when it completes the update.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -217,14 +226,14 @@ export class ResolutionResource {
   }
 
   /**
-   * B713: Delete a resolution (asynchronous operation).
+   * B713: Deletes a resolution (asynchronous operation).
    * DELETE /rest/api/3/resolution/{id}
    *
-   * The operation is asynchronous — returns a task progress object
-   * (spec 303: TaskProgressBeanObject). Follow the `self` link to poll
-   * the task status.
+   * The operation is asynchronous. It returns a task progress object
+   * (spec 303: TaskProgressBeanObject). Follow the `self` link to monitor
+   * the status of the task.
    *
-   * The `replaceWith` parameter is required by the Jira v3 spec.
+   * The Jira v3 spec makes the `replaceWith` parameter necessary.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -241,7 +250,7 @@ export class ResolutionResource {
   }
 
   /**
-   * B716: Set the default resolution.
+   * B716: Sets the default resolution.
    * PUT /rest/api/3/resolution/default
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -255,7 +264,7 @@ export class ResolutionResource {
   }
 
   /**
-   * B717: Reorder resolutions.
+   * B717: Changes the sequence of the resolutions.
    * PUT /rest/api/3/resolution/move
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -282,11 +291,12 @@ export class ResolutionResource {
   }
 
   /**
-   * B718: Search for resolutions with optional filtering.
+   * B718: Gets one page of resolutions. The optional filters limit the results.
    * GET /rest/api/3/resolution/search
    *
-   * Returns one page of results. For full iteration use {@link searchAll}.
-   * Items are typed as {@link ResolutionJsonBean} (spec schema for this endpoint).
+   * Returns one page of results. To get each resolution from all the pages, use
+   * {@link searchAll}. The type of each item is {@link ResolutionJsonBean}. This is the spec
+   * schema for this endpoint.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -304,8 +314,8 @@ export class ResolutionResource {
   }
 
   /**
-   * B718: Iterate every resolution returned by the search endpoint across
-   * all result pages. Delegates to {@link paginateOffset}.
+   * B718: Gets each resolution from all the pages of the search endpoint.
+   * It uses {@link paginateOffset} to get the pages.
    *
    * @experimental Atlassian marks this operation as experimental.
    */

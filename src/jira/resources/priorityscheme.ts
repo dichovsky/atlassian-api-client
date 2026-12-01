@@ -6,16 +6,16 @@ import { appendRepeatedParams } from '../../core/query.js';
 import type { Task } from './task.js';
 
 /**
- * Ordering options for `GET /rest/api/3/priorityscheme`. `name` and `+name`
- * sort ascending; `-name` sorts descending.
+ * The sort options for `GET /rest/api/3/priorityscheme`. `name` and `+name` sort the results
+ * ascending. `-name` sorts them descending.
  */
 export type PrioritySchemeOrderBy = 'name' | '+name' | '-name';
 
 /**
  * A Jira priority scheme (`/rest/api/3/priorityscheme`).
  *
- * Note: `PriorityScheme` does not collide with any existing name in
- * `src/jira/types.ts`; unprefixed form used.
+ * Note: No name in `src/jira/types.ts` is the same as `PriorityScheme`. The type uses the name
+ * without a prefix.
  */
 export interface PriorityScheme {
   readonly id: string;
@@ -24,9 +24,9 @@ export interface PriorityScheme {
   readonly description?: string;
   readonly defaultPriorityId?: string;
   /**
-   * Whether this is the default priority scheme. Spec: the readable field is
-   * `default`; `isDefault` is write-only (create/update input) and is never
-   * returned, so reading it always yielded `undefined`.
+   * If true, this scheme is the default priority scheme. Spec: the field that you can read is
+   * `default`. The field `isDefault` is write-only (an input of create and update). Jira never
+   * returns it, so a read of it always gave `undefined`.
    */
   readonly default?: boolean;
   readonly priorities?: OffsetPaginatedResponse<PriorityWithSequence>;
@@ -34,10 +34,11 @@ export interface PriorityScheme {
 }
 
 /**
- * A priority with sequence info, as returned inside priority-scheme pages.
+ * A priority with sequence data, as it occurs in the pages that the priority-scheme endpoints
+ * return.
  *
- * Distinct from the legacy `Priority` interface in `src/jira/types.ts`; this
- * one adds the `sequence` field returned by the priority-scheme endpoints.
+ * This type is different from the legacy `Priority` interface in `src/jira/types.ts`. It adds the
+ * `sequence` field that the priority-scheme endpoints return.
  */
 export interface PriorityWithSequence {
   readonly id: string;
@@ -51,10 +52,10 @@ export interface PriorityWithSequence {
 }
 
 /**
- * A project entry returned by `GET /rest/api/3/priorityscheme/{schemeId}/projects`.
+ * A project entry that `GET /rest/api/3/priorityscheme/{schemeId}/projects` returns.
  *
- * Note: avoids colliding with the legacy `Project` interface in
- * `src/jira/types.ts` which represents a different (richer) shape.
+ * Note: The name of this type is different from the name of the legacy `Project` interface in
+ * `src/jira/types.ts`. That interface has a different shape with more data.
  */
 export interface PrioritySchemeProject {
   readonly id: string;
@@ -75,7 +76,7 @@ export interface PrioritySchemeProject {
 }
 
 /**
- * `add` / `remove` lists used in the update body for `priorities` and `projects`.
+ * The `add` / `remove` lists that the update request body uses for `priorities` and `projects`.
  */
 export interface IdListUpdate {
   readonly add?: { readonly ids: number[] };
@@ -83,36 +84,39 @@ export interface IdListUpdate {
 }
 
 /**
- * Mapping of issue priorities for changes in priority schemes. Keys are the
- * old priority IDs and values are the new priority IDs.
+ * The mapping of issue priorities for changes in priority schemes. The keys are the priority IDs
+ * before the change. The values are the priority IDs after the change.
  *
- * - `in`: mappings for issues being migrated **into** this priority scheme.
- * - `out`: mappings for issues being migrated **out of** this priority scheme
- *   (required on updates that remove projects; ignored on create).
+ * - `in`: The mappings for issues that move **into** this priority scheme.
+ * - `out`: The mappings for issues that move **out of** this priority scheme. They are necessary
+ *   in an update that removes projects. Jira ignores them in a create request.
  */
 export interface PriorityMapping {
   readonly in?: Readonly<Record<string, number>>;
   readonly out?: Readonly<Record<string, number>>;
 }
 
-/** Query parameters for `GET /rest/api/3/priorityscheme`. */
+/** The query parameters of `GET /rest/api/3/priorityscheme`. */
 export interface ListPrioritySchemesParams {
   readonly startAt?: number;
   readonly maxResults?: number;
-  /** Filter to schemes that include any of these priority IDs. */
+  /**
+   * The priority IDs to filter the results by. The results have the schemes that include one or
+   * more of these priorities.
+   */
   readonly priorityId?: number[];
-  /** Filter to schemes with these IDs. */
+  /** The IDs of the schemes to filter the results by. */
   readonly schemeId?: number[];
-  /** Substring search on the scheme name. */
+  /** The text for a substring match on the scheme name. */
   readonly schemeName?: string;
-  /** Whether only the default priority scheme is returned. */
+  /** If true, Jira returns only the default priority scheme. */
   readonly onlyDefault?: boolean;
   readonly orderBy?: PrioritySchemeOrderBy;
-  /** Comma-separated expansions, e.g. `"priorities,projects"`. */
+  /** The expand keys, separated by commas, for example `"priorities,projects"`. */
   readonly expand?: string;
 }
 
-/** Request body for `POST /rest/api/3/priorityscheme`. */
+/** The request body of `POST /rest/api/3/priorityscheme`. */
 export interface CreatePrioritySchemeData {
   readonly name: string;
   readonly defaultPriorityId: number;
@@ -122,7 +126,7 @@ export interface CreatePrioritySchemeData {
   readonly mappings?: PriorityMapping;
 }
 
-/** Request body for `PUT /rest/api/3/priorityscheme/{schemeId}`. */
+/** The request body of `PUT /rest/api/3/priorityscheme/{schemeId}`. */
 export interface UpdatePrioritySchemeData {
   readonly name?: string;
   readonly description?: string;
@@ -132,25 +136,28 @@ export interface UpdatePrioritySchemeData {
   readonly mappings?: PriorityMapping;
 }
 
-/** Response envelope for `POST /rest/api/3/priorityscheme` (and the task field is also returned on `PUT`). */
+/**
+ * The response envelope of `POST /rest/api/3/priorityscheme`. The response of `PUT` also has the
+ * task field.
+ */
 export interface PrioritySchemeId {
   readonly id?: string;
   readonly task?: Task;
 }
 
-/** Response envelope for `PUT /rest/api/3/priorityscheme/{schemeId}`. */
+/** The response envelope of `PUT /rest/api/3/priorityscheme/{schemeId}`. */
 export interface UpdatePrioritySchemeResponse {
   readonly task?: Task;
   readonly priorityScheme?: PriorityScheme;
 }
 
-/** Query parameters for `GET /rest/api/3/priorityscheme/{schemeId}/priorities`. */
+/** The query parameters of `GET /rest/api/3/priorityscheme/{schemeId}/priorities`. */
 export interface ListPrioritySchemePrioritiesParams {
   readonly startAt?: number;
   readonly maxResults?: number;
 }
 
-/** Query parameters for `GET /rest/api/3/priorityscheme/{schemeId}/projects`. */
+/** The query parameters of `GET /rest/api/3/priorityscheme/{schemeId}/projects`. */
 export interface ListPrioritySchemeProjectsParams {
   readonly startAt?: number;
   readonly maxResults?: number;
@@ -158,18 +165,18 @@ export interface ListPrioritySchemeProjectsParams {
   readonly query?: string;
 }
 
-/** Add/remove lists for the suggested-mappings request. */
+/** The lists to add and to remove in the suggested-mappings request. */
 export interface SuggestedPriorityChanges {
   readonly add?: number[];
   readonly remove?: number[];
 }
 
-/** Add-only list used inside the suggested-mappings request. */
+/** The list to add in the suggested-mappings request. This type has no list to remove. */
 export interface SuggestedProjectChanges {
   readonly add?: number[];
 }
 
-/** Request body for `POST /rest/api/3/priorityscheme/mappings`. */
+/** The request body of `POST /rest/api/3/priorityscheme/mappings`. */
 export interface SuggestedMappingsData {
   readonly schemeId?: number;
   readonly priorities?: SuggestedPriorityChanges;
@@ -178,7 +185,7 @@ export interface SuggestedMappingsData {
   readonly maxResults?: number;
 }
 
-/** Query parameters for `GET /rest/api/3/priorityscheme/priorities/available`. */
+/** The query parameters of `GET /rest/api/3/priorityscheme/priorities/available`. */
 export interface ListAvailablePrioritiesParams {
   readonly schemeId: string;
   readonly query?: string;
@@ -188,17 +195,17 @@ export interface ListAvailablePrioritiesParams {
 }
 
 /**
- * Jira Priority Schemes resource — B644-B651.
+ * The resource methods for Jira priority schemes — B644-B651.
  *
- * Covers the full `/rest/api/3/priorityscheme` surface: paginated listing,
- * create / update / delete, scheme-scoped priority and project listings, and
- * the two helper endpoints `/priorityscheme/mappings` (suggested mappings)
- * and `/priorityscheme/priorities/available` (priorities available for
- * adding to a scheme).
+ * The methods are for all of the `/rest/api/3/priorityscheme` API. They get lists of schemes in
+ * pages, and they create, update, and delete schemes. They get lists of the priorities and of the
+ * projects of one scheme in pages. They also send requests to the two helper endpoints
+ * `/priorityscheme/mappings` (suggested mappings) and `/priorityscheme/priorities/available` (the
+ * priorities that you can add to a scheme).
  *
- * Per the Jira v3 spec, `create` may complete synchronously (201, returns
- * `{id}`) or asynchronously (202, returns `{id, task}`). `update` always
- * returns asynchronously (202) with `{task, priorityScheme}`. `delete` is
+ * In the Jira v3 spec, the server can complete the operation of `create` synchronously (201,
+ * returns `{id}`) or asynchronously (202, returns `{id, task}`). The server always completes the
+ * operation of `update` asynchronously (202) and returns `{task, priorityScheme}`. `delete` returns
  * `204 No Content`.
  */
 export class PrioritySchemeResource {
@@ -208,7 +215,7 @@ export class PrioritySchemeResource {
   ) {}
 
   /**
-   * B644: List priority schemes with offset pagination.
+   * B644: Gets one page of priority schemes, with offset pagination.
    * GET /rest/api/3/priorityscheme
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -225,7 +232,8 @@ export class PrioritySchemeResource {
   }
 
   /**
-   * B644: Iterate every priority scheme. Delegates to {@link paginateOffset}.
+   * B644: Gets each priority scheme from all the pages. The method calls
+   * {@link paginateOffset}.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -243,7 +251,7 @@ export class PrioritySchemeResource {
   }
 
   /**
-   * B645: Create a new priority scheme.
+   * B645: Creates a new priority scheme.
    * POST /rest/api/3/priorityscheme
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -266,10 +274,10 @@ export class PrioritySchemeResource {
   }
 
   /**
-   * B646: Delete a priority scheme.
+   * B646: Deletes a priority scheme.
    * DELETE /rest/api/3/priorityscheme/{schemeId}
    *
-   * Only available for schemes with no associated projects.
+   * This operation is available only for schemes that have no associated projects.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -281,7 +289,8 @@ export class PrioritySchemeResource {
   }
 
   /**
-   * B647: Update a priority scheme. Returns the async task envelope per spec.
+   * B647: Updates a priority scheme. Returns the task envelope, as in the spec. The server
+   * completes the update asynchronously.
    * PUT /rest/api/3/priorityscheme/{schemeId}
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -306,7 +315,7 @@ export class PrioritySchemeResource {
   }
 
   /**
-   * B648: List priorities in a scheme (paginated).
+   * B648: Gets one page of the priorities in a scheme.
    * GET /rest/api/3/priorityscheme/{schemeId}/priorities
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -326,7 +335,8 @@ export class PrioritySchemeResource {
   }
 
   /**
-   * B648: Iterate every priority in a scheme. Delegates to {@link paginateOffset}.
+   * B648: Gets each priority in a scheme from all the pages. The method calls
+   * {@link paginateOffset}.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -345,7 +355,7 @@ export class PrioritySchemeResource {
   }
 
   /**
-   * B649: List projects associated with a priority scheme (paginated).
+   * B649: Gets one page of the projects that are associated with a priority scheme.
    * GET /rest/api/3/priorityscheme/{schemeId}/projects
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -368,7 +378,8 @@ export class PrioritySchemeResource {
   }
 
   /**
-   * B649: Iterate every project in a scheme. Delegates to {@link paginateOffset}.
+   * B649: Gets each project in a scheme from all the pages. The method calls
+   * {@link paginateOffset}.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -390,12 +401,11 @@ export class PrioritySchemeResource {
   }
 
   /**
-   * B650: Get suggested priority mappings for a proposed scheme change.
+   * B650: Gets suggested priority mappings for a proposed scheme change.
    * POST /rest/api/3/priorityscheme/mappings
    *
-   * The body describes priorities/projects being added or removed; the
-   * response lists priorities that would require a mapping to apply the
-   * change safely.
+   * The request body gives the priorities and projects that the change adds or removes. The
+   * response lists the priorities for which a mapping is necessary to apply the change safely.
    *
    * @experimental Atlassian marks this operation as experimental.
    */
@@ -418,7 +428,7 @@ export class PrioritySchemeResource {
   }
 
   /**
-   * B651: List priorities available for adding to a scheme.
+   * B651: Gets one page of the priorities that you can add to a scheme.
    * GET /rest/api/3/priorityscheme/priorities/available
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -440,7 +450,7 @@ export class PrioritySchemeResource {
   }
 
   /**
-   * B651: Iterate every available priority for a scheme. Delegates to
+   * B651: Gets each available priority for a scheme from all the pages. The method calls
    * {@link paginateOffset}.
    *
    * @experimental Atlassian marks this operation as experimental.
@@ -480,7 +490,10 @@ function buildListQuery(
   return query;
 }
 
-/** Append the repeated `priorityId` and `schemeId` (`type: array`) params to a scheme-list path. */
+/**
+ * Appends the `priorityId` and `schemeId` (`type: array`) query parameters to a scheme-list path.
+ * It adds one query parameter for each value.
+ */
 function buildListPath(basePath: string, params: ListPrioritySchemesParams | undefined): string {
   let path = appendRepeatedParams(basePath, 'priorityId', params?.priorityId);
   path = appendRepeatedParams(path, 'schemeId', params?.schemeId);
@@ -508,7 +521,10 @@ function buildProjectsQuery(
   return query;
 }
 
-/** Append the repeated `projectId` (`type: array`) param to a scheme-projects path. */
+/**
+ * Appends the `projectId` (`type: array`) query parameter to a scheme-projects path. It adds one
+ * query parameter for each value.
+ */
 function buildProjectsPath(
   basePath: string,
   params: ListPrioritySchemeProjectsParams | undefined,
@@ -531,7 +547,10 @@ function buildAvailablePrioritiesQuery(
   return query;
 }
 
-/** Append the repeated `exclude` (`type: array`) param to an available-priorities path. */
+/**
+ * Appends the `exclude` (`type: array`) query parameter to an available-priorities path. It adds
+ * one query parameter for each value.
+ */
 function buildAvailablePrioritiesPath(
   basePath: string,
   params: ListAvailablePrioritiesParams,

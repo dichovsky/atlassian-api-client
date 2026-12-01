@@ -1,7 +1,7 @@
 import type { Transport } from '../../core/types.js';
 import { encodePathSegment } from '../../core/path.js';
 
-/** An operation link available on a version. Spec: `SimpleLink`. */
+/** A link to an operation that is available for a version. Spec: `SimpleLink`. */
 export interface SimpleLink {
   readonly id?: string;
   readonly styleClass?: string;
@@ -12,7 +12,7 @@ export interface SimpleLink {
   readonly weight?: number;
 }
 
-/** A version approver. Spec: `VersionApprover`. */
+/** An approver of a version. Spec: `VersionApprover`. */
 export interface VersionApprover {
   readonly accountId?: string;
   readonly declineReason?: string;
@@ -20,7 +20,7 @@ export interface VersionApprover {
   readonly status?: string;
 }
 
-/** Count of issues in each workflow status bucket. Spec: `VersionIssuesStatus`. */
+/** The number of issues in each group of Jira workflow statuses. Spec: `VersionIssuesStatus`. */
 export interface VersionIssuesStatus {
   readonly toDo?: number;
   readonly inProgress?: number;
@@ -28,7 +28,7 @@ export interface VersionIssuesStatus {
   readonly unmapped?: number;
 }
 
-/** One custom field's usage of this version. Spec: `VersionUsageInCustomField`. */
+/** The use of this version in one custom field. Spec: `VersionUsageInCustomField`. */
 export interface VersionUsageInCustomField {
   readonly customFieldId?: number;
   readonly fieldName?: string;
@@ -36,9 +36,9 @@ export interface VersionUsageInCustomField {
 }
 
 /**
- * A Jira project version (fix version / release).
+ * A Jira project version (a fix version or a release).
  *
- * Returned by GET/PUT/POST `/rest/api/3/version` endpoints.
+ * The GET/PUT/POST endpoints with URL paths that start with `/rest/api/3/version` return it.
  */
 export interface Version {
   readonly id?: string;
@@ -57,15 +57,27 @@ export interface Version {
   readonly moveUnfixedIssuesTo?: string;
   readonly expand?: string;
   readonly driver?: string;
-  /** Expand-only: list of approvers for this version. Spec: `VersionApprover[]` (readOnly). */
+  /**
+   * A list of approvers for this version. The server returns this list only if the request uses
+   * the expand option. Spec: `VersionApprover[]` (readOnly).
+   */
   readonly approvers?: readonly VersionApprover[];
-  /** Expand-only: operations available for this version. Spec: `SimpleLink[]` (readOnly). */
+  /**
+   * A list of the operations that are available for this version. The server returns this list
+   * only if the request uses the expand option. Spec: `SimpleLink[]` (readOnly).
+   */
   readonly operations?: readonly SimpleLink[];
-  /** Expand-only: issue counts by status category. Spec: `VersionIssuesStatus` (readOnly). */
+  /**
+   * The number of issues for each status category. The server returns this value only if the
+   * request uses the expand option. Spec: `VersionIssuesStatus` (readOnly).
+   */
   readonly issuesStatusForFixVersion?: VersionIssuesStatus;
 }
 
-/** Related-work entry returned by GET/POST/PUT `/rest/api/3/version/{id}/relatedwork`. */
+/**
+ * A related-work entry. The GET/POST/PUT `/rest/api/3/version/{id}/relatedwork` endpoints return
+ * it.
+ */
 export interface VersionRelatedWork {
   readonly relatedWorkId?: string;
   readonly category: string;
@@ -74,32 +86,41 @@ export interface VersionRelatedWork {
   readonly url?: string;
 }
 
-/** Response for GET `/rest/api/3/version/{id}/relatedIssueCounts`. */
+/** The response of GET `/rest/api/3/version/{id}/relatedIssueCounts`. */
 export interface VersionRelatedIssueCounts {
   readonly self?: string;
   readonly issuesFixedCount?: number;
   readonly issuesAffectedCount?: number;
   readonly issueCountWithCustomFieldsShowingVersion?: number;
-  /** List of custom fields using this version. Spec: `VersionUsageInCustomField[]` (readOnly). */
+  /**
+   * A list of the custom fields that use this version. Spec: `VersionUsageInCustomField[]`
+   * (readOnly).
+   */
   readonly customFieldUsage?: readonly VersionUsageInCustomField[];
 }
 
-/** Response for GET `/rest/api/3/version/{id}/unresolvedIssueCount`. */
+/** The response of GET `/rest/api/3/version/{id}/unresolvedIssueCount`. */
 export interface VersionUnresolvedIssueCount {
   readonly self?: string;
   readonly issuesUnresolvedCount?: number;
   readonly issuesCount?: number;
 }
 
-/** Request body for POST `/rest/api/3/version` and PUT `/rest/api/3/version/{id}`. */
+/** The request body for POST `/rest/api/3/version` and PUT `/rest/api/3/version/{id}`. */
 export interface VersionData {
   readonly name?: string;
   readonly description?: string;
   readonly archived?: boolean;
   readonly released?: boolean;
-  /** ISO 8601 date (yyyy-mm-dd). Spec-writable. Use this instead of the readOnly `userStartDate`. */
+  /**
+   * An ISO 8601 date (yyyy-mm-dd). The spec lets the caller write this property. Use this property
+   * in place of the readOnly `userStartDate`.
+   */
   readonly startDate?: string;
-  /** ISO 8601 date (yyyy-mm-dd). Spec-writable. Use this instead of the readOnly `userReleaseDate`. */
+  /**
+   * An ISO 8601 date (yyyy-mm-dd). The spec lets the caller write this property. Use this property
+   * in place of the readOnly `userReleaseDate`.
+   */
   readonly releaseDate?: string;
   readonly project?: string;
   readonly projectId?: number;
@@ -108,62 +129,68 @@ export interface VersionData {
   readonly driver?: string;
 }
 
-/** Request body for POST `/rest/api/3/version/{id}/move`. */
+/** The request body for POST `/rest/api/3/version/{id}/move`. */
 export interface MoveVersionData {
-  /** URL of the version to move after. Mutually exclusive with `position`. */
+  /**
+   * The URL of the version after which the server puts the moved version. Do not give this
+   * property and `position` together.
+   */
   readonly after?: string;
-  /** Position to move to: `First`, `Last`, `Earlier`, `Later`. Mutually exclusive with `after`. */
+  /**
+   * The position to move the version to: `First`, `Last`, `Earlier`, or `Later`. Do not give this
+   * property and `after` together.
+   */
   readonly position?: 'Earlier' | 'Later' | 'First' | 'Last';
 }
 
-/** Request body for POST `/rest/api/3/version/{id}/relatedwork`. */
+/** The request body for POST `/rest/api/3/version/{id}/relatedwork`. */
 export interface CreateVersionRelatedWorkData {
-  /** Required. Category of the related work. */
+  /** The category of the related work. This property is necessary. */
   readonly category: string;
   readonly title?: string;
   readonly url?: string;
 }
 
-/** Request body for PUT `/rest/api/3/version/{id}/relatedwork`. */
+/** The request body for PUT `/rest/api/3/version/{id}/relatedwork`. */
 export interface UpdateVersionRelatedWorkData {
   /**
-   * ID of the related work entry to update (from `listRelatedWork`). The path
-   * names only the version, so Jira reads the entry to update from this field.
-   * The pinned spec marks `VersionRelatedWork.relatedWorkId` `readOnly`, but its
-   * request example for this operation sends it: keep forwarding it (a readOnly
-   * cleanup must not strip it; `test/jira/version.test.ts` guards this).
+   * The ID of the related work entry to update. Get the ID from `listRelatedWork`. The URL path
+   * gives only the version, so Jira reads the entry to update from this property. The pinned spec
+   * marks `VersionRelatedWork.relatedWorkId` `readOnly`. But the request example of the spec for
+   * this operation sends it. Continue to send this property. A change that removes the readOnly
+   * properties must not remove this property. `test/jira/version.test.ts` checks this.
    */
   readonly relatedWorkId?: string;
-  /** Required. Category of the related work. */
+  /** The category of the related work. This property is necessary. */
   readonly category: string;
   readonly title?: string;
   readonly url?: string;
 }
 
-/** Request body for POST `/rest/api/3/version/{id}/removeAndSwap`. */
+/** The request body for POST `/rest/api/3/version/{id}/removeAndSwap`. */
 export interface DeleteAndReplaceVersionData {
   readonly moveFixIssuesTo?: number;
   readonly moveAffectedIssuesTo?: number;
   readonly customFieldReplacementList?: readonly unknown[];
 }
 
-/** Query parameters for GET `/rest/api/3/version/{id}`. */
+/** The query parameters for GET `/rest/api/3/version/{id}`. */
 export interface GetVersionParams {
   readonly expand?: string;
 }
 
-/** Query parameters for DELETE `/rest/api/3/version/{id}`. */
+/** The query parameters for DELETE `/rest/api/3/version/{id}`. */
 export interface DeleteVersionParams {
   readonly moveFixIssuesTo?: string;
   readonly moveAffectedIssuesTo?: string;
 }
 
 /**
- * Jira Version resource — B820-B831, B933.
+ * The Jira Version resource (B820-B831, B933).
  *
- * Covers the full `/rest/api/3/version` surface: create, get, update, delete,
- * merge, move, related issue counts, related work (list/create/update/delete),
- * delete-and-replace, and unresolved issue count.
+ * It includes all the endpoints with URL paths that start with `/rest/api/3/version`: create, get,
+ * update, delete, merge, move, and related issue counts. It also includes related work (list,
+ * create, update, and delete), delete-and-replace, and unresolved issue count.
  */
 export class VersionResource {
   constructor(
@@ -172,7 +199,7 @@ export class VersionResource {
   ) {}
 
   /**
-   * B820: Create a new version.
+   * B820: Creates a new version.
    * POST /rest/api/3/version
    */
   async create(data: VersionData): Promise<Version> {
@@ -198,7 +225,7 @@ export class VersionResource {
   }
 
   /**
-   * B821: Get a version by ID.
+   * B821: Gets the version that has the specified ID.
    * GET /rest/api/3/version/{id}
    */
   async get(id: string, params?: GetVersionParams): Promise<Version> {
@@ -213,7 +240,7 @@ export class VersionResource {
   }
 
   /**
-   * B822: Update a version.
+   * B822: Updates a version.
    * PUT /rest/api/3/version/{id}
    */
   async update(id: string, data: VersionData): Promise<Version> {
@@ -239,10 +266,11 @@ export class VersionResource {
   }
 
   /**
-   * B933: Delete a version.
+   * B933: Deletes a version.
    * DELETE /rest/api/3/version/{id}
    *
-   * @deprecated Atlassian deprecates this operation; use {@link deleteAndReplace}, which also swaps the version in custom fields.
+   * @deprecated Atlassian deprecates this operation. Use {@link deleteAndReplace}. It also
+   * replaces the version in custom fields.
    */
   async delete(id: string, params?: DeleteVersionParams): Promise<void> {
     const query: Record<string, string | undefined> = {};
@@ -257,7 +285,7 @@ export class VersionResource {
   }
 
   /**
-   * B823: Merge a version into another version.
+   * B823: Merges a version into a different version.
    * PUT /rest/api/3/version/{id}/mergeto/{moveIssuesTo}
    */
   async merge(id: string, moveIssuesTo: string): Promise<void> {
@@ -268,7 +296,7 @@ export class VersionResource {
   }
 
   /**
-   * B824: Move a version relative to another version.
+   * B824: Moves a version in relation to a different version.
    * POST /rest/api/3/version/{id}/move
    */
   async move(id: string, data: MoveVersionData): Promise<Version> {
@@ -284,7 +312,7 @@ export class VersionResource {
   }
 
   /**
-   * B825: Get counts of issues for a version (fix/affected).
+   * B825: Gets the number of issues for a version (fix and affected).
    * GET /rest/api/3/version/{id}/relatedIssueCounts
    */
   async relatedIssueCounts(id: string): Promise<VersionRelatedIssueCounts> {
@@ -296,7 +324,7 @@ export class VersionResource {
   }
 
   /**
-   * B826: List related work for a version.
+   * B826: Gets the related work entries for a version.
    * GET /rest/api/3/version/{id}/relatedwork
    */
   async listRelatedWork(id: string): Promise<VersionRelatedWork[]> {
@@ -308,7 +336,7 @@ export class VersionResource {
   }
 
   /**
-   * B827: Create related work for a version.
+   * B827: Creates related work for a version.
    * POST /rest/api/3/version/{id}/relatedwork
    */
   async createRelatedWork(
@@ -329,7 +357,7 @@ export class VersionResource {
   }
 
   /**
-   * B828: Update related work for a version.
+   * B828: Updates related work for a version.
    * PUT /rest/api/3/version/{id}/relatedwork
    */
   async updateRelatedWork(
@@ -351,7 +379,8 @@ export class VersionResource {
   }
 
   /**
-   * B829: Delete a version and optionally swap fix/affected issue references.
+   * B829: Deletes a version. The caller can also replace the version in the issues that have it as
+   * a fix version or as an affected version.
    * POST /rest/api/3/version/{id}/removeAndSwap
    */
   async deleteAndReplace(id: string, data?: DeleteAndReplaceVersionData): Promise<void> {
@@ -369,7 +398,7 @@ export class VersionResource {
   }
 
   /**
-   * B830: Get count of unresolved issues for a version.
+   * B830: Gets the number of unresolved issues for a version.
    * GET /rest/api/3/version/{id}/unresolvedIssueCount
    */
   async unresolvedIssueCount(id: string): Promise<VersionUnresolvedIssueCount> {
@@ -381,7 +410,7 @@ export class VersionResource {
   }
 
   /**
-   * B831: Delete a related work entry for a version.
+   * B831: Deletes a related work entry for a version.
    * DELETE /rest/api/3/version/{versionId}/relatedwork/{relatedWorkId}
    */
   async deleteRelatedWork(versionId: string, relatedWorkId: string): Promise<void> {

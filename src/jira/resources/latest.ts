@@ -1,9 +1,9 @@
 import type { Transport } from '../../core/types.js';
 
 /**
- * A single `(issueId, worklogId)` lookup key.
+ * One `(issueId, worklogId)` lookup key.
  *
- * Spec: `WorklogCompositeKey` — both IDs are int64 integers.
+ * Spec: `WorklogCompositeKey`. The two IDs are int64 integers.
  */
 export interface WorklogCompositeKey {
   readonly issueId: number;
@@ -11,21 +11,21 @@ export interface WorklogCompositeKey {
 }
 
 /**
- * Request body for the bulk worklog lookup.
+ * The request body of the bulk worklog lookup.
  *
- * Spec: `BulkWorklogKeyRequestBean` — a list of issue/worklog ID pairs to
- * resolve. The endpoint (`getWorklogsByIssueIdAndWorklogId`) is a bulk *lookup*,
- * not a worklog create.
+ * Spec: `BulkWorklogKeyRequestBean`. It is a list of issue/worklog ID pairs for the lookup.
+ * The endpoint (`getWorklogsByIssueIdAndWorklogId`) is a bulk *lookup*. It does not create a
+ * worklog.
  */
 export interface BulkWorklogData {
   readonly requests: readonly WorklogCompositeKey[];
 }
 
 /**
- * A single resolved worklog key in the response.
+ * One found worklog key in the response.
  *
- * Spec: `WorklogKeyResult` — the issue and worklog IDs of a successfully
- * retrieved worklog (both optional per the schema).
+ * Spec: `WorklogKeyResult`. It has the issue ID and the worklog ID of a worklog that Jira found.
+ * The schema makes the two properties optional.
  */
 export interface WorklogKeyResult {
   readonly issueId?: number;
@@ -33,22 +33,22 @@ export interface WorklogKeyResult {
 }
 
 /**
- * Response from the bulk worklog lookup.
+ * The response of the bulk worklog lookup.
  *
- * Spec: `BulkWorklogKeyResponseBean` — the successfully retrieved worklogs with
- * their issue and worklog IDs.
+ * Spec: `BulkWorklogKeyResponseBean`. It has the worklogs that Jira found, with their issue IDs
+ * and worklog IDs.
  */
 export interface BulkWorklogResponse {
   readonly worklogs?: readonly WorklogKeyResult[];
 }
 
 /**
- * Jira Latest (internal API) resource — POST /rest/internal/api/latest/worklog/bulk.
+ * The resource for the Jira Latest (internal API): POST /rest/internal/api/latest/worklog/bulk.
  *
- * @devnotes URL base: `/rest/internal/api/latest` — an internal Jira API
- *   versioning alias. The operation IS documented in the pinned platform v3 spec
- *   (`getWorklogsByIssueIdAndWorklogId`) but its long-term stability is not
- *   otherwise guaranteed.
+ * @devnotes The URL paths start with `/rest/internal/api/latest`. It is an internal Jira API alias
+ * for the version of the API. The operation IS documented in the pinned platform v3 spec
+ * (`getWorklogsByIssueIdAndWorklogId`). There is no other guarantee that it stays stable for a long
+ * time.
  */
 export class LatestResource {
   constructor(
@@ -57,11 +57,12 @@ export class LatestResource {
   ) {}
 
   /**
-   * Bulk-look up worklogs by `(issueId, worklogId)` pairs.
-   * POST /rest/internal/api/latest/worklog/bulk (`getWorklogsByIssueIdAndWorklogId`).
+   * Gets worklogs in bulk by `(issueId, worklogId)` pairs.
+   * The route is POST /rest/internal/api/latest/worklog/bulk
+   * (`getWorklogsByIssueIdAndWorklogId`).
    *
-   * Despite the `/worklog/bulk` path this is a retrieval, not a create — pass the
-   * ID pairs to resolve in `data.requests`.
+   * The path is `/worklog/bulk`, but this method gets worklogs. It does not create a worklog.
+   * Give the ID pairs for the lookup in `data.requests`.
    */
   async bulkWorklog(data: BulkWorklogData): Promise<BulkWorklogResponse> {
     const response = await this.transport.request<BulkWorklogResponse>({
