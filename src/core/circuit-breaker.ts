@@ -50,7 +50,9 @@ type State = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
  * **CLOSED**: all requests are forwarded to `next`. Successful responses reset
  * the failure counter to 0. Qualifying failures (see below) increment the
  * counter; when it reaches `failureThreshold` the circuit opens. Non-qualifying
- * errors (4xx, aborts, etc.) are re-thrown without changing the counter.
+ * errors (4xx, aborts, etc.) are re-thrown without changing the counter. A
+ * request admitted before the circuit last opened changes neither the counter
+ * nor the state when it settles.
  *
  * **OPEN**: requests are rejected with {@link CircuitBreakerOpenError}
  * immediately, without calling `next`. After `resetTimeoutMs` has elapsed the
@@ -143,6 +145,9 @@ export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions):
   let failureCount = 0;
   let openedAt = 0;
   let trialInFlight = false;
+  // Incremented at each CLOSED → OPEN transition. A request admitted in an earlier
+  // CLOSED period does not change the counter or the state when it settles.
+  let closedPeriod = 0;
 
   return async (opts, next) => {
     if (state === 'OPEN') {
@@ -159,9 +164,7 @@ export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions):
     if (state === 'HALF_OPEN') {
       if (trialInFlight) {
         // A trial is already in progress; reject concurrent requests.
-        const elapsed = Date.now() - openedAt;
-        const remaining = Math.max(0, resetTimeoutMs - elapsed);
-        throw new CircuitBreakerOpenError(remaining);
+        throw new CircuitBreakerOpenError(0);
       }
       trialInFlight = true;
 
@@ -191,17 +194,19 @@ export function createCircuitBreakerMiddleware(options?: CircuitBreakerOptions):
     }
 
     // state === 'CLOSED'
+    const admittedIn = closedPeriod;
     try {
       const response = await next(opts);
       // Success: reset failure counter
-      failureCount = 0;
+      if (admittedIn === closedPeriod) failureCount = 0;
       return response;
     } catch (error) {
-      if (isQualifyingFailure(error)) {
+      if (admittedIn === closedPeriod && isQualifyingFailure(error)) {
         failureCount++;
         if (failureCount >= failureThreshold) {
           state = 'OPEN';
           openedAt = Date.now();
+          closedPeriod++;
         }
       }
       throw error;

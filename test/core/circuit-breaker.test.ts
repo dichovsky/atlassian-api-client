@@ -430,6 +430,10 @@ describe('createCircuitBreakerMiddleware — HALF_OPEN state', () => {
     await expect(concurrent).rejects.toBeInstanceOf(CircuitBreakerOpenError);
     await expect(concurrent).rejects.toMatchObject({ msUntilHalfOpen: 0 });
 
+    // The wall clock steps back to before the reset timeout elapsed → still 0
+    vi.setSystemTime(Date.now() - 4_000);
+    await expect(mw(makeOpts(), vi.fn())).rejects.toMatchObject({ msUntilHalfOpen: 0 });
+
     // Resolve the trial
     resolveTrialFn(makeResponse({ trial: true }));
     await trialCall;
@@ -492,6 +496,69 @@ describe('createCircuitBreakerMiddleware — HALF_OPEN state', () => {
     const successNext = vi.fn().mockResolvedValue(makeResponse({ ok: true }));
     await expect(mw(makeOpts(), successNext)).resolves.toMatchObject({ data: { ok: true } });
     expect(successNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('a late failure from a request admitted before the circuit opened does not admit a second trial', async () => {
+    const mw = createCircuitBreakerMiddleware({ failureThreshold: 1, resetTimeoutMs: 5_000 });
+    const networkErr = new NetworkError('fail');
+    let rejectFirst!: (e: unknown) => void;
+    let rejectSecond!: (e: unknown) => void;
+    const first = mw(
+      makeOpts(),
+      vi.fn().mockReturnValue(new Promise((_, rej) => (rejectFirst = rej))),
+    );
+    const second = mw(
+      makeOpts(),
+      vi.fn().mockReturnValue(new Promise((_, rej) => (rejectSecond = rej))),
+    );
+    rejectFirst(networkErr);
+    await expect(first).rejects.toBe(networkErr); // OPEN
+
+    vi.advanceTimersByTime(5_000); // HALF_OPEN
+    let resolveTrial!: (r: ApiResponse<unknown>) => void;
+    const trial = mw(
+      makeOpts(),
+      vi.fn().mockReturnValue(new Promise((res) => (resolveTrial = res))),
+    );
+
+    // The request admitted while CLOSED fails late; it must not reopen the circuit and restart the timer.
+    rejectSecond(networkErr);
+    await expect(second).rejects.toBe(networkErr);
+
+    vi.advanceTimersByTime(5_000); // the first trial is still pending
+    const lateNext = vi.fn();
+    await expect(mw(makeOpts(), lateNext)).rejects.toMatchObject({ msUntilHalfOpen: 0 });
+    expect(lateNext).not.toHaveBeenCalled();
+
+    resolveTrial(makeResponse({ trial: true }));
+    await expect(trial).resolves.toMatchObject({ data: { trial: true } });
+  });
+
+  it('a late success from a request admitted before the circuit opened does not reset the counter', async () => {
+    const mw = createCircuitBreakerMiddleware({ failureThreshold: 2, resetTimeoutMs: 5_000 });
+    const networkErr = new NetworkError('fail');
+    const failNext = vi.fn().mockRejectedValue(networkErr);
+    let resolveStale!: (r: ApiResponse<unknown>) => void;
+    const stale = mw(
+      makeOpts(),
+      vi.fn().mockReturnValue(new Promise((res) => (resolveStale = res))),
+    );
+    await expect(mw(makeOpts(), failNext)).rejects.toBe(networkErr);
+    await expect(mw(makeOpts(), failNext)).rejects.toBe(networkErr); // OPEN
+
+    vi.advanceTimersByTime(5_000); // HALF_OPEN
+    await expect(
+      mw(makeOpts(), vi.fn().mockResolvedValue(makeResponse({}))),
+    ).resolves.toBeDefined(); // CLOSED
+    await expect(mw(makeOpts(), failNext)).rejects.toBe(networkErr); // counter 1
+
+    resolveStale(makeResponse({ stale: true }));
+    await expect(stale).resolves.toMatchObject({ data: { stale: true } });
+
+    await expect(mw(makeOpts(), failNext)).rejects.toBe(networkErr); // counter 2 → OPEN
+    const blockedNext = vi.fn();
+    await expect(mw(makeOpts(), blockedNext)).rejects.toBeInstanceOf(CircuitBreakerOpenError);
+    expect(blockedNext).not.toHaveBeenCalled();
   });
 });
 
